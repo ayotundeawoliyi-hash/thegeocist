@@ -13,7 +13,7 @@ import { Batch, boxGeo, V, lam, house, quad, addVeg, setSight, Ray, STYLES } fro
 import { grassHD, cobbleHD, stoneHD, ctex } from "./paint";
 import {
   pitchHD, crowdHD, CrowdKind, adHD, netTex, ballTex, flagTex, FlagCode, drawBoard, tileHD, floorHD, boardsHD, backdropHD, clothHD,
-  stageFloorHD, officeHD, mountainHD, tvMatch, newspaperTex, toothPoster, teamPhoto, stageBackHD, dirtHD,
+  stageFloorHD, officeHD, panoramaHD, tvMatch, newspaperTex, toothPoster, teamPhoto, stageBackHD, dirtHD,
 } from "./art";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
@@ -266,23 +266,11 @@ export class Places {
     }
     for (const [x, z] of [[-11, 9], [11, 9], [-12, -6], [12.5, -5]]) addVeg(b, "bush", x, 0, z, 1.3, x * 7 + z);
     // mountains: big smooth cones with height-mapped rock and snow
-    const mt = lam("mountainHD", () => ({ map: mountainHD() }));
-    const mb = new Batch(); // mountains: no shadow receiving (acne on the huge far triangles)
-    const mountain = (x: number, z: number, r: number, h: number, seed: number) => {
-      const g = new THREE.ConeGeometry(r, h, 96, 24, true), p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute;
-      for (let i = 0; i < p.count; i++) {
-        const px = p.getX(i), py = p.getY(i), pz = p.getZ(i), a = Math.atan2(pz, px), k = (py + h / 2) / h;
-        const n = 1 + 0.14 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7 + seed * 2) + 0.05 * Math.sin(a * 13 + seed);
-        const top = 1 - 0.25 * Math.max(0, k - 0.7) / 0.3;
-        p.setXYZ(i, px * n * top, py + h / 2, pz * n * top);
-        uv.setXY(i, uv.getX(i) * 4, k);
-      }
-      g.computeVertexNormals();
-      mb.add(g, mt, M4(x, -2, z));
-    };
-    mountain(-420, -720, 300, 380, 1); mountain(80, -860, 340, 460, 2); mountain(560, -680, 300, 360, 3);
-    mountain(-900, -200, 320, 330, 4); mountain(940, -160, 330, 390, 5); mountain(-560, 760, 320, 330, 6); mountain(420, 820, 340, 400, 7); mountain(-30, 1000, 360, 360, 8);
-    const mg = new THREE.Group(); mb.build(mg, false); mg.traverse((o) => { (o as THREE.Mesh).receiveShadow = false; }); G.add(mg);
+    // mountains: a painted panorama on a distant open cylinder (unlit, alpha-cut ridges so the real sky shows above);
+    // 3D cones at ~1 km dropped every other triangle in software GL (a triangle mosaic over the sky)
+    const pano = new THREE.Mesh(new THREE.CylinderGeometry(1100, 1100, 520, 96, 1, true).translate(0, 250, 0),
+      new THREE.MeshBasicMaterial({ map: panoramaHD(), side: THREE.BackSide, alphaTest: 0.5, fog: false }));
+    pano.layers.set(NOINK); pano.frustumCulled = false; G.add(pano);
     // flag poles round the square
     const flags: [number, number][] = [[-9, 10], [9, 10], [-13, -1], [13, -1]];
     for (const [x, z] of flags) this.flags.push(new Flag(G, b, "ISL", x, z, 7.5, 2.0, Math.atan2(-x, -z) + Math.PI / 2));

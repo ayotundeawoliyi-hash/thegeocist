@@ -260,17 +260,53 @@ export const officeHD = (key: string, wall: string, glass: string) => ctex(key, 
 
 // ---------------- village ----------------
 /** mountain skin by height (v = 0 foot .. 1 summit): green slopes, brown scree, grey rock, snow cap */
-export const mountainHD = () => ctex("mountainHD", 256, 1024, (g, r) => {
+export const mountainHD = () => ctex("mountainHD", 1024, 1024, (g, r) => {
+  // u = around the mountain (lit side toward u .25, shade toward u .75), v = foot .. summit
   const gr = g.createLinearGradient(0, 1024, 0, 0);
-  gr.addColorStop(0, "#5f9a45"); gr.addColorStop(0.3, "#6f9548"); gr.addColorStop(0.45, "#8a7a5a"); gr.addColorStop(0.62, "#8f8a86");
-  gr.addColorStop(0.7, "#a6a4a6"); gr.addColorStop(0.74, "#f4f6fb"); gr.addColorStop(1, "#ffffff");
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 1024);
-  for (let i = 0; i < 160; i++) {
-    const y = U(r, 200, 760), x = r() * 256;
-    g.fillStyle = y < 300 ? "rgba(255,255,255,0.7)" : "rgba(60,50,40,0.12)";
-    g.beginPath(); g.ellipse(x, y, U(r, 6, 20), U(r, 20, 60), 0, 0, TAU); g.fill();
+  gr.addColorStop(0, "#6aa84c"); gr.addColorStop(0.3, "#76a04e"); gr.addColorStop(0.45, "#958462"); gr.addColorStop(0.6, "#9c9792");
+  gr.addColorStop(0.68, "#b4b2b6"); gr.addColorStop(0.72, "#f6f8fc"); gr.addColorStop(1, "#ffffff");
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 260; i++) {
+    const y = U(r, 160, 800), x = r() * 1024;
+    g.fillStyle = y < 290 ? "rgba(255,255,255,0.6)" : y < 520 ? "rgba(90,80,70,0.14)" : "rgba(40,90,30,0.12)";
+    g.beginPath(); g.ellipse(x, y, U(r, 10, 34), U(r, 30, 90), 0, 0, TAU); g.fill();
+  }
+  // baked light: blue-violet shade on the far half, a soft warm lift on the near half
+  for (let x = 0; x < 1024; x += 4) {
+    const k = Math.sin((x / 1024) * TAU);
+    g.fillStyle = k < 0 ? `rgba(60,70,140,${(-k * 0.38).toFixed(3)})` : `rgba(255,240,210,${(k * 0.12).toFixed(3)})`;
+    g.fillRect(x, 0, 4, 1024);
   }
 });
+
+/** 360-degree mountain panorama for the village (4096 x 512 = the full circle x 520 m): two hazy far ranges with
+ *  snow caps and a green near ridge; transparent above the ridges */
+export const panoramaHD = () => {
+  const t = ctex("panoramaHD", 4096, 512, (g, r) => {
+    g.clearRect(0, 0, 4096, 512);
+    const ridge = (base: number, amp: number, seeds: number[], x: number) =>
+      base - amp * (0.55 * Math.abs(Math.sin(x * seeds[0] + seeds[1])) + 0.3 * Math.abs(Math.sin(x * seeds[2] + 1.3)) + 0.15 * Math.sin(x * seeds[3]));
+    const layer = (base: number, amp: number, seeds: number[], body: string, shade: string, snow: string | null, snowAt: number) => {
+      const ys: number[] = [];
+      for (let x = 0; x <= 4096; x += 8) ys.push(ridge(base, amp, seeds, (x / 4096) * Math.PI * 2));
+      const path = () => { g.beginPath(); g.moveTo(0, 512); ys.forEach((y, k) => g.lineTo(k * 8, y)); g.lineTo(4096, 512); g.closePath(); };
+      path(); g.fillStyle = body; g.fill();
+      g.save(); path(); g.clip();
+      for (let k = 0; k < ys.length - 1; k++) { // shade the slopes that fall to the right
+        if (ys[k + 1] > ys[k]) { g.fillStyle = shade; g.fillRect(k * 8, ys[k], 8, 512); }
+      }
+      if (snow) { g.fillStyle = snow; ys.forEach((y, k) => { if (y < snowAt) { g.fillRect(k * 8, y, 8, (snowAt - y) * 0.6 + 4); } }); }
+      g.restore();
+      g.strokeStyle = "rgba(40,40,70,0.35)"; g.lineWidth = 3; g.beginPath(); ys.forEach((y, k) => (k ? g.lineTo(k * 8, y) : g.moveTo(0, y))); g.stroke();
+    };
+    layer(330, 230, [3, 0.4, 7, 13], "#a9b6cf", "rgba(80,90,140,0.25)", "#f4f6fb", 210);
+    layer(400, 170, [5, 1.7, 11, 17], "#8a9aa8", "rgba(60,70,120,0.28)", "#eef2f8", 290);
+    layer(470, 70, [9, 2.3, 19, 23], "#6f9e55", "rgba(30,70,40,0.25)", null, 0);
+    void r;
+  });
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(-1, 1); t.needsUpdate = true; // BackSide view: mirror so it reads left-to-right
+  return t;
+};
 
 /** the village big screen: the England match on TV (pitch, tiny players, the ball) */
 export const tvMatch = () => ctex("tvMatch", 1024, 576, (g, r) => {

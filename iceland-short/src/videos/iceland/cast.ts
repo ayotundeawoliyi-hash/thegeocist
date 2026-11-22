@@ -445,7 +445,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         front(out, cam, W(190, player("ENG", 6), "e6"), [0.35, 0, -37.6 - 3.4 * runU], { mode: t < 39.42 ? "march" : "stand", phase: q((t * 2.8) % 1, 30), back: true, arms: t >= 39.42 ? { kind: "shrug", k: 0.3 } : undefined });
       }
       const u = ramp(t, 39.5, 39.75);
-      front(out, cam, W(191, GK_ISL, "gk"), [0.2 + 1.3 * u, 0.45 * Math.sin(Math.PI * Math.min(1, u)) * (1 - ramp(t, 39.8, 40.1)) + 0.22 * ramp(t, 39.8, 40.1), -51.8], { mode: u > 0.05 ? "fall" : "stand", expr: after(t, 39.9) ? "sad" : "stern" }, { roll: -1.2 * u });
+      front(out, cam, W(191, GK_ISL, "gk"), [0.0 + 0.6 * u, 0.45 * Math.sin(Math.PI * Math.min(1, u)) * (1 - ramp(t, 39.8, 40.1)) + 0.22 * ramp(t, 39.8, 40.1), -51.8], { mode: u > 0.05 ? "fall" : "stand", expr: after(t, 39.9) ? "sad" : "stern" }, { roll: -1.2 * u });
       if (after(t, 40.3)) front(out, cam, W(192, player("ENG", 7), "e7"), [-5.2, 0, -46.0], { mode: "stand", expr: "laugh", arms: { kind: "fists", k: q(0.5 + 0.5 * Math.sin(t * 9), 10) } });
       break;
     }

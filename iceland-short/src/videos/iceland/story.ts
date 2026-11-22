@@ -259,7 +259,7 @@ const CAMS: Record<number, Key[]> = {
   // 14 the penalty, side-on
   14: [
     { f: 1172, s: (f) => dolly(S, [1.6, 1.75, -33.2], [-0.3, 1.2, -50.5], pushK(f, 1172, 0.0022), { fov: 40 }) },
-    { f: F(EV.engGoal) + 1, cut: true, s: (f) => dolly(S, [2.4, 1.3, -43.5], [-0.3, 1.0, -51.8], pushK(f, 1195, 0.0025), { fov: 48, roll: 0.035 }) },
+    { f: F(EV.engGoal) + 1, cut: true, s: (f) => dolly(S, [2.4, 1.3, -43.5], [0.3, 0.8, -51.8], pushK(f, 1195, 0.0025), { fov: 48, roll: 0.035 }) },
   ],
   // 15 the equaliser: behind the scorer, then onto the net
   15: [
