@@ -46,7 +46,7 @@ const Inner: React.FC<{ id: number }> = ({ id }) => {
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
     fxaa: new EffectPass(camera, new FXAAEffect()), // its own pass: merged with the grade it broke the vignette uv
   }), [camera, scene]);
-  useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); }, [fx]);
+  useEffect(() => () => { for (const p of [fx.ink, fx.lens] as { dispose?: () => void }[]) { try { if (typeof p.dispose === "function") p.dispose(); } catch { /* composer already disposed it */ } } }, [fx]);
   const post = useMemo(() => (
     <EffectComposer multisampling={on.msaa}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : <></>}
