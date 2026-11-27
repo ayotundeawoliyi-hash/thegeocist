@@ -512,37 +512,120 @@ export const bankBackdrop = () => ctex("bankBackdrop", 1024, 1024, (g) => {
 
 // ---------------- Zimbabwe props (drawn cards, ink style, no lettering) ----------------
 const ZN = { pale: "#e9e2c4", ink: "#2a2418", green: "#6fa86a", rose: "#d98a78", gold: "#d9b23a" };
-/** a US dollar: green note, portrait oval, "1" in the corners */
+// ---- banknote engraving helpers (fine line work, rosettes, numerals; no words anywhere) ----
+const guilloche = (g: G, x: number, y: number, w: number, h: number, col: string, waves = 6, lw = 1) => {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.strokeStyle = col; g.lineWidth = lw;
+  for (let k = 0; k < waves; k++) {
+    g.beginPath();
+    for (let px = 0; px <= w; px += 2) { const v = y + h / 2 + (h / 2.3) * Math.sin(px * 0.11 + k * (TAU / waves)) * Math.cos(px * 0.031 + k * 0.7); px ? g.lineTo(x + px, v) : g.moveTo(x, v); }
+    g.stroke();
+  }
+  g.restore();
+};
+const rosette = (g: G, cx: number, cy: number, r: number, col: string, petals = 12, lw = 1) => {
+  g.strokeStyle = col; g.lineWidth = lw;
+  for (let k = 0; k < petals; k++) { g.beginPath(); for (let a = 0; a <= TAU + 0.01; a += 0.05) { const rr = r * (0.55 + 0.45 * Math.cos(petals * 0.5 * a + k)); const X = cx + Math.cos(a) * rr, Y = cy + Math.sin(a) * rr; a ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); }
+};
+const numeral = (g: G, txt: string, x: number, y: number, size: number, col: string, align: CanvasTextAlign = "center", outline?: string) => {
+  g.font = `bold ${size}px "DejaVu Serif", "Liberation Serif", Georgia, serif`; g.textAlign = align; g.textBaseline = "middle";
+  if (outline) { g.strokeStyle = outline; g.lineWidth = size * 0.08; g.strokeText(txt, x, y); }
+  g.fillStyle = col; g.fillText(txt, x, y);
+};
+const hatchOval = (g: G, cx: number, cy: number, rx: number, ry: number, col: string) => {
+  g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip(); g.strokeStyle = col; g.lineWidth = 0.8;
+  for (let k = -rx * 2; k < rx * 2; k += 3) { g.beginPath(); g.moveTo(cx + k, cy - ry); g.lineTo(cx + k + ry, cy + ry); g.stroke(); }
+  g.restore();
+};
+
+/** a US one-dollar bill (stylised, text-free): 400 x 180 design units */
 export const fxUSD = (p: Pen) => {
-  p.poly([[6, 10], [394, 10], [394, 170], [6, 170]], "#b9d8a8", 7);
-  p.poly([[22, 24], [378, 24], [378, 156], [22, 156]], null, 3);
-  p.ell(200, 90, 46, 54, "#8fb882", 5); p.ell(200, 80, 18, 20, "#5a8a50", 0); p.ell(200, 118, 26, 14, "#5a8a50", 0);
-  for (const [x, y] of [[50, 50], [350, 50], [50, 130], [350, 130]]) digit(p.g, 1, x - 9, y - 18, 18, 36, "#3f6a3a");
+  const g = p.g, ink = "#2c4a34", mid = "#5f8a68", paper = "#e3e8d4";
+  g.fillStyle = paper; g.fillRect(4, 6, 392, 168);
+  const pg = g.createRadialGradient(200, 90, 20, 200, 90, 220); pg.addColorStop(0, "rgba(255,255,240,0.5)"); pg.addColorStop(1, "rgba(120,150,110,0.25)");
+  g.fillStyle = pg; g.fillRect(4, 6, 392, 168);
+  // engraved border: two frames with a guilloche band between
+  g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(10, 12, 380, 156); g.lineWidth = 1.2; g.strokeRect(22, 24, 356, 132);
+  guilloche(g, 10, 12, 380, 12, mid, 5, 0.9); guilloche(g, 10, 156, 380, 12, mid, 5, 0.9);
+  g.save(); g.translate(16, 18); g.rotate(Math.PI / 2); guilloche(g, 0, -6, 144, 12, mid, 5, 0.9); g.restore();
+  g.save(); g.translate(396, 18); g.rotate(Math.PI / 2); guilloche(g, 0, 0, 144, 12, mid, 5, 0.9); g.restore();
+  // corner rosettes with a 1
+  for (const [x, y] of [[44, 44], [356, 44], [44, 136], [356, 136]]) { rosette(g, x, y, 20, mid, 10, 0.8); g.fillStyle = paper; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); numeral(g, "1", x, y + 1, 22, ink); }
+  // central portrait oval: fine rings, an engraved bust
+  for (let k = 0; k < 5; k++) { g.strokeStyle = k % 2 ? mid : ink; g.lineWidth = 1; g.beginPath(); g.ellipse(200, 90, 52 - k * 2.5, 62 - k * 2.5, 0, 0, TAU); g.stroke(); }
+  g.fillStyle = "#cfd8c0"; g.beginPath(); g.ellipse(200, 90, 40, 50, 0, 0, TAU); g.fill();
+  hatchOval(g, 200, 90, 40, 50, "rgba(60,90,60,0.35)");
+  g.fillStyle = "#6f8f72"; g.beginPath(); g.ellipse(200, 132, 30, 18, 0, Math.PI, TAU); g.fill();          // shoulders
+  g.fillStyle = "#e8ecdc"; g.beginPath(); g.ellipse(200, 82, 15, 19, 0, 0, TAU); g.fill();                  // face
+  g.fillStyle = "#b9c6b0"; g.beginPath(); g.ellipse(200, 70, 19, 12, 0, Math.PI, TAU); g.fill();            // hair
+  g.fillStyle = "#b9c6b0"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(200 + s * 16, 82, 6, 10, 0, 0, TAU); g.fill(); }
+  g.strokeStyle = ink; g.lineWidth = 1.2; g.beginPath(); g.ellipse(200, 82, 15, 19, 0, 0, TAU); g.stroke();
+  g.fillStyle = ink; for (const s of [-1, 1]) { g.beginPath(); g.arc(200 + s * 5.5, 80, 1.4, 0, TAU); g.fill(); }
+  g.beginPath(); g.moveTo(196, 91); g.quadraticCurveTo(200, 94, 204, 91); g.stroke();
+  // black seal (left) and green seal (right)
+  g.fillStyle = "#2a2d2a"; g.beginPath(); for (let k = 0; k < 40; k++) { const a = (k / 40) * TAU, r = k % 2 ? 17 : 20; g.lineTo(110 + Math.cos(a) * r, 92 + Math.sin(a) * r); } g.fill();
+  g.fillStyle = paper; g.beginPath(); g.arc(110, 92, 11, 0, TAU); g.fill(); rosette(g, 110, 92, 9, "#2a2d2a", 6, 0.8);
+  g.fillStyle = "#3f8a4a"; g.beginPath(); for (let k = 0; k < 48; k++) { const a = (k / 48) * TAU, r = k % 2 ? 18 : 21; g.lineTo(290, 92); g.lineTo(290 + Math.cos(a) * r, 92 + Math.sin(a) * r); } g.fill();
+  g.fillStyle = paper; g.beginPath(); g.arc(290, 92, 12, 0, TAU); g.fill();
+  g.strokeStyle = "#3f8a4a"; g.lineWidth = 2; g.beginPath(); g.moveTo(282, 94); g.lineTo(298, 94); g.moveTo(290, 84); g.lineTo(290, 100); g.stroke(); // key + scales motif
+  // serial numbers (digits only) in green, a big 1 on each side of the portrait
+  numeral(g, "B 07261934 A", 110, 50, 11, "#3f7a4a"); numeral(g, "B 07261934 A", 290, 132, 11, "#3f7a4a");
+  numeral(g, "1", 150, 120, 26, mid); numeral(g, "1", 250, 60, 26, mid);
+  for (let k = 0; k < 6; k++) { g.strokeStyle = "rgba(60,90,60,0.35)"; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(60, 150 - k * 2.5); g.lineTo(140, 150 - k * 2.5); g.stroke(); g.beginPath(); g.moveTo(260, 30 + k * 2.5); g.lineTo(340, 30 + k * 2.5); g.stroke(); }
+  g.setLineDash([]);
 };
-/** a small Zimbabwe note (flying / in stacks): pale with a rose panel and a bird */
+
+/** a 2008-series Zimbabwe note (stylised, text-free): 256 x 128 design units. k picks the colourway */
+const ZPAL = [["#f1d9c8", "#d9805e", "#8a3a2a"], ["#d4e2f0", "#5f8fc8", "#25476f"], ["#dde9cf", "#7fae5e", "#3a5f2a"]];
+const rocksAt = (g: G, x: number, y: number, s: number, col: string, line: string) => {
+  for (const [dx, dy, rx, ry] of [[0, 0, 26, 15], [4, -22, 18, 10], [-2, -37, 12, 7]] as const) {
+    g.fillStyle = col; g.strokeStyle = line; g.lineWidth = 1.4 * s; g.beginPath(); g.ellipse(x + dx * s, y + dy * s, rx * s, ry * s, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(x + dx * s - 3 * s, y + dy * s + 3 * s, rx * s * 0.6, ry * s * 0.4, 0, 0.3, 2.6); g.stroke();
+  }
+};
+const birdAt = (g: G, x: number, y: number, s: number, col: string) => {
+  g.fillStyle = col; g.beginPath();
+  g.moveTo(x - 6 * s, y + 18 * s); g.lineTo(x - 8 * s, y - 4 * s); g.quadraticCurveTo(x - 6 * s, y - 16 * s, x + 4 * s, y - 18 * s); g.lineTo(x + 10 * s, y - 14 * s);
+  g.lineTo(x + 4 * s, y - 11 * s); g.quadraticCurveTo(x + 8 * s, y, x + 2 * s, y + 18 * s); g.closePath(); g.fill();
+  g.fillRect(x - 9 * s, y + 18 * s, 14 * s, 4 * s); g.fillRect(x - 7 * s, y + 22 * s, 10 * s, 10 * s);
+};
 export const fxZNote = (p: Pen, k = 0) => {
-  const c = [ZN.rose, "#8fb0d8", "#d8b86a"][k % 3];
-  p.poly([[6, 10], [250, 10], [250, 118], [6, 118]], ZN.pale, 6);
-  p.poly([[130, 20], [240, 20], [240, 108], [130, 108]], c, 0);
-  p.ell(70, 64, 30, 34, c, 4);
-  p.poly([[60, 90], [56, 50], [76, 40], [84, 52], [74, 56], [80, 90]], ZN.ink, 0);
+  const g = p.g, [paper, main, deep] = ZPAL[k % 3];
+  g.fillStyle = paper; g.fillRect(3, 6, 250, 116);
+  const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(255,255,255,0.4)"); gr.addColorStop(0.6, "rgba(255,255,255,0)"); gr.addColorStop(1, main + "55");
+  g.fillStyle = gr; g.fillRect(3, 6, 250, 116);
+  guilloche(g, 3, 6, 250, 8, main, 4, 0.7); guilloche(g, 3, 114, 250, 8, main, 4, 0.7);
+  g.strokeStyle = deep; g.lineWidth = 1.6; g.strokeRect(8, 13, 240, 102);
+  rosette(g, 128, 64, 34, main + "99", 14, 0.6);
+  // watermark window with the Zimbabwe Bird (left), balancing rocks (right), a security thread
+  g.fillStyle = "rgba(255,255,255,0.65)"; g.beginPath(); g.ellipse(44, 64, 24, 34, 0, 0, TAU); g.fill();
+  birdAt(g, 44, 58, 1.05, deep + "cc");
+  rocksAt(g, 196, 92, 1.0, "#cdbb9c", deep);
+  g.strokeStyle = "#9aa0ae"; g.lineWidth = 2; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(88, 13); g.lineTo(88, 115); g.stroke(); g.setLineDash([]);
+  numeral(g, "100", 225, 34, 22, deep, "center", paper); numeral(g, "100", 120, 98, 14, main);
+  numeral(g, "AA 4271935", 140, 26, 8, "#c8202f");
 };
-/** the 100 trillion note: 1600 x 660, a one and fourteen zeros in segment digits, a bird, balancing rocks */
+/** the 100 trillion note: 1600 x 660, a one and fourteen zeros, the Zimbabwe Bird, Chiremba balancing rocks */
 export const fxBigNote = (p: Pen) => {
-  const g = p.g;
-  p.poly([[8, 8], [1592, 8], [1592, 652], [8, 652]], "#e8ddb8", 12);
-  p.poly([[36, 36], [1564, 36], [1564, 624], [36, 624]], null, 5);
-  g.fillStyle = "rgba(217,138,120,0.55)"; g.fillRect(1120, 60, 420, 540);
-  p.ell(1330, 300, 150, 170, "#e9b8a8", 6);
-  p.poly([[1300, 400], [1290, 250], [1350, 210], [1380, 250], [1350, 270], [1370, 400]], ZN.ink, 0); // the bird
-  for (const [x, y, rx, ry] of [[1240, 540, 70, 40], [1260, 480, 50, 30], [1250, 440, 30, 20]]) p.ell(x, y, rx, ry, "#b8a68c", 5); // rocks
-  const dc = "#3a2a6a";
-  // 1 followed by 14 zeros, grouped in threes after the 1
-  let x = 70;
-  const put = (n: number) => { digit(g, n, x, 230, 46, 96, dc); x += 64; };
-  put(1); put(0); put(0); x += 26;
-  for (let grp = 0; grp < 4; grp++) { put(0); put(0); put(0); x += 26; }
-  for (let i = 0; i < 4; i++) p.stroke([[80 + i * 230, 470], [260 + i * 230, 470]], 10, "#9a8f78");
+  const g = p.g, paper = "#dfe6dc", main = "#4f8fa8", deep = "#1f4a5f", warm = "#d98a5a";
+  g.fillStyle = paper; g.fillRect(6, 6, 1588, 648);
+  const gr = g.createLinearGradient(0, 0, 1600, 660); gr.addColorStop(0, "rgba(217,138,90,0.25)"); gr.addColorStop(0.5, "rgba(255,255,255,0.2)"); gr.addColorStop(1, "rgba(79,143,168,0.35)");
+  g.fillStyle = gr; g.fillRect(6, 6, 1588, 648);
+  guilloche(g, 6, 6, 1588, 34, main, 7, 1.4); guilloche(g, 6, 620, 1588, 34, main, 7, 1.4);
+  g.strokeStyle = deep; g.lineWidth = 5; g.strokeRect(20, 20, 1560, 620); g.lineWidth = 2; g.strokeRect(46, 46, 1508, 568);
+  for (const [x, y] of [[150, 200], [700, 330], [1050, 200]]) rosette(g, x, y, 120, main + "66", 16, 1.1);
+  // watermark window + bird (left), the rocks (right), a security thread
+  g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.ellipse(200, 330, 110, 190, 0, 0, TAU); g.fill();
+  birdAt(g, 200, 300, 5.2, deep + "bb");
+  rocksAt(g, 1330, 470, 4.2, "#d3c1a0", deep);
+  g.fillStyle = "rgba(217,138,90,0.35)"; g.beginPath(); g.ellipse(1330, 330, 220, 260, 0, 0, TAU); g.fill();
+  rocksAt(g, 1330, 470, 4.2, "#d3c1a0", deep);
+  g.strokeStyle = "#8a92a0"; g.lineWidth = 8; g.setLineDash([22, 10]); g.beginPath(); g.moveTo(380, 46); g.lineTo(380, 614); g.stroke(); g.setLineDash([]);
+  // the denomination: a one and fourteen zeros, in engraved numerals, plus a corner 100
+  numeral(g, "100 000 000 000 000", 830, 330, 112, deep, "center", paper);
+  numeral(g, "100", 1460, 110, 90, warm, "center", deep);
+  numeral(g, "AA 0381264", 640, 120, 44, "#c8202f");
+  for (let k = 0; k < 8; k++) { g.strokeStyle = "rgba(31,74,95,0.35)"; g.setLineDash([4, 4]); g.lineWidth = 2; g.beginPath(); g.moveTo(450, 470 + k * 9); g.lineTo(1100, 470 + k * 9); g.stroke(); }
+  g.setLineDash([]);
 };
 /** wheelbarrow side-on with a pile of cash bricks (pile 0..1), 700 x 520 */
 export const fxBarrow = (p: Pen, pile: number) => {

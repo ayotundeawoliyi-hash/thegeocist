@@ -32,7 +32,7 @@ const noteEdge = () => ctex("noteEdge", 256, 128, (g) => {
   for (let y = 0; y < 128; y += 4) { g.fillStyle = y % 8 ? "#d8cfa8" : "#efe8cc"; g.fillRect(0, y, 256, 2); }
   g.fillStyle = "#d98a78"; g.fillRect(104, 0, 48, 128); // paper band
 });
-const noteTop = () => ctex("noteTopTex", 256, 128, (g) => fxZNote(new Pen(g), 0));
+const noteTop = () => ctex("noteTopTex2", 512, 256, (g) => { g.scale(2, 2); fxZNote(new Pen(g), 0); });
 const heapTex = () => ctex("heapTex", 512, 512, (g) => {
   g.fillStyle = "#e9e2c4"; g.fillRect(0, 0, 512, 512);
   const cols = ["#d98a78", "#8fb0d8", "#d8b86a", "#e9e2c4"];
@@ -81,10 +81,15 @@ export class Z3 {
     this.beam = new THREE.Group(); this.beam.position.set(0, 1.58, 0); sc.add(this.beam);
     mesh(new THREE.BoxGeometry(1.4, 0.045, 0.045), gold, this.beam);
     mesh(new THREE.SphereGeometry(0.05, 12, 8), gold, sc, 0, 1.58, 0);
-    const zn = lamT(noteTop(), THREE.DoubleSide), usd = lamT(ctex("usdTex", 400, 180, (g) => fxUSD(new Pen(g))), THREE.DoubleSide);
+    const zn = lamT(noteTop(), THREE.DoubleSide), usd = lamT(ctex("usdTex2", 800, 360, (g) => { g.scale(2, 2); fxUSD(new Pen(g)); }), THREE.DoubleSide);
     for (const s of [-1, 1]) {
       const pan = new THREE.Group(); sc.add(pan); this.pans.push(pan);
-      for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2, str = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.46, 4), dark, pan, Math.cos(a) * 0.16, -0.23, Math.sin(a) * 0.16); str.rotation.set(Math.sin(a) * 0.33, 0, -Math.cos(a) * 0.33); }
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * Math.PI * 2 + 0.5, bot = new THREE.Vector3(Math.cos(a) * 0.19, -0.46, Math.sin(a) * 0.19), len = bot.length();
+        const str = mesh(new THREE.CylinderGeometry(0.005, 0.005, len, 5), dark, pan, bot.x / 2, bot.y / 2, bot.z / 2);
+        str.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bot.clone().normalize());
+      }
+      mesh(new THREE.SphereGeometry(0.018, 8, 6), gold, pan, 0, 0, 0); // the hook at the beam end
       mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.04, 24), gold, pan, 0, -0.47, 0);
       const n = mesh(new THREE.PlaneGeometry(0.3, 0.14), s < 0 ? zn : usd, pan, 0, -0.445, 0); n.rotation.x = -Math.PI / 2;
     }
@@ -122,11 +127,11 @@ export class Z3 {
     scr.position.set(0, 0.15, 0.009); scr.layers.set(NOINK); lid.add(scr);
 
     // ---- the 100 trillion note fluttering into the bin (shot 18)
-    this.fallNote = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.33), lamT(ctex("bigNoteSmall", 800, 330, (g) => { g.scale(0.5, 0.5); fxBigNote(new Pen(g)); }), THREE.DoubleSide));
+    this.fallNote = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.33), lamT(ctex("bigNoteSmallHD", 1600, 660, (g) => fxBigNote(new Pen(g))), THREE.DoubleSide));
     this.fallNote.castShadow = true; V.add(this.fallNote);
     const ballG = new THREE.IcosahedronGeometry(0.13, 2);
     { const p = ballG.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const k = 0.8 + 0.35 * Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } ballG.computeVertexNormals(); }
-    this.paperBall = mesh(ballG, lamT(ctex("bigNoteSmall2", 800, 330, (g) => { g.scale(0.5, 0.5); fxBigNote(new Pen(g)); })), V, -3.2, 1.3, 4.2); this.paperBall.visible = false; this.g.fall = new THREE.Group(); this.g.fall.add(new THREE.Object3D());
+    this.paperBall = mesh(ballG, lamT(ctex("bigNoteSmallHD", 1600, 660, (g) => fxBigNote(new Pen(g)))), V, -3.2, 1.3, 4.2); this.paperBall.visible = false; this.g.fall = new THREE.Group(); this.g.fall.add(new THREE.Object3D());
 
     // ---- a heap of notes the official is buried in (shot 12)
     this.heap = mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), lamT(heapTex()), B, 0.6, 0, -0.6);

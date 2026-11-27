@@ -240,7 +240,7 @@ export class World {
         const pm = P.paper.material as THREE.MeshBasicMaterial;
         if (!pm.userData.big) { pm.userData.big = ctex("bigNoteWall", 1600, 660, (g) => fxBigNote(new Pen(g))); pm.map = pm.userData.big; pm.needsUpdate = true; }
         const w = id === 17 ? 3.4 : 1.15;
-        P.paper.position.set(0, id === 17 ? 1.7 : 2.3, -2.33); P.paper.rotation.set(0, 0, 0); P.paper.scale.set(w / 0.6, (w * 0.4125) / 0.85, 1);
+        P.paper.position.set(0, id === 17 ? 2.05 : 2.3, -2.33); P.paper.rotation.set(0, 0, 0); P.paper.scale.set(w / 0.6, (w * 0.4125) / 0.85, 1);
       }
       if (false) {
         const [a0, a1] = [0, 1], u = smooth((t - a0) / (a1 - a0)), o = ORIGIN.press;

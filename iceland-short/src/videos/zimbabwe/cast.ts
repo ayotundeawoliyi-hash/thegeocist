@@ -316,7 +316,7 @@ const pressNotes = (out: Stage, t: number, t0: number, rate: number, P: (v: V3) 
     if (u >= 1) continue;
     const x = 1.7 - 1.6 * u + 0.4 * Math.sin(i * 1.7), y = 1.35 + 1.2 * u - 1.6 * u * u + 0.2 * Math.sin(i), z = -1.5 + 2.2 * u + 0.4 * Math.cos(i * 2.1);
     const k = i % 3, c = P([x, y, z]);
-    out.fx.push({ key: `zn${k}`, cw: 256, ch: 128, draw: (pp) => fxZNote(pp, k), x: c[0], y: c[1], z: c[2], w: 0.3, h: 0.15, rot: age * 5 + i });
+    out.fx.push({ key: `zn${k}`, cw: 512, ch: 256, draw: (pp) => { pp.g.scale(2, 2); fxZNote(pp, k); }, x: c[0], y: c[1], z: c[2], w: 0.3, h: 0.15, rot: age * 5 + i });
   }
 };
 const rainNotes = (out: Stage, t: number, t0: number, n: number, P: (v: V3) => V3, box: [number, number, number, number]) => {
@@ -325,7 +325,7 @@ const rainNotes = (out: Stage, t: number, t0: number, n: number, P: (v: V3) => V
     const per = 1.8 + hh(i, 2), age = ((t - t0) + hh(i, 3) * per) % per, u = age / per;
     const c = P([box[0] + hh(i, 4) * (box[1] - box[0]) + 0.2 * Math.sin(t * 2 + i), 3.2 - 3.2 * u, box[2] + hh(i, 5) * (box[3] - box[2])]);
     const k = i % 3;
-    out.fx.push({ key: `zn${k}`, cw: 256, ch: 128, draw: (pp) => fxZNote(pp, k), x: c[0], y: c[1], z: c[2], w: 0.28, h: 0.14, rot: t * 3 + i });
+    out.fx.push({ key: `zn${k}`, cw: 512, ch: 256, draw: (pp) => { pp.g.scale(2, 2); fxZNote(pp, k); }, x: c[0], y: c[1], z: c[2], w: 0.28, h: 0.14, rot: t * 3 + i });
   }
 };
 const S0 = (pl: PlaceName, v: V3) => placeOff(pl, v);
@@ -346,13 +346,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const tb = EV.quadrillion + 0.12;
         for (let k = 0; k < 5; k++) burst(out, B([-1.35 + 0.55 + (k - 2) * 0.32, 2.72 + (k % 2) * 0.18, -2.25]), t, tb + k * 0.06, 0.35, 0.6 + 0.15 * (k % 3), ["#ffd84a", "#ff8a3a", "#ffffff"][k % 3]);
       }
-      if (usd) card(out, "usd", 400, 180, fxUSD, id === 3 ? B([0.4, 1.3, -0.5]) : B([0.32, 1.18, -0.85]), id === 3 ? 0.56 : 0.38, id === 3 ? 0.25 : 0.17, smooth((t - EV.oneUSD + 0.1) / 0.2));
+      if (usd) card(out, "usd", 800, 360, (p) => { p.g.scale(2, 2); fxUSD(p); }, id === 3 ? B([0.4, 1.3, -0.5]) : B([0.32, 1.18, -0.85]), id === 3 ? 0.56 : 0.38, id === 3 ? 0.25 : 0.17, smooth((t - EV.oneUSD + 0.1) / 0.2));
       if (id === 3) sparkle(out, B([0.62, 1.42, -0.45]), t, 9.78, 0.5, 0.18);
       break;
     }
     case 4: case 5: {
       const tilt = -smooth((t - EV.worthMore + 0.1) / 0.5);
-      front(out, cam, W(610, MAN80, "man80"), Vl([id === 4 ? -1.5 : -0.9, 0, id === 4 ? 0.9 : 0.4]), id === 4
+      front(out, cam, W(610, MAN80, "man80"), Vl([id === 4 ? -1.5 : -1.7, 0, id === 4 ? 0.9 : 1.5]), id === 4
         ? { mode: "stand", expr: tilt < -0.5 ? "grin" : "smile", wave: tilt < -0.5 ? q(Math.sin(t * 8), 10) : undefined, facing: 1 }
         : { mode: "stand", expr: "nervous", arms: { kind: "shrug", k: q(smooth((t - EV.happened + 0.2) / 0.3), 10) }, look: q(Math.sin(t * 3), 4) });
       if (id === 4) front(out, cam, W(611, TOURIST, "tour"), Vl([1.5, 0, 0.9]), { mode: "stand", expr: tilt < -0.5 ? "shock" : "neutral", facing: -1 });
@@ -375,13 +375,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       const out_ = after(EV.outOfMoney);
-      front(out, cam, W(600, OFFICIAL, "off"), B([-1.05, 0, 0.1]), { mode: "stand", expr: out_ ? "shock" : "nervous", facing: -1 });
+      front(out, cam, W(600, OFFICIAL, "off"), B([-1.95, 0, -0.3]), { mode: "stand", expr: out_ ? "shock" : "nervous", facing: -1 });
       if (t > 20.9) { const u = clamp01((t - 20.9) / 1.5), fl = q(Math.abs(Math.sin(t * 22)), 4); card(out, `moth${fl}`, 128, 128, (p) => fxMoth(p, fl), B([-2.7 + 0.9 * u, 0.8 + 1.0 * u + 0.1 * Math.sin(t * 9), -0.85 + 0.6 * u]), 0.2, 0.2); }
       break;
     }
     case 9: case 11: case 12: {
       const go = id === 9 ? EV.printed - 0.2 : id === 11 ? EV.print1 - 0.1 : 31.5;
-      front(out, cam, W(600, OFFICIAL, "off"), B([id === 12 ? 0.55 : 1.0, 0, id === 12 ? -0.9 : 0.35]), { mode: "stand", expr: id === 12 && after(EV.evenMore) ? "laugh" : t > go ? "grin" : "smile", arms: id === 11 && t > go - 0.3 ? { kind: "fists", k: 0.4 } : id === 12 ? { kind: "up", k: q(0.6 + 0.3 * Math.sin(t * 6), 10) } : undefined, facing: 1 }, { blob: false });
+      front(out, cam, W(600, OFFICIAL, "off"), B([id === 12 ? 0.55 : id === 9 ? 1.5 : 1.0, 0, id === 12 ? -0.9 : 0.3]), { mode: "stand", expr: id === 12 && after(EV.evenMore) ? "laugh" : t > go ? "grin" : "smile", arms: id === 11 && t > go - 0.3 ? { kind: "fists", k: 0.4 } : id === 12 ? { kind: "up", k: q(0.6 + 0.3 * Math.sin(t * 6), 10) } : undefined, facing: 1 }, { blob: false });
       if (id === 11) card(out, "button", 300, 200, fxButton, B([1.5, 1.0, 0.45]), 0.42, 0.28);
       pressNotes(out, t, go, id === 9 ? 6 : id === 11 ? 12 : 22, B);
       if (id === 12) rainNotes(out, t, 31.4, 26, B, [-1.5, 2.5, -1.4, 0.6]);
@@ -396,7 +396,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (id === 10 || id === 13) for (let i = 0; i < 2; i++) {
         const x = i ? 1.7 : -1.5, cash = id === 13 || after(EV.moreMoney);
         front(out, cam, W(655 + i, LOCAL(i + 2), `cust${i}`), Vl([x, 0, -2.3]), { mode: "stand", expr: id === 10 && after(EV.higher) ? "shock" : "neutral", facing: i ? -1 : 1 });
-        if (cash) card(out, "brick", 256, 128, (p) => fxZNote(p, i), Vl([x + (i ? -0.38 : 0.38), 1.0, -2.1]), 0.34, 0.17, 1);
+        if (cash) card(out, "brick" + i, 512, 256, (p) => { p.g.scale(2, 2); fxZNote(p, i); }, Vl([x + (i ? -0.38 : 0.38), 1.0, -2.1]), 0.34, 0.17, 1);
       }
       if (doubling) sparkle(out, Vl([1.15, 1.45, -3.85]), t, 45.6 + Math.floor((t - 45.6) / 0.66) * 0.66, 0.4, 0.2);
       break;
@@ -414,7 +414,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const age = t - EV.vanish + 0.2 - i * 0.08, u = clamp01(age / 1.8);
         if (age < 0 || u >= 1) continue;
         const k = i % 3, c = Vl([6.55 + 2.4 * u + 0.3 * Math.sin(age * 5 + i), 0.9 + 2.6 * u, -8.05 + 1.2 * u * Math.sin(i)]);
-        out.fx.push({ key: `zn${k}`, cw: 256, ch: 128, draw: (pp) => fxZNote(pp, k), x: c[0], y: c[1], z: c[2], w: 0.24, h: 0.12, rot: Math.sin(age * 6 + i) * 0.8 });
+        out.fx.push({ key: `zn${k}`, cw: 512, ch: 256, draw: (pp) => { pp.g.scale(2, 2); fxZNote(pp, k); }, x: c[0], y: c[1], z: c[2], w: 0.24, h: 0.12, rot: Math.sin(age * 6 + i) * 0.8 });
       }
       break;
     }
@@ -429,7 +429,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const broken = after(EV.gone), trust = after(EV.trust);
       front(out, cam, W(690, LOCAL(0), "loc0"), Vl([-0.65, 0, 1.5]), { mode: "stand", expr: broken ? "sad" : "smile", facing: 1 });
       front(out, cam, W(691, MAN80, "man80"), Vl([0.65, 0, 1.5]), { mode: "stand", expr: broken ? "sad" : "smile", facing: -1 });
-      if (!broken) card(out, "zn0", 256, 128, (p) => fxZNote(p, 0), Vl([0, 1.12, 1.62]), 0.34, 0.17);
+      if (!broken) card(out, "zn0", 512, 256, (p) => { p.g.scale(2, 2); fxZNote(p, 0); }, Vl([0, 1.12, 1.62]), 0.34, 0.17);
       if (trust) card(out, broken ? "heart1" : "heart0", 300, 280, (p) => fxHeart(p, broken ? 1 : 0), Vl([0, 2.2, 1.5]), 0.5, 0.47, smooth((t - EV.trust + 0.1) / 0.25));
       const fly = clamp01((t - EV.paper + 0.15) / 1.6);
       front(out, cam, W(692, ZKID, "kid"), Vl([1.75, 0, 2.4]), { mode: "stand", expr: fly > 0 ? "laugh" : "smile", wave: fly > 0 && fly < 0.4 ? 1 : undefined, facing: -1 }, { scale: 0.72 });
