@@ -272,22 +272,36 @@ export class Places {
     // bench outside grandpa's house (shot 15)
     b.add(boxGeo(V(6.0, 0.42, -8.4), V(8.2, 0.5, -7.9)), col("#8a5a34"));
     for (const x of [6.1, 8.1]) b.add(boxGeo(V(x - 0.05, 0, -8.35), V(x + 0.05, 0.42, -7.95)), col("#6f4a30"));
-    // a rubbish bin (shot 18)
-    b.add(new THREE.CylinderGeometry(0.32, 0.28, 0.85, 16, 1, true).translate(0, 0.43, 0), col("#5d6476"), M4(-3.2, 0, 4.2));
+    // a rubbish bin (shot 18): solid double-sided wall, dark inside, a bottom and a rolled rim
+    {
+      const binOut = twoTone(new THREE.MeshLambertMaterial({ color: "#5d6476", side: THREE.DoubleSide }));
+      b.add(new THREE.CylinderGeometry(0.4, 0.33, 0.95, 24, 1, true).translate(0, 0.475, 0), binOut, M4(-3.2, 0, 4.2));
+      b.add(new THREE.CylinderGeometry(0.385, 0.315, 0.93, 24, 1, true).translate(0, 0.475, 0), lam("binIn", () => ({ color: "#2a2d36", side: THREE.BackSide })), M4(-3.2, 0, 4.2));
+      b.add(new THREE.CircleGeometry(0.32, 24).rotateX(-Math.PI / 2), col("#22242e"), M4(-3.2, 0.03, 4.2));
+      b.add(new THREE.TorusGeometry(0.4, 0.025, 8, 32).rotateX(Math.PI / 2), col("#7d848c"), M4(-3.2, 0.95, 4.2));
+      for (let k = 0; k < 6; k++) b.add(new THREE.SphereGeometry(0.1 + (k % 3) * 0.02, 10, 8), lam("rubbish" + (k % 3), () => ({ color: ["#e9e2c4", "#c9b79c", "#d98a78"][k % 3] })), M4(-3.2 + Math.cos(k) * 0.18, 0.72 + (k % 2) * 0.05, 4.2 + Math.sin(k) * 0.18));
+    }
     // flags of Zimbabwe on two poles
     for (const [x, z] of [[-9, 12], [9, 12]]) this.flags.push(new Flag(G, b, "ZIM", x, z, 7.5, 2.0, Math.atan2(-x, -z) + Math.PI / 2));
     b.build(G);
     // the farm (east): rows of maize, green or dead
     const farm = (key: string, leaf: string, h: number) => {
       const fb = new Batch(), g = new THREE.Group(); g.name = key;
-      for (let r = 0; r < 14; r++) for (let c = 0; c < 16; c++) {
-        const x = 34 + c * 1.1, z = -12 + r * 1.4;
-        fb.add(new THREE.ConeGeometry(0.32, h, 6).translate(0, h / 2, 0), lam(key + "M", () => ({ color: leaf })), M4(x + ((r * 7 + c) % 3) * 0.1, 0, z, r + c));
+      const dead = key === "fieldDead", stalkM = lam(key + "S", () => ({ color: dead ? "#a8875a" : "#6f9a3a" })), leafM = lam(key + "L", () => ({ color: leaf, side: THREE.DoubleSide }));
+      const leafG = new THREE.PlaneGeometry(0.09, 0.7, 1, 4);
+      { const p = leafG.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 0.35; p.setXYZ(i, p.getX(i) * (1 - y / 0.8), y, 0.25 * y * y); } leafG.computeVertexNormals(); }
+      for (let r = 0; r < 12; r++) for (let c = 0; c < 15; c++) {
+        const x = 34 + c * 1.2 + ((r * 7 + c) % 3) * 0.12, z = -12 + r * 1.6, k = (r * 13 + c * 7) % 10, hh2 = h * (0.85 + 0.03 * k);
+        const lean = dead ? 0.5 + 0.08 * k : 0.04 * (k - 5) / 5;
+        const base = M4(x, 0, z, r + c, 0, lean);
+        fb.add(new THREE.CylinderGeometry(0.025, 0.035, hh2, 6).translate(0, hh2 / 2, 0), stalkM, base);
+        for (let l = 0; l < 4; l++) fb.add(leafG, leafM, base.clone().multiply(M4(0, hh2 * (0.3 + 0.17 * l), 0, l * 1.7 + k, dead ? 1.5 : 0.75, 0)));
+        if (!dead) fb.add(new THREE.CylinderGeometry(0.04, 0.03, 0.22, 6), lam("cob", () => ({ color: "#d9b23a" })), base.clone().multiply(M4(0.05, hh2 * 0.62, 0, 0, 0, 0.35)));
       }
-      fb.add(flat(33, 52, -13, 8, 0.02, 4, 4), lam("soil", () => ({ color: "#8a6440" })));
+      fb.add(flat(33, 53, -13, 7, 0.02, 4, 4), lam("soil", () => ({ color: dead ? "#9a7a50" : "#7a5a38" })));
       fb.build(g); G.add(g); return g;
     };
-    farm("fieldGreen", "#5f9e3a", 1.9); const dead = farm("fieldDead", "#b8955a", 0.7); dead.visible = false;
+    farm("fieldGreen", "#5f9e3a", 2.1); const dead = farm("fieldDead", "#b8955a", 1.1); dead.visible = false;
     // the factory (west) with a chimney and a sliding gate
     const fb = new Batch(), fg = new THREE.Group(); fg.name = "factory";
     fb.add(boxGeo(V(-58, 0, -24), V(-36, 8, -10), 2), lam("factoryWall", () => ({ map: officeHD("factoryWall", "#b9a58c", "#4f6f8f") })));

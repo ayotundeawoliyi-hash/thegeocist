@@ -50,7 +50,7 @@ export class Z3 {
   private chart = dyn(960, 600);
   private beam!: THREE.Group; private pans: THREE.Group[] = [];
   private jarFill!: THREE.Mesh;
-  private fallNote!: THREE.Mesh;
+  private fallNote!: THREE.Mesh; private paperBall!: THREE.Mesh;
   private heap!: THREE.Mesh;
   private carry!: THREE.Group;
   private door!: THREE.Group;
@@ -123,7 +123,10 @@ export class Z3 {
 
     // ---- the 100 trillion note fluttering into the bin (shot 18)
     this.fallNote = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.33), lamT(ctex("bigNoteSmall", 800, 330, (g) => { g.scale(0.5, 0.5); fxBigNote(new Pen(g)); }), THREE.DoubleSide));
-    this.fallNote.castShadow = true; V.add(this.fallNote); this.g.fall = new THREE.Group(); this.g.fall.add(new THREE.Object3D());
+    this.fallNote.castShadow = true; V.add(this.fallNote);
+    const ballG = new THREE.IcosahedronGeometry(0.13, 2);
+    { const p = ballG.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const k = 0.8 + 0.35 * Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } ballG.computeVertexNormals(); }
+    this.paperBall = mesh(ballG, lamT(ctex("bigNoteSmall2", 800, 330, (g) => { g.scale(0.5, 0.5); fxBigNote(new Pen(g)); })), V, -3.2, 1.3, 4.2); this.paperBall.visible = false; this.g.fall = new THREE.Group(); this.g.fall.add(new THREE.Object3D());
 
     // ---- a heap of notes the official is buried in (shot 12)
     this.heap = mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), lamT(heapTex()), B, 0.6, 0, -0.6);
@@ -186,7 +189,7 @@ export class Z3 {
     const show = (name: string, on: boolean) => { this.g[name].visible = on; };
     show("stall", [10, 13, 16].includes(id)); show("scale", id === 4 || id === 5); show("safe", id === 8); show("jar", id === 15);
     show("laptop", id === 20); show("counterCash", id === 2 || id === 3); show("chart", id <= 3); show("carry", id === 14 && !!carryAt);
-    this.heap.visible = id === 12; this.fallNote.visible = id === 18 && t < EV.worthless + 0.6;
+    this.heap.visible = id === 12; this.fallNote.visible = id === 18; this.paperBall.visible = false;
     if ([10, 13, 16].includes(id)) {
       const n = id === 10 ? (t < EV.higher - 0.07 ? 1 : t < EV.higher + 0.45 ? 2 : 5)
         : id === 13 ? [5, 9, 15, 30][EV.change.filter((c) => t > c - 0.07).length]
@@ -202,8 +205,12 @@ export class Z3 {
     if (id === 15) { const fill = 1 - smooth((t - EV.vanish + 0.2) / 1.6); this.jarFill.scale.set(1, Math.max(0.001, 0.25 * fill), 1); this.jarFill.visible = fill > 0.01; }
     if (id === 12) { const g = 0.55 + 0.45 * smooth((t - EV.evenMore + 0.2) / 0.6); this.heap.scale.set(1.35 * g, 0.75 * g, 0.85 * g); }
     if (id === 18) {
-      const u = smooth((t - 55.0) / 1.75);
-      this.fallNote.position.set(-4.6 + 1.4 * u + 0.35 * Math.sin(u * 7), Math.max(0.62, 3.4 - 2.8 * u), 3.4 + 0.8 * u);
+      const crumple = 56.35, drop = clamp01((t - crumple) / 0.4);
+      this.paperBall.visible = t >= crumple;
+      this.fallNote.visible = t < crumple;
+      if (t >= crumple) { this.paperBall.position.set(-3.2, 1.28 - 0.75 * drop * drop, 4.2); this.paperBall.rotation.set(t * 6, t * 4, 0); }
+      const u = smooth((t - 55.0) / 1.35), end: [number, number, number] = [-3.2, 1.3, 4.2], st: [number, number, number] = [-4.6, 3.4, 3.6];
+      this.fallNote.position.set(st[0] + (end[0] - st[0]) * u + 0.3 * Math.sin(u * 7) * (1 - u), st[1] + (end[1] - st[1]) * u, st[2] + (end[2] - st[2]) * u);
       this.fallNote.rotation.set(-0.25 - 0.35 * u + 0.2 * Math.sin(t * 3), 0.35 * Math.sin(t * 2.3), 0.4 * Math.sin(t * 4) * (1 - u));
     }
     if (id === 14 && carryAt) this.carry.position.set(...carryAt);
