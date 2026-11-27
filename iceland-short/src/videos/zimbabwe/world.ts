@@ -49,7 +49,7 @@ const sightLines = (): Ray[] => {
 };
 
 /** fog range per place (the village needs its mountains; rooms never see far) */
-const FOG: Partial<Record<PlaceName, [number, number]>> = { village: [90, 1500], clinic: [200, 600], press: [200, 600], stage: [120, 600] };
+const FOG: Partial<Record<PlaceName, [number, number]>> = { village: [90, 1500], clinic: [200, 600], press: [200, 600], stage: [90, 1500] };
 /** stand crowd per shot: kind per side (e, w, n, s) and arms up */
 type CrowdSet = { k: Record<"e" | "w" | "n" | "s", CrowdKind>; up: Record<"e" | "w" | "n" | "s", boolean> };
 const crowdFor = (id: number, t: number): CrowdSet => { void id; void t; return { k: { e: "mix", w: "mix", n: "mix", s: "mix" }, up: { e: false, w: false, n: false, s: false } }; };
@@ -192,7 +192,7 @@ export class World {
       this.sunHalo.position.copy(this.sunDisc.position); this.sunHalo.scale.setScalar(2 * 1100 * Math.tan(THREE.MathUtils.degToRad(24)));
       (this.sunHalo.material as THREE.SpriteMaterial).color.set(L.sunDisc).multiplyScalar(1.3);
     }
-    const outdoor = s.place === "stadium" || s.place === "village";
+    const outdoor = s.place === "stadium" || s.place === "village" || s.place === "stage";
     const o0 = ORIGIN[s.place];
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
@@ -250,7 +250,10 @@ export class World {
         P.paper.scale.setScalar(0.08 + 0.92 * u);
       }
     }
+    if (s.place === "press" || s.place === "stage") for (const fl of P.flags) if (fl.mesh.parent && (fl.mesh.parent.visible || fl.mesh.parent.parent?.visible)) fl.pose(t);
     if (s.place === "press") {
+      P.groups.press.getObjectByName("govDress")!.visible = id !== 20;
+      P.groups.press.getObjectByName("homeDress")!.visible = id === 20;
       const speed = id === 9 ? 6 : id === 11 ? 12 : id === 12 ? 20 : id === 17 ? 2 : 0;
       for (const r of P.rollers) r.rotation.z = -t * speed;
       const homeMap = P.backdrop.userData.home as THREE.Texture | undefined;

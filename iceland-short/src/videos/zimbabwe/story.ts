@@ -27,30 +27,30 @@ export const SCREEN: V3 = [2000, 0, -17];
 // ---------------- shots ----------------
 export type Light = "day" | "golden" | "night";
 export type ShotDef = { id: number; a: number; b: number; light: Light; place: PlaceName; sunAz?: number; sunEl?: number };
-const PS = { sunAz: 30, sunEl: 40 };
+const PS = { sunAz: 25, sunEl: 45 };
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: 98, light: "night", place: "press", ...PS },        // the offer
-  { id: 2, a: 98, b: 290, light: "night", place: "press", ...PS },      // a barrow of quadrillions for one US dollar
-  { id: 3, a: 290, b: 322, light: "night", place: "press", ...PS },     // "One."
+  { id: 1, a: 0, b: 98, light: "day", place: "stage", sunAz: 140, sunEl: 40 }, // the offer: the government building
+  { id: 2, a: 98, b: 290, light: "day", place: "press", ...PS },      // a barrow of quadrillions for one US dollar
+  { id: 3, a: 290, b: 322, light: "day", place: "press", ...PS },     // "One."
   { id: 4, a: 322, b: 470, light: "golden", place: "village", sunAz: 130, sunEl: 22 }, // 1980: worth more than a dollar
   { id: 5, a: 470, b: 520, light: "golden", place: "village", sunAz: 130, sunEl: 22 }, // so what happened?
   { id: 6, a: 520, b: 563, light: "day", place: "village", sunAz: 120 },    // farms collapsed
   { id: 7, a: 563, b: 605, light: "day", place: "village", sunAz: 120 },    // factories closed
-  { id: 8, a: 605, b: 668, light: "night", place: "press", ...PS },     // ran out of money: the empty safe
-  { id: 9, a: 668, b: 725, light: "night", place: "press", ...PS },     // so it printed more
+  { id: 8, a: 605, b: 668, light: "day", place: "press", ...PS },     // ran out of money: the empty safe
+  { id: 9, a: 668, b: 725, light: "day", place: "press", ...PS },     // so it printed more
   { id: 10, a: 725, b: 853, light: "day", place: "village", sunAz: 140 },  // same stuff, more money: higher prices
-  { id: 11, a: 853, b: 940, light: "night", place: "press", ...PS },    // solution? print more
-  { id: 12, a: 940, b: 1040, light: "night", place: "press", ...PS },   // backup plan? print even more
+  { id: 11, a: 853, b: 940, light: "day", place: "press", ...PS },    // solution? print more
+  { id: 12, a: 940, b: 1040, light: "day", place: "press", ...PS },   // backup plan? print even more
   { id: 13, a: 1040, b: 1132, light: "day", place: "village", sunAz: 140 }, // prices changed several times a day
   { id: 14, a: 1132, b: 1235, light: "day", place: "village", sunAz: 140 }, // bricks of cash for groceries
   { id: 15, a: 1235, b: 1336, light: "day", place: "village", sunAz: 140 }, // savings vanish
   { id: 16, a: 1336, b: 1452, light: "day", place: "village", sunAz: 140 }, // prices doubling every day
-  { id: 17, a: 1452, b: 1643, light: "night", place: "press", ...PS },  // the 100 trillion note, so many zeros
+  { id: 17, a: 1452, b: 1643, light: "day", place: "press", ...PS },  // the 100 trillion note, so many zeros
   { id: 18, a: 1643, b: 1737, light: "day", place: "village", sunAz: 140 }, // within weeks, worthless
   { id: 19, a: 1737, b: 1917, light: "golden", place: "village", sunAz: 130, sunEl: 22 }, // trust... just paper
-  { id: 20, a: 1917, b: TOTAL, light: "night", place: "press", ...PS }, // a souvenir worth more than as money
+  { id: 20, a: 1917, b: TOTAL, light: "day", place: "press", ...PS }, // a souvenir worth more than as money
 ];
-export const XFADE: Record<number, number> = { 4: 8, 6: 6, 8: 6, 10: 6, 11: 6, 13: 6, 17: 6, 18: 6, 20: 8 };
+export const XFADE: Record<number, number> = { 2: 6, 4: 8, 6: 6, 8: 6, 10: 6, 11: 6, 13: 6, 17: 6, 18: 6, 20: 8 };
 export const FLASH_AT = 322;
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
@@ -113,7 +113,7 @@ const BOARD = (f0: number, side = 1, roll = 0) => (f: number) => zoom(S, [1.3 * 
 
 const V0 = "village" as PlaceName;
 const CAMS: Record<number, Key[]> = {
-  1: [{ f: 0, s: (f) => dolly(PR, [0.4, 1.5, 4.2], [0, 1.4, -1.0], pushK(f, 0, 0.0025), { fov: 40 }) }],
+  1: [{ f: 0, s: (f) => dolly("stage", [4.0, 1.7, 38], [0, 7.5, 2], pushK(f, 0, 0.0035), { fov: 46, roll: -0.02 }) }],
   2: [
     { f: 96, s: (f) => dolly(PR, [1.5, 1.75, 5.2], [-0.3, 1.25, -0.6], pushK(f, 96, 0.0018), { fov: 46 }) },
     { f: F(EV.oneUSD) - 12, dur: 26, s: (f) => dolly(PR, [0.35, 1.45, 2.7], [0.2, 1.3, -0.6], pushK(f, 225, 0.002), { fov: 40, roll: 0.03 }) },
@@ -188,7 +188,7 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 const P = (pl: PlaceName, v: V3) => () => off(pl, v);
 void P;
 export const DOF: Dof[] = [
-  { f: 0, cInf: 11 }, { f: 290, cInf: 13 }, { f: 322, cInf: 8, focus: () => off("village", [0, 1.6, 0.5]) }, { f: 470, cInf: 11 },
+  { f: 0, cInf: 0 }, { f: 98, cInf: 11 }, { f: 290, cInf: 13 }, { f: 322, cInf: 8, focus: () => off("village", [0, 1.6, 0.5]) }, { f: 470, cInf: 11 },
   { f: 520, cInf: 6 }, { f: 563, cInf: 0 }, { f: 605, cInf: 12 }, { f: 668, cInf: 10 }, { f: 725, cInf: 10, focus: () => off("village", [0.4, 1.3, -3.6]) },
   { f: 853, cInf: 11 }, { f: 940, cInf: 8 }, { f: 1040, cInf: 12 }, { f: 1132, cInf: 8, focus: () => off("village", [0, 1.1, 3.0]) },
   { f: 1235, cInf: 10 }, { f: 1336, cInf: 12 }, { f: 1452, cInf: 0 }, { f: 1643, cInf: 10 }, { f: 1737, cInf: 9, focus: () => off("village", [0, 1.5, 1.6]) },

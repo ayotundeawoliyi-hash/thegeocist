@@ -337,7 +337,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const B = (v: V3) => S0("press", v), Vl = (v: V3) => S0("village", v);
   const after = (t0: number) => t >= t0 - LEAD;
   switch (id) {
-    case 1: case 2: case 3: {
+    case 1: {
+      const G = (v: V3) => S0("stage", v), offer = after(EV.offer);
+      front(out, cam, W(600, OFFICIAL, "off"), G([0, 1.5, 6.6]), { mode: "stand", expr: offer ? "grin" : "neutral", arms: offer ? { kind: "shrug", k: 0.8 } : undefined });
+      for (const x of [-2.6, 2.6]) front(out, cam, W(605 + (x > 0 ? 1 : 0), { jacket: "#3a5a3a", pants: "#3a5a3a", boots: "#22242e", hat: "cap", cap: "#3a5a3a", skin: ZSK[x > 0 ? 3 : 1] }, "guard"), G([x, 1.5, 2.8]), { mode: "stand", expr: "stern" });
+      for (let i = 0; i < 4; i++) { const u = (t * 0.25 + i * 0.3) % 1; front(out, cam, W(625 + i, LOCAL(i + 1), `ped${i}`), G([-9 + i * 5 + 3 * u * (i % 2 ? -1 : 1), 0, 16 + i * 3]), { mode: "stroll", phase: q((t * 1.1 + i * 0.3) % 1, 60), expr: "neutral" }); }
+      break;
+    }
+    case 2: case 3: {
       const offer = after(EV.offer), usd = after(EV.oneUSD);
       front(out, cam, W(600, OFFICIAL, "off"), B([0, 0, -1.3]), { mode: "stand", expr: usd ? "smile" : offer ? "grin" : "neutral", arms: offer && !usd ? { kind: "shrug", k: 0.8 } : undefined }, { blob: false });
       if (id === 2) {

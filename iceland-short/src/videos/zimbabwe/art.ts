@@ -720,3 +720,82 @@ export const fxPile = (p: Pen) => {
     if (y < 410 - Math.abs(x - 450) * 0.1) p.poly([[x, y], [x + 60, y - 14 * a], [x + 66, y + 22 - 14 * a], [x + 6, y + 36]], i % 3 ? ZN.rose : "#8fb0d8", 3);
   }
 };
+
+// ---------------- government building ----------------
+/** polished marble floor: cream and deep green squares with soft veins, 1024 px = 2.4 m */
+export const marbleFloorHD = () => ctex("marbleFloorHD", 1024, 1024, (g, r) => {
+  const n = 4, s = 1024 / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const dark = (i + j) % 2 === 1;
+    g.fillStyle = dark ? "#2f5a48" : "#ece4d2"; g.fillRect(i * s, j * s, s, s);
+    for (let k = 0; k < 7; k++) {
+      g.strokeStyle = dark ? "rgba(200,230,210,0.18)" : "rgba(150,130,110,0.22)"; g.lineWidth = U(r, 1, 3);
+      g.beginPath(); let x = i * s + r() * s, y = j * s;
+      g.moveTo(x, y); for (let q = 0; q < 8; q++) { x += U(r, -30, 30); y += s / 8; g.lineTo(x, y); } g.stroke();
+    }
+  }
+  g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(0, 0, 1024, 1024);
+  g.strokeStyle = "rgba(60,50,40,0.5)"; g.lineWidth = 3;
+  for (let k = 0; k <= n; k++) { g.beginPath(); g.moveTo(k * s, 0); g.lineTo(k * s, 1024); g.stroke(); g.beginPath(); g.moveTo(0, k * s); g.lineTo(1024, k * s); g.stroke(); }
+});
+/** the back wall: cream marble above a dado rail, polished wood panels below (1024 px = 3 m wide x 4 m tall) */
+export const govWallHD = () => ctex("govWallHD", 1024, 1365, (g, r) => {
+  const H = 1365, dado = H * (1 - 1.05 / 4);
+  g.fillStyle = "#e9dfc8"; g.fillRect(0, 0, 1024, dado);
+  for (let k = 0; k < 40; k++) { g.strokeStyle = "rgba(170,150,120,0.18)"; g.lineWidth = U(r, 1, 3); g.beginPath(); let x = r() * 1024, y = r() * dado; g.moveTo(x, y); for (let q = 0; q < 6; q++) { x += U(r, -60, 60); y += U(r, 20, 60); g.lineTo(x, y); } g.stroke(); }
+  g.strokeStyle = "rgba(120,100,80,0.35)"; g.lineWidth = 2; for (let y = 0; y < dado; y += 228) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }
+  for (let x = 0; x < 1024; x += 512) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, dado); g.stroke(); }
+  g.fillStyle = "#6a4426"; g.fillRect(0, dado, 1024, H - dado);
+  for (let k = 0; k < 4; k++) { // raised panels
+    const x = 20 + k * 256, y = dado + 30, w = 216, h = H - dado - 60;
+    const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#8a5a34"); gr.addColorStop(1, "#5a361e");
+    g.fillStyle = gr; g.fillRect(x, y, w, h); g.strokeStyle = "#3a2210"; g.lineWidth = 4; g.strokeRect(x, y, w, h);
+    g.strokeStyle = "rgba(255,220,170,0.25)"; g.lineWidth = 2; g.strokeRect(x + 10, y + 10, w - 20, h - 20);
+  }
+  g.fillStyle = "#c9a24a"; g.fillRect(0, dado - 14, 1024, 14); g.fillStyle = "#8a6a2a"; g.fillRect(0, dado - 2, 1024, 4); // brass dado rail
+});
+/** the state emblem (stylised): a gold roundel with the Zimbabwe Bird over the balancing rocks */
+export const fxEmblem = (p: Pen) => {
+  const g = p.g;
+  const gr = g.createRadialGradient(256, 230, 30, 256, 256, 250); gr.addColorStop(0, "#ffe9a0"); gr.addColorStop(1, "#b8862a");
+  g.fillStyle = gr; g.beginPath(); g.arc(256, 256, 240, 0, TAU); g.fill(); g.strokeStyle = "#6a4a12"; g.lineWidth = 12; g.stroke();
+  g.strokeStyle = "#8a6420"; g.lineWidth = 4; g.beginPath(); g.arc(256, 256, 205, 0, TAU); g.stroke();
+  for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU; g.fillStyle = "#8a6420"; g.beginPath(); g.arc(256 + Math.cos(a) * 222, 256 + Math.sin(a) * 222, 6, 0, TAU); g.fill(); }
+  g.fillStyle = "#319208"; g.beginPath(); g.moveTo(150, 170); g.lineTo(362, 170); g.lineTo(350, 300); g.quadraticCurveTo(256, 380, 162, 300); g.closePath(); g.fill(); // shield
+  g.strokeStyle = "#6a4a12"; g.lineWidth = 6; g.stroke();
+  for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? "#2a6ab8" : "#f4f6fb"; g.fillRect(166 + k * 30, 186, 15, 90); }
+  rocksAt(g, 256, 352, 2.0, "#d3c1a0", "#6a4a12");
+  birdAt(g, 256, 110, 2.4, "#6a4a12");
+  g.fillStyle = "#de2010"; g.beginPath(); for (let k = 0; k < 10; k++) { const r2 = k % 2 ? 9 : 22, a = -Math.PI / 2 + (k * Math.PI) / 5; g.lineTo(256 + Math.cos(a) * r2, 40 + Math.sin(a) * r2); } g.fill();
+};
+/** a framed oil painting of the Chiremba balancing rocks at sunset (wall art, no people) */
+export const fxPainting = (p: Pen) => {
+  const g = p.g;
+  g.fillStyle = "#8a6420"; g.fillRect(0, 0, 640, 440); g.fillStyle = "#c9a24a"; g.fillRect(18, 18, 604, 404);
+  const sky = g.createLinearGradient(0, 40, 0, 300); sky.addColorStop(0, "#f2a05a"); sky.addColorStop(1, "#ffd8a0");
+  g.fillStyle = sky; g.fillRect(40, 40, 560, 360);
+  g.fillStyle = "#b8a060"; g.fillRect(40, 300, 560, 100);
+  rocksAt(g, 330, 300, 3.0, "#a8876a", "#3a2a20");
+  g.fillStyle = "#5a4a2a"; for (const x of [110, 520]) { g.fillRect(x - 4, 240, 8, 70); g.beginPath(); g.ellipse(x, 232, 50, 16, 0, 0, TAU); g.fill(); }
+};
+/** office wall clock face (no numbers, tick marks only) */
+export const fxClock = (p: Pen) => {
+  const g = p.g;
+  g.fillStyle = "#3a2a20"; g.beginPath(); g.arc(128, 128, 124, 0, TAU); g.fill();
+  g.fillStyle = "#f6f1e4"; g.beginPath(); g.arc(128, 128, 108, 0, TAU); g.fill();
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; g.strokeStyle = "#22242e"; g.lineWidth = k % 3 ? 4 : 8; g.beginPath(); g.moveTo(128 + Math.cos(a) * 88, 128 + Math.sin(a) * 88); g.lineTo(128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100); g.stroke(); }
+  g.lineCap = "round"; g.lineWidth = 8; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 66); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 128); g.lineTo(180, 150); g.stroke();
+};
+/** stone facade of a government building: ashlar blocks with tall sash windows (1024 px = 6 m x 7 m) */
+export const govFacadeHD = () => ctex("govFacadeHD", 1024, 1195, (g, r) => {
+  g.fillStyle = "#e6dcc4"; g.fillRect(0, 0, 1024, 1195);
+  for (let y = 0; y < 1195; y += 60) for (let x = (y / 60) % 2 ? -80 : 0; x < 1024; x += 160) { g.fillStyle = r() < 0.5 ? "rgba(180,160,130,0.18)" : "rgba(255,250,235,0.15)"; g.fillRect(x + 2, y + 2, 156, 56); }
+  g.strokeStyle = "rgba(140,120,95,0.45)"; g.lineWidth = 2; for (let y = 0; y < 1195; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }
+  for (const cx of [256, 768]) for (const y0 of [180, 720]) {
+    g.fillStyle = "#cfc3a8"; g.fillRect(cx - 110, y0 - 30, 220, 26); // lintel
+    g.fillStyle = "#3a4a5a"; g.fillRect(cx - 90, y0, 180, 360);
+    g.fillStyle = "rgba(170,200,230,0.55)"; for (let k = 0; k < 6; k++) g.fillRect(cx - 82 + (k % 2) * 86, y0 + 8 + Math.floor(k / 2) * 118, 78, 108);
+    g.fillStyle = "#e6dcc4"; g.fillRect(cx - 4, y0, 8, 360); g.fillRect(cx - 90, y0 + 120, 180, 8); g.fillRect(cx - 90, y0 + 240, 180, 8);
+    g.fillStyle = "#cfc3a8"; g.fillRect(cx - 105, y0 + 360, 210, 20); // sill
+  }
+});

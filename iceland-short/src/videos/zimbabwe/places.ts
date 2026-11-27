@@ -13,9 +13,10 @@ import { Batch, boxGeo, V, lam, house, quad, addVeg, setSight, Ray, STYLES } fro
 import { grassHD, cobbleHD, stoneHD, ctex } from "./paint";
 import {
   pitchHD, crowdHD, CrowdKind, adHD, netTex, ballTex, flagTex, FlagCode, drawBoard, tileHD, floorHD, boardsHD, backdropHD, clothHD,
-  stageFloorHD, officeHD, panoramaHD, tvMatch, savannaHD, savannaPano, bankBackdrop, newspaperTex, toothPoster, teamPhoto, stageBackHD, dirtHD,
+  stageFloorHD, officeHD, panoramaHD, tvMatch, savannaHD, savannaPano, bankBackdrop, marbleFloorHD, govWallHD, fxEmblem, fxPainting, fxClock, govFacadeHD, newspaperTex, toothPoster, teamPhoto, stageBackHD, dirtHD,
 } from "./art";
 import { twoTone } from "./shade";
+import { Pen } from "./toon";
 import { NOINK } from "./ink";
 import { ORIGIN, PITCH, GOAL, STAND, SCOREBOARD, BOOTH, PlaceName, V3, smooth, clamp01 } from "./story";
 
@@ -385,62 +386,119 @@ export class Places {
 
   // ---------------------------------------------------------------- stage
   private buildStage(G: THREE.Group) {
+    // (Zimbabwe) the government building outside: a stone facade with a portico of columns, a pediment, steps,
+    // wings, the flags on poles, a paved forecourt, lawns and jacaranda trees, the savanna hills behind
     const b = new Batch();
-    const fl = lam("stageFloorHD", () => ({ map: stageFloorHD() }));
-    b.add(flat(-30, 30, -12, 30, 0, 15, 10.5), lam("hallFloor", () => ({ map: boardsHD("hallFloor", "#3a3350") })));
-    b.add(boxGeo(V(-7.5, 0, -7.5), V(7.5, 1.0, 0)), col("#2a2550"));
-    b.add(flat(-7.5, 7.5, -7.5, 0, 1.001, 3.75, 1.9), fl);
-    b.add(boxGeo(V(-3, 0, 0), V(3, 0.5, 0.8)), col("#2a2550"));
-    const back = lam("stageBack", () => ({ map: stageBackHD() }));
-    b.add(quad(V(-12, 0, -7.5), V(12, 0, -7.5), V(12, 10, -7.5), V(-12, 10, -7.5)), back);
-    const truss = col("#5d6476");
-    b.add(boxGeo(V(-8, 7.6, -5.4), V(8, 8.0, -5.0)), truss); b.add(boxGeo(V(-8, 7.6, -1.2), V(8, 8.0, -0.8)), truss);
-    for (const x of [-8, 8]) b.add(boxGeo(V(x - 0.2, 0, -5.4), V(x + 0.2, 8.0, -5.0)), truss);
-    // film camera on a tripod (shot 8): legs, body, lens, two reels
-    filmCamera(b, 3.37, 2.51, 0.549); // lens toward the singers
-    b.build(G);
-    // bulb arch + stage-edge bulbs (HDR emissive -> bloom)
-    const pts: V3[] = [];
-    for (let i = 0; i <= 26; i++) { const a = Math.PI * (i / 26); pts.push([Math.cos(a) * 6.2, 1.2 + Math.sin(a) * 6.0, -7.3]); }
-    for (let i = 0; i <= 20; i++) pts.push([-7.3 + i * 0.73, 1.05, 0.05]);
-    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 3.0, 2.2) }), pts.length);
-    const m = new THREE.Matrix4();
-    pts.forEach((p, i) => bulbs.setMatrixAt(i, m.makeTranslation(...p)));
-    bulbs.layers.set(NOINK); G.add(bulbs);
-    // two light cones from the front truss
-    for (const x of [-2.4, 2.4]) {
-      const c = new THREE.Mesh(new THREE.ConeGeometry(1.6, 6.8, 32, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.35, 0.55), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-      c.position.set(x, 4.4, -2.8); c.rotation.z = x > 0 ? -0.18 : 0.18; c.layers.set(NOINK); G.add(c); this.cones.push(c);
+    b.add(flat(-500, 500, -500, 500, 0, 250, 250), lam("savannaHD", () => ({ map: savannaHD() })));
+    b.add(flat(-24, 24, 4, 46, 0.012, 12, 10.5), lam("paveHD", () => ({ map: stoneHD("paveHD", ["#cdc4b2", "#c3baa6", "#d6cebd", "#bab19d"], "#9a9282") })));
+    b.add(flat(-2.5, 2.5, 46, 120, 0.012, 1.25, 18), lam("dirtHD", () => ({ map: dirtHD() })));
+    const stone = col("#e6dcc4"), stone2 = col("#d6cbb2"), facade = lam("govFacade", () => ({ map: govFacadeHD() }));
+    for (let k = 0; k < 5; k++) b.add(boxGeo(V(-13 + k * 0.2, 0, 4 + k * 0.0), V(13 - k * 0.2, 0.3 * (k + 1), 10 - k * 0.6)), k % 2 ? stone2 : stone);
+    b.add(boxGeo(V(-13, 0, -2), V(13, 1.5, 4)), stone2);
+    // main block + wings, facade texture on the fronts
+    const block = (x0: number, x1: number, h: number, z: number) => {
+      b.add(boxGeo(V(x0, 0, z - 14), V(x1, h, z)), stone);
+      b.add(quad(V(x0, 1.5, z + 0.01), V(x1, 1.5, z + 0.01), V(x1, h, z + 0.01), V(x0, h, z + 0.01), (x1 - x0) / 6, (h - 1.5) / 7), facade);
+      b.add(boxGeo(V(x0 - 0.3, h, z - 14.3), V(x1 + 0.3, h + 0.6, z + 0.4)), stone2);
+    };
+    block(-13, 13, 15, 0); block(-30, -13, 11, -1.5); block(13, 30, 11, -1.5);
+    // portico: 8 columns with bases and capitals, entablature and a pediment
+    for (let k = 0; k < 8; k++) {
+      const x = -10.5 + k * 3;
+      b.add(cyl(0.62, 0.62, 0.4, 20), stone2, M4(x, 1.5, 3.2));
+      b.add(cyl(0.48, 0.55, 9.2, 20), stone, M4(x, 1.9, 3.2));
+      b.add(boxGeo(V(x - 0.7, 11.1, 2.5), V(x + 0.7, 11.5, 3.9)), stone2);
     }
-    return bulbs;
+    b.add(boxGeo(V(-12, 11.5, 0), V(12, 13.0, 4.2)), stone);
+    b.add(boxGeo(V(-12.3, 13.0, -0.2), V(12.3, 13.4, 4.4)), stone2);
+    const ped = new THREE.BufferGeometry();
+    ped.setAttribute("position", new THREE.Float32BufferAttribute([-12, 13.4, 4.2, 12, 13.4, 4.2, 0, 17.2, 4.2, 12, 13.4, 4.2, 12, 13.4, 0, 0, 17.2, 0, 0, 17.2, 4.2, -12, 13.4, 0, -12, 13.4, 4.2, 0, 17.2, 4.2, 0, 17.2, 0, -12, 13.4, 0, 12, 13.4, 0, 0, 17.2, 4.2, 0, 17.2, 0], 3));
+    ped.computeVertexNormals(); b.add(ped, stone);
+    b.add(boxGeo(V(-1.6, 1.5, -0.1), V(1.6, 6.0, 0.05)), col("#5a361e")); // main doors
+    b.add(boxGeo(V(-1.8, 6.0, -0.1), V(1.8, 6.3, 0.15)), stone2);
+    // jacarandas (purple canopies) and lawns along the forecourt
+    for (const [x, z] of [[-19, 14], [19, 14], [-19, 26], [19, 26], [-19, 38], [19, 38]]) {
+      b.add(new THREE.CylinderGeometry(0.22, 0.32, 4.2, 8).translate(0, 2.1, 0), col("#6f4a30"), M4(x, 0, z));
+      for (let k = 0; k < 5; k++) b.add(new THREE.SphereGeometry(1, 14, 10), lam("jacaranda" + (k % 2), () => ({ color: k % 2 ? "#9a78d0" : "#8a68c4" })), M4(x + Math.cos(k * 1.3) * 1.4, 4.6 + (k % 2) * 0.5, z + Math.sin(k * 1.3) * 1.4, 0, 0, 0, [2.0, 1.3, 2.0]));
+    }
+    for (const sx of [-1, 1]) b.add(flat(sx > 0 ? 6 : -16, sx > 0 ? 16 : -6, 12, 40, 0.02, 3, 7), lam("lawn", () => ({ color: "#6f9a3a" })));
+    for (const x of [-8, 8]) this.flags.push(new Flag(G, b, "ZIM", x, 16, 11, 3.2, 0));
+    b.build(G);
+    const pano = new THREE.Mesh(new THREE.CylinderGeometry(1100, 1100, 520, 96, 1, true).translate(0, 250, 0), new THREE.MeshBasicMaterial({ map: savannaPano(), side: THREE.BackSide, alphaTest: 0.5, fog: false }));
+    pano.layers.set(NOINK); pano.frustumCulled = false; G.add(pano);
+    const dummy = new THREE.InstancedMesh(new THREE.SphereGeometry(0.01), new THREE.MeshBasicMaterial({ color: "#000000" }), 1); dummy.visible = false; G.add(dummy);
+    return dummy;
   }
 
   // ---------------------------------------------------------------- press room
   private buildPress(G: THREE.Group) {
+    // the bank hall of a government building: marble floor, marble + wood-panelled walls, pilasters with brass
+    // capitals, the state emblem, the flag on a stand, a clock, a painting, a teller counter with brass and glass
     const b = new Batch();
-    b.add(flat(-8, 8, -2.4, 8, 0, 8, 5.2), lam("pressFloor", () => ({ map: boardsHD("pressFloor", "#7a5a44") })));
-    const bd = lam("bankBackdrop", () => ({ map: bankBackdrop() })) as THREE.MeshLambertMaterial;
+    const floorM = lam("marbleFloor", () => ({ map: marbleFloorHD() }));
+    if (floorM.map) { floorM.map.anisotropy = 16; floorM.map.needsUpdate = true; }
+    b.add(flat(-8, 8, -2.4, 8, 0, 16 / 2.4, 10.4 / 2.4), floorM);
+    const bd = lam("govWall", () => ({ map: govWallHD() })) as THREE.MeshLambertMaterial;
     this.backdrop = bd;
-    // the printing press (right of the counter): base, side frames, two big rollers, feed tray
+    b.add(quad(V(-6, 0, -2.4), V(6, 0, -2.4), V(6, 4.0, -2.4), V(-6, 4.0, -2.4), 4, 1), bd);
+    const side = lam("govWallSide", () => ({ map: govWallHD() }));
+    b.add(quad(V(-6, 0, 8), V(-6, 0, -2.4), V(-6, 4.0, -2.4), V(-6, 4.0, 8), 3.5, 1), side);
+    b.add(quad(V(6, 0, -2.4), V(6, 0, 8), V(6, 4.0, 8), V(6, 4.0, -2.4), 3.5, 1), side);
+    b.add(boxGeo(V(-6, 3.85, -2.4), V(6, 4.1, -2.15)), col("#e2d6bc")); // cornice
+    // the printing press (right of the counter): base, side frames, rollers (dynamic), feed tray
     const steelP = col("#5d6476"), dark = col("#2a2d3a");
     b.add(boxGeo(V(1.9, 0, -2.1), V(3.6, 0.9, -0.9)), steelP);
     for (const z of [-2.05, -0.95]) b.add(boxGeo(V(2.0, 0.9, z - 0.05), V(3.5, 1.9, z + 0.05)), dark);
     b.add(boxGeo(V(1.9, 1.9, -2.1), V(3.6, 2.1, -0.9)), steelP);
     b.add(quad(V(1.6, 1.2, -1.0), V(1.6, 1.2, -2.0), V(2.0, 1.45, -2.0), V(2.0, 1.45, -1.0)), col("#e8ddb8"));
-    b.add(quad(V(-6, 0, -2.4), V(6, 0, -2.4), V(6, 4.0, -2.4), V(-6, 4.0, -2.4), 4, 1.33), bd);
-    b.add(quad(V(-6, 0, 8), V(-6, 0, -2.4), V(-6, 4.0, -2.4), V(-6, 4.0, 8)), col("#1f2a55"));
-    b.add(quad(V(6, 0, -2.4), V(6, 0, 8), V(6, 4.0, 8), V(6, 4.0, -2.4)), col("#1f2a55"));
-    const cloth = lam("clothHD", () => ({ map: clothHD() }));
-    b.add(boxGeo(V(-1.9, 0, -0.95), V(1.9, 0.78, -0.15)), cloth);
-    b.add(boxGeo(V(-1.95, 0.78, -1.0), V(1.95, 0.82, -0.1)), col("#e8e4da"));
-    for (const [x, c] of [[-0.55, "#1f2333"], [-0.2, "#c8323a"], [0.18, "#1f2333"], [0.52, "#2f62c9"]] as const) { // microphones
-      b.add(cyl(0.06, 0.08, 0.04, 10), col("#22242e"), M4(x, 0.82, -0.32));
-      b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 6).translate(0, 0.17, 0), col("#22242e"), M4(x, 0.84, -0.32, 0, -0.5));
-      b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.12, 10), col(c), M4(x, 1.12, -0.48, 0, -0.5 - Math.PI / 2 + 0.4));
-    }
-    for (const x of [-1.3, 1.25]) b.add(cyl(0.04, 0.04, 0.24, 10), lam("bottle", () => ({ color: "#9fd4ff" })), M4(x, 0.82, -0.5));
-    b.add(boxGeo(V(-0.35, 0, -1.9), V(0.35, 1.25, -1.75)), col("#1f2333")); // chair back
     b.build(G);
+    // ---- government dressing (hidden for the collector's room in shot 20)
+    const gv = new THREE.Group(); gv.name = "govDress"; G.add(gv);
+    const gb = new Batch(), brass = twoTone(new THREE.MeshPhongMaterial({ color: "#c9a24a", specular: "#fff0c0", shininess: 60 }));
+    const woodC = lam("counterWood", () => ({ map: boardsHD("counterWood", "#7a4a2a") })), granite = twoTone(new THREE.MeshPhongMaterial({ color: "#2f4a3e", specular: "#9fb8a8", shininess: 40 }));
+    // pilasters
+    for (const x of [-4.8, 4.8, -3.0]) {
+      gb.add(boxGeo(V(x - 0.3, 0, -2.4), V(x + 0.3, 3.85, -2.2)), col("#e9dfc8"));
+      gb.add(boxGeo(V(x - 0.38, 0, -2.42), V(x + 0.38, 0.3, -2.12)), col("#cfc3a8"));
+      gb.add(boxGeo(V(x - 0.38, 3.55, -2.42), V(x + 0.38, 3.85, -2.12)), brass);
+    }
+    // teller counter: panelled wood front, brass kick and rail, dark granite top, glass screens with teller windows
+    gb.add(boxGeo(V(-1.9, 0, -0.95), V(1.9, 0.78, -0.15)), woodC);
+    gb.add(boxGeo(V(-1.92, 0, -0.17), V(1.92, 0.08, -0.12)), brass);
+    gb.add(boxGeo(V(-1.95, 0.78, -1.0), V(1.95, 0.82, -0.1)), granite);
+    for (const x of [-1.9, -0.65, 0.65, 1.9]) gb.add(boxGeo(V(x - 0.03, 0.82, -0.2), V(x + 0.03, 1.95, -0.14)), brass);
+    gb.add(boxGeo(V(-1.93, 1.93, -0.21), V(1.93, 1.99, -0.13)), brass);
+    for (const x of [-1.6, -1.3, 1.3, 1.6]) gb.add(boxGeo(V(x - 0.15, 0.08, -0.16), V(x + 0.15, 0.68, -0.13)), col("#5a361e")); // front panels
+    gb.add(boxGeo(V(-0.6, 0.08, -0.16), V(0.6, 0.68, -0.13)), col("#5a361e"));
+    // the flag on a stand, the emblem, the clock, a painting
+    gb.add(cyl(0.22, 0.25, 0.08, 16), brass, M4(-4.1, 0, -1.6));
+    gb.build(gv);
+    const flag = new Flag(gv, new Batch(), "ZIM", -4.1, -1.6, 2.9, 1.15, 0);
+    const pole = new THREE.Mesh(cyl(0.03, 0.03, 2.9, 8), brass); pole.position.set(-4.1, 0, -1.6); gv.add(pole);
+    const fin = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), brass); fin.position.set(-4.1, 2.95, -1.6); gv.add(fin);
+    this.flags.push(flag);
+    const wallCard = (name: string, w: number, h: number, cw: number, ch: number, draw: (p: Pen) => void, x: number, y: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lam(name, () => ({ map: ctex(name, cw, ch, (g) => draw(new Pen(g))), transparent: true, alphaTest: 0.5 })));
+      m.position.set(x, y, -2.37); gv.add(m); return m;
+    };
+    wallCard("govEmblem", 0.95, 0.95, 512, 512, fxEmblem, 2.75, 2.85);
+    wallCard("govClock", 0.5, 0.5, 256, 256, fxClock, 4.0, 3.15);
+    wallCard("govPainting", 1.3, 0.9, 640, 440, fxPainting, -4.0, 2.55);
+    // glass screens between the brass posts (no ink: they are glass)
+    const glass = new THREE.MeshPhongMaterial({ color: "#d8ecf4", transparent: true, opacity: 0.14, specular: "#ffffff", shininess: 90, depthWrite: false, side: THREE.DoubleSide });
+    for (const [x0, x1] of [[-1.87, -0.68], [0.68, 1.87]]) {
+      const gp = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 1.05), glass); gp.position.set((x0 + x1) / 2, 1.4, -0.17); gp.layers.set(NOINK); gv.add(gp);
+    }
+    // ---- the collector's study (shot 20): a desk, a bookcase, a plant
+    const hm = new THREE.Group(); hm.name = "homeDress"; hm.visible = false; G.add(hm);
+    const hb = new Batch();
+    hb.add(boxGeo(V(-1.9, 0, -0.95), V(1.9, 0.78, -0.15)), lam("deskWood", () => ({ map: boardsHD("deskWood", "#9a6a40") })));
+    hb.add(boxGeo(V(-1.95, 0.78, -1.0), V(1.95, 0.82, -0.1)), col("#6a4426"));
+    hb.add(boxGeo(V(3.0, 0, -2.4), V(4.8, 2.6, -1.9)), col("#5a3a22"));
+    for (let k = 0; k < 4; k++) { hb.add(boxGeo(V(3.05, 0.5 + k * 0.6, -2.35), V(4.75, 0.54 + k * 0.6, -1.92)), col("#4a2e1a")); for (let q = 0; q < 9; q++) hb.add(boxGeo(V(3.1 + q * 0.18, 0.54 + k * 0.6, -2.3), V(3.24 + q * 0.18, 0.9 + k * 0.6 + (q % 3) * 0.04, -2.0)), col(["#c8463c", "#2f62c9", "#2f8a4f", "#e8c25a"][(q + k) % 4])); }
+    hb.add(cyl(0.22, 0.18, 0.45, 14), col("#a0583a"), M4(-3.6, 0, -1.6));
+    for (let k = 0; k < 5; k++) hb.add(new THREE.SphereGeometry(0.28, 12, 8), col("#4f8a3a"), M4(-3.6 + Math.cos(k * 1.3) * 0.15, 0.75 + k * 0.12, -1.6 + Math.sin(k * 1.3) * 0.15));
+    hb.build(hm);
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.85), new THREE.MeshBasicMaterial({ map: newspaperTex(), color: new THREE.Color(0.95, 0.94, 0.92), side: THREE.DoubleSide }));
     paper.layers.set(NOINK); paper.visible = false; G.add(paper);
     for (const y of [1.25, 1.62]) {
