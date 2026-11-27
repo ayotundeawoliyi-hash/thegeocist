@@ -23,7 +23,7 @@ EV = dict(offer=2.3, quadrillion=4.33, oneUSD=7.77, one=9.77, flash=322 / 30, wo
           outOfMoney=21.53, printed=23.0, moreMoney=24.67, higher=27.37, print1=30.23, evenMore=33.03, change=[35.17, 35.97, 36.53], bricks=38.4,
           vanish=42.77, doubling0=45.57, note=49.27, zeros=52.17, worthless=56.77, trust=59.73, gone=61.67, paper=62.97, souvenir=66.33, moreThan=67.5)
 SHOT_A = [0, 98, 290, 322, 470, 520, 563, 605, 668, 725, 853, 940, 1040, 1132, 1235, 1336, 1452, 1643, 1737, 1917, TOTAL]
-PLACE = ["bank"] * 3 + ["town"] * 4 + ["bank"] * 2 + ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] + ["town"] * 2 + ["bank"]
+PLACE = ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] * 2 + ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] + ["town"] * 2 + ["bank"]
 
 def marimba(b, t0, notes, vel=0.5, p=0.1):
     for (beat, d, m) in notes:
