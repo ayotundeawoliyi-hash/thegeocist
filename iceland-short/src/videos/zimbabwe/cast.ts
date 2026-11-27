@@ -341,9 +341,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const offer = after(EV.offer), usd = after(EV.oneUSD);
       front(out, cam, W(600, OFFICIAL, "off"), B([0, 0, -1.3]), { mode: "stand", expr: usd ? "smile" : offer ? "grin" : "neutral", arms: offer && !usd ? { kind: "shrug", k: 0.8 } : undefined }, { blob: false });
       if (id === 2) {
-        const pile = smooth((t - EV.quadrillion + 0.2) / 0.9);
-        card(out, "barrow" + q(pile, 8), 700, 520, (p) => fxBarrow(p, q(pile, 8)), B([-0.35, 0.55, 0.1]), 1.5, 1.11);
-        front(out, cam, W(601, CUSTOMER, "cust"), B([-1.3, 0, 0.45]), { mode: "stand", expr: usd ? "shock" : "smile", facing: 1 });
+        front(out, cam, W(601, CUSTOMER, "cust"), B([-1.3, 0, 0.1]), { mode: "stand", expr: t > EV.quadrillion ? "shock" : "smile", facing: 1 });
+        // the chart's line punches out through the top of the screen: an explosion of sparks
+        const tb = EV.quadrillion + 0.12;
+        for (let k = 0; k < 5; k++) burst(out, B([-1.35 + 0.55 + (k - 2) * 0.32, 2.72 + (k % 2) * 0.18, -2.25]), t, tb + k * 0.06, 0.35, 0.6 + 0.15 * (k % 3), ["#ffd84a", "#ff8a3a", "#ffffff"][k % 3]);
       }
       if (usd) card(out, "usd", 400, 180, fxUSD, id === 3 ? B([0.4, 1.3, -0.5]) : B([0.32, 1.18, -0.85]), id === 3 ? 0.56 : 0.38, id === 3 ? 0.25 : 0.17, smooth((t - EV.oneUSD + 0.1) / 0.2));
       if (id === 3) sparkle(out, B([0.62, 1.42, -0.45]), t, 9.78, 0.5, 0.18);
@@ -351,7 +352,6 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 4: case 5: {
       const tilt = -smooth((t - EV.worthMore + 0.1) / 0.5);
-      if (id === 4) card(out, "scale" + q(tilt, 10), 700, 600, (p) => fxScale(p, q(tilt, 10)), Vl([0, 0.95, 0.3]), 1.6, 1.37);
       front(out, cam, W(610, MAN80, "man80"), Vl([id === 4 ? -1.5 : -0.9, 0, id === 4 ? 0.9 : 0.4]), id === 4
         ? { mode: "stand", expr: tilt < -0.5 ? "grin" : "smile", wave: tilt < -0.5 ? q(Math.sin(t * 8), 10) : undefined, facing: 1 }
         : { mode: "stand", expr: "nervous", arms: { kind: "shrug", k: q(smooth((t - EV.happened + 0.2) / 0.3), 10) }, look: q(Math.sin(t * 3), 4) });
@@ -375,9 +375,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       const out_ = after(EV.outOfMoney);
-      card(out, "safe", 520, 560, fxSafe, B([-1.7, 0.62, -1.3]), 1.05, 1.13);
-      front(out, cam, W(600, OFFICIAL, "off"), B([-0.75, 0, -1.0]), { mode: "stand", expr: out_ ? "shock" : "nervous", facing: -1 });
-      if (t > 20.9) { const u = clamp01((t - 20.9) / 1.5), fl = q(Math.abs(Math.sin(t * 22)), 4); card(out, `moth${fl}`, 128, 128, (p) => fxMoth(p, fl), B([-1.75 + 0.9 * u, 0.8 + 1.0 * u + 0.1 * Math.sin(t * 9), -1.15 + 0.6 * u]), 0.2, 0.2); }
+      front(out, cam, W(600, OFFICIAL, "off"), B([-1.05, 0, 0.1]), { mode: "stand", expr: out_ ? "shock" : "nervous", facing: -1 });
+      if (t > 20.9) { const u = clamp01((t - 20.9) / 1.5), fl = q(Math.abs(Math.sin(t * 22)), 4); card(out, `moth${fl}`, 128, 128, (p) => fxMoth(p, fl), B([-2.7 + 0.9 * u, 0.8 + 1.0 * u + 0.1 * Math.sin(t * 9), -0.85 + 0.6 * u]), 0.2, 0.2); }
       break;
     }
     case 9: case 11: case 12: {
@@ -385,7 +384,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       front(out, cam, W(600, OFFICIAL, "off"), B([id === 12 ? 0.55 : 1.0, 0, id === 12 ? -0.9 : 0.35]), { mode: "stand", expr: id === 12 && after(EV.evenMore) ? "laugh" : t > go ? "grin" : "smile", arms: id === 11 && t > go - 0.3 ? { kind: "fists", k: 0.4 } : id === 12 ? { kind: "up", k: q(0.6 + 0.3 * Math.sin(t * 6), 10) } : undefined, facing: 1 }, { blob: false });
       if (id === 11) card(out, "button", 300, 200, fxButton, B([1.5, 1.0, 0.45]), 0.42, 0.28);
       pressNotes(out, t, go, id === 9 ? 6 : id === 11 ? 12 : 22, B);
-      if (id === 12) { const g = 0.6 + 0.4 * smooth((t - EV.evenMore + 0.2) / 0.6); card(out, "pile", 900, 420, fxPile, B([0.6, 0.48 * g, -0.4]), 2.6 * g, 1.2 * g); rainNotes(out, t, 31.4, 26, B, [-1.5, 2.5, -1.4, 0.6]); }
+      if (id === 12) rainNotes(out, t, 31.4, 26, B, [-1.5, 2.5, -1.4, 0.6]);
       break;
     }
     case 10: case 13: case 16: {
@@ -393,28 +392,24 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         : id === 13 ? [5, 9, 15, 30][EV.change.filter((c) => t > c - LEAD).length]
         : Math.min(8192, 2 ** Math.max(0, Math.floor((t - EV.doubling0 + 0.3) / 0.33)));
       front(out, cam, W(650, SHOP, "shop"), Vl([doubling ? 0.15 : -0.1, 0, -4.9]), { mode: "stand", expr: doubling ? "nervous" : id === 13 ? "smile" : "neutral", wave: id === 13 ? q(Math.sin(t * 6), 10) : undefined });
-      card(out, "loaves", 520, 240, fxLoaves, Vl([-0.55, 1.08, -3.95]), 0.9, 0.42);
-      card(out, `price${n}`, 600, 420, (p) => fxPrice(p, n), Vl([0.9, 1.85, -3.5]), 0.62, 0.43);
+      void n;
       if (id === 10 || id === 13) for (let i = 0; i < 2; i++) {
         const x = i ? 1.7 : -1.5, cash = id === 13 || after(EV.moreMoney);
         front(out, cam, W(655 + i, LOCAL(i + 2), `cust${i}`), Vl([x, 0, -2.3]), { mode: "stand", expr: id === 10 && after(EV.higher) ? "shock" : "neutral", facing: i ? -1 : 1 });
         if (cash) card(out, "brick", 256, 128, (p) => fxZNote(p, i), Vl([x + (i ? -0.38 : 0.38), 1.0, -2.1]), 0.34, 0.17, 1);
       }
-      if (doubling) sparkle(out, Vl([1.2, 2.1, -3.4]), t, 45.6 + Math.floor((t - 45.6) / 0.66) * 0.66, 0.4, 0.2);
+      if (doubling) sparkle(out, Vl([1.15, 1.45, -3.85]), t, 45.6 + Math.floor((t - 45.6) / 0.66) * 0.66, 0.4, 0.2);
       break;
     }
     case 14: {
-      const u = clamp01((t - 37.7) / 3.2), x = -4.2 + 6.8 * u, pile = 1;
-      card(out, "barrow1", 700, 520, (p) => fxBarrow(p, pile), Vl([x + 0.9, 0.55, 2.8]), 1.5, 1.11);
-      side(out, cam, W(601, CUSTOMER, "cust"), Vl([x, 0, 2.9]), [1, 0], { mode: "march", phase: q((t * 1.6) % 1, 30), expr: "pained", stride: 0.8 });
-      card(out, "bag", 520, 240, fxLoaves, Vl([x - 0.2, 1.05, 3.0]), 0.22, 0.1);
+      const u = clamp01((t - 37.7) / 3.2), x = -4.2 + 6.8 * u;
+      front(out, cam, W(601, CUSTOMER, "cust"), Vl([x, 0, 2.9]), { mode: "march", phase: q((t * 1.4) % 1, 30), expr: "pained", arms: { kind: "cross", k: 0 }, lift: 30 });
       for (let i = 0; i < 4; i++) front(out, cam, W(660 + i, LOCAL(i + 5), `loc${i + 5}`), Vl([-4 + i * 2.6, 0, -3.5]), { mode: "stand", expr: "nervous" });
       break;
     }
     case 15: {
       const fill = 1 - smooth((t - EV.vanish + 0.2) / 1.6);
       front(out, cam, W(670, GRANDPA, "gpa"), Vl([7.45, 0.33, -8.15]), { mode: "sit", expr: fill < 0.9 ? "sad" : "smile", headTilt: fill < 0.9 ? 6 : 0 }, { blob: false });
-      card(out, "jar" + q(fill, 8), 300, 380, (p) => fxJar(p, q(fill, 8)), Vl([6.55, 0.72, -8.05]), 0.32, 0.4);
       if (t > EV.vanish - 0.2) for (let i = 0; i < 18; i++) {
         const age = t - EV.vanish + 0.2 - i * 0.08, u = clamp01(age / 1.8);
         if (age < 0 || u >= 1) continue;
@@ -426,7 +421,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 17: break; // the note itself is the paper mesh on the wall (world.ts)
     case 18: {
       const u = smooth((t - 55.0) / 1.7), c = Vl([-4.6 + 1.4 * u + 0.4 * Math.sin(u * 7), 3.4 - 2.55 * u, 3.4 + 0.8 * u]);
-      if (t < EV.worthless + 0.3) card(out, "bignote_s", 800, 330, (p) => { p.g.scale(0.5, 0.5); fxBigNote(p); }, c, 0.9 * (1 - 0.3 * u), 0.37 * (1 - 0.3 * u), 1, Math.sin(t * 4) * 0.6);
+      void c;
       front(out, cam, W(680, LOCAL(1), "loc1"), Vl([-1.7, 0, 4.9]), { mode: "stand", expr: after(EV.worthless) ? "bored" : "nervous", arms: after(EV.worthless) ? { kind: "shrug", k: 0.6 } : undefined, facing: -1 });
       break;
     }
@@ -443,12 +438,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 20: {
       front(out, cam, W(700, COLLECTOR, "coll"), B([0, 0, -1.3]), { mode: "stand", expr: t > 68.6 ? "wink" : "smile", prop: t > 68.6 ? "thumb" : undefined }, { blob: false });
-      card(out, "laptop", 700, 500, fxLaptop, B([-0.15, 1.05, -0.5]), 0.74, 0.53);
       if (after(EV.moreThan)) for (let k = 0; k < 3; k++) sparkle(out, B([-0.6 + k * 0.6, 2.4 + (k % 2) * 0.2, -2.1]), t, EV.moreThan + k * 0.2, 0.55, 0.28);
       break;
     }
   }
-  void ballAt; void BOOTH; void sheep; void STAND; void standY; void PITCH; void fxTrophy; void fxOdds; void fxTactics; void confetti; void burst; void notes;
+  void ballAt; void fxBarrow; void fxScale; void fxSafe; void fxLoaves; void fxPrice; void fxJar; void fxPile; void fxBigNote; void fxLaptop; void BOOTH; void sheep; void STAND; void standY; void PITCH; void fxTrophy; void fxOdds; void fxTactics; void confetti; void burst; void notes;
   return out;
 };
 const sd2 = (i: number) => (i % 2 ? 1 : -1);

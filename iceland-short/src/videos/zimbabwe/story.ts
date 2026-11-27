@@ -126,7 +126,7 @@ const CAMS: Record<number, Key[]> = {
   5: [{ f: 470, s: (f) => dolly(V0, [-1.4, 1.6, 4.6], [-0.9, 1.6, 0.4], pushK(f, 470, 0.003, 0.006, 30), { fov: 40, roll: -0.04 }) }],
   6: [{ f: 517, s: (f) => dolly(V0, [37.4, 1.7, 13.5], [41.8, 1.0, 1.0], pushK(f, 517, 0.003), { fov: 44, roll: 0.02 }) }],
   7: [{ f: 560, s: (f) => dolly(V0, [-41.6, 1.8, 3.0], [-47, 2.4, -10], pushK(f, 560, 0.003), { fov: 44 }) }],
-  8: [{ f: 602, s: (f) => dolly(PR, [-0.5, 1.45, 3.3], [-1.55, 1.2, -1.2], pushK(f, 602, 0.003, 0.006, 30), { fov: 40 }) }],
+  8: [{ f: 602, s: (f) => dolly(PR, [-1.1, 1.45, 3.4], [-2.3, 0.95, -0.9], pushK(f, 602, 0.003, 0.006, 30), { fov: 42 }) }],
   9: [{ f: 665, s: (f) => dolly(PR, [0.9, 1.6, 3.6], [2.3, 1.35, -1.3], pushK(f, 665, 0.003), { fov: 42, roll: 0.03 }) }],
   10: [
     { f: 722, s: (f) => dolly(V0, [1.4, 1.5, 2.2], [0, 1.2, -4.0], pushK(f, 722, 0.002), { fov: 42 }) },
@@ -140,13 +140,13 @@ const CAMS: Record<number, Key[]> = {
     { f: 937, s: (f) => dolly(PR, [1.2, 2.1, 4.8], [0.7, 1.15, -1.0], pushK(f, 937, 0.002), { fov: 46 }) },
     { f: F(EV.evenMore) - 8, dur: 22, s: (f) => dolly(PR, [0.8, 1.8, 3.6], [0.6, 1.2, -1.0], pushK(f, 985, 0.0025), { fov: 44, roll: -0.03 }) },
   ],
-  13: [{ f: 1037, s: (f) => dolly(V0, [0.5, 1.55, 1.6], [0.2, 1.55, -4.0], pushK(f, 1037, 0.003), { fov: 40 }) }],
+  13: [{ f: 1037, s: (f) => dolly(V0, [0.6, 1.45, 0.6], [0.3, 1.3, -4.0], pushK(f, 1037, 0.003), { fov: 40 }) }],
   14: [{ f: 1130, s: (f) => dolly(V0, [4.6, 1.6, 8.6], [0, 1.1, 2.6], pushK(f, 1130, 0.002), { fov: 42 }) }],
   15: [
     { f: 1232, s: (f) => dolly(V0, [8.6, 1.4, -4.5], [7.1, 1.0, -8.1], pushK(f, 1232, 0.0025), { fov: 42 }) },
     { f: F(EV.vanish) - 10, dur: 24, s: (f) => dolly(V0, [9.4, 2.4, -3.0], [7.2, 2.2, -8.1], pushK(f, 1270, 0.002), { fov: 46, roll: 0.03 }) },
   ],
-  16: [{ f: 1333, s: (f) => dolly(V0, [0.6, 1.7, -0.4], [0.8, 1.75, -3.6], pushK(f, 1333, 0.003, 0.006, 40), { fov: 42, roll: 0.02 }) }],
+  16: [{ f: 1333, s: (f) => dolly(V0, [0.55, 1.35, -1.9], [0.8, 1.17, -3.95], pushK(f, 1333, 0.003, 0.006, 40), { fov: 42, roll: 0.02 }) }],
   17: [
     { f: 1449, s: (f) => dolly(PR, [0, 1.6, 2.6], [0, 1.65, -2.3], pushK(f, 1449, 0.002), { fov: 44 }) },
     { f: F(EV.zeros) - 10, dur: 20, s: () => ({ pos: off(PR, [-1.35, 1.7, 0.55]), look: off(PR, [-1.35, 1.7, -2.3]), fov: 40 }) },
@@ -164,7 +164,7 @@ const CAMS: Record<number, Key[]> = {
 };
 void zoom;
 
-const KICKS: [number, number][] = [[EV.quadrillion, 0.5], [EV.oneUSD, 0.4], [EV.one, 0.6], [EV.collapsed, 0.5], [EV.closed, 0.8], [EV.print1, 0.5], [EV.evenMore, 0.6], [EV.vanish, 0.4], [EV.worthless, 0.5], [EV.gone, 0.5]];
+const KICKS: [number, number][] = [[EV.quadrillion + 0.12, 1.0], [EV.oneUSD, 0.4], [EV.one, 0.6], [EV.collapsed, 0.5], [EV.closed, 0.8], [EV.print1, 0.5], [EV.evenMore, 0.6], [EV.vanish, 0.4], [EV.worthless, 0.5], [EV.gone, 0.5]];
 export const kickAt = (t: number) => {
   let a = 0;
   for (const [t0, g] of KICKS) {

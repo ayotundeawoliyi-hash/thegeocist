@@ -9,6 +9,7 @@ import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, LFB, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Places } from "./places";
+import { Z3 } from "./props3d";
 import { CrowdKind, fxBigNote } from "./art";
 import { Pen } from "./toon";
 const homeWall = () => ctex("homeWall", 512, 512, (g) => { g.fillStyle = "#c98a5a"; g.fillRect(0, 0, 512, 512); g.fillStyle = "rgba(255,240,210,0.18)"; for (let x = 0; x < 512; x += 64) g.fillRect(x, 0, 28, 512); });
@@ -59,6 +60,7 @@ export class World {
   private actors: Actor[] = [];
   private fxs: Fx[] = [];
   private places: Places;
+  private z3: Z3;
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight;
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#bccbec", 25, 420);
@@ -105,6 +107,7 @@ export class World {
       this.clouds.push(m); R.add(m);
     }
     this.places = new Places(R, sightLines());
+    this.z3 = new Z3(this.places.groups);
     // fjord water (village), template river shader: depression-angle gradient + drifting marks
     const wNear = waterNear(), wFar = waterFar();
     for (const t of [wNear, wFar]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.needsUpdate = true; }
@@ -261,6 +264,9 @@ export class World {
       (P.bulbs.material as THREE.MeshBasicMaterial).color.setRGB(4.0 * k, 3.0 * k, 2.2 * k);
       P.cones.forEach((cn, i) => { cn.rotation.z = (i ? -1 : 1) * (0.18 + 0.12 * Math.sin(t * 1.3 + i * 2)); });
     }
+    // ---- 3D props (the woman of shot 14 carries her bricks in front of her chest) ----
+    const cu = clamp01((t - 37.7) / 3.2);
+    this.z3.update(id, t, id === 14 ? [-4.2 + 6.8 * cu, 0.78, 3.12] : undefined);
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
