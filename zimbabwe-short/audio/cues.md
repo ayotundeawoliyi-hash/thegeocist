@@ -9,9 +9,10 @@
 
 ## SFX
 -   0.00 s  bank room tone (-14 dB)
+-   2.60 s  chart rising whistle (-12 dB)
 -   3.27 s  bank room tone (-14 dB)
--   3.60 s  wheelbarrow squeak (-10 dB)
--   4.63 s  cash pile thump (-6 dB)
+-   4.45 s  chart explosion (-2 dB)  the chart explodes
+-   4.47 s  glass crack (-6 dB)
 -   7.02 s  glide whoosh (-16 dB)
 -   7.77 s  note flick (-6 dB)
 -   9.67 s  bank room tone (-14 dB)
@@ -28,7 +29,7 @@
 -  18.77 s  town air (-6 dB)
 -  19.48 s  gate slam (-2 dB)
 -  20.17 s  bank room tone (-14 dB)
--  20.90 s  safe creak (-8 dB)
+-  20.60 s  safe door creak (-6 dB)
 -  21.20 s  moth flutter (-12 dB)
 -  22.27 s  bank room tone (-14 dB)
 -  23.00 s  press clatter (-6 dB)
@@ -51,8 +52,16 @@
 -  35.92 s  price card flip (-6 dB)
 -  36.48 s  price card flip (-6 dB)
 -  37.73 s  town air (-6 dB)
--  37.90 s  wheelbarrow squeak (-10 dB)
+-  37.75 s  footstep (-10 dB)
+-  38.11 s  footstep (-10 dB)
 -  38.23 s  bird (-16 dB)
+-  38.47 s  footstep (-10 dB)
+-  38.83 s  footstep (-10 dB)
+-  39.19 s  footstep (-10 dB)
+-  39.55 s  footstep (-10 dB)
+-  39.91 s  footstep (-10 dB)
+-  40.27 s  footstep (-10 dB)
+-  40.63 s  footstep (-10 dB)
 -  41.17 s  town air (-6 dB)
 -  41.67 s  bird (-16 dB)
 -  42.02 s  glide whoosh (-16 dB)
@@ -85,7 +94,7 @@ Summary:
     Threshold: -25.1 LUFS
   Loudness range:
     LRA:         3.5 LU
-    Threshold: -35.1 LUFS
+    Threshold: -35.2 LUFS
     LRA low:   -16.9 LUFS
     LRA high:  -13.4 LUFS
   True peak:
