@@ -14,7 +14,7 @@ import { CrowdKind, fxBigNote } from "./art";
 import { Pen } from "./toon";
 const homeWall = () => ctex("homeWall", 512, 512, (g) => { g.fillStyle = "#c98a5a"; g.fillRect(0, 0, 512, 512); g.fillStyle = "rgba(255,240,210,0.18)"; for (let x = 0; x < 512; x += 64) g.fillRect(x, 0, 28, 512); });
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, EV, smooth, clamp01, PlaceName, V3 } from "./story";
+import { FPS, TOTAL, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, EV, smooth, clamp01, PlaceName, V3 } from "./story";
 
 const discTex = () => ctex("sunDisc", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -152,7 +152,8 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light];
+    // shot 21 (the loop back to the opening) runs on the clock just before frame 0
+    const t = (id === 21 ? f - TOTAL : f) / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light];
     // ---- camera ----
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);

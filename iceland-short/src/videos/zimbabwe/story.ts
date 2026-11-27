@@ -48,9 +48,10 @@ export const SHOTS: ShotDef[] = [
   { id: 17, a: 1452, b: 1643, light: "day", place: "press", ...PS },  // the 100 trillion note, so many zeros
   { id: 18, a: 1643, b: 1737, light: "day", place: "village", sunAz: 140 }, // within weeks, worthless
   { id: 19, a: 1737, b: 1917, light: "golden", place: "village", sunAz: 130, sunEl: 22 }, // trust... just paper
-  { id: 20, a: 1917, b: TOTAL, light: "day", place: "press", ...PS }, // a souvenir worth more than as money
+  { id: 20, a: 1917, b: 2040, light: "day", place: "press", ...PS }, // a souvenir worth more than as money
+  { id: 21, a: 2040, b: TOTAL, light: "day", place: "stage", sunAz: 140, sunEl: 40 }, // loop: glide back into the opening frame
 ];
-export const XFADE: Record<number, number> = { 2: 6, 4: 8, 6: 6, 8: 6, 10: 6, 11: 6, 13: 6, 17: 6, 18: 6, 20: 8 };
+export const XFADE: Record<number, number> = { 2: 6, 4: 8, 6: 6, 8: 6, 10: 6, 11: 6, 13: 6, 17: 6, 18: 6, 20: 8, 21: 8 };
 export const FLASH_AT = 322;
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
@@ -161,6 +162,8 @@ const CAMS: Record<number, Key[]> = {
     { f: 1913, s: (f) => dolly(PR, [0.5, 1.5, 3.8], [0, 1.45, -1.2], pushK(f, 1913, 0.0022), { fov: 40 }) },
     { f: F(EV.moreThan) - 10, dur: 24, s: (f) => dolly(PR, [0.2, 1.5, 2.6], [0, 1.5, -1.2], pushK(f, 2015, 0.0022), { fov: 40, roll: 0.03 }) },
   ],
+  // the same push as shot 1, timed so the frame after the last one is exactly frame 0
+  21: [{ f: 2036, s: (f) => dolly("stage", [4.0, 1.7, 38], [0, 7.5, 2], Math.exp(0.0035 * (TOTAL - f)), { fov: 46, roll: -0.02 }) }],
 };
 void zoom;
 
@@ -192,7 +195,7 @@ export const DOF: Dof[] = [
   { f: 520, cInf: 6 }, { f: 563, cInf: 0 }, { f: 605, cInf: 12 }, { f: 668, cInf: 10 }, { f: 725, cInf: 10, focus: () => off("village", [0.4, 1.3, -3.6]) },
   { f: 853, cInf: 11 }, { f: 940, cInf: 8 }, { f: 1040, cInf: 12 }, { f: 1132, cInf: 8, focus: () => off("village", [0, 1.1, 3.0]) },
   { f: 1235, cInf: 10 }, { f: 1336, cInf: 12 }, { f: 1452, cInf: 0 }, { f: 1643, cInf: 10 }, { f: 1737, cInf: 9, focus: () => off("village", [0, 1.5, 1.6]) },
-  { f: 1917, cInf: 11 },
+  { f: 1917, cInf: 11 }, { f: 2040, cInf: 0 },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

@@ -22,8 +22,8 @@ def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
 EV = dict(offer=2.3, quadrillion=4.33, oneUSD=7.77, one=9.77, flash=322 / 30, worthMore=13.73, happened=16.4, collapsed=17.83, closed=19.13,
           outOfMoney=21.53, printed=23.0, moreMoney=24.67, higher=27.37, print1=30.23, evenMore=33.03, change=[35.17, 35.97, 36.53], bricks=38.4,
           vanish=42.77, doubling0=45.57, note=49.27, zeros=52.17, worthless=56.77, trust=59.73, gone=61.67, paper=62.97, souvenir=66.33, moreThan=67.5)
-SHOT_A = [0, 98, 290, 322, 470, 520, 563, 605, 668, 725, 853, 940, 1040, 1132, 1235, 1336, 1452, 1643, 1737, 1917, TOTAL]
-PLACE = ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] * 2 + ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] + ["town"] * 2 + ["bank"]
+SHOT_A = [0, 98, 290, 322, 470, 520, 563, 605, 668, 725, 853, 940, 1040, 1132, 1235, 1336, 1452, 1643, 1737, 1917, 2040, TOTAL]
+PLACE = ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] * 2 + ["town"] + ["bank"] * 2 + ["town"] * 4 + ["bank"] + ["town"] * 2 + ["bank"] + ["town"]
 
 def marimba(b, t0, notes, vel=0.5, p=0.1):
     for (beat, d, m) in notes:
@@ -82,10 +82,11 @@ def build_score():
     melody(b, "musicbox", [(0, 1, 74), (1, 1, 78), (2, 2, 81), (4, 1, 78), (5, 1, 76)], 0.5, 58.0, "musicbox")
     stab(b, EV["gone"], "Eb", 0.6, 0.6, kind="soft")
     for k in range(8): b.add("glock", I.glock(F(88 + 2 * k), 0.3, RR(), 0.5), EV["paper"] + k * 0.05, -0.3 + 0.08 * k)
-    # H souvenir: the marimba groove again, a button on the end
-    groove(b, 63.9, 69.4, ["D", "G", "A", "D"], 0.42)
+    # H souvenir: the marimba groove again, then the opening pizzicato comes back on the beat grid
+    # so the last note leads straight into the first one when the short loops
+    groove(b, 63.9, 67.8, ["D", "G", "A", "D"], 0.42)
     melody(b, "glock", [(0, 1, 86), (1, 1, 90), (2, 2, 93)], 0.5, EV["moreThan"])
-    stab(b, 69.25, "D", 0.8, 0.5)
+    pizz_bounce(b, DUR - 2.0, ["D", "A"], 0.45, steps=4)
     b.cue(57.8, "G soft pad + music box, sour chord on 'gone', glock flutter for the plane; H marimba reprise, D button")
     return b
 
@@ -147,14 +148,13 @@ def main():
     b = build_score(); m = render_score(b); log("score", f"{lufs(m):.2f}")
     m = m * dbg(duck_db(speech_spans(words)))[None, :]; m *= dbg(vref - 10.0 - lufs(m))
     s, rows = build_sfx(); s *= dbg(vref - 13.0 - lufs(s)); log("sfx done")
-    end = ns(DUR - 0.25)
-    for y_ in (m, s): y_[:, end:] *= np.linspace(1, 0, N - end)[None, :]
+    # no fade out: the short loops, so the end runs straight into the start
     mix0 = v + m + s; Gm = -15.0 - lufs(mix0)
     for it in range(5):
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 15.0) < 0.03: break
         Gm += -15.0 - L
-    y = fades(y, 0.0, 0.03); write_wav(os.path.join(OUT, "mix.wav"), y)
+    y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix.wav"), y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(OUT, "cues.md"), "w") as f:
         f.write("# Zimbabwe short: sound cues\n\n## Score\n" + "".join(f"- {t:6.2f} s  {w}\n" for t, w in sorted(b.cues)))
