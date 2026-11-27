@@ -8,7 +8,8 @@
 -  57.80 s  G soft pad + music box, sour chord on 'gone', glock flutter for the plane; H marimba reprise, D button
 
 ## SFX
--   0.00 s  bank room tone (-14 dB)
+-   0.00 s  town air (-6 dB)
+-   0.50 s  bird (-16 dB)
 -   2.60 s  chart rising whistle (-12 dB)
 -   3.27 s  bank room tone (-14 dB)
 -   4.45 s  chart explosion (-2 dB)  the chart explodes
@@ -94,8 +95,8 @@ Summary:
     Threshold: -25.1 LUFS
   Loudness range:
     LRA:         3.5 LU
-    Threshold: -35.2 LUFS
-    LRA low:   -16.9 LUFS
+    Threshold: -35.1 LUFS
+    LRA low:   -17.0 LUFS
     LRA high:  -13.4 LUFS
   True peak:
     Peak:       -1.2 dBFS
