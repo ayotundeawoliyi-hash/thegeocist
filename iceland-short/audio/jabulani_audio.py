@@ -202,13 +202,15 @@ def main():
     vref = integrated(v); log(f"voice {vref:.2f} LUFS")
     b = build_score(); m = render_score(b); log("score", f"{lufs(m):.2f}")
     m = m * dbg(duck_db(speech_spans(words)))[None, :]; m *= dbg(vref - 11.0 - lufs(m))
-    s, rows = build_sfx(); s *= dbg(vref - 12.0 - lufs(s)); log("sfx done")
+    nomusic = os.environ.get("NOMUSIC") == "1"
+    s, rows = build_sfx(); s *= dbg(vref - (10.0 if nomusic else 12.0) - lufs(s)); log("sfx done")
+    if nomusic: m = m * 0.0; log("music off: voice + sfx only")
     mix0 = v + m + s; Gm = -14.0 - lufs(mix0)
     for it in range(5):
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 14.0) < 0.03: break
         Gm += -14.0 - L
-    y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix.wav"), y)
+    y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix_sfx.wav" if nomusic else "mix.wav"), y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(OUT, "cues.md"), "w") as f:
         f.write("# Jabulani short: sound cues\n\n## Score\n" + "".join(f"- {t:6.2f} s  {w}\n" for t, w in sorted(b.cues)))

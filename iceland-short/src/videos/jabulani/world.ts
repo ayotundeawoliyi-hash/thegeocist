@@ -149,9 +149,15 @@ export class World {
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     let Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 10, 110);
     if (s.light === "golden") Rr = Math.max(Rr, 28);
-    this.sun.position.copy(focus).addScaledVector(sunDir, 250); this.sun.target.position.copy(focus);
+    // high over the stadium the shadow box blends to a fixed one over the whole bowl + car park, so shadows stop
+    // sliding and popping as the camera cranes (no moving shadow-map edges across the car park)
+    const wide = s.place === "stadium" ? THREE.MathUtils.smoothstep(dist, 45, 140) : 0;
+    const sfocus = focus.clone().lerp(V(...ORIGIN.stadium), wide);
+    Rr = THREE.MathUtils.lerp(Rr, 205, wide);
+    const sd = THREE.MathUtils.lerp(250, 520, wide);
+    this.sun.position.copy(sfocus).addScaledVector(sunDir, sd); this.sun.target.position.copy(sfocus);
     const sc = this.sun.shadow.camera;
-    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 520; sc.updateProjectionMatrix();
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = sd + 300; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
