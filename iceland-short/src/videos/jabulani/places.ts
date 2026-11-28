@@ -190,7 +190,9 @@ export class Places {
         for (let x = -len / 2 + 0.35; x < len / 2 - 0.3; x += 0.58) {
           if ((((x + len / 2) % 12) + 12) % 12 < 1.1 || rnd() < 0.04) continue; // aisles, empty seats
           const jx = x + (rnd() - 0.5) * 0.1;
-          seatAt(this.seats[key], m, jx, yb, d0 + 0.38 * RD + (rnd() - 0.5) * 0.06, Math.PI, rnd, jx, d0 + 0.4 * RD);
+          // seats taken by the close-up fans of shot 3 (north stand) are flagged to hide in that shot only
+          const taken = key === "n" && [0, 1, 2, 3, 4, 5, 6, 7, 8].some((i) => Math.abs(jx - (-4.2 + i * 1.05 + (i % 3) * 0.3)) < 0.36 && Math.abs(k - Math.floor((0.6 + (i % 3) * 1.15) / RD) + 0.5) < 1);
+          seatAt(this.seats[key], m, jx, yb, d0 + 0.38 * RD + (rnd() - 0.5) * 0.06, Math.PI, rnd, jx, taken ? -1 : d0 + 0.4 * RD);
         }
       }
       nb.add(boxGeo(V(-len / 2, 0, -0.25), V(len / 2, r.y0 + 0.05, 0)), col("#0a7a3d"), m);

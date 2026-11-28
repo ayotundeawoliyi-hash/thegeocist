@@ -142,7 +142,7 @@ export class FanStand {
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           transformed.y += vCheer * uUp * 0.16 * max(0.0, sin(uTime * 8.0 + ph * 40.0));
           transformed.x += 0.03 * sin(uTime * 1.7 + ph * 29.0) * (position.y / ${CARD_H.toFixed(2)});
-          if (uHole > 0.5 && abs(aFan.z - 0.1) < 5.4 && aFan.w < 3.7) transformed *= 0.0;`);
+          if (uHole > 0.5 && aFan.w < 0.0) transformed *= 0.0;`);
     };
     mat.customProgramCacheKey = () => "fans1";
     this.mesh = new THREE.InstancedMesh(geo, mat, seats.length);
