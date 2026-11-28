@@ -23,6 +23,8 @@ export const SCOREBOARD: V3 = [0, 31, 76];
 export const BOOTH: V3 = [-70.5, 19.2, 0];
 export const SCREEN: V3 = [0, 0, 0];
 export const LAB_YC = 1.9, LAB_A = 0.42;
+/** studio blueprint card centre (shot 6): above the ball in the upper half of the frame */
+export const BP: V3 = [0, 3.75, -3.0];
 
 // ---------------- shots ----------------
 export type Light = "day" | "golden" | "night";
@@ -122,7 +124,7 @@ export const heroAt = (id: number, t: number) => {
   if (id === 6) {
     const join = smooth((t - EV.glued) / 1.15), glow = clamp01((t - EV.glued - 0.4) / 0.4) * (1 - smooth((t - EV.heat - 0.4) / 0.8));
     const print = smooth((t - (EV.rounder - 0.45)) / 0.45);
-    return { kind: "jab" as const, explode: 1 - join, glow, print, x: -1.0 * print, spin: t * 0.45 + 0.6 * smooth((t - EV.rounder) / 1.2) };
+    return { kind: "jab" as const, explode: 1 - join, glow, print, x: 0, spin: t * 0.45 + 0.6 * smooth((t - EV.rounder) / 1.2) };
   }
   if (id === 15) { const g = smooth((t - (EV.gold - 0.15)) / 0.4); return { kind: g > 0.5 ? ("gold" as const) : ("jab" as const), explode: 0, glow: g > 0.5 ? 0 : 2 * g, print: 0, x: 0, spin: t * 0.5 }; }
   if (id === 17) { const u = smooth((t - (EV.six - 0.25)) / 0.45) * (1 - smooth((t - (EV.six + 0.9)) / 0.5)); return { kind: "six" as const, explode: 0.3 * u, glow: 0, print: 0, x: 0, spin: t * 0.5 }; }
@@ -192,7 +194,7 @@ const CAMS: Record<number, Key[]> = {
   6: [
     { f: 434, s: (f) => dolly(ST, [-1.0, 2.0, 6.8], [0, 1.6, 0], pushK(f, 434, 0.0012), { fov: 42 }) },
     { f: F(EV.heat) - 6, dur: 20, s: (f) => dolly(ST, [-0.4, 1.8, 4.6], [0, 1.6, 0], pushK(f, 514, 0.0015), { fov: 40, roll: -0.02 }) },
-    { f: F(EV.rounder) - 14, dur: 26, s: (f) => dolly(ST, [0.3, 2.1, 9.0], [0.2, 1.95, -1.0], pushK(f, 522, 0.0012), { fov: 42 }) },
+    { f: F(EV.rounder) - 14, dur: 26, s: (f) => dolly(ST, [0.25, 2.5, 9.6], [0.0, 2.6, -1.0], pushK(f, 522, 0.0010), { fov: 42 }) },
   ],
   // 7 behind the striker, the camera flies after the ball as it dips, rises and swerves past the keeper
   7: [
@@ -201,8 +203,8 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 8 supermarket: the keeper by the bargain bin
   8: [
-    { f: 791, s: (f) => dolly(MK, [2.5, 1.5, 5.6], [1.45, 1.05, 1.1], pushK(f, 791, 0.0018), { fov: 42 }) },
-    { f: F(EV.supermarket) - 12, dur: 24, s: (f) => dolly(MK, [3.0, 1.6, 5.8], [1.6, 0.95, 0.9], pushK(f, 885, 0.0012), { fov: 46, roll: 0.03 }) },
+    { f: 791, s: (f) => dolly(MK, [2.9, 1.5, 6.0], [1.75, 1.05, 1.1], pushK(f, 791, 0.0016), { fov: 44 }) },
+    { f: F(EV.supermarket) - 12, dur: 24, s: (f) => dolly(MK, [3.3, 1.6, 6.4], [1.85, 0.95, 0.9], pushK(f, 885, 0.0012), { fov: 48, roll: 0.03 }) },
   ],
   // 9 the lab: wide over the scientists to the tunnel
   9: [
@@ -212,12 +214,12 @@ const CAMS: Record<number, Key[]> = {
   // 10 through the glass: the seamed ball, steady smoke; push in on the swirls
   10: [
     { f: 1011, s: (f) => dolly(LAB, [0.2, LAB_YC, 4.6], [0.2, LAB_YC, 0], pushK(f, 1011, 0.0012), { fov: 40 }) },
-    { f: F(EV.swirls) - 14, dur: 28, s: (f) => dolly(LAB, [0.9, LAB_YC + 0.15, 2.8], [0.8, LAB_YC + 0.2, 0], pushK(f, 1100, 0.0012), { fov: 40, roll: 0.02 }) },
+    { f: F(EV.swirls) - 14, dur: 28, s: (f) => dolly(LAB, [0.25, LAB_YC + 0.1, 4.6], [0.2, LAB_YC + 0.1, 0], pushK(f, 1100, 0.0008), { fov: 40, roll: 0.02 }) },
   ],
   // 11 the 2010 ball in the tunnel, the dial climbs, the wake goes wild
   11: [
     { f: 1188, s: (f) => dolly(LAB, [0.4, LAB_YC + 0.1, 4.8], [0.4, LAB_YC, 0], pushK(f, 1188, 0.0012), { fov: 42 }) },
-    { f: F(EV.wild) - 26, dur: 30, s: (f) => dolly(LAB, [1.0, LAB_YC, 4.2], [0.9, LAB_YC, 0], pushK(f, 1350, 0.0012), { fov: 44, roll: -0.03 }) },
+    { f: F(EV.wild) - 26, dur: 30, s: (f) => dolly(LAB, [0.35, LAB_YC, 4.8], [0.3, LAB_YC, 0], pushK(f, 1350, 0.0010), { fov: 44, roll: -0.03 }) },
   ],
   // 12 the free kick from behind the taker, over the wall
   12: [
@@ -268,12 +270,12 @@ export const KICK_TIMES = KICKS;
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 const P = (pl: PlaceName, v: V3) => () => off(pl, v);
 export const DOF: Dof[] = [
-  { f: 0, cInf: 0 }, { f: 60, dur: 60, cInf: 10, focus: P(S, [0, 0.2, 0]) },
-  { f: 148, cInf: 16, focus: P(S, [0, 0.18, 0]) },
-  { f: 204, cInf: 10 }, { f: 280, cInf: 10, focus: P(S, [0, 1.2, -51.4]) },
-  { f: 343, cInf: 6 }, { f: 628, cInf: 0 }, { f: 795, cInf: 9 }, { f: 912, cInf: 4 }, { f: 1011, cInf: 6, focus: P(LAB, [0, LAB_YC, 0]) },
-  { f: 1410, cInf: 0 }, { f: 1566, cInf: 0 }, { f: 1811, cInf: 6 }, { f: 1880, cInf: 8, focus: P(S, [0, 1.4, 46]) }, { f: 1938, cInf: 6 },
-  { f: 2058, cInf: 10, focus: P(S, [0, 1.3, -51.2]) },
+  { f: 0, cInf: 0 }, { f: 60, dur: 60, cInf: 3, focus: P(S, [0, 0.2, 0]) },
+  { f: 148, cInf: 4, focus: P(S, [0, 0.18, 0]) },
+  { f: 204, cInf: 1.5 }, { f: 280, cInf: 2, focus: P(S, [0, 1.2, -51.4]) },
+  { f: 343, cInf: 0 }, { f: 628, cInf: 0 }, { f: 795, cInf: 0 }, { f: 912, cInf: 0 }, { f: 1011, cInf: 0 },
+  { f: 1410, cInf: 0 }, { f: 1566, cInf: 0 }, { f: 1811, cInf: 0 }, { f: 1880, cInf: 1.5, focus: P(S, [0, 1.4, 46]) }, { f: 1938, cInf: 0 },
+  { f: 2058, cInf: 2, focus: P(S, [0, 1.3, -51.2]) },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

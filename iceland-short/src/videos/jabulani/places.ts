@@ -14,10 +14,11 @@ import * as THREE from "three";
 import { Batch, boxGeo, V, lam, quad, Ray } from "./build";
 import { pitchHD, netTex, flagTex, FlagCode, boardsHD, stageFloorHD } from "./art";
 import {
-  adLED, drawBoard2010, BoardState, crowd2010, Crowd10, highveldPano, veldHD, asphaltHD, studioBack, blueprint, shelfHD, priceCard,
+  adLED, drawBoard2010, BoardState, crowd2010, Crowd10, highveldPano, asphaltHD, studioBack, blueprint, shelfHD, priceCard,
   aisleSign, marketFloor, labWall, labSign, rocketPoster, monitorTex,
 } from "./art2010";
 import { ctex } from "./paint";
+import { buildCity } from "./city";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { ORIGIN, PITCH, GOAL, STAND, SCOREBOARD, BOOTH, PlaceName, V3 } from "./story";
@@ -194,13 +195,41 @@ export class Places {
       nb.add(boxGeo(V(-len / 2, r.y0 - 0.5, -0.27), V(len / 2, r.y0 - 0.05, -0.25)), col("#f5c518"), m);
     };
     const g = STAND.gap;
-    side("e", 2 * hl + 2 * g + 4, M4(hw + g, 0, 0, Math.PI / 2));
-    side("w", 2 * hl + 2 * g + 4, M4(-hw - g, 0, 0, -Math.PI / 2), true);
+    side("e", 2 * hl + 2 * g, M4(hw + g, 0, 0, Math.PI / 2));
+    side("w", 2 * hl + 2 * g, M4(-hw - g, 0, 0, -Math.PI / 2), true);
     side("n", 2 * hw + 2 * g, M4(0, 0, hl + g, 0));
     side("s", 2 * hw + 2 * g, M4(0, 0, -hl - g, Math.PI));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const x0 = sx * (hw + g), z0 = sz * (hl + g);
-      nb.add(boxGeo(V(Math.min(x0, x0 + sx * 30), 0, Math.min(z0, z0 + sz * 30)), V(Math.max(x0, x0 + sx * 30), STAND.y0 + STAND.rise + 7.2, Math.max(z0, z0 + sz * 30))), col("#34406e"));
+    // corner stands: a quarter fan of seats round each corner point, same rake as the straight stands, with the back
+    // wall and roof following the curve (no gaps between the stands)
+    {
+      const r1 = STAND.run, y0 = STAND.y0, y1 = STAND.y0 + STAND.rise, N = 14, NR = 4;
+      const fq = (a: THREE.Vector3, bq: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, want: THREE.Vector3, u1: number, v1: number, u0: number, v0: number) => {
+        const n = new THREE.Vector3().subVectors(bq, a).cross(new THREE.Vector3().subVectors(d, a));
+        return n.dot(want) >= 0 ? quad(a, bq, c, d, u1, v1, u0, v0) : quad(bq, a, d, c, u0, v1, u1, v0);
+      };
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const cx = sx * (hw + g), cz = sz * (hl + g), sm = this.standMats[sz > 0 ? "n" : "s"];
+        const P = (r: number, th: number, y: number) => V(cx + sx * r * Math.cos(th), y, cz + sz * r * Math.sin(th));
+        for (let i = 0; i < N; i++) {
+          const t0 = (i / N) * Math.PI / 2, t1 = ((i + 1) / N) * Math.PI / 2, tm = (t0 + t1) / 2;
+          const inward = V(-sx * Math.cos(tm), 0, -sz * Math.sin(tm));
+          for (let j = 0; j < NR; j++) {
+            const ra = Math.max(0.8, (r1 * j) / NR), rb = (r1 * (j + 1)) / NR, ya = y0 + (STAND.rise * j) / NR, yb = y0 + (STAND.rise * (j + 1)) / NR, rm = Math.max(1.5, (ra + rb) / 2);
+            const up = V(inward.x * 0.6, 1, inward.z * 0.6);
+            nb.add(fq(P(ra, t0, ya), P(ra, t1, ya), P(rb, t1, yb), P(rb, t0, yb), up, (t1 * rm) / 12, ((j + 1) / NR) * (L / 6), (t0 * rm) / 12, (j / NR) * (L / 6)), sm);
+          }
+          nb.add(fq(P(r1, t0, y1 - 0.2), P(r1, t1, y1 - 0.2), P(r1, t1, y1 + 6.5), P(r1, t0, y1 + 6.5), inward, 1, 1, 0, 0), wallM);
+          nb.add(fq(P(r1 + 0.5, t0, y1 - 0.2), P(r1 + 0.5, t1, y1 - 0.2), P(r1 + 0.5, t1, y1 + 6.5), P(r1 + 0.5, t0, y1 + 6.5), inward.clone().negate(), 1, 1, 0, 0), wallM);
+          const ri = r1 - 12, ro = r1 + 1.5;
+          nb.add(fq(P(ri, t0, y1 + 6.5), P(ri, t1, y1 + 6.5), P(ro, t1, y1 + 6.5), P(ro, t0, y1 + 6.5), V(0, -1, 0), 1, 1, 0, 0), roofM);
+          nb.add(fq(P(ri, t0, y1 + 7.2), P(ri, t1, y1 + 7.2), P(ro, t1, y1 + 7.2), P(ro, t0, y1 + 7.2), V(0, 1, 0), 1, 1, 0, 0), roofM);
+          nb.add(fq(P(ri, t0, y1 + 6.5), P(ri, t1, y1 + 6.5), P(ri, t1, y1 + 7.2), P(ri, t0, y1 + 7.2), inward, 1, 1, 0, 0), roofM);
+        }
+        // a green front wall closing the corner at pitch level + a steel truss post at the fan's middle
+        nb.add(boxGeo(V(cx - 0.3, 0, cz - 0.3), V(cx + 0.3, y0 + 0.05, cz + 0.3)), col("#0a7a3d"));
+        const pm = P(r1 + 0.75, Math.PI / 4, 0);
+        nb.add(boxGeo(V(pm.x - 0.25, y1, pm.z - 0.25), V(pm.x + 0.25, y1 + 6.6, pm.z + 0.25)), steel);
+      }
     }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x = sx * 58, z = sz * 76;
@@ -265,17 +294,11 @@ export class Places {
     }
     const asphalt = lam("asphaltM", () => ({ map: asphaltHD() }));
     nb.add(flat(-150, 150, -170, 170, -0.03, 300 / 8, 340 / 8), asphalt);
-    const veld = lam("veldM", () => ({ map: veldHD() }));
-    nb.add(flat(-1500, 1500, -1500, 1500, -0.06, 3000 / 8, 3000 / 8), veld);
-    for (let i = 0; i < 40; i++) { // parked buses and cars round the concourse (simple coloured boxes)
-      const a = (i / 40) * Math.PI * 2, r = 180 + (i % 3) * 14, x = Math.cos(a) * r, z = Math.sin(a) * r * 1.15;
-      const big = i % 5 === 0, cc = ["#f4f1ea", "#d23b3b", "#2f62c9", "#f2c230", "#9aa3ad"][i % 5];
-      nb.add(boxGeo(V(-(big ? 6 : 2.2), 0, -(big ? 1.3 : 0.9)), V(big ? 6 : 2.2, big ? 3.2 : 1.5, big ? 1.3 : 0.9)), col(cc), M4(x, 0, z, -a));
-    }
-    const pano = new THREE.Mesh(new THREE.CylinderGeometry(1100, 1100, 520, 96, 1, true).translate(0, 250, 0),
+    buildCity(G, nb, this.flags, { asphalt: [150, 170], ring: [ea, eb] });
+    const pano = new THREE.Mesh(new THREE.CylinderGeometry(1250, 1250, 600, 96, 1, true).translate(0, 285, 0),
       new THREE.MeshBasicMaterial({ map: highveldPano(), side: THREE.BackSide, alphaTest: 0.5, fog: false }));
     (pano.material as THREE.MeshBasicMaterial).map!.repeat.set(-1, 1);
-    pano.layers.set(NOINK); pano.frustumCulled = false; pano.position.y = -150; G.add(pano);
+    pano.layers.set(NOINK); pano.frustumCulled = false; pano.position.y = -170; G.add(pano);
     b.build(G);
     nb.build(G, false);
   }
@@ -291,7 +314,7 @@ export class Places {
     b.add(boxGeo(V(-9, 0, -6), V(9, 0.22, -5.9)), col("#0f7c80")); // skirting
     b.add(boxGeo(V(-9, 3.2, -6), V(9, 3.6, -5.92)), col("#0f7c80"));
     // ceiling + fluorescent panels
-    b.add(quad(V(-9, 4.2, 9), V(9, 4.2, 9), V(9, 4.2, -6), V(-9, 4.2, -6)), col("#e8e6e0"));
+    b.add(quad(V(-9, 4.2, -6), V(9, 4.2, -6), V(9, 4.2, 9), V(-9, 4.2, 9), 18 / 1.2, 15 / 1.2), lam("marketCeil", () => ({ map: ctex("marketCeil", 128, 128, (cg) => { cg.fillStyle = "#ecebe6"; cg.fillRect(0, 0, 128, 128); cg.strokeStyle = "#b9b8b2"; cg.lineWidth = 4; cg.strokeRect(0, 0, 128, 128); }) })));
     const fl = glowM(2.2, 2.2, 2.1);
     for (let x = -7; x <= 7; x += 3.5) for (let z = -4; z <= 7; z += 3.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.45), fl); m.rotation.x = Math.PI / 2; m.position.set(x, 4.18, z); m.layers.set(NOINK); G.add(m); }
     // shelving: three aisles of double-sided units running along z
@@ -379,14 +402,37 @@ export class Places {
   // ---------------------------------------------------------------- wind-tunnel lab (press slot)
   private buildLab(G: THREE.Group) {
     const b = new Batch();
-    b.add(flat(-14, 14, -7, 10, 0, 28 / 3, 17 / 3), lam("labFloor", () => ({ map: boardsHD("labFloor", "#5a6270") })));
+    b.add(flat(-14, 14, -7, 19, 0, 28 / 3, 26 / 3), lam("labFloor", () => ({ map: boardsHD("labFloor", "#5a6270") })));
     const wall = lam("labWall", () => ({ map: labWall() }));
-    b.add(quad(V(-14, 0, -7), V(14, 0, -7), V(14, 6, -7), V(-14, 6, -7), 28 / 4, 6 / 4), wall);
-    b.add(quad(V(-14, 0, 10), V(-14, 0, -7), V(-14, 6, -7), V(-14, 6, 10), 17 / 4, 6 / 4), wall);
-    b.add(quad(V(14, 0, -7), V(14, 0, 10), V(14, 6, 10), V(14, 6, -7), 17 / 4, 6 / 4), wall);
+    b.add(quad(V(-14, 0, -7), V(14, 0, -7), V(14, 7, -7), V(-14, 7, -7), 28 / 4, 7 / 4), wall);
+    b.add(quad(V(-14, 0, 19), V(-14, 0, -7), V(-14, 7, -7), V(-14, 7, 19), 26 / 4, 7 / 4), wall);
+    b.add(quad(V(14, 0, -7), V(14, 0, 19), V(14, 7, 19), V(14, 7, -7), 26 / 4, 7 / 4), wall);
+    b.add(quad(V(14, 0, 19), V(-14, 0, 19), V(-14, 7, 19), V(14, 7, 19), 28 / 4, 7 / 4), wall);
+    // the roof: a ribbed metal ceiling (facing down), steel roof trusses, a big air duct, cable trays and light rows
+    b.add(quad(V(-14, 7, -7), V(14, 7, -7), V(14, 7, 19), V(-14, 7, 19), 28 / 2, 26 / 2), lam("labCeil", () => ({ map: ctex("labCeil", 256, 256, (cg) => {
+      cg.fillStyle = "#b9c0c9"; cg.fillRect(0, 0, 256, 256);
+      for (let x = 0; x < 256; x += 32) { cg.fillStyle = "#cfd5dc"; cg.fillRect(x, 0, 12, 256); cg.fillStyle = "#9aa2ad"; cg.fillRect(x + 12, 0, 4, 256); }
+    }) })));
+    const truss = col("#4a5266");
+    for (let z = -5; z <= 18; z += 4) {
+      b.add(boxGeo(V(-14, 6.55, z - 0.15), V(14, 6.85, z + 0.15)), truss);
+      b.add(boxGeo(V(-14, 5.75, z - 0.12), V(14, 5.95, z + 0.12)), truss);
+      for (let x = -13; x <= 13; x += 2) { const dir = ((x + 13) / 2) % 2 ? 1 : -1; const gq = new THREE.BoxGeometry(0.1, 1.15, 0.1).rotateZ(dir * 0.75); b.add(gq, truss, M4(x, 6.25, z)); }
+    }
+    const duct = new THREE.CylinderGeometry(0.55, 0.55, 26, 20, 1, true).rotateX(Math.PI / 2);
+    b.add(duct, lam("ductM", () => ({ color: "#c9cfd8", side: THREE.DoubleSide })), M4(-12.6, 5.0, 6));
+    for (let z = -6; z <= 18; z += 3) b.add(new THREE.TorusGeometry(0.57, 0.04, 6, 20), col("#8a929e"), M4(-12.6, 5.0, z));
+    b.add(boxGeo(V(-14, 5.55, 6.8), V(14, 5.62, 7.4)), col("#7d848c")); // cable tray
     const ceilL = glowM(2.0, 2.05, 2.1);
-    for (let x = -10; x <= 10; x += 5) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.4), ceilL); m.rotation.x = Math.PI / 2; m.position.set(x, 5.98, 1.5); m.layers.set(NOINK); G.add(m); }
-    b.add(quad(V(-14, 6, 10), V(14, 6, 10), V(14, 6, -7), V(-14, 6, -7)), col("#9aa3ad"));
+    for (let x = -10; x <= 10; x += 5) for (const z of [1.5, 8.5, 15]) {
+      b.add(boxGeo(V(x - 1.3, 5.45, z - 0.28), V(x + 1.3, 5.6, z + 0.28)), col("#5d6476"));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.4), ceilL); m.rotation.x = Math.PI / 2; m.position.set(x, 5.44, z); m.layers.set(NOINK); G.add(m);
+      for (const sx of [-1, 1]) b.add(boxGeo(V(x + sx * 1.0 - 0.01, 5.6, z - 0.01), V(x + sx * 1.0 + 0.01, 5.95, z + 0.01)), truss);
+    }
+    // fire exit sign over a door in the right wall, a clock
+    b.add(boxGeo(V(13.9, 0, 12), V(14, 2.4, 13.6)), col("#3a3f5c"));
+    const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.4), new THREE.MeshBasicMaterial({ map: ctex("exitSign", 256, 86, (eg) => { eg.fillStyle = "#1f9a52"; eg.fillRect(0, 0, 256, 86); eg.fillStyle = "#ffffff"; eg.font = "900 52px Inter, DejaVu Sans, sans-serif"; eg.textAlign = "center"; eg.textBaseline = "middle"; eg.fillText("EXIT", 128, 46); }) }));
+    ex.position.set(13.95, 2.75, 12.8); ex.rotation.y = -Math.PI / 2; ex.layers.set(NOINK); G.add(ex);
     // tunnel: contraction cone (x -10..-3.2), glass test section (-3.2..3.2, 2.6 square, centre y 1.9), diffuser, fan
     const tube = col("#d8dde4"), dk = col("#5d6476"), yc = 1.9, hs = 1.3;
     const cone = (x0: number, x1: number, r0: number, r1: number) => b.add(new THREE.CylinderGeometry(r1, r0, x1 - x0, 48, 1, true).rotateZ(-Math.PI / 2), lam("tubeIn", () => ({ color: "#c9cfd8", side: THREE.DoubleSide })), M4((x0 + x1) / 2, yc, 0));

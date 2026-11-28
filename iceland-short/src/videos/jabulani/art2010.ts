@@ -22,7 +22,7 @@ export const txt = (g: G, s: string, x: number, y: number, px: number, fill: str
 
 // ---------------- LED ad boards ----------------
 type Brand = { w: number; draw: (g: G, x: number, w: number, h: number) => void };
-const BRANDS: Brand[] = [
+export const BRANDS: Brand[] = [
   { w: 720, draw: (g, x, w, h) => { // ZEBRA COLA: red, white script-ish caps, zebra swoosh
     g.fillStyle = "#d4161c"; g.fillRect(x, 0, w, h);
     g.fillStyle = "#ffffff"; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(x + 40 + i * 22, h); g.quadraticCurveTo(x + 70 + i * 22, h * 0.5, x + 52 + i * 22, 0); g.lineTo(x + 62 + i * 22, 0); g.quadraticCurveTo(x + 82 + i * 22, h * 0.5, x + 52 + i * 22, h); g.fill(); }
@@ -100,7 +100,7 @@ export const drawBoard2010 = (g: G, s: BoardState) => {
   box(s.sa, 168); box(s.sb, 666);
   g.fillStyle = "#e8ecf0"; rr(g, 470, 240, 84, 22, 6); g.fill();
   g.fillStyle = "#06090e"; rr(g, 404, 322, 216, 76, 6); g.fill(); g.strokeStyle = "#ffd23a"; g.lineWidth = 5; g.stroke();
-  txt(g, s.clock, 512, 362, 64, "#ffd23a", { fam: '"DejaVu Sans Mono", monospace', w: 700 });
+  txt(g, s.clock, 512, 362, s.clock.length > 5 ? 34 : 64, "#ffd23a", { fam: '"DejaVu Sans Mono", monospace', w: 700 });
   g.fillStyle = "#1b3f9e"; g.fillRect(14, 430, 996, 66); g.strokeStyle = "#e8ecf0"; g.lineWidth = 4; g.strokeRect(14, 430, 996, 66);
   txt(g, "WORLD CUP 2010  ·  SOUTH AFRICA", 512, 465, 42, "#ffd23a");
 };
@@ -190,13 +190,14 @@ export const highveldPano = () => ctex("highveldPano", 4096, 512, (g, r) => {
   }
   g.fillStyle = "#7d8aa3"; g.fillRect(1820, 230, 8, 170); g.beginPath(); g.ellipse(1824, 250, 22, 10, 0, 0, TAU); g.fill(); // TV tower
   // mine dumps (flat-topped yellow hills)
-  for (const x0 of [300, 2600, 3300]) { g.fillStyle = "#d8c07a"; g.beginPath(); g.moveTo(x0, 420); g.lineTo(x0 + 70, 372); g.lineTo(x0 + 230, 372); g.lineTo(x0 + 300, 420); g.fill(); }
-  g.fillStyle = "#8a9a5a"; g.fillRect(0, 410, 4096, 102);
-  for (let i = 0; i < 160; i++) { // flat-topped acacias
-    const x = r() * 4096, y = 418 + r() * 50, s = U(r, 0.6, 1.4);
-    g.fillStyle = "#4a3a2a"; g.fillRect(x - 1.5 * s, y - 14 * s, 3 * s, 14 * s);
-    g.fillStyle = r() < 0.5 ? "#4f6b33" : "#5d7a3c"; g.beginPath(); g.ellipse(x, y - 15 * s, 18 * s, 6 * s, 0, 0, TAU); g.fill();
+  for (const x0 of [300, 2600, 3300]) { g.fillStyle = "#cdbd8a"; g.beginPath(); g.moveTo(x0, 412); g.lineTo(x0 + 70, 380); g.lineTo(x0 + 230, 380); g.lineTo(x0 + 300, 412); g.fill(); }
+  // the rest of the city, far off in the haze, all the way round
+  for (let x = 0; x < 4096; x += 7) {
+    const h = U(r, 4, 22) * (0.6 + 0.4 * Math.abs(Math.sin(x * 0.003))), w = U(r, 6, 14);
+    g.fillStyle = ["#a3adbd", "#9aa5b6", "#acb5c3", "#95a0b2"][Math.floor(r() * 4)]; g.fillRect(x, 410 - h, w, h + 4);
   }
+  g.fillStyle = "#a9b3c1"; g.fillRect(0, 408, 4096, 104);
+  g.fillStyle = "rgba(150,160,175,0.6)"; for (let i = 0; i < 900; i++) g.fillRect(r() * 4096, 410 + r() * 100, U(r, 3, 9), U(r, 2, 5));
 });
 /** dry highveld grass ground (512 px = 8 m) */
 export const veldHD = () => ctex("veldHD", 512, 512, (g, r) => {
@@ -277,7 +278,7 @@ export const priceCard = () => ctex("priceCard", 512, 384, (g) => {
 export const aisleSign = () => ctex("aisleSign", 1024, 256, (g) => {
   g.fillStyle = "#0f7c80"; g.fillRect(0, 0, 1024, 256); g.strokeStyle = "#ffffff"; g.lineWidth = 10; g.strokeRect(5, 5, 1014, 246);
   g.fillStyle = "#ffffff"; g.beginPath(); g.arc(120, 128, 70, 0, TAU); g.fill(); txt(g, "7", 120, 132, 100, "#0f7c80");
-  txt(g, "SPORTS · TOYS · OUTDOOR", 590, 128, 66, "#ffffff");
+  txt(g, "SPORTS · TOYS", 600, 128, 84, "#ffffff");
 });
 /** cheap supermarket ball: white with blue stars */
 export const cheapBallTex = () => ctex("cheapBall", 1024, 512, (g) => {

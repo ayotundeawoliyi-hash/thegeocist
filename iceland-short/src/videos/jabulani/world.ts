@@ -12,7 +12,7 @@ import { Places } from "./places";
 import { Crowd10 } from "./art2010";
 import { Smoke } from "./flow";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS } from "./story";
+import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP } from "./story";
 
 const discTex = () => ctex("sunDisc", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -47,7 +47,7 @@ const sightLines = (): Ray[] => {
 };
 
 /** fog range per place (rooms never see far) */
-const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [500, 4200] };
+const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [450, 2300] };
 type CrowdSet = { k: Record<"e" | "w" | "n" | "s", Crowd10>; up: Record<"e" | "w" | "n" | "s", boolean> };
 const crowdFor = (id: number, t: number): CrowdSet => {
   const c: CrowdSet = { k: { e: "rsa", w: "mix", n: "rsa", s: "mix" }, up: { e: false, w: false, n: false, s: false } };
@@ -208,11 +208,11 @@ export class World {
         const hb = P.hero[h.kind];
         hb.explode(h.explode, h.kind === "classic" ? 0.62 : 0.9, h.kind === "classic" ? 0.45 : 0.8); hb.glow(h.glow);
         hb.group.rotation.set(0.35, h.spin, 0.12);
-        P.heroRoot.position.set(h.x, 1.55 + 0.05 * Math.sin(t * 1.6) - 0.15 * h.print, 0);
-        P.heroRoot.scale.setScalar(1 - 0.28 * h.print);
+        P.heroRoot.position.set(h.x, 1.55 + 0.05 * Math.sin(t * 1.6) * (1 - h.print) - 0.42 * h.print, 0);
+        P.heroRoot.scale.setScalar(1 - 0.22 * h.print);
         P.blueprint.visible = h.print > 0.01;
         (P.blueprint.material as THREE.MeshBasicMaterial).opacity = h.print;
-        P.blueprint.position.set(0.5, 2.15 + 0.3 * (1 - h.print), -3.0);
+        P.blueprint.position.set(BP[0], BP[1] + 0.3 * (1 - h.print), BP[2]);
       } else P.blueprint.visible = false;
       P.plinthGlow.color.setRGB(0.6, 1.8, 3.2).multiplyScalar(0.85 + 0.15 * Math.sin(t * 3));
     }

@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, sheep, fxNote, fxBurst, fxContact, fxShadow, fxConfetti, fxSparkle, fxMoney, fxShout, fxSheet, fxTooth,
   Outfit, Expr, FrontOpts, SideOpts, ArmPose, KID,
 } from "./toon";
-import { FPS, SHOTS, V3, smooth, clamp01, EV, ballAt, placeOff, STAND, standY, PlaceName, smokeAt, LAB_YC } from "./story";
+import { FPS, SHOTS, V3, smooth, clamp01, EV, ballAt, placeOff, STAND, standY, PlaceName, smokeAt, LAB_YC, BP } from "./story";
 import { speedDial, altRuler, tickTex } from "./art2010";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -314,7 +314,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       at.forEach((t0, i) => {
         if (!after(t, t0)) return;
         const pop = Math.min(1, (t - t0 + LEAD) / 0.12), s = 0.42 * (pop < 1 ? pop * 1.25 : 1);
-        card(out, "tick", tickTex, 128, 128, S0("stage", [0.5 + 0.638, 2.15 + [0.585, 0, -0.585][i], -2.95]), s, s, 0, true);
+        card(out, "tick", tickTex, 128, 128, S0("stage", [BP[0] + 0.638, BP[1] + [0.585, 0, -0.585][i], BP[2] + 0.05]), s, s, 0, true);
       });
       break;
     }
