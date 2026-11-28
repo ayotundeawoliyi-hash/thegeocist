@@ -14,14 +14,15 @@ import * as THREE from "three";
 import { Batch, boxGeo, V, lam, quad, Ray } from "./build";
 import { pitchHD, netTex, flagTex, FlagCode, boardsHD, stageFloorHD } from "./art";
 import {
-  adLED, drawBoard2010, BoardState, crowd2010, Crowd10, highveldPano, asphaltHD, studioBack, blueprint, shelfHD, priceCard,
+  adLED, drawBoard2010, BoardState, Crowd10, highveldPano, asphaltHD, studioBack, blueprint, shelfHD, priceCard,
   aisleSign, marketFloor, labWall, labSign, rocketPoster, monitorTex,
 } from "./art2010";
-import { ctex } from "./paint";
+import { ctex, rng } from "./paint";
+import { FanStand, Seat, seatAt, seatTex } from "./fans";
 import { buildCity } from "./city";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
-import { ORIGIN, PITCH, GOAL, STAND, SCOREBOARD, BOOTH, PlaceName, V3 } from "./story";
+import { ORIGIN, PITCH, GOAL, STAND, SCOREBOARD, BOOTH, PlaceName, V3, NROW, RD, treadY } from "./story";
 import { PanelBall, ballMesh, BallKind, ballMaterial, ballTexture } from "./balls";
 
 const col = (c: string) => lam("c" + c, () => ({ color: c }));
@@ -68,7 +69,8 @@ export class Places {
   groups: Record<PlaceName, THREE.Group>;
   ball: THREE.Mesh;
   nets: { s: number; geo: THREE.BufferGeometry; base: Float32Array }[] = [];
-  standMats: Record<"e" | "w" | "n" | "s", THREE.MeshLambertMaterial> = {} as never;
+  private seats: Record<"e" | "w" | "n" | "s", Seat[]> = { e: [], w: [], n: [], s: [] };
+  fanStands: Record<"e" | "w" | "n" | "s", FanStand> = {} as never;
   private boardCv: HTMLCanvasElement; private boardTex: THREE.CanvasTexture; private boardKey = "";
   flags: Flag[] = [];
   flood: THREE.MeshBasicMaterial[] = [];
@@ -178,13 +180,19 @@ export class Places {
       b.add(q, this.adMat);
     }
     const nb = new Batch();
-    const L = Math.hypot(STAND.run, STAND.rise), wallM = col("#3a3f5c"), roofM = col("#d9dde6"), steel = col("#5d6476");
+    const riserM = col("#565c6e"), treadM = lam("seatTread", () => ({ map: seatTex() })), wallM = col("#3a3f5c"), roofM = col("#d9dde6"), steel = col("#5d6476");
     const side = (key: "e" | "w" | "n" | "s", len: number, m: THREE.Matrix4, booth = false) => {
-      const sm = lam("stand_" + key, () => ({ map: crowd2010("mix", false) })) as THREE.MeshLambertMaterial;
-      sm.map = crowd2010("mix", false).clone(); sm.map.needsUpdate = true;
-      this.standMats[key] = sm;
-      const r = STAND, y1 = r.y0 + r.rise, z1 = r.run;
-      nb.add(quad(V(len / 2, r.y0, 0), V(-len / 2, r.y0, 0), V(-len / 2, y1, z1), V(len / 2, y1, z1), len / 12, L / 6), sm, m);
+      const r = STAND, y1 = r.y0 + r.rise, z1 = r.run, rnd = rng(key.charCodeAt(0) * 7);
+      for (let k = 0; k < NROW; k++) { // stepped terrace: riser + tread per row, then a fan per seat
+        const d0 = k * RD, d1 = (k + 1) * RD, ya = k ? treadY(k - 1) : r.y0, yb = treadY(k);
+        nb.add(quad(V(len / 2, ya, d0), V(-len / 2, ya, d0), V(-len / 2, yb, d0), V(len / 2, yb, d0), len / 2, 1), riserM, m);
+        nb.add(quad(V(len / 2, yb, d0), V(-len / 2, yb, d0), V(-len / 2, yb, d1), V(len / 2, yb, d1), len, 1), treadM, m);
+        for (let x = -len / 2 + 0.35; x < len / 2 - 0.3; x += 0.58) {
+          if ((((x + len / 2) % 12) + 12) % 12 < 1.1 || rnd() < 0.04) continue; // aisles, empty seats
+          const jx = x + (rnd() - 0.5) * 0.1;
+          seatAt(this.seats[key], m, jx, yb, d0 + 0.38 * RD + (rnd() - 0.5) * 0.06, Math.PI, rnd, jx, d0 + 0.4 * RD);
+        }
+      }
       nb.add(boxGeo(V(-len / 2, 0, -0.25), V(len / 2, r.y0 + 0.05, 0)), col("#0a7a3d"), m);
       const backSeg = (x0: number, x1: number) => nb.add(boxGeo(V(x0, y1 - 0.2, z1), V(x1, y1 + 6.5, z1 + 0.5)), wallM, m);
       if (booth) { backSeg(-len / 2, -4); backSeg(4, len / 2); } else backSeg(-len / 2, len / 2);
@@ -202,21 +210,21 @@ export class Places {
     // corner stands: a quarter fan of seats round each corner point, same rake as the straight stands, with the back
     // wall and roof following the curve (no gaps between the stands)
     {
-      const r1 = STAND.run, y0 = STAND.y0, y1 = STAND.y0 + STAND.rise, N = 14, NR = 4;
+      const r1 = STAND.run, y0 = STAND.y0, y1 = STAND.y0 + STAND.rise, N = 14;
       const fq = (a: THREE.Vector3, bq: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, want: THREE.Vector3, u1: number, v1: number, u0: number, v0: number) => {
         const n = new THREE.Vector3().subVectors(bq, a).cross(new THREE.Vector3().subVectors(d, a));
         return n.dot(want) >= 0 ? quad(a, bq, c, d, u1, v1, u0, v0) : quad(bq, a, d, c, u0, v1, u1, v0);
       };
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        const cx = sx * (hw + g), cz = sz * (hl + g), sm = this.standMats[sz > 0 ? "n" : "s"];
+        const cx = sx * (hw + g), cz = sz * (hl + g), seats = this.seats[sz > 0 ? "n" : "s"], rnd = rng(40 + sx * 3 + sz);
         const P = (r: number, th: number, y: number) => V(cx + sx * r * Math.cos(th), y, cz + sz * r * Math.sin(th));
         for (let i = 0; i < N; i++) {
           const t0 = (i / N) * Math.PI / 2, t1 = ((i + 1) / N) * Math.PI / 2, tm = (t0 + t1) / 2;
           const inward = V(-sx * Math.cos(tm), 0, -sz * Math.sin(tm));
-          for (let j = 0; j < NR; j++) {
-            const ra = Math.max(0.8, (r1 * j) / NR), rb = (r1 * (j + 1)) / NR, ya = y0 + (STAND.rise * j) / NR, yb = y0 + (STAND.rise * (j + 1)) / NR, rm = Math.max(1.5, (ra + rb) / 2);
-            const up = V(inward.x * 0.6, 1, inward.z * 0.6);
-            nb.add(fq(P(ra, t0, ya), P(ra, t1, ya), P(rb, t1, yb), P(rb, t0, yb), up, (t1 * rm) / 12, ((j + 1) / NR) * (L / 6), (t0 * rm) / 12, (j / NR) * (L / 6)), sm);
+          for (let k = 0; k < NROW; k++) {
+            const ra = Math.max(0.8, k * RD), rb = (k + 1) * RD, ya = k ? treadY(k - 1) : y0, yb = treadY(k);
+            nb.add(fq(P(ra, t0, yb), P(ra, t1, yb), P(rb, t1, yb), P(rb, t0, yb), V(0, 1, 0), Math.max(1, ((t1 - t0) * rb) / 0.5), 1, 0, 0), treadM);
+            nb.add(fq(P(ra, t0, ya), P(ra, t1, ya), P(ra, t1, yb), P(ra, t0, yb), inward, 1, 1, 0, 0), riserM);
           }
           nb.add(fq(P(r1, t0, y1 - 0.2), P(r1, t1, y1 - 0.2), P(r1, t1, y1 + 6.5), P(r1, t0, y1 + 6.5), inward, 1, 1, 0, 0), wallM);
           nb.add(fq(P(r1 + 0.5, t0, y1 - 0.2), P(r1 + 0.5, t1, y1 - 0.2), P(r1 + 0.5, t1, y1 + 6.5), P(r1 + 0.5, t0, y1 + 6.5), inward.clone().negate(), 1, 1, 0, 0), wallM);
@@ -225,12 +233,22 @@ export class Places {
           nb.add(fq(P(ri, t0, y1 + 7.2), P(ri, t1, y1 + 7.2), P(ro, t1, y1 + 7.2), P(ro, t0, y1 + 7.2), V(0, 1, 0), 1, 1, 0, 0), roofM);
           nb.add(fq(P(ri, t0, y1 + 6.5), P(ri, t1, y1 + 6.5), P(ri, t1, y1 + 7.2), P(ri, t0, y1 + 7.2), inward, 1, 1, 0, 0), roofM);
         }
+        for (let k = 0; k < NROW; k++) { // fans along each row's arc, facing the corner point
+          const rc = k * RD + 0.38 * RD; if (rc < 1.0) continue;
+          const n = Math.floor((Math.PI / 2) * rc / 0.58);
+          for (let i = 0; i < n; i++) {
+            if (rnd() < 0.04) continue;
+            const th = ((i + 0.5) / n) * (Math.PI / 2), p = P(rc, th, treadY(k));
+            seatAt(seats, new THREE.Matrix4(), p.x, p.y, p.z, Math.atan2(-sx * Math.cos(th), -sz * Math.sin(th)), rnd, 999, 999);
+          }
+        }
         // a green front wall closing the corner at pitch level + a steel truss post at the fan's middle
         nb.add(boxGeo(V(cx - 0.3, 0, cz - 0.3), V(cx + 0.3, y0 + 0.05, cz + 0.3)), col("#0a7a3d"));
         const pm = P(r1 + 0.75, Math.PI / 4, 0);
         nb.add(boxGeo(V(pm.x - 0.25, y1, pm.z - 0.25), V(pm.x + 0.25, y1 + 6.6, pm.z + 0.25)), steel);
       }
     }
+    for (const k of ["e", "w", "n", "s"] as const) this.fanStands[k] = new FanStand(G, this.seats[k]);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x = sx * 58, z = sz * 76;
       nb.add(boxGeo(V(x - 0.6, 0, z - 0.6), V(x + 0.6, 44, z + 0.6)), steel);
@@ -496,11 +514,8 @@ export class Places {
     drawBoard2010(this.boardCv.getContext("2d")!, s);
     this.boardTex.needsUpdate = true;
   }
-  setCrowd(kinds: Record<"e" | "w" | "n" | "s", Crowd10>, up: Record<"e" | "w" | "n" | "s", boolean>) {
-    for (const k of ["e", "w", "n", "s"] as const) {
-      const m = this.standMats[k], want = crowd2010(kinds[k], up[k]);
-      if (m.map?.image !== want.image) { const t = want.clone(); t.needsUpdate = true; m.map = t; m.needsUpdate = true; }
-    }
+  setCrowd(kinds: Record<"e" | "w" | "n" | "s", Crowd10>, up: Record<"e" | "w" | "n" | "s", boolean>, t: number, hole = false) {
+    for (const k of ["e", "w", "n", "s"] as const) this.fanStands[k].set(kinds[k], up[k], t, hole && k === "n");
   }
   poseNets(s: number, k: number, x: number) {
     for (const n of this.nets) {

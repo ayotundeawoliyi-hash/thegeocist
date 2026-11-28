@@ -187,7 +187,7 @@ export class World {
     // ---- dynamic set pieces ----
     const P = this.places;
     if (s.place === "stadium") {
-      const cr = crowdFor(id, t); P.setCrowd(cr.k, cr.up);
+      const cr = crowdFor(id, t); P.setCrowd(cr.k, cr.up, t, id === 3);
       const b = ballAt(id, t);
       P.ball.visible = !!b && !(id === 18 && t > 68.95);
       if (b) { P.setBallKind(b.kind); P.ball.position.set(...b.p); P.ball.rotation.set(b.spin, b.spin * 0.6, 0.3 * b.spin); }

@@ -18,7 +18,10 @@ const off = (p: PlaceName, v: V3): V3 => [v[0] + ORIGIN[p][0], v[1] + ORIGIN[p][
 export const PITCH = { hw: 34, hl: 52.5 };
 export const GOAL = { hw: 3.66, h: 2.44, d: 2.0 };
 export const STAND = { gap: 7.5, y0: 1.2, run: 26, rise: 16.8 };
-export const standY = (d: number) => STAND.y0 + clamp01(d / STAND.run) * STAND.rise;
+/** terraces: NROW stepped rows of depth RD; row k's tread sits at treadY(k) */
+export const NROW = 30, RD = STAND.run / NROW;
+export const treadY = (k: number) => STAND.y0 + ((k + 1) * STAND.rise) / NROW;
+export const standY = (d: number) => treadY(Math.max(0, Math.min(NROW - 1, Math.floor(d / RD))));
 export const SCOREBOARD: V3 = [0, 31, 76];
 export const BOOTH: V3 = [-70.5, 19.2, 0];
 export const SCREEN: V3 = [0, 0, 0];
