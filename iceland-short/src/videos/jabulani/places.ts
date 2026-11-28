@@ -313,7 +313,11 @@ export class Places {
       this.flags.push(new Flag(G, nb, (["RSA", "RSA", "ESP", "NED", "BRA", "GER", "JPN", "URU"] as FlagCode[])[k % 8], x, z, 9, 3.2, -a + Math.PI / 2, ringH));
     }
     const asphalt = lam("asphaltM", () => ({ map: asphaltHD() }));
-    nb.add(flat(-150, 150, -170, 170, -0.03, 300 / 8, 340 / 8), asphalt);
+    { // car-park asphalt with a hole where the pitch sheet lies (no z-fighting from the air)
+      const fq = (x0: number, x1: number, z0: number, z1: number) => nb.add(flat(x0, x1, z0, z1, -0.03, (x1 - x0) / 8, (z1 - z0) / 8, (x0 + 150) / 8, (170 - z1) / 8), asphalt);
+      const px = ext - 0.5, pz = ext + 17.5;
+      fq(-150, 150, pz, 170); fq(-150, 150, -170, -pz); fq(-150, -px, -pz, pz); fq(px, 150, -pz, pz);
+    }
     buildCity(G, nb, this.flags, { asphalt: [150, 170], ring: [ea, eb] });
     const pano = new THREE.Mesh(new THREE.CylinderGeometry(1250, 1250, 600, 96, 1, true).translate(0, 285, 0),
       new THREE.MeshBasicMaterial({ map: highveldPano(), side: THREE.BackSide, alphaTest: 0.5, fog: false }));

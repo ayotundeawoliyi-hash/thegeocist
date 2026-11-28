@@ -191,7 +191,10 @@ export const buildCity = (G: THREE.Group, b: Batch, flags: Flag[], o: CityOpts) 
   // ground: the street grid (asphalt car park round the stadium is drawn over it by the caller)
   const gt = groundTex(); gt.anisotropy = 16;
   const gm = lam("cityGroundM", () => ({ map: gt }));
-  b.add(quad(V(-1320, -0.06, 1320), V(1320, -0.06, 1320), V(1320, -0.06, -1320), V(-1320, -0.06, -1320), 2640 / BLOCK, 2640 / BLOCK), gm);
+  // (a frame round the car park, not one big sheet: from the aerial shots a sheet under the pitch z-fights with it)
+  const gq = (x0: number, x1: number, z0: number, z1: number) =>
+    b.add(quad(V(x0, -0.06, z1), V(x1, -0.06, z1), V(x1, -0.06, z0), V(x0, -0.06, z0), (x1 + 1320) / BLOCK, (1320 - z0) / BLOCK, (x0 + 1320) / BLOCK, (1320 - z1) / BLOCK), gm);
+  gq(-1320, 1320, az, 1320); gq(-1320, 1320, -1320, -az); gq(-1320, -ax, -az, az); gq(ax, 1320, -az, az);
 
   const fac = (k: FacadeKind) => lam("facadeM_" + k, () => ({ map: facadeTex(k) }));
   const roofFlat = lam("cityRoofFlat", () => ({ map: roofTex("flat", "#8d8f94", false) }));
