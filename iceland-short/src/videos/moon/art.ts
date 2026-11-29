@@ -190,9 +190,11 @@ export const drawFlag = (g: G, code: FlagCode, x: number, y: number, w: number, 
   }
   g.restore();
 };
-export const flagTex = (code: FlagCode) => ctex("flag" + code, 360, 240, (g) => {
-  drawFlag(g, code, 0, 0, 360, 240);
-  g.fillStyle = "rgba(0,0,0,0.08)"; for (let i = 0; i < 4; i++) g.fillRect(i * 90 + 60, 0, 22, 240); // soft folds
+export const flagTex = (code: FlagCode) => ctex("flagHQ" + code, 720, 480, (g) => {
+  drawFlag(g, code, 0, 0, 720, 480);
+  g.fillStyle = "rgba(255,255,255,0.05)"; for (let y = 0; y < 480; y += 4) g.fillRect(0, y, 720, 1); // fabric weave
+  g.fillStyle = "rgba(0,0,0,0.05)"; for (let x = 0; x < 720; x += 4) g.fillRect(x, 0, 1, 480);
+  g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, 0, 14, 480); // hem at the hoist
 });
 
 // ---------------- scoreboard ----------------

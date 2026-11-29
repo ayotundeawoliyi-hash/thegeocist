@@ -153,7 +153,7 @@ export class World {
       const h = Math.hypot(d.x, d.z) || 1; fx += d.x / h; fz += d.z / h; py += Math.asin(d.y); nn++; fov = c.fov;
     }
     const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
-    const az = THREE.MathUtils.degToRad(-13), el = py / nn + THREE.MathUtils.degToRad(fov * 0.33);
+    const az = THREE.MathUtils.degToRad(-13), el = Math.max(THREE.MathUtils.degToRad(11), py / nn + THREE.MathUtils.degToRad(fov * 0.33));
     const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
     v = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
     this.earthCache.set(id, v);
@@ -214,7 +214,7 @@ export class World {
     this.stars.visible = lunar; this.earth.visible = lunar;
     if (lunar) {
       const ed = this.shotEarth(id, s);
-      this.earth.position.copy(cam.position).addScaledVector(ed, 1150); this.earth.scale.setScalar(2 * 1150 * Math.tan(THREE.MathUtils.degToRad(4.2)));
+      this.earth.position.copy(cam.position).addScaledVector(ed, 8600); this.earth.scale.setScalar(2 * 8600 * Math.tan(THREE.MathUtils.degToRad(4.2)));
     }
     const outdoor = s.place === "stadium";
     const o0 = ORIGIN[s.place];

@@ -5,7 +5,7 @@
 // (drawn out per frame with setDrawRange) for the 45-degree and 211 km/h kicks and the main kick's straight line.
 import * as THREE from "three";
 import { Batch, boxGeo, V, lam, quad } from "./build";
-import { pitchHD, netTex, FlagCode } from "./art";
+import { pitchHD, netTex, FlagCode, flagTex } from "./art";
 import { txt } from "./art2010";
 import { ctex, rng } from "./paint";
 import { twoTone } from "./shade";
@@ -315,7 +315,26 @@ export const buildMoon = (G: THREE.Group): MoonParts => {
   // stiff flags on the rim (a rod along the top: no air to hold them out)
   const flags: Flag[] = [];
   const codes: FlagCode[] = ["RSA", "BRA", "ESP", "NED", "GER", "JPN", "URU", "MEX"];
-  codes.forEach((c, i) => { const x = -hw + 4 + i * 9.4; flags.push(new Flag(G, nb, c, x, -(hl + g0 + BLEACH.rows * BLEACH.rd + 2.5), 9, 3.0, 0)); });
+  // lunar flags: a polished pole with a ball cap and a horizontal rod along the top (no air, so the cloth is held out),
+  // the cloth hanging from the rod with soft vertical folds and a slight sag, lit like fabric
+  const poleM = twoTone(new THREE.MeshPhongMaterial({ color: "#d9dde2", specular: "#ffffff", shininess: 70 }));
+  const capM = twoTone(new THREE.MeshPhongMaterial({ color: "#d4a63a", specular: "#fff0b0", shininess: 90 }));
+  const zF = -(hl + g0 + BLEACH.rows * BLEACH.rd + 2.5);
+  codes.forEach((c, i) => {
+    const x = -hw + 4 + i * 9.4, H = 9, w = 3.2, h = w * 0.64;
+    nb.add(new THREE.CylinderGeometry(0.06, 0.08, H, 12).translate(0, H / 2, 0), poleM, M4(x, 0, zF));
+    nb.add(new THREE.SphereGeometry(0.13, 16, 10), capM, M4(x, H + 0.08, zF));
+    nb.add(new THREE.CylinderGeometry(0.035, 0.035, w + 0.1, 8).rotateZ(Math.PI / 2).translate(w / 2, 0, 0), poleM, M4(x, H - 0.12, zF));
+    const geo = new THREE.PlaneGeometry(w, h, 28, 10).translate(w / 2, -h / 2, 0), pa = geo.attributes.position as THREE.BufferAttribute;
+    for (let k = 0; k < pa.count; k++) {
+      const u = pa.getX(k) / w, v = -pa.getY(k) / h;
+      pa.setZ(k, 0.07 * Math.sin(u * 17 + i) * (0.4 + 0.6 * v) + 0.04 * Math.sin(u * 41 + v * 3 + i * 2) * v);
+      pa.setY(k, pa.getY(k) - 0.06 * v * v * Math.sin(u * Math.PI));
+    }
+    geo.computeVertexNormals();
+    const cloth = new THREE.Mesh(geo, twoTone(new THREE.MeshPhongMaterial({ map: flagTex(c), side: THREE.DoubleSide, specular: "#2a2a2a", shininess: 12 })));
+    cloth.position.set(x + 0.06, H - 0.16, zF); cloth.castShadow = true; G.add(cloth);
+  });
   void flags;
   // ---- distance markers along the kick line ----
   for (const m of MARKS) {

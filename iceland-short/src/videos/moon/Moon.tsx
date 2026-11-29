@@ -190,7 +190,8 @@ const HUD: React.FC = () => {
       {h.clock && <Pill top={170} right={50} label={h.clock.label} value={h.clock.s} />}
       {h.dist && <Pill top={170} left={50} label={h.dist.label} value={h.dist.s} color="#7fe0ff" />}
       {h.angle && <Pill top={380} left={50} label="ANGLE" value={h.angle} color="#ffffff" />}
-      {h.ff && <div style={{ position: "absolute", top: 395, right: 60, color: "#ffffff", fontSize: 54, ...font, WebkitTextStroke: `10px ${INKC}`, paintOrder: "stroke" as never }}>⏩ {h.ff}</div>}
+      {h.ff && <div style={{ position: "absolute", top: 395, right: 60, color: "#ffffff", fontSize: 54, ...font, WebkitTextStroke: `10px ${INKC}`, paintOrder: "stroke" as never, display: "flex", alignItems: "center", gap: 12 }}>
+        <svg width={64} height={44} viewBox="0 0 64 44"><path d="M4 4 L28 22 L4 40 Z M32 4 L56 22 L32 40 Z" fill="#ffffff" stroke="#16161c" strokeWidth={5} strokeLinejoin="round" /></svg>{h.ff}</div>}
     </AbsoluteFill>
   );
 };
