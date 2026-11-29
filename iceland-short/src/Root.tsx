@@ -5,6 +5,7 @@ import { GreeceShort, GREECE_FRAMES } from "./videos/greece/Greece";
 import { ZimbabweShort, ZIM_FRAMES } from "./videos/zimbabwe/Zimbabwe";
 import { JabulaniShort, JAB_FRAMES } from "./videos/jabulani/Jabulani";
 import { MoonShort, MOON_FRAMES } from "./videos/moon/Moon";
+import { WaterShort, WATER_FRAMES } from "./videos/water/Water";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -12,6 +13,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="GreeceShort" component={GreeceShort} durationInFrames={GREECE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="JabulaniShort" component={JabulaniShort} durationInFrames={JAB_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MoonShort" component={MoonShort} durationInFrames={MOON_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="WaterShort" component={WaterShort} durationInFrames={WATER_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ZimbabweShort" component={ZimbabweShort} durationInFrames={ZIM_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
