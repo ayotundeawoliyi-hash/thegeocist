@@ -48,7 +48,7 @@ const sightLines = (): Ray[] => {
 };
 
 /** fog range per place (rooms never see far) */
-const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [450, 2300], village: [1e6, 2e6] };
+const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [140, 1500], village: [1e6, 2e6] };
 type CrowdSet = { k: Record<"e" | "w" | "n" | "s", Crowd10>; up: Record<"e" | "w" | "n" | "s", boolean> };
 const crowdFor = (id: number, t: number): CrowdSet => {
   const c: CrowdSet = { k: { e: "rsa", w: "mix", n: "rsa", s: "mix" }, up: { e: false, w: false, n: false, s: false } };
