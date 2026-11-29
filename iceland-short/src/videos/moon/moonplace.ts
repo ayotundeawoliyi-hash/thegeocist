@@ -252,6 +252,21 @@ export const buildMoon = (G: THREE.Group): MoonParts => {
       }
     }
     const top = y0 + rows * rise, back = rows * rd;
+    // a proper grandstand: glass front panels + handrail, a cantilever roof on steel columns, light strip under it
+    const glassM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 0.88, 1.0), transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+    b.add(quad(V(len / 2, y0, -0.05), V(-len / 2, y0, -0.05), V(-len / 2, y0 + 1.0, -0.05), V(len / 2, y0 + 1.0, -0.05)), glassM, m);
+    b.add(boxGeo(V(-len / 2, y0 + 1.0, -0.1), V(len / 2, y0 + 1.07, 0.0)), col("#d9dde2"), m);
+    for (let x = -len / 2; x <= len / 2; x += 2) b.add(boxGeo(V(x - 0.03, y0, -0.1), V(x + 0.03, y0 + 1.0, 0.0)), col("#9aa3ad"), m);
+    const rh = top + 4.6, roofM = col("#eef0f3"), steelR = col("#6d7582");
+    b.add(boxGeo(V(-len / 2 - 0.5, rh, -1.2), V(len / 2 + 0.5, rh + 0.35, back + 0.8), 0, true), roofM, m);
+    b.add(boxGeo(V(-len / 2 - 0.5, rh - 0.5, -1.25), V(len / 2 + 0.5, rh + 0.35, -1.1)), col("#2f62c9"), m);
+    for (let x = -len / 2 + 4; x < len / 2; x += 12) {
+      b.add(boxGeo(V(x - 0.18, top, back + 0.2), V(x + 0.18, rh, back + 0.55)), steelR, m);
+      const L2 = Math.hypot(back + 1.0, 2.2), ang = Math.atan2(2.2, back + 1.0);
+      b.add(new THREE.BoxGeometry(0.16, 0.16, L2).rotateX(ang).translate(x, rh - 1.1, (back - 1.0) / 2), steelR, m);
+    }
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.25).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.0) }));
+    strip.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m, new THREE.Matrix4().makeTranslation(0, rh - 0.02, 0.4))); strip.layers.set(NOINK); G.add(strip);
     b.add(boxGeo(V(-len / 2, 0, back), V(len / 2, top + 1.1, back + 0.4)), wall, m);
     b.add(boxGeo(V(-len / 2, top + 1.1, back - 0.1), V(len / 2, top + 1.2, back + 0.5)), col("#f5c518"), m);
     b.add(boxGeo(V(-len / 2, 0, 0), V(len / 2, top, back)), col("#2f3446"), m);

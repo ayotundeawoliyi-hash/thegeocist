@@ -164,13 +164,15 @@ def main():
     b = build_score(); m = render_score(b); log("score", f"{lufs(m):.2f}")
     # music about 20 LU under the voice (~10 % of its level), dipping a further 4 dB while he speaks
     m = m * dbg(duck_db(speech_spans(words), depth=-4.0))[None, :]; m *= dbg(vref - 20.0 - lufs(m))
-    s, rows = build_sfx(); s *= dbg(vref - 11.0 - lufs(s)); log("sfx done")
+    nomusic = os.environ.get("NOMUSIC") == "1"
+    s, rows = build_sfx(); s *= dbg(vref - (9.0 if nomusic else 11.0) - lufs(s)); log("sfx done")
+    if nomusic: m = m * 0.0
     mix0 = v + m + s; Gm = -14.0 - lufs(mix0)
     for it in range(5):
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 14.0) < 0.03: break
         Gm += -14.0 - L
-    y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix.wav"), y)
+    y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix_sfx.wav" if nomusic else "mix.wav"), y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(OUT, "cues.md"), "w") as f:
         f.write("# Moon short: sound cues\n\nMusic sits ~20 LU under the voice (about 10 %), ducked 4 dB more under speech.\n\n## Score\n" + "".join(f"- {t:6.2f} s  {w}\n" for t, w in sorted(b.cues)))
