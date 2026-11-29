@@ -266,5 +266,7 @@ export const camAt = (id: number, f: number): Cam => {
 export const KICK_TIMES = KICKS;
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [{ f: 0, cInf: 0 }];
-export const dofAt = (f: number) => { void f; return { cInf: 0, focus: undefined as undefined | ((f: number) => V3) }; };
+/** a light real-camera lens blur on the close-ups only (focus = the shot's look point) */
+const DOF_ON: Record<number, number> = { 2: 3, 3: 3, 4: 2.5, 5: 2.5, 8: 3, 10: 3, 11: 3, 12: 3, 14: 2.5 };
+export const dofAt = (f: number) => ({ cInf: DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
 export { off as placeOff };

@@ -14,22 +14,25 @@ const rr = (g: G, x: number, y: number, w: number, h: number, k: number) => {
 };
 
 /** mowed pitch: 1024 px = 10.5 m, two stripes along z, soft blotches and fine tufts */
-export const pitchHD = () => ctex("pitchHD", 1024, 1024, (g, r) => {
-  g.fillStyle = "#5fae3e"; g.fillRect(0, 0, 1024, 512);
-  g.fillStyle = "#509f35"; g.fillRect(0, 512, 1024, 512);
-  for (let i = 0; i < 40; i++) {
-    const x = r() * 1024, y = r() * 1024, rad = U(r, 40, 140);
+export const pitchHD = () => ctex("pitchHDreal", 2048, 2048, (g, r) => {
+  // a real mown pitch: natural muted greens, two subtle mowing bands, dense fine blades, clover / wear mottling
+  g.fillStyle = "#4b8536"; g.fillRect(0, 0, 2048, 1024);
+  g.fillStyle = "#42792f"; g.fillRect(0, 1024, 2048, 1024);
+  for (let i = 0; i < 90; i++) {
+    const x = r() * 2048, y = r() * 2048, rad = U(r, 60, 260);
     const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-    const c = r() < 0.5 ? "130,190,80" : "70,135,40";
-    gr.addColorStop(0, `rgba(${c},0.18)`); gr.addColorStop(1, `rgba(${c},0)`);
+    const c = r() < 0.5 ? "120,160,70" : "52,96,36";
+    gr.addColorStop(0, `rgba(${c},0.14)`); gr.addColorStop(1, `rgba(${c},0)`);
     g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
-  g.lineWidth = 1.6; g.lineCap = "round";
-  for (let i = 0; i < 2600; i++) {
-    const x = r() * 1024, y = r() * 1024, h = U(r, 4, 9), light = r() < 0.45;
-    g.strokeStyle = light ? "rgba(170,225,110,0.35)" : "rgba(50,110,30,0.35)";
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + U(r, -2, 2), y - h); g.stroke();
+  g.lineCap = "round";
+  for (let i = 0; i < 52000; i++) {
+    const x = r() * 2048, y = r() * 2048, h = U(r, 3, 8), k = r();
+    g.lineWidth = U(r, 0.8, 1.8);
+    g.strokeStyle = k < 0.33 ? "rgba(150,195,95,0.32)" : k < 0.66 ? "rgba(38,84,28,0.32)" : "rgba(98,150,64,0.28)";
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + U(r, -1.6, 1.6), y - h); g.stroke();
   }
+  for (let i = 0; i < 1400; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(20,40,10,0.08)"; g.fillRect(r() * 2048, r() * 2048, 2, 2); }
 });
 
 /** generic grass/turf for the village (paint.ts grassHD is used too); dirt path */

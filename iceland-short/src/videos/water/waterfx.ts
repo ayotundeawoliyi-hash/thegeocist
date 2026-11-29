@@ -49,7 +49,13 @@ export class Sprinklers {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
     const m = new THREE.PointsMaterial({ map: dotTex(), size: 0.085, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(0.9, 0.97, 1.1), fog: false });
     this.pts = new THREE.Points(g, m); this.pts.frustumCulled = false; this.pts.layers.set(NOINK); G.add(this.pts);
+    // mist: big soft sprites drifting round each head
+    const nm = SPRINKLERS.length * 26; this.mpos = new Float32Array(nm * 3);
+    const mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.BufferAttribute(this.mpos, 3));
+    this.mist = new THREE.Points(mg, new THREE.PointsMaterial({ map: dotTex(), size: 2.6, sizeAttenuation: true, transparent: true, opacity: 0.16, depthWrite: false, color: new THREE.Color(0.95, 0.98, 1.0), fog: false }));
+    this.mist.frustumCulled = false; this.mist.layers.set(NOINK); G.add(this.mist);
   }
+  private mist: THREE.Points; private mpos: Float32Array;
   /** pop 0..1 (heads rise out of the turf), spray 0..1; rotor jets sweep, droplets fly parabolas and fall */
   update(t: number, pop: number, spray: number) {
     SPRINKLERS.forEach((_, i) => { this.heads[i].position.y = -0.2 + 0.24 * pop; });
@@ -65,7 +71,13 @@ export class Sprinklers {
       }
     }
     (this.pts.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-    this.pts.visible = spray > 0.01;
+    this.pts.visible = spray > 0.01; this.mist.visible = spray > 0.01;
+    (this.mist.material as THREE.PointsMaterial).opacity = 0.16 * spray;
+    for (let i = 0; i < SPRINKLERS.length; i++) for (let k = 0; k < 26; k++) {
+      const j = (i * 26 + k) * 3, a = k * 2.4 + t * 0.3, rr = 1.5 + (k % 7) * 1.4;
+      this.mpos[j] = SPRINKLERS[i][0] + Math.cos(a) * rr; this.mpos[j + 1] = 0.5 + (k % 4) * 0.35 + 0.15 * Math.sin(t + k); this.mpos[j + 2] = SPRINKLERS[i][1] + Math.sin(a) * rr;
+    }
+    (this.mist.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
     (this.pts.material as THREE.PointsMaterial).opacity = 0.85;
   }
 }
