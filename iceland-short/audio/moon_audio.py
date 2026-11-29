@@ -110,7 +110,7 @@ def build_sfx():
     a, b_ = EARTH
     put("crowd", crowd_bed(b_ - a + 0.3, r, voices=22), a, -10); put("vuvuzelas", A.crowd_bed(b_ - a, r, roar=0.2, voices=10), a, -16)
     put("ref whistle", ref_whistle(r, 0.5, trill=False), 3.1, -10, 0.3)
-    for k in range(6): put("run-up step", G.stroll_step(r) if hasattr(G, "stroll_step") else ball_kick(r) * 0.1, 3.9 + k * 0.22, -16, -0.2)
+    for k in range(6): put("run-up step", lp(ball_kick(r), 600) * 0.3, 3.9 + k * 0.22, -16, -0.2)
     put("kick", ball_kick(r), EV["boot"], -2)
     put("whoosh", G.whoosh(1.2, r, peak=0.4, f_lo=500, f_hi=3200, tail=0.3, air=0.4), EV["curls"], -8)
     put("keeper dive", body_thud(r), 11.45, -8); put("net", net_swish(r), EV["netE"], -4); put("goal roar", cheer(1.6, r, 40), EV["netE"], -4)
@@ -141,7 +141,7 @@ def build_sfx():
     put("climb", slide(2.1, 300, 1600, r), 56.0, -16)
     t = 58.1
     while t < 59.8: put("clock tick", ding(r, 2400) * 0.25, t, -18); t += 0.18
-    put("yawn (radio)", tinny(G.whoa(1.0, r) if hasattr(G, "whoa") else radio_static(0.5, r)), 58.6, -16)
+    put("yawn (radio)", tinny(G.whoa(r)), 58.6, -16)
     put("landing 2 km (felt, faint)", thud(r, 0.4), EV["land211"], -14)
     put("hud pop", ding(r, 1320), EV["m25"], -14); put("hud pop", ding(r, 1568), EV["v30"], -14)
     put("gentle pass (felt)", thud(r, 0.35), EV["pass_"], -8)
