@@ -351,5 +351,6 @@ export const KICK_TIMES = KICKS;
 // ---------------- lens (kept nearly sharp) ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [{ f: 0, cInf: 0 }];
-export const dofAt = (f: number) => { void f; return { cInf: 0, focus: undefined as undefined | ((f: number) => V3) }; };
+const DOF_ON: Record<number, number> = { 1: 2.5, 2: 3, 3: 2.5, 5: 3, 8: 2.5, 13: 3, 15: 3, 17: 2.5, 18: 3, 19: 2.5 };
+export const dofAt = (f: number) => ({ cInf: DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
 export { off as placeOff };

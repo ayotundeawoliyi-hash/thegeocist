@@ -74,26 +74,66 @@ const adMoon = () => ctex("adMoon", 2048, 128, (g) => {
   const ads: [string, string, string][] = [["ZEBRA COLA", "#d23b3b", "#ffffff"], ["KUDU SPACE LINES", "#132a63", "#e8c45a"], ["SAVANNA MOBILE", "#f07a1a", "#ffffff"], ["MOON CHEESE CO.", "#f5c518", "#16161c"]];
   ads.forEach(([s, b, f], i) => { g.fillStyle = b; g.fillRect(i * 512, 0, 512, 128); txt(g, s, i * 512 + 256, 66, 58, f); g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(i * 512 + 509, 0, 3, 128); });
 });
-/** painted Earth disc (Africa toward the viewer, clouds, a soft terminator): the sprite in the lunar sky */
-export const earthTex = () => ctex("earthDisc", 512, 512, (g, r) => {
-  g.clearRect(0, 0, 512, 512);
-  g.save(); g.beginPath(); g.arc(256, 256, 240, 0, TAU); g.clip();
-  const sea = g.createRadialGradient(200, 190, 20, 256, 256, 260); sea.addColorStop(0, "#5aa9f0"); sea.addColorStop(1, "#1d4f9e"); g.fillStyle = sea; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = "#5f9a4a"; // Africa + Arabia + a bit of Europe / South America
-  g.beginPath(); g.moveTo(232, 120); g.bezierCurveTo(290, 105, 330, 140, 338, 176); g.bezierCurveTo(372, 190, 372, 230, 340, 250); g.bezierCurveTo(330, 300, 300, 350, 282, 392);
-  g.bezierCurveTo(268, 420, 248, 420, 244, 390); g.bezierCurveTo(238, 340, 226, 300, 208, 270); g.bezierCurveTo(176, 256, 160, 222, 170, 196); g.bezierCurveTo(176, 160, 200, 130, 232, 120); g.fill();
-  g.fillStyle = "#c9a86a"; g.beginPath(); g.ellipse(250, 175, 62, 34, 0.1, 0, TAU); g.fill(); // the Sahara
-  g.fillStyle = "#5f9a4a"; g.beginPath(); g.ellipse(352, 318, 12, 30, 0.3, 0, TAU); g.fill(); // Madagascar
-  g.beginPath(); g.moveTo(40, 200); g.bezierCurveTo(90, 210, 120, 260, 100, 320); g.bezierCurveTo(90, 380, 60, 410, 40, 420); g.lineTo(20, 260); g.fill();
-  g.beginPath(); g.ellipse(250, 70, 70, 30, 0, 0, TAU); g.fill();
-  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineCap = "round";
-  for (let i = 0; i < 30; i++) { g.lineWidth = 6 + r() * 14; g.beginPath(); const x = r() * 512, y = r() * 512; g.moveTo(x, y); g.bezierCurveTo(x + 40, y - 20, x + 80, y + 20, x + 120 + r() * 60, y + r() * 30 - 15); g.stroke(); }
-  g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.ellipse(256, 20, 200, 30, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(256, 496, 200, 34, 0, 0, TAU); g.fill();
-  const term = g.createLinearGradient(140, 0, 512, 0); term.addColorStop(0, "rgba(0,0,10,0)"); term.addColorStop(0.55, "rgba(0,0,10,0.15)"); term.addColorStop(1, "rgba(0,0,10,0.85)");
-  g.fillStyle = term; g.fillRect(0, 0, 512, 512);
-  g.restore();
-  const atm = g.createRadialGradient(256, 256, 232, 256, 256, 256); atm.addColorStop(0, "rgba(140,200,255,0.0)"); atm.addColorStop(0.5, "rgba(140,200,255,0.55)"); atm.addColorStop(1, "rgba(140,200,255,0)");
-  g.fillStyle = atm; g.beginPath(); g.arc(256, 256, 256, 0, TAU); g.fill();
+/** the Earth as seen from the Moon, computed per pixel: a lit sphere with Africa toward us (rough real coastlines,
+ *  noisy edges), jungle / savanna / desert by latitude, ice, oceans with a sun glint, swirling fbm clouds, a soft
+ *  terminator into the night side, and a thin blue atmosphere glowing round the rim */
+export const earthTex = () => ctex("earthReal", 1024, 1024, (g) => {
+  const S = 1024, R = 470, C = 512, im = g.createImageData(S, S), d = im.data;
+  const hsh = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const vn = (x: number, y: number) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), e = hsh(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
+  const fbm = (x: number, y: number, o = 5) => { let s2 = 0, amp = 0.5, f = 1; for (let i = 0; i < o; i++) { s2 += amp * vn(x * f, y * f); f *= 2.03; amp *= 0.5; } return s2; };
+  const P = (pts: number[][]) => pts;
+  const LAND = [
+    P([[-17, 21], [-13, 28], [-6, 35.8], [10, 37.2], [20, 32], [32, 31.5], [34, 28], [43, 12], [51, 11.8], [41, -1.5], [40, -15], [35, -24], [27, -33.5], [20, -34.8], [17.5, -29], [12, -17], [13, -9], [9, -1], [5, 4.5], [-4, 5], [-8, 4.5], [-13, 8], [-17, 14.5]]), // Africa
+    P([[35, 31], [48, 30], [57, 25], [59, 22], [52, 16], [44, 12.5], [42.5, 16], [39, 21], [35, 28]]), // Arabia
+    P([[44, -12], [50, -15], [47, -25], [43.5, -22], [44.5, -16]]), // Madagascar
+    P([[-9.5, 37], [-9, 43.5], [-1.5, 44], [-4.5, 48.5], [3, 51], [9, 54.5], [14, 54], [23, 54], [30, 46], [41, 41.5], [36, 36.5], [27, 36.5], [24, 38], [19, 40], [15.5, 38], [13, 41], [7, 43.5], [3, 42], [-0.5, 38.5], [-5.6, 36]]), // Europe
+    P([[-35, -6], [-39, -14], [-41, -22.5], [-48, -26], [-53, -34], [-58, -38.5], [-65, -42], [-68, -50], [-75, -53], [-73, -40], [-71, -30], [-70, -18], [-76, -14], [-81, -5], [-80, 1], [-77, 8], [-72, 12], [-62, 10.5], [-52, 5], [-50, 0]]), // South America
+  ];
+  const inPoly = (pts: number[][], x: number, y: number) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const L = [-0.62, 0.3, 0.72], Ln = Math.hypot(...L), sx = L[0] / Ln, sy = L[1] / Ln, sz = L[2] / Ln;
+  const lon0 = 18, lat0 = 8, tilt = 0.2;
+  for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+    const i = (py * S + px) * 4, x = (px - C) / R, y = -(py - C) / R, r2 = x * x + y * y;
+    if (r2 > 1.0) { // the atmosphere halo just outside the limb
+      const rr = Math.sqrt(r2), h = Math.max(0, 1 - (rr - 1) / 0.045);
+      const lit = Math.max(0, (x * sx + y * sy) / rr * 0.7 + 0.5);
+      d[i] = 90; d[i + 1] = 170; d[i + 2] = 255; d[i + 3] = Math.round(255 * h * h * (0.25 + 0.75 * lit) * 0.9); continue;
+    }
+    const z = Math.sqrt(1 - r2);
+    // view rotation: lat0 tilt about x, small roll
+    const yr = y * Math.cos(tilt) - x * Math.sin(tilt), xr = x * Math.cos(tilt) + y * Math.sin(tilt);
+    const cl = Math.cos((lat0 * Math.PI) / 180), sl = Math.sin((lat0 * Math.PI) / 180);
+    const y2 = yr * cl + z * sl, z2 = -yr * sl + z * cl;
+    const lat = (Math.asin(Math.max(-1, Math.min(1, y2))) * 180) / Math.PI, lon = (Math.atan2(xr, z2) * 180) / Math.PI + lon0;
+    const nx = fbm(lon * 0.09, lat * 0.09, 4), wob = (nx - 0.5) * 5;
+    let land = false; for (const pg of LAND) if (inPoly(pg, lon + wob, lat + wob * 0.8)) { land = true; break; }
+    const ice = Math.abs(lat) > 70 + (nx - 0.5) * 8;
+    let cr: number, cg: number, cb: number;
+    if (ice) { cr = 235; cg = 240; cb = 245; }
+    else if (land) {
+      const dry = Math.max(0, 1 - Math.abs(Math.abs(lat) - 22) / 11) * (lat > 0 ? 1 : 0.6) + (lon > 35 && lat > 12 ? 0.6 : 0), n2 = fbm(lon * 0.3, lat * 0.3, 4);
+      const k = Math.max(0, Math.min(1, dry * 1.1 + (n2 - 0.5) * 0.6));
+      const jungle = Math.max(0, 1 - Math.abs(lat) / 9);
+      cr = 52 + 150 * k + 10 * n2; cg = 92 + 90 * k - 30 * jungle; cb = 38 + 70 * k;
+      if (Math.abs(lat) > 40) { cr = 70 + 40 * n2; cg = 100 + 30 * n2; cb = 55; }
+    } else { const n3 = fbm(lon * 0.15 + 9, lat * 0.15, 3); cr = 10 + 18 * n3; cg = 44 + 30 * n3; cb = 110 + 45 * n3; }
+    // clouds: swirled fbm, a band of storms near the equator
+    const sw = fbm(lon * 0.05 + 3, lat * 0.05, 3) * 6;
+    const cv = fbm(lon * 0.11 + Math.cos(sw) * 2.5, lat * 0.16 + Math.sin(sw) * 2.5, 6) + 0.12 * Math.exp(-((lat - 6) ** 2) / 60) - 0.08 * Math.exp(-((Math.abs(lat) - 25) ** 2) / 40);
+    const cloud = Math.max(0, Math.min(1, (cv - 0.5) / 0.16));
+    cr = cr + (248 - cr) * cloud; cg = cg + (250 - cg) * cloud; cb = cb + (255 - cb) * cloud;
+    // light: diffuse with a soft terminator, night side dark, ocean glint, atmospheric scatter toward the rim
+    const ndl = x * sx + y * sy + z * sz, day = Math.max(0, Math.min(1, (ndl + 0.06) / 0.32));
+    const diff = 0.06 + 0.94 * Math.max(0, ndl) ** 0.85;
+    const hx = sx, hy = sy, hz = sz + 1, hn = Math.hypot(hx, hy, hz), spec = !land && !ice ? Math.pow(Math.max(0, (x * hx + y * hy + z * hz) / hn), 80) * (1 - cloud) * 220 : 0;
+    const rim = Math.pow(1 - z, 2.2);
+    let r3 = cr * diff * day + spec + 70 * rim * day, g3 = cg * diff * day + spec + 120 * rim * day, b3 = cb * diff * day + spec + 200 * rim * day;
+    const night = 1 - day; r3 += 4 * night; g3 += 6 * night; b3 += 14 * night;
+    d[i] = Math.min(255, r3); d[i + 1] = Math.min(255, g3); d[i + 2] = Math.min(255, b3); d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
 });
 
 export type MoonParts = { fans: FanStand[]; ball: THREE.Mesh; tubes: { main: THREE.Mesh; d45: THREE.Mesh; d211: THREE.Mesh }; line: THREE.Mesh };
@@ -137,8 +177,12 @@ export const buildMoon = (G: THREE.Group): MoonParts => {
   const mtM = col("#8a8984"), mtM2 = col("#6f6e6a");
   for (let i = 0; i < 70; i++) {
     const far = i % 2, a = (i / 70) * TAU + r() * 0.06, d = (far ? 4300 : 3600) + r() * 250, h = (far ? 300 : 140) + r() * (far ? 420 : 220), w = 380 + r() * 420;
-    const g = new THREE.IcosahedronGeometry(1, 1), pa = g.attributes.position as THREE.BufferAttribute;
-    for (let k = 0; k < pa.count; k++) { const j = 0.82 + 0.36 * Math.abs(Math.sin(pa.getX(k) * 7.1 + pa.getZ(k) * 5.3 + i)); pa.setXYZ(k, pa.getX(k) * j, Math.max(-0.2, pa.getY(k)) * j, pa.getZ(k) * j); }
+    const g = new THREE.SphereGeometry(1, 40, 20), pa = g.attributes.position as THREE.BufferAttribute;
+    for (let k = 0; k < pa.count; k++) {
+      const X = pa.getX(k), Y = pa.getY(k), Z = pa.getZ(k);
+      const j = 0.86 + 0.1 * Math.sin(X * 5.1 + Z * 3.7 + i) + 0.05 * Math.sin(X * 13.3 - Z * 11.1 + i * 2) + 0.025 * Math.sin(X * 29 + Z * 31);
+      pa.setXYZ(k, X * j, Math.max(-0.2, Y) * j * (0.85 + 0.15 * Math.sin(X * 3 + i)), Z * j);
+    }
     g.computeVertexNormals();
     nb.add(g, far ? mtM2 : mtM, M4(Math.cos(a) * d, -h * 0.15, Math.sin(a) * d, r() * 3, 0, 0, [w, h, w * 0.8]));
   }
