@@ -27,13 +27,25 @@ class Pool {
         if (i >= 0) e = this.free.splice(i, 1)[0];
         else { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; e = { cv, tex, w: r.w, h: r.h }; }
         const g = e.cv.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, 0, 0);
-        r.draw(new Pen(g)); e.tex.needsUpdate = true; this.live.set(key, e);
+        r.draw(new Pen(g)); rim(e.cv, r.k); e.tex.needsUpdate = true; this.live.set(key, e);
       }
       for (const r of rs) r.tex = e.tex;
     }
     this.reqs = [];
   }
 }
+
+// a thick dark rim around the whole silhouette so the cast pops off the 3D sets
+let scratch: HTMLCanvasElement | null = null;
+const rim = (cv: HTMLCanvasElement, k: number) => {
+  if (!scratch) scratch = document.createElement("canvas");
+  if (scratch.width < cv.width || scratch.height < cv.height) { scratch.width = cv.width; scratch.height = cv.height; }
+  const sg = scratch.getContext("2d")!; sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, scratch.width, scratch.height); sg.drawImage(cv, 0, 0);
+  const g = cv.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const R = Math.max(2, 9 * k), w = cv.width, h = cv.height;
+  g.save(); g.filter = "brightness(0)"; for (let a = 0; a < 16; a++) g.drawImage(scratch, 0, 0, w, h, Math.cos((a / 16) * TAU) * R, Math.sin((a / 16) * TAU) * R, w, h); g.restore();
+  g.drawImage(scratch, 0, 0, w, h, 0, 0, w, h);
+};
 
 const SU = 0.00216; // 1000 design units = 2.16 m
 const BODY = (() => { const g = new THREE.PlaneGeometry(600 * SU, 1000 * SU); g.translate(0, (975 - 500) * SU, 0); return g; })();
