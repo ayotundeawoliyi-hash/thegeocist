@@ -1,0 +1,324 @@
+// "Why Did America's Invisible Jet Lose to a 1960s Missile?": the sets.
+//   village slot -> the Serbian countryside at night: farm fields, forest, a village with lit windows, a dirt road, the
+//                   S-125 battery in a clearing (launcher with two missiles, the guidance radar van, the P-18 long-wave
+//                   radar truck, the command van, camouflage nets), the F-117, two F-16s for the intro, missiles with
+//                   exhaust + smoke trails, the explosion, the falling wreck, the parachute, the rescue helicopter;
+//   stage slot   -> the map room: a lamp-lit table with a painted map of the Balkans in 1999;
+//   press slot   -> a Belgrade street in daylight (the "Sorry, we didn't know it was invisible" signs);
+//   clinic slot  -> the aviation museum: the wreck on display.
+import * as THREE from "three";
+import { Batch, boxGeo, V, lam, quad } from "./build";
+import { ctex, rng } from "./paint";
+import { twoTone } from "./shade";
+import { NOINK } from "./ink";
+import { txt } from "./art2010";
+
+const TAU = Math.PI * 2;
+const col = (c: string) => lam("c" + c, () => ({ color: c }));
+const phong = (c: string, sh = 40, sp = "#3a3a3a") => twoTone(new THREE.MeshPhongMaterial({ color: c, specular: sp, shininess: sh }));
+const M4 = (x: number, y: number, z: number, ry = 0, rx = 0, rz = 0, s: [number, number, number] = [1, 1, 1]) =>
+  new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), V(...s));
+const cyl = (r0: number, r1: number, h: number, n = 12) => new THREE.CylinderGeometry(r0, r1, h, n).translate(0, h / 2, 0);
+const flat = (x0: number, x1: number, z0: number, z1: number, y: number, u: number, v: number) => quad(V(x0, y, z1), V(x1, y, z1), V(x1, y, z0), V(x0, y, z0), u, v);
+const ADD = (c: THREE.ColorRepresentation, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+const softDot = () => ctex("natoDot", 128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+
+// ---------------- textures ----------------
+const fieldsTex = () => ctex("natoFields", 2048, 2048, (g, r) => {
+  // a patchwork of fields (200 m tile): ploughed brown strips, winter wheat, meadow, hedgerows and tracks
+  const cols = ["#3e4a2a", "#4a5530", "#5a4a32", "#4f4330", "#3a4626", "#55603a", "#463a2a"];
+  for (let i = 0; i < 26; i++) {
+    const x = r() * 2048, y = r() * 2048, w = 300 + r() * 700, h = 200 + r() * 500, a = (r() - 0.5) * 0.5, c = cols[Math.floor(r() * cols.length)];
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.fillRect(-w / 2, -h / 2, w, h);
+    g.strokeStyle = "rgba(0,0,0,0.18)"; g.lineWidth = 3; for (let k = -w / 2; k < w / 2; k += 10 + r() * 6) { g.beginPath(); g.moveTo(k, -h / 2); g.lineTo(k, h / 2); g.stroke(); }
+    g.strokeStyle = "rgba(30,40,20,0.8)"; g.lineWidth = 10; g.strokeRect(-w / 2, -h / 2, w, h); g.restore();
+  }
+  for (let i = 0; i < 26000; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.07)"; g.fillRect(r() * 2048, r() * 2048, 2 + r() * 3, 2); }
+  g.strokeStyle = "rgba(150,130,100,0.6)"; g.lineWidth = 12; for (let k = 0; k < 3; k++) { g.beginPath(); const y0 = r() * 2048; g.moveTo(0, y0); g.bezierCurveTo(700, y0 + 300, 1300, y0 - 300, 2048, y0 + 100); g.stroke(); }
+});
+const scopeTex = (blip: number, key: string) => ctex("scope" + key, 512, 512, (g) => { // a green radar CRT with a sweep and (maybe) a faint blip
+  g.fillStyle = "#0b1a10"; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = "rgba(90,255,140,0.35)"; g.lineWidth = 2;
+  for (const rr of [60, 120, 180, 240]) { g.beginPath(); g.arc(256, 256, rr, 0, TAU); g.stroke(); }
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(a) * 240, 256 + Math.sin(a) * 240); g.stroke(); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(110,255,150,${Math.random() * 0.12})`; g.fillRect(256 + (Math.random() - 0.5) * 480, 256 + (Math.random() - 0.5) * 480, 2, 2); }
+  if (blip > 0) { const gr = g.createRadialGradient(340, 170, 0, 340, 170, 18); gr.addColorStop(0, `rgba(180,255,190,${0.55 * blip})`); gr.addColorStop(1, "rgba(180,255,190,0)"); g.fillStyle = gr; g.fillRect(300, 130, 80, 80); }
+});
+const mapTex = () => ctex("balkanMap", 2048, 2048, (g, r) => {
+  // lon 13..25, lat 39..47.5 -> canvas
+  const X = (lon: number) => ((lon - 13) / 12) * 2048, Y = (lat: number) => ((47.5 - lat) / 8.5) * 2048;
+  const poly = (pts: number[][], fill: string, stroke?: string, lw = 4) => { g.beginPath(); pts.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.closePath(); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
+  g.fillStyle = "#2d4a6a"; g.fillRect(0, 0, 2048, 2048); // sea
+  for (let i = 0; i < 4000; i++) { g.fillStyle = "rgba(255,255,255,0.03)"; g.fillRect(r() * 2048, r() * 2048, 3, 1); }
+  // the Balkan landmass east of the Adriatic coast, and Italy's heel
+  poly([[13, 47.5], [25, 47.5], [25, 39], [20.0, 39.0], [19.9, 39.7], [19.4, 40.3], [19.4, 40.8], [19.5, 41.3], [19.4, 41.9], [18.5, 42.4], [18.0, 42.6], [17.0, 43.0], [16.0, 43.5], [15.2, 44.3], [14.6, 45.0], [13.7, 45.6], [13, 45.7]], "#c9b88f");
+  poly([[13, 42.6], [14.2, 42.1], [15.2, 41.9], [16.0, 41.4], [17.0, 41.0], [18.0, 40.6], [18.5, 40.1], [18.2, 39.8], [17.4, 40.3], [16.8, 40.4], [16.5, 39.6], [16.1, 39.0], [13, 39]], "#c9b88f");
+  g.fillStyle = "rgba(90,70,40,0.12)"; for (let i = 0; i < 160; i++) { g.beginPath(); g.ellipse(r() * 2048, r() * 2048, 30 + r() * 90, 12 + r() * 40, r() * 3, 0, TAU); g.fill(); } // relief
+  // Federal Republic of Yugoslavia (Serbia + Kosovo + Montenegro), Kosovo hatched
+  const FRY = [[19.0, 46.17], [20.26, 46.12], [21.1, 45.8], [21.4, 45.2], [22.0, 44.65], [22.7, 44.5], [22.6, 44.2], [22.4, 43.8], [22.9, 43.2], [22.4, 42.6], [22.3, 42.3], [21.6, 42.25], [21.0, 42.0], [20.6, 41.9], [20.5, 42.2], [20.0, 42.5], [19.6, 42.6], [19.4, 41.9], [18.9, 42.3], [18.5, 42.45], [18.7, 43.0], [19.2, 43.5], [19.5, 44.0], [19.1, 44.4], [19.3, 44.9], [19.0, 45.5], [18.9, 45.9]];
+  poly(FRY, "#b9876a", "#5a1e1e", 7);
+  const KOS = [[20.0, 42.6], [20.3, 43.0], [20.8, 43.27], [21.5, 42.9], [21.7, 42.4], [21.4, 42.2], [20.6, 41.9], [20.5, 42.2], [20.0, 42.5]];
+  poly(KOS, "#c45a4a", "#5a1e1e", 5);
+  g.save(); g.beginPath(); KOS.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.closePath(); g.clip();
+  g.strokeStyle = "rgba(90,20,20,0.5)"; g.lineWidth = 6; for (let k = -2048; k < 2048; k += 28) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 2048, 2048); g.stroke(); } g.restore();
+  g.setLineDash([16, 12]); g.strokeStyle = "rgba(90,30,30,0.7)"; g.lineWidth = 4; g.beginPath(); [[19.2, 43.5], [19.7, 43.1], [20.3, 43.0]].forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.stroke(); g.setLineDash([]);
+  const dot = (lo: number, la: number, s: string, big = false) => { g.fillStyle = "#16161c"; g.beginPath(); g.arc(X(lo), Y(la), big ? 16 : 10, 0, TAU); g.fill(); txt(g, s, X(lo) + (big ? 0 : 0), Y(la) - (big ? 44 : 34), big ? 56 : 44, "#16161c", { w: 800 }); };
+  dot(20.46, 44.82, "BELGRADE", true); dot(21.17, 42.66, "PRIŠTINA"); dot(19.26, 42.44, "PODGORICA"); dot(19.85, 45.25, "NOVI SAD"); dot(21.9, 43.32, "NIŠ");
+  const lab = (lo: number, la: number, s: string, c = "rgba(40,30,20,0.55)", px = 54) => txt(g, s, X(lo), Y(la), px, c, { w: 900, spacing: 8 });
+  lab(20.9, 44.2, "YUGOSLAVIA", "rgba(80,20,20,0.75)", 66); lab(20.95, 42.62, "KOSOVO", "#ffffff", 50);
+  lab(17.6, 44.3, "BOSNIA"); lab(16.0, 45.6, "CROATIA"); lab(19.6, 46.9, "HUNGARY"); lab(23.3, 45.6, "ROMANIA"); lab(23.6, 42.9, "BULGARIA"); lab(21.7, 41.5, "MACEDONIA", "rgba(40,30,20,0.55)", 44); lab(20.0, 40.6, "ALBANIA", "rgba(40,30,20,0.55)", 44);
+  lab(15.6, 40.7, "ITALY"); lab(16.8, 42.4, "ADRIATIC SEA", "rgba(255,255,255,0.45)", 46);
+  g.strokeStyle = "rgba(60,40,20,0.8)"; g.lineWidth = 10; g.strokeRect(10, 10, 2028, 2028);
+  txt(g, "THE BALKANS · 1999", 1024, 1990, 46, "rgba(40,30,20,0.7)", { w: 800, spacing: 10 });
+});
+const facadeTex = (k: number) => ctex("bgFacade" + k, 512, 512, (g, r) => {
+  const walls = ["#d8cdb8", "#c9b9a0", "#e2dbcc", "#b8a88e"]; g.fillStyle = walls[k % 4]; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2000; i++) { g.fillStyle = r() < 0.5 ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.05)"; g.fillRect(r() * 512, r() * 512, 3, 3); }
+  for (let fl = 0; fl < 4; fl++) for (let b = 0; b < 4; b++) {
+    const x = 36 + b * 120, y = 40 + fl * 120;
+    g.fillStyle = "#e9e2d2"; g.fillRect(x - 8, y - 8, 76, 96); g.fillStyle = r() < 0.2 ? "#f3dc9c" : "#3b4658"; g.fillRect(x, y, 60, 80);
+    g.fillStyle = "#e9e2d2"; g.fillRect(x + 28, y, 4, 80); g.fillRect(x, y + 34, 60, 4);
+    g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(x - 10, y + 88, 80, 8);
+  }
+  g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(0, 490, 512, 22);
+});
+const signTex = () => ctex("invisibleSign", 1024, 512, (g) => {
+  g.fillStyle = "#f6f2e6"; g.fillRect(0, 0, 1024, 512);
+  g.strokeStyle = "#16161c"; g.lineWidth = 14; g.strokeRect(10, 10, 1004, 492);
+  txt(g, "SORRY,", 512, 110, 120, "#c8102e", { w: 900 });
+  txt(g, "WE DIDN'T KNOW", 512, 235, 110, "#16161c", { w: 900 });
+  txt(g, "IT WAS INVISIBLE", 512, 355, 110, "#16161c", { w: 900 });
+  txt(g, "IZVINITE, NISMO ZNALI DA JE NEVIDLJIV", 512, 455, 40, "#5a5a5a", { w: 800 });
+});
+const plaqueTex = () => ctex("museumPlaque", 1024, 512, (g) => {
+  g.fillStyle = "#1d2230"; g.fillRect(0, 0, 1024, 512); g.strokeStyle = "#c9a24a"; g.lineWidth = 10; g.strokeRect(14, 14, 996, 484);
+  txt(g, "F-117A NIGHTHAWK", 512, 120, 86, "#ffffff"); txt(g, "SHOT DOWN 27 MARCH 1999", 512, 240, 56, "#c9a24a", { w: 800 });
+  txt(g, "NEAR BUĐANOVCI, SERBIA", 512, 330, 46, "#c9ced6", { w: 700 }); txt(g, "S-125 NEVA · 3rd BATTALION, 250th BRIGADE", 512, 410, 36, "#9aa3ad", { w: 700 });
+});
+
+// ---------------- aircraft + hardware ----------------
+/** F-117A: faceted flying wedge, 20 m long, swept wings, V tail, gold-tinted cockpit panes (nose toward -z) */
+export const f117 = (): THREE.Group => {
+  const g = new THREE.Group(), skin = twoTone(new THREE.MeshPhongMaterial({ color: "#5a606c", specular: "#d0d8e8", shininess: 60, flatShading: true }));
+  const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const tris: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [];
+  const T = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => { tris.push([a, b, c]); tris.push([c.clone().setX(-c.x), b.clone().setX(-b.x), a.clone().setX(-a.x)]); };
+  const nose = P(0, 0.1, -10), ridge = P(0, 1.55, -1.5), back = P(0, 1.1, 6.5), tail = P(0, 0.5, 9.5);
+  const wl = P(-1.6, 0.35, -5.0), ws = P(-6.6, 0.05, 6.2), wt = P(-5.4, 0.1, 8.2), wb = P(-1.8, 0.15, 9.2);
+  const keel = P(0, -0.35, -1), kb = P(0, -0.25, 7.5);
+  T(nose, ridge, wl); T(wl, ridge, ws); T(ridge, back, ws); T(back, wt, ws); T(back, wb, wt); T(back, tail, wb);
+  T(wl, nose, keel); T(ws, wl, keel); T(ws, keel, kb); T(wt, ws, kb); T(wb, wt, kb); T(tail, wb, kb);
+  const pos: number[] = []; for (const [a, b, c] of tris) pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+  const body = new THREE.Mesh(geo, skin); body.castShadow = true; g.add(body);
+  // V tails (canted 40 deg out)
+  for (const s of [-1, 1]) {
+    const fin = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([P(0, 0, 0), P(0, 0, 3.0), P(0, 3.2, 3.6), P(0, 0, 0), P(0, 3.2, 3.6), P(0, 3.0, 2.0)]), skin);
+    fin.geometry.computeVertexNormals(); fin.position.set(s * 1.4, 1.0, 5.6); fin.rotation.z = -s * 0.7; (fin.material as THREE.Material).side = THREE.DoubleSide; g.add(fin);
+  }
+  // cockpit panes (gold tint) + exhaust slots
+  const glass = new THREE.MeshPhongMaterial({ color: "#6a5a2a", specular: "#ffe7a0", shininess: 120, flatShading: true });
+  const cp = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([P(-0.55, 0.62, -5.6), P(0.55, 0.62, -5.6), P(0, 1.2, -4.0), P(-0.55, 0.62, -5.6), P(0, 1.2, -4.0), P(-0.7, 0.95, -3.4), P(0.55, 0.62, -5.6), P(0.7, 0.95, -3.4), P(0, 1.2, -4.0)]), glass);
+  cp.geometry.computeVertexNormals(); g.add(cp);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 0.4), new THREE.MeshBasicMaterial({ color: "#0a0a0c" })); slot.position.set(0, 0.95, 8.4); g.add(slot);
+  return g;
+};
+/** F-16 for the intro: lathe fuselage, cropped-delta wings, single fin, belly intake, bubble canopy, afterburner glow */
+export const f16 = (): THREE.Group => {
+  const g = new THREE.Group(), grey = twoTone(new THREE.MeshPhongMaterial({ color: "#8a929c", specular: "#c9d0d8", shininess: 60 }));
+  const prof: THREE.Vector2[] = []; for (let i = 0; i <= 24; i++) { const u = i / 24, z = -7.5 + u * 15, r = u < 0.2 ? 0.75 * Math.sqrt(u / 0.2) : u > 0.92 ? 0.75 - (u - 0.92) * 3 : 0.75; prof.push(new THREE.Vector2(Math.max(0.02, r * (u < 0.05 ? u / 0.05 : 1)), z)); }
+  const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 20).rotateX(Math.PI / 2), grey); fus.scale.set(1, 0.92, 1); fus.castShadow = true; g.add(fus);
+  const wing = new THREE.Shape(); wing.moveTo(0, -1.5); wing.lineTo(4.7, 2.6); wing.lineTo(4.7, 3.6); wing.lineTo(0, 4.2); wing.closePath();
+  for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.ExtrudeGeometry(wing, { depth: 0.12, bevelEnabled: false }).rotateX(Math.PI / 2), grey); w.scale.x = s; w.position.set(s * 0.4, 0.05, 0); g.add(w);
+    const st = new THREE.Shape(); st.moveTo(0, 5.2); st.lineTo(2.6, 6.8); st.lineTo(2.6, 7.4); st.lineTo(0, 7.4); st.closePath(); const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.08, bevelEnabled: false }).rotateX(Math.PI / 2), grey); sm.scale.x = s; sm.position.set(s * 0.35, -0.1, 0); g.add(sm); }
+  const fin = new THREE.Shape(); fin.moveTo(0, 0); fin.lineTo(2.6, 1.6); fin.lineTo(2.6, 2.4); fin.lineTo(0, 3.6); fin.closePath();
+  const fm: THREE.Mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(fin, { depth: 0.1, bevelEnabled: false }) as THREE.BufferGeometry, grey); fm.rotation.set(0, -Math.PI / 2, -Math.PI / 2); fm.position.set(0.05, 0.6, 3.6); fm.rotation.set(Math.PI / 2, 0, 0); fm.rotation.set(0, Math.PI / 2, 0); g.add(fm);
+  (fm as THREE.Mesh).geometry = new THREE.BufferGeometry().setFromPoints([V(0, 0, 3.6), V(0, 0, 7.2), V(0, 3.2, 7.4), V(0, 0, 3.6), V(0, 3.2, 7.4), V(0, 3.0, 6.0)]); fm.geometry.computeVertexNormals(); fm.position.set(0, 0.5, 0); fm.rotation.set(0, 0, 0); (fm.material as THREE.Material).side = THREE.DoubleSide;
+  const intake = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.7, 3.2), grey); intake.position.set(0, -0.75, -1.2); g.add(intake);
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 12, 0, TAU, 0, Math.PI / 2).scale(1, 0.9, 3.2), new THREE.MeshPhongMaterial({ color: "#3a4a5a", specular: "#ffffff", shininess: 120, transparent: true, opacity: 0.85 }));
+  canopy.position.set(0, 0.55, -4.0); g.add(canopy);
+  const ab = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.2, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 9.0), ADD(new THREE.Color(2.4, 1.3, 0.5), 0.85)); ab.layers.set(NOINK); g.add(ab);
+  const abCore = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.8, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0, 8.4), ADD(new THREE.Color(3, 3, 2.6), 0.9)); abCore.layers.set(NOINK); g.add(abCore);
+  for (const s of [-1, 1]) { const navL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? new THREE.Color(3, 0.2, 0.2) : new THREE.Color(0.2, 3, 0.4) })); navL.position.set(s * 5.05, 0.05, 3.2); navL.layers.set(NOINK); g.add(navL); }
+  return g;
+};
+/** S-125 (SA-3) missile: two-stage body, big booster fins, small canards, ~6 m long, nose toward -z */
+export const missile = (): THREE.Group => {
+  const g = new THREE.Group(), white = phong("#d7d9d2", 30, "#666666"), dark = phong("#5b6355", 20);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 3.4, 16).rotateX(Math.PI / 2).translate(0, 0, -0.9), white));
+  g.add(new THREE.Mesh(new THREE.ConeGeometry(0.19, 1.2, 16).rotateX(-Math.PI / 2).translate(0, 0, -3.2), white));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.2, 16).rotateX(Math.PI / 2).translate(0, 0, 1.9), dark));
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * TAU + Math.PI / 4;
+    const bf = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.1, 1.2).translate(0, 0.8, 2.2), dark); bf.rotation.z = a; g.add(bf);
+    const cf = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.45, 0.5).translate(0, 0.38, -2.2), white); cf.rotation.z = a; g.add(cf);
+    const wf = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.5, 0.8).translate(0, 0.42, 0.2), white); wf.rotation.z = a; g.add(wf);
+  }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 2.6, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 4.3), ADD(new THREE.Color(3.2, 1.9, 0.7), 0.9)); flame.layers.set(NOINK); flame.name = "flame"; g.add(flame);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: new THREE.Color(3, 1.8, 0.8), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.scale.setScalar(2.2); glow.position.z = 3.4; glow.layers.set(NOINK); glow.name = "glow"; g.add(glow);
+  return g;
+};
+const helicopter = (): THREE.Group => {
+  const g = new THREE.Group(), m = phong("#3e4636", 25);
+  g.add(new THREE.Mesh(new THREE.CapsuleGeometry(1.4, 7, 8, 16).rotateX(Math.PI / 2), m));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.7, 7, 10).rotateX(Math.PI / 2).translate(0, 0.7, 7.5), m));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 1.6).translate(0, 1.8, 10.6), m));
+  const rotor = new THREE.Mesh(new THREE.CircleGeometry(11, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#1a1a1a", transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide })); rotor.position.y = 2.0; g.add(rotor);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.7, 8).translate(0, 1.6, 0), m));
+  const light = new THREE.Mesh(new THREE.ConeGeometry(4, 26, 24, 1, true).translate(0, -13, 0), ADD(new THREE.Color(0.9, 0.95, 1.0), 0.12)); light.position.set(0, -1.2, -2.5); light.rotation.x = 0.35; light.layers.set(NOINK); g.add(light);
+  return g;
+};
+const parachute = (): THREE.Group => {
+  const g = new THREE.Group();
+  const canopyTex = ctex("chute", 512, 256, (cg) => { for (let k = 0; k < 16; k++) { cg.fillStyle = k % 2 ? "#e8e4d8" : "#d4581f"; cg.fillRect(k * 32, 0, 32, 256); } });
+  const c = new THREE.Mesh(new THREE.SphereGeometry(4.2, 32, 12, 0, TAU, 0, Math.PI * 0.42), twoTone(new THREE.MeshLambertMaterial({ map: canopyTex, side: THREE.DoubleSide })));
+  c.position.y = 6.2; g.add(c);
+  const pts: number[] = []; for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; pts.push(Math.cos(a) * 3.1, 9.0, Math.sin(a) * 3.1, 0, 1.8, 0); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: "#d8d8d8" })));
+  return g;
+};
+
+export type NatoParts = {
+  jet: THREE.Group; wreck: THREE.Group; f16s: THREE.Group[]; missiles: THREE.Group[]; trails: THREE.Points[]; trailPos: Float32Array[];
+  fire: THREE.Group; heli: THREE.Group; chute: THREE.Group; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
+  waves: THREE.Mesh[]; routes: THREE.Group; launcherYaw: THREE.Group; convoy: THREE.Group;
+};
+
+export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
+  const r = rng(1999);
+  // =============== the countryside at night (village slot) ===============
+  const G = groups.village, b = new Batch(), nb = new Batch();
+  const ft = fieldsTex(); ft.anisotropy = 16;
+  nb.add(flat(-5000, 5000, -5000, 5000, 0, 10000 / 200, 10000 / 200), lam("natoFieldsM", () => ({ map: ft })));
+  // forest: conifers + broadleaf blobs, dense round the clearing, in belts out to the horizon
+  const conM = col("#1f3324"), conM2 = col("#263d2a"), leafM = col("#2f4529"), barkM = col("#3a2c22");
+  const tree = (x: number, z: number, s: number) => {
+    if (r() < 0.55) { nb.add(new THREE.ConeGeometry(2.2 * s, 7 * s, 7).translate(0, 4.8 * s, 0), r() < 0.5 ? conM : conM2, M4(x, 0, z, r() * 3)); nb.add(new THREE.ConeGeometry(1.6 * s, 5 * s, 7).translate(0, 8 * s, 0), conM, M4(x, 0, z, r() * 3)); }
+    else { nb.add(new THREE.CylinderGeometry(0.2 * s, 0.3 * s, 3 * s, 5).translate(0, 1.5 * s, 0), barkM, M4(x, 0, z)); nb.add(new THREE.IcosahedronGeometry(3 * s, 1).scale(1, 0.85, 1).translate(0, 5 * s, 0), leafM, M4(x, 0, z, r() * 3)); }
+  };
+  for (let i = 0; i < 2600; i++) { const a = r() * TAU, d = 38 + Math.sqrt(r()) * 420; if (Math.abs(Math.sin(a) * d) < 6 && Math.cos(a) > 0) continue; tree(Math.cos(a) * d, Math.sin(a) * d, 0.8 + r() * 0.6); }
+  for (let i = 0; i < 3800; i++) { const belt = Math.floor(r() * 12), a0 = belt * 0.52, a = a0 + r() * 0.3, d = 500 + r() * 2600; tree(Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 0.7); }
+  // villages: white walls, red tile roofs, warm lit windows (emissive points)
+  const wallM = col("#cfc7b6"), roofM = col("#8a3f2a");
+  const winPts: number[] = [];
+  const village = (cx: number, cz: number, n: number) => {
+    for (let k = 0; k < n; k++) {
+      const x = cx + (r() - 0.5) * 220, z = cz + (r() - 0.5) * 160, w = 7 + r() * 4, d = 6 + r() * 3, h = 3.2 + r() * 2.5, ry = Math.round(r() * 3) * (Math.PI / 2) + (r() - 0.5) * 0.2;
+      nb.add(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), wallM, M4(x, 0, z, ry));
+      const roof = new THREE.CylinderGeometry(0.01, d * 0.72, w + 0.6, 4, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 4).scale(1, 0.55, 1).translate(0, h + d * 0.28, 0);
+      nb.add(roof, roofM, M4(x, 0, z, ry));
+      if (r() < 0.75) { const wx = x + Math.cos(ry) * (w * 0.2), wz = z - Math.sin(ry) * (w * 0.2); winPts.push(wx + Math.sin(ry) * (d / 2 + 0.05), h * 0.45, wz + Math.cos(ry) * (d / 2 + 0.05)); }
+    }
+  };
+  village(-700, -900, 60); village(900, -1500, 50); village(-1400, 600, 45); village(1600, 400, 35); village(300, 1400, 40);
+  const lampPts: number[] = []; for (let i = 0; i < 70; i++) { const v = [[-700, -900], [900, -1500], [-1400, 600], [1600, 400], [300, 1400]][i % 5]; lampPts.push(v[0] + (r() - 0.5) * 220, 6, v[1] + (r() - 0.5) * 160); }
+  const lights = (pts: number[], size: number, c: THREE.Color) => {
+    const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    const p = new THREE.Points(gg, new THREE.PointsMaterial({ map: softDot(), size, sizeAttenuation: true, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    p.layers.set(NOINK); G.add(p);
+  };
+  lights(winPts, 3.2, new THREE.Color(2.6, 1.7, 0.7)); lights(lampPts, 9, new THREE.Color(2.4, 1.5, 0.6));
+  // dirt road into the clearing
+  nb.add(new THREE.PlaneGeometry(5, 900).rotateX(-Math.PI / 2).translate(0, 0.03, 0), col("#6a5a44"), M4(300, 0, 20, Math.PI / 2 + 0.1));
+  // ---- the battery in the clearing ----
+  nb.add(new THREE.CircleGeometry(36, 40).rotateX(-Math.PI / 2).translate(0, 0.02, 0), col("#3f4a2c"));
+  const olive = phong("#4d5a3a", 18), oliveD = phong("#3a452c", 15), steel = phong("#5d6476", 40, "#8a8a8a"), black = phong("#1d1f22", 10), canvas = col("#5a6040");
+  // launcher: 4-wheel trailer base with jacks, a turntable, two rails angled up (the launcher yaw/elev group is dynamic)
+  b.add(boxGeo(V(-1.6, 0.6, -2.6), V(1.6, 1.2, 2.6)), olive, M4(0, 0, 0));
+  for (const [x, z] of [[-1.9, -2.4], [1.9, -2.4], [-1.9, 2.4], [1.9, 2.4]]) { b.add(cyl(0.12, 0.2, 0.7), steel, M4(x, 0, z)); b.add(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 12), steel, M4(x, 0.03, z)); }
+  b.add(cyl(1.1, 1.2, 0.5), steel, M4(0, 1.2, 0));
+  const launcherYaw = new THREE.Group(); launcherYaw.position.set(0, 1.7, 0); G.add(launcherYaw);
+  const elev = new THREE.Group(); elev.rotation.x = 0.55; elev.name = "elev"; launcherYaw.add(elev);
+  for (const s of [-1, 1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 6.4), steel); rail.position.set(s * 0.7, 0.2, 0); elev.add(rail); }
+  elev.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.5, 1.2).translate(0, -0.2, 1.8), oliveD));
+  // guidance radar van (SNR-125): box truck + an antenna cabin with a big rectangular dish and two smaller troughs
+  const truck = (x: number, z: number, ry: number, len = 8) => {
+    b.add(boxGeo(V(-1.2, 0.9, -len / 2), V(1.2, 3.4, len / 2 - 2.4)), olive, M4(x, 0, z, ry));
+    b.add(boxGeo(V(-1.2, 0.9, len / 2 - 2.3), V(1.2, 2.8, len / 2)), oliveD, M4(x, 0, z, ry));
+    b.add(boxGeo(V(-1.1, 2.0, len / 2 - 0.05), V(1.1, 2.6, len / 2 + 0.02)), phong("#2a3440", 80, "#9ab0c8"), M4(x, 0, z, ry));
+    for (const zz of [-len / 2 + 1.2, -len / 2 + 2.6, len / 2 - 1.2]) for (const s of [-1, 1]) b.add(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 14).rotateZ(Math.PI / 2), black, M4(x + Math.cos(ry) * s * 1.25 + Math.sin(ry) * zz, 0.55, z - Math.sin(ry) * s * 1.25 + Math.cos(ry) * zz, ry));
+  };
+  truck(-16, 6, 0.4); b.add(boxGeo(V(-2.2, 3.4, -1.6), V(2.2, 6.2, 1.6)), steel, M4(-16, 0, 6, 0.4)); b.add(boxGeo(V(-2.0, 3.6, -1.62), V(2.0, 6.0, -1.5)), phong("#7a828c", 60, "#bbbbbb"), M4(-16, 0, 6, 0.4));
+  // camouflage net over the command van
+  truck(14, 10, -0.6);
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(14, 10, 14, 10).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: ctex("camoNet", 256, 256, (cg, rr) => { cg.clearRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { cg.fillStyle = ["#3a4a2a", "#4d5a34", "#5a5236", "#2e3a22"][Math.floor(rr() * 4)]; cg.beginPath(); cg.ellipse(rr() * 256, rr() * 256, 6 + rr() * 12, 4 + rr() * 8, rr() * 3, 0, TAU); cg.fill(); } }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+  const np = net.geometry.attributes.position as THREE.BufferAttribute; for (let k = 0; k < np.count; k++) { const x = np.getX(k), z = np.getZ(k); np.setY(k, 4.2 - 0.06 * (x * x + z * z) / 4 + 0.2 * Math.sin(x * 2 + z)); } net.geometry.computeVertexNormals();
+  net.position.set(14, 0, 10); net.rotation.y = -0.6; G.add(net);
+  // P-18 long-wave radar: a truck with a mast and two rows of big Yagi antennas (the array rotates)
+  truck(10, -18, 1.2, 9);
+  const p18 = new THREE.Group(); p18.position.set(10, 3.4, -18); G.add(p18);
+  p18.add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 5, 8).translate(0, 2.5, 0), steel));
+  const boom = (y: number) => { const bm = new THREE.Mesh(new THREE.BoxGeometry(9, 0.12, 0.12), steel); bm.position.set(0, y, 0); p18.add(bm);
+    for (let k = 0; k < 8; k++) { const x = -4 + k * 1.15; const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4.2, 6).rotateX(Math.PI / 2).translate(x, y, 1.9), steel); p18.add(rod);
+      for (let e = 0; e < 5; e++) { const el = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.4 - e * 0.12, 4).rotateZ(Math.PI / 2).translate(x, y, 0.4 + e * 0.8), steel); p18.add(el); } } };
+  boom(5.0); boom(6.6);
+  // crates, a generator, tyre tracks, cables
+  for (let i = 0; i < 8; i++) b.add(new THREE.BoxGeometry(1.4, 0.8, 0.9).translate(0, 0.4, 0), olive, M4(-6 + (i % 4) * 1.6, 0, -10 - Math.floor(i / 4) * 1.1, 0.2));
+  b.add(boxGeo(V(-1.2, 0, -0.8), V(1.2, 1.4, 0.8)), oliveD, M4(6, 0, 16, 0.3));
+  // ---- dynamic: jets, missiles, trails, fire, helicopter, parachute, waves, routes, the convoy ----
+  const jet = f117(); jet.visible = false; G.add(jet);
+  const wreck = f117(); wreck.visible = false; G.add(wreck);
+  const f16s = [0, 1, 2, 3].map(() => { const j = f16(); j.visible = false; G.add(j); return j; });
+  const missiles = [missile(), missile(), missile()]; missiles.forEach((m) => { m.visible = false; G.add(m); });
+  const trailPos: Float32Array[] = [], trails: THREE.Points[] = [];
+  for (let k = 0; k < 3; k++) {
+    const n = 420, pa = new Float32Array(n * 3); trailPos.push(pa);
+    const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pa, 3));
+    const p = new THREE.Points(gg, new THREE.PointsMaterial({ map: softDot(), size: 1.4, sizeAttenuation: true, color: new THREE.Color(0.72, 0.72, 0.72), transparent: true, opacity: 0.32, depthWrite: false, fog: true }));
+    p.frustumCulled = false; p.visible = false; G.add(p); trails.push(p);
+  }
+  const fire = new THREE.Group(); G.add(fire); fire.visible = false;
+  for (let k = 0; k < 26; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: new THREE.Color(k % 3 ? 3.0 : 2.4, k % 3 ? 1.5 : 0.9, 0.35), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); s.layers.set(NOINK); fire.add(s); }
+  const heli = helicopter(); heli.visible = false; G.add(heli);
+  const chute = parachute(); chute.visible = false; G.add(chute);
+  const waves: THREE.Mesh[] = [];
+  for (let k = 0; k < 10; k++) { const w = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 64, Math.PI * 0.7), ADD(new THREE.Color(0.4, 1.6, 2.4), 0.9)); w.visible = false; w.layers.set(NOINK); G.add(w); waves.push(w); }
+  const routes = new THREE.Group(); G.add(routes); routes.visible = false;
+  for (let k = 0; k < 4; k++) { const pts: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push(V(-2400 + u * 4800, 400 + k * 8, -300 + 260 * Math.sin(u * 3 + 0.4) + k * 22)); }
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 6, 6, false), ADD(new THREE.Color(1.6, 0.5, 0.4), 0.55 - k * 0.1)); tube.layers.set(NOINK); routes.add(tube); }
+  const convoy = new THREE.Group(); G.add(convoy); convoy.visible = false;
+  for (let k = 0; k < 3; k++) { const t = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 7).translate(0, 2.1, 0), olive); t.add(body); const cab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.9, 2.0).translate(0, 1.85, -4.4), oliveD); t.add(cab);
+    for (const zz of [-4.4, -1.5, 2.0]) for (const s of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 14).rotateZ(Math.PI / 2), black); wh.position.set(s * 1.25, 0.55, zz); t.add(wh); }
+    t.position.set(0, 0, k * 11); convoy.add(t); }
+  // the scope (a screen in the command van, used as a close-up card in the world)
+  const scopeMats = [scopeTex(0, "0"), scopeTex(1, "1")].map((t) => new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.4, 1.4, 1.4) }));
+  const scope = new THREE.Mesh(new THREE.CircleGeometry(0.55, 48), scopeMats[0]); scope.position.set(13.2, 1.9, 9.2); scope.rotation.y = -0.6 + Math.PI; scope.layers.set(NOINK); G.add(scope);
+  b.add(boxGeo(V(-0.9, 1.1, -0.2), V(0.9, 2.8, 0.25)), phong("#3a3f46", 30), M4(13.2, 0, 9.4, -0.6 + Math.PI));
+  b.build(G); nb.build(G, false);
+
+  // =============== the map room (stage slot) ===============
+  { const S = groups.stage, sb = new Batch();
+    sb.add(flat(-12, 12, -12, 12, 0, 6, 6), lam("mapRoomFloor", () => ({ map: ctex("mapFloor", 256, 256, (g2, rr) => { g2.fillStyle = "#3a2e24"; g2.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) { g2.fillStyle = rr() < 0.5 ? "#33281f" : "#40332a"; g2.fillRect(0, y, 256, 30); } }) })));
+    sb.add(boxGeo(V(-3.2, 0.85, -2.4), V(3.2, 0.95, 2.4)), phong("#4a3626", 40, "#7a6a5a"));
+    for (const [x, z] of [[-2.9, -2.1], [2.9, -2.1], [-2.9, 2.1], [2.9, 2.1]]) sb.add(boxGeo(V(x - 0.1, 0, z - 0.1), V(x + 0.1, 0.85, z + 0.1)), phong("#3a2a1e", 30));
+    sb.add(quad(V(-12, 0, -6), V(12, 0, -6), V(12, 6, -6), V(-12, 6, -6)), col("#2a2a30"));
+    sb.build(S);
+    const map = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6).rotateX(-Math.PI / 2), twoTone(new THREE.MeshLambertMaterial({ map: mapTex() })));
+    (map.material as THREE.MeshLambertMaterial).map!.anisotropy = 16; map.position.set(0, 0.96, 0); S.add(map);
+    const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 24, 1, true), phong("#2f4a3a", 60)); lampShade.position.set(0, 3.0, 0); S.add(lampShade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.6, 1.8) })); bulb.position.set(0, 2.85, 0); bulb.layers.set(NOINK); S.add(bulb);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: softDot(), color: new THREE.Color(0.5, 0.42, 0.28), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); pool.position.set(0, 0.965, 0); pool.layers.set(NOINK); S.add(pool);
+  }
+  // =============== a Belgrade street in daylight (press slot) ===============
+  { const B = groups.press, sb = new Batch();
+    sb.add(flat(-40, 40, -40, 40, 0, 20, 20), lam("bgPave", () => ({ map: ctex("bgPave", 256, 256, (g2, rr) => { g2.fillStyle = "#8a8680"; g2.fillRect(0, 0, 256, 256); g2.strokeStyle = "rgba(0,0,0,0.25)"; g2.lineWidth = 2; for (let k = 0; k <= 256; k += 32) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 256); g2.moveTo(0, k); g2.lineTo(256, k); g2.stroke(); } for (let i = 0; i < 600; i++) { g2.fillStyle = rr() < 0.5 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"; g2.fillRect(rr() * 256, rr() * 256, 3, 3); } }) })));
+    for (let k = 0; k < 8; k++) { const x = -32 + k * 9, h = 14 + (k % 3) * 4; const fm = lam("bgFac" + (k % 4), () => ({ map: facadeTex(k % 4) }));
+      sb.add(quad(V(x - 4.4, 0, -10), V(x + 4.4, 0, -10), V(x + 4.4, h, -10), V(x - 4.4, h, -10), 1, h / 9), fm); sb.add(boxGeo(V(x - 4.5, h, -11), V(x + 4.5, h + 0.6, -9.6)), col("#8a3f2a")); }
+    sb.build(B);
+  }
+  // =============== the aviation museum (clinic slot) ===============
+  { const Mu = groups.clinic, sb = new Batch();
+    sb.add(flat(-20, 20, -20, 20, 0, 10, 10), twoTone(new THREE.MeshPhongMaterial({ map: ctex("museumFloor", 256, 256, (g2) => { g2.fillStyle = "#d9d6cf"; g2.fillRect(0, 0, 256, 256); g2.strokeStyle = "rgba(0,0,0,0.12)"; g2.lineWidth = 2; g2.strokeRect(0, 0, 256, 256); }), specular: "#ffffff", shininess: 70 })));
+    sb.add(quad(V(-20, 0, -8), V(20, 0, -8), V(20, 9, -8), V(-20, 9, -8), 8, 2), col("#e9e6df"));
+    for (let k = -3; k <= 3; k++) { const pan = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.6, 1.75) })); pan.position.set(k * 5.4, 4.6, -7.95); pan.layers.set(NOINK); Mu.add(pan); }
+    sb.add(boxGeo(V(-4, 0, -3.5), V(4, 0.25, 3.5)), phong("#3a3f46", 30));
+    sb.build(Mu);
+    const w = f117(); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, 0); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: plaqueTex() })); plaque.position.set(3.4, 1.0, 3.6); plaque.rotation.set(-0.5, -0.3, 0); plaque.layers.set(NOINK); Mu.add(plaque);
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
+  }
+  void signTex; void canvas;
+  return { jet, wreck, f16s, missiles, trails, trailPos, fire, heli, chute, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
+};
+export { signTex };

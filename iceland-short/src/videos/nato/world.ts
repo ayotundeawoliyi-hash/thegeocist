@@ -1,0 +1,345 @@
+// The whole film as one three.js scene: sky dome, clouds, sun disc + halo, the five places (places.ts), the fjord
+// water, and the cast. update(id, f, camera) poses everything for shot `id` at frame f (a pure function of id + f):
+// camera, camera-relative sun frozen per shot, two-tone uniforms, fog per place, the ball, nets, scoreboard, crowds,
+// the rising city, flags, the newspaper card, and the character cards / effect cards from cast.ts.
+import * as THREE from "three";
+import { V, Ray } from "./build";
+import { ctex, cloudHD, waterNear, waterFar } from "./paint";
+import { LIGHTS, LOOK, LightPreset } from "./lights";
+import { TONE, CHAR, LFB, untone } from "./shade";
+import { NOINK } from "./ink";
+import { Places } from "./places";
+import { Crowd10 } from "./art2010";
+import { Smoke } from "./flow";
+import { Pool, Actor, Fx, stage } from "./cast";
+import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP, moonBallAt, tauMain, tau45, tau211, flightT, K_MAIN, K_45, K_211, CATCH_T, EV, jetAt, jetT0For, wreckAt, missileAt, HIT, chuteAt, f16At } from "./story";
+import { moonTex } from "./natosky";
+
+const discTex = () => ctex("sunDisc", 128, 128, (g) => {
+  const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+});
+const haloTex = () => ctex("sunHalo", 256, 256, (g) => {
+  const im = g.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+    const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.8) / 0.2)));
+    const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(255 * Math.min(1, a));
+  }
+  g.putImageData(im, 0, 0);
+});
+
+/** every lens position of the village shots, looking at its subject (houses in the way are left out) */
+const sightLines = (): Ray[] => {
+  const out: Ray[] = [];
+  for (const s of SHOTS) {
+    if (s.place !== "village") continue;
+    for (let f = s.a - 8; f < s.b + 8; f += 2) {
+      const c = camAt(s.id, Math.max(0, f)), o = V(...c.pos), look = V(...c.look);
+      const fw = look.clone().sub(o), len = Math.min(fw.length(), 60);
+      fw.normalize();
+      const rt = fw.clone().cross(V(0, 1, 0)).normalize(), up = rt.clone().cross(fw);
+      const ty = Math.tan((c.fov * Math.PI) / 360), tx = ty * (9 / 16);
+      for (const [sx, sy] of [[0, 0], [-0.6, 0], [0.6, 0], [0, 0.6], [0, -0.4], [-0.6, -0.4], [0.6, -0.4]])
+        out.push({ o, d: fw.clone().addScaledVector(rt, sx * tx).addScaledVector(up, sy * ty), len, core: sx === 0 && sy === 0 });
+    }
+  }
+  return out;
+};
+
+/** fog range per place (rooms never see far) */
+const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [140, 1500], village: [300, 5200] };
+type CrowdSet = { k: Record<"e" | "w" | "n" | "s", Crowd10>; up: Record<"e" | "w" | "n" | "s", boolean> };
+const crowdFor = (id: number, t: number): CrowdSet => {
+  const c: CrowdSet = { k: { e: "rsa", w: "mix", n: "rsa", s: "mix" }, up: { e: false, w: false, n: false, s: false } };
+  if (id === 3 && t > 11.95) c.up = { e: true, w: true, n: true, s: true };
+  return c;
+};
+
+export class World {
+  root = new THREE.Group();
+  private pool = new Pool();
+  private actors: Actor[] = [];
+  private fxs: Fx[] = [];
+  private places: Places;
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight;
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog("#bccbec", 25, 420);
+  private smoke: Smoke;
+  private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
+  private sunCache = new Map<number, THREE.Vector3>();
+  private cloudMaps: Record<"day" | "golden" | "night" | "moon", THREE.Texture[]>;
+  private stars: THREE.Points; private earth: THREE.Sprite; private earthCache = new Map<number, THREE.Vector3>();
+  private clouds: THREE.Mesh[] = [];
+  private frustum = new THREE.Frustum();
+  private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
+
+  constructor() {
+    const R = this.root;
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
+        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+          c = mix(c, c2, smoothstep(e.x, e.y, el));
+          c = mix(c, c3, smoothstep(e.y, e.z, el));
+          c = mix(c, c4, smoothstep(e.z, e.w, el));
+          gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 48, 24), this.skyMat);
+    this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK);
+    R.add(this.sky);
+    this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.4, 2.4), fog: false, depthWrite: false }));
+    this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+    this.sunDisc.renderOrder = -0.5; this.sunHalo.renderOrder = 5;
+    for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
+    this.hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1.1);
+    this.sun = new THREE.DirectionalLight("#fff0d6", 2.6);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    R.add(this.hemi, this.sun, this.sun.target);
+    this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)), night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)), moon: [] as THREE.Texture[] };
+    this.cloudMaps.moon = this.cloudMaps.day;
+    for (let i = 0; i < 10; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }));
+      m.layers.set(NOINK); m.frustumCulled = false;
+      this.clouds.push(m); R.add(m);
+    }
+    { // the lunar sky: a field of stars on the sky dome (follows the camera) and the Earth
+      const n = 2600, pos = new Float32Array(n * 3), colr = new Float32Array(n * 3), rr = Math.random; void rr;
+      let sd = 77; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let i = 0; i < n; i++) {
+        const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, rxy = Math.sqrt(1 - u * u), b = 0.35 + 0.65 * rnd() ** 3;
+        pos.set([rxy * Math.cos(a) * 1200, u * 1200, rxy * Math.sin(a) * 1200], i * 3);
+        colr.set([b, b, b * (0.95 + 0.1 * rnd())], i * 3);
+      }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); sg.setAttribute("color", new THREE.BufferAttribute(colr, 3));
+      this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.4, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true }));
+      this.stars.renderOrder = -0.9; this.stars.frustumCulled = false; this.stars.layers.set(NOINK); this.sky.add(this.stars);
+      this.earth = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(), fog: false, depthWrite: false, transparent: true }));
+      this.earth.renderOrder = -0.8; this.earth.frustumCulled = false; this.earth.layers.set(NOINK); R.add(this.earth);
+    }
+    this.places = new Places(R, []);
+    this.smoke = new Smoke(this.places.groups.press, LAB_YC, LAB_A, 0.0);
+  }
+
+  /** camera-relative sun, frozen per shot: the shot's mean view direction turned by az toward screen right, lifted by el */
+  private shotSun(id: number, s: ShotDef, L: LightPreset) {
+    let v = this.sunCache.get(id);
+    if (v) return v;
+    let fx = 0, fz = 0;
+    for (let f = s.a; f < s.b; f += 3) {
+      const c = camAt(id, f), x = c.look[0] - c.pos[0], z = c.look[2] - c.pos[2], n = Math.hypot(x, z) || 1;
+      fx += x / n; fz += z / n;
+    }
+    const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+    const az = THREE.MathUtils.degToRad(s.sunAz ?? L.az), el = THREE.MathUtils.degToRad(s.sunEl ?? L.el);
+    const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
+    v = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
+    this.sunCache.set(id, v);
+    return v;
+  }
+
+  /** where the Earth hangs for a shot: left of and above the shot's mean view, frozen per shot */
+  private shotEarth(id: number, s: ShotDef) {
+    let v = this.earthCache.get(id);
+    if (v) return v;
+    let fx = 0, fz = 0, py = 0, nn = 0, fov = 40;
+    for (let f = s.a; f < s.b; f += 3) {
+      const c = camAt(id, f), d = V(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]).normalize();
+      const h = Math.hypot(d.x, d.z) || 1; fx += d.x / h; fz += d.z / h; py += Math.asin(d.y); nn++; fov = c.fov;
+    }
+    const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+    const az = THREE.MathUtils.degToRad(-13), el = Math.max(THREE.MathUtils.degToRad(11), py / nn + THREE.MathUtils.degToRad(fov * 0.33));
+    const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
+    v = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
+    this.earthCache.set(id, v);
+    return v;
+  }
+
+  private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light];
+    // ---- camera ----
+    const c = camAt(id, f);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    cam.fov = c.fov; cam.near = THREE.MathUtils.clamp(Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]) * 0.01, 0.1, 6); cam.far = s.place === "village" ? 9000 : 3000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.layers.enable(NOINK);
+    const focus = V(...c.look), dist = cam.position.distanceTo(focus);
+    // ---- places ----
+    for (const [n, g] of Object.entries(this.places.groups)) g.visible = n === s.place;
+    // ---- light rig ----
+    const sunDir = this.shotSun(id, s, L);
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    let Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 10, 110);
+    if (s.light === "golden") Rr = Math.max(Rr, 28);
+    // high over the stadium the shadow box blends to a fixed one over the whole bowl + car park, so shadows stop
+    // sliding and popping as the camera cranes (no moving shadow-map edges across the car park)
+    const wide = s.place === "stadium" || s.place === "village" ? THREE.MathUtils.smoothstep(dist, 45, 140) : 0;
+    const sfocus = focus.clone().lerp(V(...ORIGIN[s.place]), wide);
+    Rr = THREE.MathUtils.lerp(Rr, 205, wide);
+    const sd = THREE.MathUtils.lerp(250, 520, wide);
+    this.sun.position.copy(sfocus).addScaledVector(sunDir, sd); this.sun.target.position.copy(sfocus);
+    const sc = this.sun.shadow.camera;
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = sd + 300; sc.updateProjectionMatrix();
+    this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
+    TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
+    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
+    CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
+    // ---- sky, fog, sun disc, clouds ----
+    const su = this.skyMat.uniforms;
+    K.sky.c.forEach((h, i) => untone(h, su["c" + i].value));
+    const e = K.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
+    su.e.value.set(e[1], e[2], e[3], e[4]);
+    this.sky.position.copy(cam.position);
+    const fr = FOG[s.place];
+    untone(L.fog, this.fog.color); this.fog.near = fr ? fr[0] : L.fogNear; this.fog.far = fr ? fr[1] : L.fogFar;
+    scene.fog = this.fog; scene.background = null;
+    const showSun = s.light === "golden" && s.place === "stadium";
+    this.sunDisc.visible = this.sunHalo.visible = showSun;
+    if (showSun) {
+      this.sunDisc.position.copy(cam.position).addScaledVector(sunDir, 1100);
+      this.sunDisc.scale.setScalar(2 * 1100 * Math.tan(THREE.MathUtils.degToRad(1.7)));
+      this.sunHalo.position.copy(this.sunDisc.position); this.sunHalo.scale.setScalar(2 * 1100 * Math.tan(THREE.MathUtils.degToRad(24)));
+      (this.sunHalo.material as THREE.SpriteMaterial).color.set(L.sunDisc).multiplyScalar(1.3);
+    }
+    const lunar = s.place === "village" && s.light === "night";
+    this.stars.visible = lunar; this.earth.visible = lunar;
+    if (lunar) {
+      const ed = this.shotEarth(id, s);
+      this.earth.position.copy(cam.position).addScaledVector(ed, 8600); this.earth.scale.setScalar(2 * 8600 * Math.tan(THREE.MathUtils.degToRad(1.6)));
+    }
+    const outdoor = s.place === "stadium";
+    const o0 = ORIGIN[s.place];
+    for (let i = 0; i < this.clouds.length; i++) {
+      const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
+      const a = (i / this.clouds.length) * Math.PI * 2 + 0.4, d = 820 + (i % 3) * 90, w = 95 + (i % 4) * 30;
+      m.visible = outdoor;
+      m.position.set(o0[0] + Math.cos(a) * d + t * 0.8, 150 + (i % 4) * 45, o0[2] + Math.sin(a) * d); m.scale.set(w, w / 2, 1);
+      m.lookAt(cam.position.x, m.position.y, cam.position.z);
+      mat.map = this.cloudMaps[s.light][i % 4];
+    }
+    // ---- dynamic set pieces: the night war ----
+    const P = this.places, N = P.nato;
+    if (s.place === "village") {
+      // intro F-16s
+      N.f16s.forEach((j, k) => { j.visible = id === 1; if (id === 1) { j.position.set(...f16At(k, t)); j.rotation.set(-0.05, Math.PI, 0.05 * Math.sin(t * 2 + k)); } });
+      // the F-117 + the hit (shots 2 and 11 share it)
+      const hitT = id === 2 ? EV.hit2 : id === 11 ? EV.hit11 : -1;
+      const jetShot = id === 2 || id === 4 || id === 6 || id === 7 || id === 11;
+      const t0 = id === 4 ? 12.6 - 6 : id === 6 ? 25.5 - 8 : id === 7 ? 30 - 6 : jetT0For(hitT);
+      N.jet.visible = jetShot && (hitT < 0 || t < hitT);
+      if (N.jet.visible) { N.jet.position.set(...jetAt(t, t0)); N.jet.rotation.set(0, -Math.PI / 2, 0.04 * Math.sin(t)); }
+      const falling = (hitT > 0 && t >= hitT) || id === 12;
+      N.wreck.visible = falling;
+      if (falling) { const w = wreckAt(t, id === 12 ? EV.hit11 - 1.3 : hitT); N.wreck.position.set(...w.p); N.wreck.rotation.set(w.rot[0], -Math.PI / 2 + w.rot[1], w.rot[2]); }
+      // fire: a fireball at the hit, then flames trailing the wreck
+      const fireOn = falling; N.fire.visible = fireOn;
+      if (fireOn) {
+        const u = hitT > 0 ? t - hitT : 3;
+        const c = N.wreck.position;
+        N.fire.children.forEach((sp, k) => {
+          const S2 = sp as THREE.Sprite, ball = u < 0.8 && k < 16, a = k * 2.4;
+          if (ball) { const rr = 3 + 16 * Math.min(1, u / 0.5) * ((k % 5) / 5 + 0.4); S2.position.set(HIT[0] + Math.cos(a) * rr, HIT[1] + Math.sin(a * 1.3) * rr * 0.7, HIT[2] + Math.sin(a) * rr); S2.scale.setScalar(10 + 22 * u); (S2.material as THREE.SpriteMaterial).opacity = Math.max(0, 1 - u / 0.8); }
+          else { const back = (k % 13) * 3.2; S2.position.set(c.x - back * 1.4 + Math.sin(t * 9 + k) * 1.5, c.y + back * 0.5 + Math.cos(t * 7 + k), c.z + Math.sin(k) * 2); S2.scale.setScalar(Math.max(3, 14 - back * 0.25)); (S2.material as THREE.SpriteMaterial).opacity = 0.9 - (k % 13) * 0.05; }
+        });
+      }
+      // missiles: shot 2 one missile, shot 11 two, shot 16 the first one leaving the rail
+      const shots: { tl: number; ti: number; side: number }[] = id === 2 ? [{ tl: 2.3, ti: hitT, side: -1 }] : id === 11 ? [{ tl: EV.fire1, ti: EV.hit11, side: -1 }, { tl: EV.fire2, ti: EV.hit11 + 0.6, side: 1 }] : id === 16 ? [{ tl: EV.launch16, ti: EV.launch16 + 2.6, side: -1 }] : [];
+      const atLauncher = id === 5 || id === 10 || id === 11 || id === 16 || id === 8;
+      N.missiles.forEach((m, k) => {
+        const sh = shots[k];
+        if (!sh && !(atLauncher && k < 2)) { m.visible = false; N.trails[k].visible = false; return; }
+        const ms = sh ? missileAt(t, sh.tl, sh.ti, HIT, sh.side) : missileAt(-1, 0, 1, HIT, k ? 1 : -1);
+        m.visible = !sh || t < sh.ti + 0.05; m.position.set(...ms.p);
+        m.lookAt(m.position.x - ms.dir[0] + ORIGIN.village[0], m.position.y - ms.dir[1], m.position.z - ms.dir[2] + ORIGIN.village[2]);
+        const fl = m.getObjectByName("flame")!, gl = m.getObjectByName("glow")!; fl.visible = gl.visible = !!sh && ms.on;
+        const tr = N.trails[k], tp = N.trailPos[k]; tr.visible = !!sh && t > sh.tl;
+        if (tr.visible) { for (let i = 0; i < tp.length / 3; i++) { const tt2 = Math.max(sh.tl + 0.5, Math.min(t, sh.ti) - i * 0.006); if (tt2 >= t) { tp[i * 3 + 1] = -500; continue; } const q = missileAt(tt2, sh.tl, sh.ti, HIT, sh.side).p, age = t - tt2; tp[i * 3] = q[0] + Math.sin(i * 1.7) * (0.3 + age * 2.0); tp[i * 3 + 1] = q[1] + age * 1.2; tp[i * 3 + 2] = q[2] + Math.cos(i * 2.3) * (0.3 + age * 2.0); } (tr.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; }
+      });
+      // the parachute + the rescue helicopter
+      N.chute.visible = id === 12; if (id === 12) N.chute.position.set(...chuteAt(t));
+      N.heli.visible = id === 12 && t > 60.4; if (N.heli.visible) { const u = t - 60.4; const c = chuteAt(t); N.heli.position.set(c[0] + 160 - 26 * u, Math.max(c[1] + 30, 70 - 4 * u), c[2] - 20); N.heli.rotation.set(0.08, Math.PI / 2, 0); }
+      // the P-18 array turns; radar waves; the convoy; the routes
+      N.p18.rotation.y = t * (id === 7 ? 1.4 : 0.6);
+      N.launcherYaw.rotation.y = 0.05; 
+      N.waves.forEach((w, k) => {
+        w.visible = false; return;
+        const long = id === 7, per = long ? 1.6 : 0.6, u = ((t * (long ? 0.7 : 1.4) + k / 10) % 1), j = N.jet.position;
+        const src = long ? new THREE.Vector3(10, 10, -18) : new THREE.Vector3(j.x - 260, 60, j.z + 120);
+        const R = long ? 10 + u * 600 : 4 + u * 320; void per;
+        w.position.copy(src); w.lookAt(j.x + ORIGIN.village[0], j.y, j.z + ORIGIN.village[2]); w.scale.setScalar(R); w.rotateZ(-Math.PI * 0.35);
+        const mat = w.material as THREE.MeshBasicMaterial; mat.color.setRGB(long ? 2.4 : 0.4, long ? 1.2 : 1.6, long ? 0.3 : 2.4); mat.opacity = (1 - u) * (long ? 0.7 : 0.9);
+      });
+      N.convoy.visible = id === 8 && t > 41.4; if (N.convoy.visible) { const u = t - 41.4; N.convoy.position.set(40 + 14 * u, 0, 20); N.convoy.rotation.y = Math.PI / 2 + 0.1; }
+      N.routes.visible = id === 9; N.routes.children.forEach((m, k) => { m.visible = t > 44.4 + k * 1.0; });
+      N.scope.material = N.scopeMats[(id === 10 && t > EV.blip - 0.2) || (id === 7 && t > EV.faint - 0.4) ? 1 : 0];
+    }
+    // ---- cast + effects ----
+    const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
+    const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
+    this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    let ai = 0;
+    const used: Actor[] = [];
+    for (const p of st.places) {
+      const sc2 = p.scale ?? 1;
+      if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 1.8 * sc2))) continue;
+      const a = this.actor(ai++);
+      const [w, h, k] = p.size ?? [300, 500, 0.5];
+      a.r = this.pool.req(p.key, w, h, k, p.draw);
+      a.mesh.visible = true;
+      a.mesh.position.set(p.x, p.y, p.z);
+      a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
+      a.mesh.castShadow = L.actorShadow;
+      used.push(a);
+    }
+    for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    let fi = 0;
+    const fused: Fx[] = [];
+    for (const p of st.fx) {
+      if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y, p.z), Math.max(p.w, p.h)))) continue;
+      const ef = this.fx(fi++);
+      ef.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
+      ef.use(!!p.soft);
+      ef.mesh.visible = true;
+      ef.mesh.position.set(p.x, p.y, p.z);
+      if (p.flat) ef.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0);
+      else { ef.mesh.quaternion.copy(cam.quaternion); ef.mesh.rotateZ(p.rot ?? 0); }
+      ef.mesh.scale.set(p.w, p.h, 1);
+      fused.push(ef);
+    }
+    for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+    this.pool.flush();
+    for (const a of used) a.bind();
+    for (const ef of fused) ef.bind();
+    return focus;
+  }
+}
+export type { V3 };
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+const WATER_DECL = `#include <common>
+varying vec3 vWP;
+uniform vec3 wNearC, wMidC, wFarC, wCrest, wTrough, wGlint, wShade;
+uniform sampler2D wNearTex, wFarTex;
+uniform float wTime;`;
+const WATER_COL = `
+  vec3 wV = vWP - cameraPosition;
+  float wd = length(wV);
+  float wDep = asin(clamp(-wV.y / wd, 0.0, 1.0));
+  float wf = 1.0 - smoothstep(0.0, 0.42, wDep);
+  vec3 wc = mix(mix(wNearC, wMidC, smoothstep(0.0, 0.55, wf)), wFarC, smoothstep(0.55, 1.0, wf));
+  vec2 wp = vWP.xz + vec2(0.25 * wTime, 0.0);
+  vec4 mk = mix(texture2D(wNearTex, wp / 8.0), texture2D(wFarTex, wp / 40.0 + 0.37), smoothstep(25.0, 90.0, wd));
+  wc = mix(wc, wTrough, mk.g * 0.6);
+  wc = mix(wc, wCrest, mk.r * 0.7);
+  wc = mix(wc, wGlint, mk.b * (0.3 + 0.5 * wf));
+  diffuseColor.rgb = wc;`;
