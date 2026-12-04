@@ -60,7 +60,7 @@ const faceTex = (expr: Expr, blink: boolean, glasses: boolean, skin: string) => 
   return t;
 };
 const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses: boolean) => {
-  // the reference face: flat soft-grey vertical oval eyes (no lids, no outlines), thick rounded grey brows,
+  // the reference face: flat soft-grey round eyes (no lids, no outlines), thick rounded grey brows,
   // thin grey line mouths; laughing = closed arcs + a big open mouth; grin = a grey box of teeth
   const cx = 256, ey = 224, ex = 50, my = 298, EYE = "#6c6d75", BROW = "#8d8e95", LINE = "#74757d", DARK = "#3b3a42";
   g.lineCap = "round"; g.lineJoin = "round";
@@ -70,7 +70,7 @@ const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses:
     if (e === "laugh") { g.strokeStyle = DARK; g.lineWidth = 9; g.beginPath(); g.arc(x, ey + 10, 17, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
     else if (closed) { g.strokeStyle = EYE; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 14, ey + 2); g.lineTo(x + 14, ey + 2); g.stroke(); }
     else {
-      const rx = open ? 16 : 13, ry = open ? 23 : 19, dx = e === "nervous" ? -s * 3 : e === "cool" ? 3 : 0;
+      const rx = open ? 18 : 15, ry = rx, dx = e === "nervous" ? -s * 3 : e === "cool" ? 3 : 0;
       g.fillStyle = EYE; g.beginPath();
       if (e === "cool") { g.ellipse(x + dx, ey + 4, rx, ry * 0.8, 0, Math.PI * 1.02, Math.PI * 1.98, true); g.closePath(); } // half-lidded smirk eye
       else g.ellipse(x + dx, ey, rx, ry, 0, 0, TAU);
