@@ -201,10 +201,10 @@ export const F16_0 = 0.0;
 export const f16At = (k: number, t: number): V3 => { const off2: V3 = [[0, 0, 0], [-14, 2, 12], [14, -1, 12], [28, 1, 24]][k] as V3; return [-300 + off2[0], 44 + off2[1] - 4 * t, -120 + off2[2] + 420 * (t - 1.15)]; };
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: (f) => ({ pos: O(NV, [-322, 28, -60]), look: O(NV, add3(f16At(0, Math.min(T(f), 0.95)), [3, 3, 0])), fov: 44, roll: -0.08 + 0.05 * T(f) }) }],
-  2: [{ f: F(1.9), s: (f) => ({ pos: O(NV, [HIT[0] - 95 + 6 * (T(f) - 1.9), HIT[1] - 75, HIT[2] + 130]), look: O(NV, [HIT[0] - 35, HIT[1] - 18, HIT[2]]), fov: 56, roll: 0.03 }) }],
+  2: [{ f: F(1.9), s: (f) => { const t = T(f), j = jetAt(Math.min(t, EV.hit2), jetT0For(EV.hit2)); return { pos: O(NV, [j[0] - 30, j[1] + 5, j[2] + 36]), look: O(NV, [j[0] + 1, j[1] - 3, j[2] - 2]), fov: 50, roll: 0.04 }; } }],
   3: [{ f: F(5.7), s: (f) => dolly(MAP, [0.4, 4.2, 2.6], [0.4, 0.95, -0.2], pushK(f, F(5.7), 0.003), { fov: 42 }) },
     { f: F(9.0), dur: 60, s: (f) => dolly(MAP, [0.9, 2.4, 0.8], [0.75, 0.95, 0.5], pushK(f, F(9.0), 0.002), { fov: 40 }) }],
-  4: [{ f: F(12.6), s: (f) => { const t = T(f), j = jetAt(t, 12.6 - 6), a = 0.6 + (t - 12.6) * 0.18; return { pos: O(NV, [j[0] + Math.sin(a) * 30, j[1] - 9, j[2] + Math.cos(a) * 30]), look: O(NV, [j[0] + 4, j[1] + 1, j[2]]), fov: 42, roll: 0.05 }; } }],
+  4: [{ f: F(12.6), s: (f) => { const t = T(f), j = jetAt(t, 12.6 - 6), a = 0.6 + (t - 12.6) * 0.18; return { pos: O(NV, [j[0] + Math.sin(a) * 19, j[1] + 4, j[2] + Math.cos(a) * 19]), look: O(NV, [j[0] + 2, j[1] - 1, j[2]]), fov: 46, roll: 0.05 }; } }],
   5: [{ f: F(19.9), s: (f) => dolly(NV, [7.5, 2.0, 9.0], [0, 2.6, -0.5], pushK(f, F(19.9), 0.0015), { fov: 44 }) }],
   6: [{ f: F(25.5), s: (f) => { const j = jetAt(T(f), 25.5 - 8); return { pos: O(NV, [j[0] - 40, 470, -150]), look: O(NV, [j[0] - 10, 505, -250]), fov: 50 }; } }],
   7: [{ f: F(30.0), s: (f) => dolly(NV, [24, 6.5, -6], [10, 6.0, -18], pushK(f, F(30.0), 0.0012), { fov: 46 }) },

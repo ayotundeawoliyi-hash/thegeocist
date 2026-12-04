@@ -99,7 +99,7 @@ const plaqueTex = () => ctex("museumPlaque", 1024, 512, (g) => {
 // ---------------- aircraft + hardware ----------------
 /** F-117A: faceted flying wedge, 20 m long, swept wings, V tail, gold-tinted cockpit panes (nose toward -z) */
 export const f117 = (): THREE.Group => {
-  const g = new THREE.Group(), skin = twoTone(new THREE.MeshPhongMaterial({ color: "#5a606c", specular: "#d0d8e8", shininess: 60, flatShading: true }));
+  const g = new THREE.Group(), skin = twoTone(new THREE.MeshPhongMaterial({ color: "#6a717e", specular: "#e8eef8", shininess: 50, flatShading: true }));
   const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const tris: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [];
   const T = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => { tris.push([a, b, c]); tris.push([c.clone().setX(-c.x), b.clone().setX(-b.x), a.clone().setX(-a.x)]); };
