@@ -2,7 +2,7 @@
 // with a front swoosh (or a peaked army cap), a rounded hoodie / jacket body with a waistband, thin limbs, round hands and
 // chunky white sneakers. Lit by the scene like everything else (soft two-tone shading, ink outlines from the post pass).
 import * as THREE from "three";
-import { Pen, faceDecal, Outfit, FrontOpts } from "./toon";
+import { Outfit, FrontOpts } from "./toon";
 import { twoTone } from "./shade";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -24,12 +24,48 @@ const faceTex = (expr: string, lid: number, moustache?: string) => {
   if (!t) {
     const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
     const g = cv.getContext("2d")!; g.fillStyle = HEAD; g.fillRect(0, 0, 1024, 512);
-    // 326 px = the head's diameter in the flat face design (163 px per radian, both axes)
-    faceDecal(new Pen(g), 256, 236, 326, expr as never, lid, moustache);
+    drawFace(g, expr, lid, moustache);
     t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     faces.set(key, t);
   }
   return t;
+};
+
+// the reference face: sleepy half-lidded grey eyes under a dark lid line, thin short brows, an open "D" smile with white
+// teeth and a pink tongue (163 px per head radius on the 1024 x 512 equirect map, face centred at u = 0.25)
+const INK = "#1c1a22", EYE = "#55565e", MOUTH = "#3a1416", TONGUE = "#ef6f7f";
+const drawFace = (g: CanvasRenderingContext2D, expr: string, lid: number, moustache?: string) => {
+  const cx = 256, ey = 232, ex = 54, er = 25, my = 300;
+  g.lineCap = "round"; g.lineJoin = "round";
+  const open = ["shock", "aah"].includes(expr), closed = ["laugh", "yell", "grin", "relief", "relief_open", "smile_closed", "yawn", "pained"].includes(expr);
+  for (const s of [-1, 1]) {
+    const x = cx + s * ex;
+    if (lid >= 1 && !closed) { g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.moveTo(x - er, ey); g.lineTo(x + er, ey); g.stroke(); }
+    else if (closed) { g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(x, ey + 10, er * 0.9, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+    else if (open) { g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(x, ey, er * 1.05, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = EYE; g.beginPath(); g.arc(x, ey + 3, er * 0.45, 0, Math.PI * 2); g.fill(); }
+    else { // half-lidded: grey half-disc below a thick lid line (narrower mid-blink)
+      const k = lid > 0 ? 0.5 : 1;
+      g.fillStyle = EYE; g.beginPath(); g.ellipse(x, ey, er, er * 0.85 * k, 0, 0, Math.PI); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.moveTo(x - er - 3, ey); g.lineTo(x + er + 3, ey); g.stroke();
+    }
+    // brows: thin, short, set by mood
+    const bt = expr === "stern" || expr === "yell" ? 9 : expr === "sad" || expr === "nervous" ? -8 : 0, by = open ? ey - 50 : ey - 40;
+    g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(x - s * 18, by + bt); g.quadraticCurveTo(x, by - 6 + (open ? -4 : 0), x + s * 18, by - (expr === "stern" ? 2 : 0)); g.stroke();
+  }
+  const dmouth = (w: number, h: number) => { // flat top, round bottom, teeth band, tongue
+    g.save(); g.beginPath(); g.moveTo(cx - w, my); g.lineTo(cx + w, my); g.ellipse(cx, my, w, h, 0, 0, Math.PI); g.closePath();
+    g.fillStyle = MOUTH; g.fill(); g.clip();
+    g.fillStyle = "#ffffff"; g.fillRect(cx - w, my - 2, 2 * w, h * 0.3);
+    g.fillStyle = TONGUE; g.beginPath(); g.ellipse(cx + w * 0.12, my + h * 0.92, w * 0.55, h * 0.45, 0, 0, Math.PI * 2); g.fill();
+    g.restore(); g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - w, my); g.lineTo(cx + w, my); g.ellipse(cx, my, w, h, 0, 0, Math.PI); g.closePath(); g.stroke();
+  };
+  g.strokeStyle = INK; g.lineWidth = 7;
+  if (["grin", "laugh", "relief_open", "smile", "wink", "lick", "relief", "smile_closed", "cool"].includes(expr)) dmouth(expr === "laugh" ? 44 : 36, expr === "laugh" ? 40 : 30);
+  else if (expr === "yell" || expr === "shock" || expr === "aah") { g.save(); g.beginPath(); g.ellipse(cx, my + 10, 28, 36, 0, 0, Math.PI * 2); g.fillStyle = MOUTH; g.fill(); g.clip(); g.fillStyle = "#ffffff"; g.fillRect(cx - 30, my - 28, 60, 14); g.fillStyle = TONGUE; g.beginPath(); g.ellipse(cx, my + 40, 18, 12, 0, 0, Math.PI * 2); g.fill(); g.restore(); g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.ellipse(cx, my + 10, 28, 36, 0, 0, Math.PI * 2); g.stroke(); }
+  else if (expr === "stern" || expr === "sad") { g.beginPath(); g.arc(cx, my + 22, 22, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+  else if (expr === "nervous") { g.beginPath(); for (let i = 0; i <= 10; i++) { const x = cx - 24 + i * 4.8, y = my + 4 * Math.sin(i * 1.4); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  else { g.beginPath(); g.moveTo(cx - 16, my); g.lineTo(cx + 16, my - 2); g.stroke(); }
+  if (moustache) { g.fillStyle = moustache; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 22, my - 16, 24, 9, s * -0.25, 0, Math.PI * 2); g.fill(); } }
 };
 
 // unit cylinder along +y from 0 to 1 (a limb segment): placed between two points each frame
