@@ -4,7 +4,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ctex, txt, mat, tmat, mesh, box, rbox, appleMesh, geoSign, plate, irishFlag, flagPole, sack, coinGeo, coinMats, rng, TAU, V, GOLD } from "./lib";
-import { Toy, Look } from "./toy";
 
 // ---------------- textures ----------------
 export const lawnTex = () => ctex("ap_lawn", 1024, 1024, (g, r) => {
@@ -119,8 +118,7 @@ const appleCampus = (p: THREE.Object3D, x: number, z: number) => {
 };
 
 // ---------------- the town square ----------------
-export type Town = { g: THREE.Group; flags: THREE.Mesh[]; money: THREE.Group; sack13: THREE.Group; crowd: Toy[]; grow: { o: THREE.Object3D; k: number }[]; blades: THREE.Group[]; truck: THREE.Group };
-const WORKER = (i: number): Look => ({ top: ["#f2f2f0", "#9aa3ad", "#2b2d33", "#e9e3d6", "#bcd6ee", "#f4c9c9"][i % 6], hair: ["#7a4a2a", "#3a2a20", "#c8803a", "#1c1a1a", "#a0522d"][i % 5], logo: "apple", badge: "#ffffff" });
+export type Town = { g: THREE.Group; flags: THREE.Mesh[]; money: THREE.Group; sack13: THREE.Group; crowd: { x: number; z: number; i: number }[]; grow: { o: THREE.Object3D; k: number }[]; blades: THREE.Group[]; truck: THREE.Group };
 export const buildTown = (root: THREE.Object3D): Town => {
   const g = new THREE.Group(); root.add(g);
   SKY(g);
@@ -159,8 +157,8 @@ export const buildTown = (root: THREE.Object3D): Town => {
     const big = sack(money, 2.4, "€14B"); big.position.set(0, 0.9, -1.0); }
   const sack13 = sack(g, 2.6, "€13B"); sack13.position.set(0, 0, 2); sack13.visible = false;
   // the crowd of Apple workers
-  const crowd: Toy[] = [];
-  { const r = rng(5); for (let i = 0; i < 16; i++) { const t = new Toy(g, WORKER(i), i * 1.7); const row = Math.floor(i / 6); t.g.position.set(-6 + (i % 6) * 2.4 + (row % 2) * 1.1 + (r() - 0.5) * 0.5, 0, -2 + row * 2.0 + (r() - 0.5) * 0.4); t.g.rotation.y = (r() - 0.5) * 0.3; t.g.scale.setScalar(1.25); t.g.visible = false; crowd.push(t); } }
+  const crowd: { x: number; z: number; i: number }[] = [];
+  { const r = rng(5); for (let i = 0; i < 16; i++) { const row = Math.floor(i / 6); crowd.push({ x: -6 + (i % 6) * 2.4 + (row % 2) * 1.1 + (r() - 0.5) * 0.5, z: -2 + row * 2.0 + (r() - 0.5) * 0.4, i }); } }
   // the ending: new houses, a water tower, wind turbines (they grow in)
   const grow: { o: THREE.Object3D; k: number }[] = [];
   for (let i = 0; i < 6; i++) { const hx = -30 + i * 12, hz = 22 + (i % 2) * 6; const h = house(g, hx, hz, 6, 4.6, 5, i % 2 ? wallC : wallY, i % 3 ? "#d9583b" : "#5a7a9a", undefined, Math.PI, 1); grow.push({ o: h, k: 0.3 + i * 0.08 }); }
