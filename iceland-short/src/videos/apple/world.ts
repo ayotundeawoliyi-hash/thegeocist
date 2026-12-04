@@ -6,7 +6,7 @@ import { buildStage, buildEU, buildPaper, buildCourt, Stage, EU, Paper, Court } 
 import { Toy } from "./toy";
 import { CAST } from "./cast";
 import { SHOTS, CAMS, POSES, FPS, TOTAL, Shot } from "./story";
-import { waveFlag } from "./lib";
+import { waveFlag, inkAll } from "./lib";
 
 export type SetKey = "town" | "map" | "stage" | "eu" | "paper" | "court";
 export class World {
@@ -20,6 +20,7 @@ export class World {
   constructor() {
     this.town = buildTown(this.root); this.map = buildMap(this.root); this.stage = buildStage(this.root); this.eu = buildEU(this.root); this.paper = buildPaper(this.root); this.court = buildCourt(this.root);
     this.sets = { town: this.town.g, map: this.map.g, stage: this.stage.g, eu: this.eu.g, paper: this.paper.g, court: this.court.g };
+    for (const k in this.sets) inkAll(this.sets[k as SetKey], k === "map" ? 0.0022 : 0.0034);
     this.root.add(this.sun, this.sun.target, this.hemi);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
     for (const [k, L] of Object.entries(CAST)) { const t = new Toy(this.root, L.look, L.seed); t.g.visible = false; this.toys[k] = t; }

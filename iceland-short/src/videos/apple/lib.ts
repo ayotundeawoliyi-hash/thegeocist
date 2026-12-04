@@ -146,3 +146,35 @@ export const sack = (p: THREE.Object3D, s = 1, label = "€") => {
   const tuft = mesh(new THREE.ConeGeometry(0.2, 0.25, 12), mat("#c9a06a", 0.9), 0, 1.1, 0, g); tuft.rotation.x = Math.PI;
   return g;
 };
+
+// ---------------- ink outlines on the sets (inverted hull, constant screen width) ----------------
+const outlineMats = new Map<number, THREE.MeshBasicMaterial>();
+export const outlineMat = (k: number) => {
+  let m = outlineMats.get(k);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color: "#1a1820", side: THREE.BackSide });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
+        vec3 nv = normalize( normalMatrix * vec3( normal ) );
+        mvPosition.xyz += nv * ${k.toFixed(5)} * ( -mvPosition.z );
+        gl_Position = projectionMatrix * mvPosition;`);
+    };
+    m.customProgramCacheKey = () => "apInk" + k;
+    outlineMats.set(k, m);
+  }
+  return m;
+};
+/** give every solid, opaque, closed mesh under root a dark outline (skips planes, glass, screens, sky, clouds, instanced) */
+export const inkAll = (root: THREE.Object3D, k = 0.0034) => {
+  const list: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh || m.userData.outline || m.userData.noInk) return;
+    const mt = m.material as THREE.Material;
+    if (Array.isArray(m.material)) { if ((m.material as THREE.Material[]).some((x) => x.transparent || x.side !== THREE.FrontSide)) return; }
+    else if (!mt || mt.transparent || mt.side !== THREE.FrontSide || (mt as THREE.MeshBasicMaterial).isMeshBasicMaterial || mt.userData.noInk) return;
+    if (m.geometry instanceof THREE.PlaneGeometry || m.geometry instanceof THREE.CircleGeometry) return;
+    list.push(m);
+  });
+  for (const m of list) { const o = new THREE.Mesh(m.geometry, outlineMat(k)); o.userData.outline = true; o.castShadow = o.receiveShadow = false; m.add(o); }
+};

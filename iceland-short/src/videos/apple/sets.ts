@@ -39,7 +39,7 @@ const cloudGeo = (seed: number) => {
   for (let i = 0; i < n; i++) { const s = 1.4 + r() * 1.8, x = (i - n / 2) * 1.5 + r(); const g = new THREE.IcosahedronGeometry(s, 3); g.translate(x, s * 0.45 + r() * 0.6, (r() - 0.5) * 2); parts.push(g); }
   const g = mergeGeometries(parts); g.scale(1, 0.72, 0.8); return g;
 };
-const CLOUDM = () => mat("#ffffff", 0.9, 0, { emissive: new THREE.Color("#c9dcf0"), emissiveIntensity: 0.55 }, "cloud");
+const CLOUDM = () => { const m = mat("#ffffff", 0.9, 0, { emissive: new THREE.Color("#c9dcf0"), emissiveIntensity: 0.55 }, "cloud"); m.userData.noInk = true; return m; };
 export const clouds = (p: THREE.Object3D, n: number, seed: number, cx: number, cz: number, R: number, y0: number, y1: number, sc = 3) => {
   const r = rng(seed), out: THREE.Mesh[] = [];
   for (let i = 0; i < n; i++) { const a = r() * TAU, d = R * (0.5 + r() * 0.5); const c = new THREE.Mesh(cloudGeo(seed * 31 + i), CLOUDM()); c.position.set(cx + Math.cos(a) * d, y0 + r() * (y1 - y0), cz + Math.sin(a) * d); c.scale.setScalar(sc * (0.7 + r() * 0.6)); c.rotation.y = r() * TAU; p.add(c); out.push(c); }

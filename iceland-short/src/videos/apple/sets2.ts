@@ -142,7 +142,7 @@ export type Paper = { g: THREE.Group; update: (id: number, t: number) => void };
 export const buildPaper = (root: THREE.Object3D): Paper => {
   const g = new THREE.Group(); root.add(g); SKY(g);
   clouds(g, 40, 51, 0, 0, 70, -12, -6, 3.6); clouds(g, 10, 52, 0, -40, 90, 10, 40, 3);
-  const base = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), mat("#ffffff", 0.9, 0, { emissive: new THREE.Color("#c9dcf0"), emissiveIntensity: 0.55 }, "cloud")); base.scale.set(7, 1.6, 5); base.position.y = -0.6; g.add(base);
+  const base = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), (() => { const m = mat("#ffffff", 0.9, 0, { emissive: new THREE.Color("#c9dcf0"), emissiveIntensity: 0.55 }, "cloud"); m.userData.noInk = true; return m; })()); base.scale.set(7, 1.6, 5); base.position.y = -0.6; g.add(base);
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; const p = new THREE.Mesh(new THREE.IcosahedronGeometry(1.8, 3), base.material); p.position.set(Math.cos(a) * 5.2, -0.2, Math.sin(a) * 3.4); p.scale.set(1.3, 0.9, 1.1); g.add(p); }
   const hinge = new THREE.Group(); hinge.position.set(0, 1.08, 0.0); g.add(hinge);
   const pm = new THREE.MeshStandardMaterial({ map: paperTex(), roughness: 0.9, side: THREE.DoubleSide });
