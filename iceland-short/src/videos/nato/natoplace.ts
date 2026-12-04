@@ -44,32 +44,59 @@ const scopeTex = (blip: number, key: string) => ctex("scope" + key, 512, 512, (g
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(110,255,150,${Math.random() * 0.12})`; g.fillRect(256 + (Math.random() - 0.5) * 480, 256 + (Math.random() - 0.5) * 480, 2, 2); }
   if (blip > 0) { const gr = g.createRadialGradient(340, 170, 0, 340, 170, 18); gr.addColorStop(0, `rgba(180,255,190,${0.55 * blip})`); gr.addColorStop(1, "rgba(180,255,190,0)"); g.fillStyle = gr; g.fillRect(300, 130, 80, 80); }
 });
-const mapTex = () => ctex("balkanMap", 2048, 2048, (g, r) => {
-  // lon 13..25, lat 39..47.5 -> canvas
-  const X = (lon: number) => ((lon - 13) / 12) * 2048, Y = (lat: number) => ((47.5 - lat) / 8.5) * 2048;
-  const poly = (pts: number[][], fill: string, stroke?: string, lw = 4) => { g.beginPath(); pts.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.closePath(); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
-  g.fillStyle = "#2d4a6a"; g.fillRect(0, 0, 2048, 2048); // sea
-  for (let i = 0; i < 4000; i++) { g.fillStyle = "rgba(255,255,255,0.03)"; g.fillRect(r() * 2048, r() * 2048, 3, 1); }
-  // the Balkan landmass east of the Adriatic coast, and Italy's heel
-  poly([[13, 47.5], [25, 47.5], [25, 39], [20.0, 39.0], [19.9, 39.7], [19.4, 40.3], [19.4, 40.8], [19.5, 41.3], [19.4, 41.9], [18.5, 42.4], [18.0, 42.6], [17.0, 43.0], [16.0, 43.5], [15.2, 44.3], [14.6, 45.0], [13.7, 45.6], [13, 45.7]], "#c9b88f");
-  poly([[13, 42.6], [14.2, 42.1], [15.2, 41.9], [16.0, 41.4], [17.0, 41.0], [18.0, 40.6], [18.5, 40.1], [18.2, 39.8], [17.4, 40.3], [16.8, 40.4], [16.5, 39.6], [16.1, 39.0], [13, 39]], "#c9b88f");
-  g.fillStyle = "rgba(90,70,40,0.12)"; for (let i = 0; i < 160; i++) { g.beginPath(); g.ellipse(r() * 2048, r() * 2048, 30 + r() * 90, 12 + r() * 40, r() * 3, 0, TAU); g.fill(); } // relief
-  // Federal Republic of Yugoslavia (Serbia + Kosovo + Montenegro), Kosovo hatched
-  const FRY = [[19.0, 46.17], [20.26, 46.12], [21.1, 45.8], [21.4, 45.2], [22.0, 44.65], [22.7, 44.5], [22.6, 44.2], [22.4, 43.8], [22.9, 43.2], [22.4, 42.6], [22.3, 42.3], [21.6, 42.25], [21.0, 42.0], [20.6, 41.9], [20.5, 42.2], [20.0, 42.5], [19.6, 42.6], [19.4, 41.9], [18.9, 42.3], [18.5, 42.45], [18.7, 43.0], [19.2, 43.5], [19.5, 44.0], [19.1, 44.4], [19.3, 44.9], [19.0, 45.5], [18.9, 45.9]];
-  poly(FRY, "#b9876a", "#5a1e1e", 7);
-  const KOS = [[20.0, 42.6], [20.3, 43.0], [20.8, 43.27], [21.5, 42.9], [21.7, 42.4], [21.4, 42.2], [20.6, 41.9], [20.5, 42.2], [20.0, 42.5]];
-  poly(KOS, "#c45a4a", "#5a1e1e", 5);
-  g.save(); g.beginPath(); KOS.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.closePath(); g.clip();
-  g.strokeStyle = "rgba(90,20,20,0.5)"; g.lineWidth = 6; for (let k = -2048; k < 2048; k += 28) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 2048, 2048); g.stroke(); } g.restore();
-  g.setLineDash([16, 12]); g.strokeStyle = "rgba(90,30,30,0.7)"; g.lineWidth = 4; g.beginPath(); [[19.2, 43.5], [19.7, 43.1], [20.3, 43.0]].forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.stroke(); g.setLineDash([]);
-  const dot = (lo: number, la: number, s: string, big = false) => { g.fillStyle = "#16161c"; g.beginPath(); g.arc(X(lo), Y(la), big ? 16 : 10, 0, TAU); g.fill(); txt(g, s, X(lo) + (big ? 0 : 0), Y(la) - (big ? 44 : 34), big ? 56 : 44, "#16161c", { w: 800 }); };
-  dot(20.46, 44.82, "BELGRADE", true); dot(21.17, 42.66, "PRIŠTINA"); dot(19.26, 42.44, "PODGORICA"); dot(19.85, 45.25, "NOVI SAD"); dot(21.9, 43.32, "NIŠ");
-  const lab = (lo: number, la: number, s: string, c = "rgba(40,30,20,0.55)", px = 54) => txt(g, s, X(lo), Y(la), px, c, { w: 900, spacing: 8 });
-  lab(20.9, 44.2, "YUGOSLAVIA", "rgba(80,20,20,0.75)", 66); lab(20.95, 42.62, "KOSOVO", "#ffffff", 50);
-  lab(17.6, 44.3, "BOSNIA"); lab(16.0, 45.6, "CROATIA"); lab(19.6, 46.9, "HUNGARY"); lab(23.3, 45.6, "ROMANIA"); lab(23.6, 42.9, "BULGARIA"); lab(21.7, 41.5, "MACEDONIA", "rgba(40,30,20,0.55)", 44); lab(20.0, 40.6, "ALBANIA", "rgba(40,30,20,0.55)", 44);
-  lab(15.6, 40.7, "ITALY"); lab(16.8, 42.4, "ADRIATIC SEA", "rgba(255,255,255,0.45)", 46);
-  g.strokeStyle = "rgba(60,40,20,0.8)"; g.lineWidth = 10; g.strokeRect(10, 10, 2028, 2028);
-  txt(g, "THE BALKANS · 1999", 1024, 1990, 46, "rgba(40,30,20,0.7)", { w: 800, spacing: 10 });
+const mapTex = () => ctex("balkanMapReal", 1536, 1536, (g) => {
+  // a satellite-style relief map, lon 13..25, lat 39..47.5
+  const S = 1536, X = (lon: number) => ((lon - 13) / 12) * S, Y = (lat: number) => ((47.5 - lat) / 8.5) * S;
+  const LON = (x: number) => 13 + (x / S) * 12, LAT = (y: number) => 47.5 - (y / S) * 8.5;
+  const hsh = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const vn = (x: number, y: number) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), e = hsh(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
+  const fbm = (x: number, y: number) => { let s2 = 0, a = 0.5, f = 1; for (let i = 0; i < 5; i++) { s2 += a * vn(x * f, y * f); f *= 2.03; a *= 0.5; } return s2; };
+  const inP = (pts: number[][], x: number, y: number) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const BAL = [[13, 47.5], [25, 47.5], [25, 39], [20.0, 39.0], [19.9, 39.7], [19.4, 40.3], [19.4, 40.8], [19.5, 41.3], [19.4, 41.9], [18.5, 42.4], [18.0, 42.6], [17.0, 43.0], [16.0, 43.5], [15.2, 44.3], [14.6, 45.0], [13.7, 45.6], [13, 45.7]];
+  const ITA = [[13, 42.6], [14.2, 42.1], [15.2, 41.9], [16.0, 41.4], [17.0, 41.0], [18.0, 40.6], [18.5, 40.1], [18.2, 39.8], [17.4, 40.3], [16.8, 40.4], [16.5, 39.6], [16.1, 39.0], [13, 39]];
+  // mountain belts: the Dinaric Alps along the coast, the Balkan range, the Šar and Prokletije, the Carpathian bend
+  const mtn = (lo: number, la: number) => {
+    const din = Math.exp(-(((lo - 13.5) * 0.62 - (46 - la) * 0.92 - 0.0) ** 2 + 0) / 0.35) * 0; void din;
+    const dCoast = Math.abs((la - 45.2) + (lo - 15.0) * 0.72) / 1.0; const dinaric = Math.max(0, 1 - Math.abs(dCoast - 0.9) / 1.1) * (lo < 21 ? 1 : 0.3);
+    const balkan = Math.exp(-(((la - 42.8) - (lo - 22) * 0.12) ** 2) / 0.25) * (lo > 21.8 ? 1 : 0);
+    const south = Math.exp(-(((la - 42.2) ** 2) + ((lo - 20.6) ** 2) * 0.4) / 0.35);
+    const carp = Math.exp(-(((lo - 22.6) ** 2) * 1.2 + ((la - 45.2) ** 2) * 0.8) / 0.5);
+    const pannon = la > 44.9 && lo > 17.5 && lo < 22 ? -0.8 : 0;
+    return Math.max(0, Math.min(1, dinaric * 0.9 + balkan + south + carp * 0.8 + pannon));
+  };
+  const im = g.createImageData(S, S), d = im.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = (y * S + x) * 4, lo = LON(x), la = LAT(y), n = fbm(lo * 2.2, la * 2.2), n2 = 0.5 + 0.35 * (fbm(lo * 6 + 7, la * 6) - 0.5);
+    const land = (inP(BAL, lo + (n - 0.5) * 0.08, la) || inP(ITA, lo + (n - 0.5) * 0.08, la));
+    if (!land) { const dep = 0.6 + 0.4 * n; d[i] = 18 * dep; d[i + 1] = 58 * dep; d[i + 2] = 104 * dep + 10; d[i + 3] = 255; continue; }
+    const m = mtn(lo, la), h = m * (0.55 + 0.6 * n) + 0.15 * n2;
+    const hx = (fbm((lo + 0.02) * 2.2, la * 2.2) - n) * 16 * (0.2 + m), shade = Math.max(0.7, Math.min(1.22, 1 + hx));
+    let r: number, gg: number, b: number;
+    if (h > 0.62) { r = 120; gg = 112; b = 96; } else if (h > 0.4) { r = 92; gg = 104; b = 66; } else if (la > 44.9 && lo > 18.5 && lo < 22) { r = 112 + 12 * n2; gg = 128 + 10 * n2; b = 74; } else { r = 70 + 30 * n2; gg = 104 + 25 * n2; b = 56 + 10 * n2; }
+    d[i] = Math.min(255, r * shade); d[i + 1] = Math.min(255, gg * shade); d[i + 2] = Math.min(255, b * shade); d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const line = (pts: number[][], c: string, w: number, dash?: number[]) => { g.save(); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); pts.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.stroke(); g.restore(); };
+  // rivers: Danube, Sava, Drina, Morava, Tisza
+  line([[18.9, 47.5], [18.95, 46.6], [18.9, 45.9], [19.35, 45.3], [19.85, 45.25], [20.3, 45.0], [20.46, 44.82], [21.0, 44.75], [21.6, 44.65], [22.2, 44.55], [22.5, 44.6], [22.7, 44.25], [22.9, 43.95], [23.6, 43.8], [25, 43.65]], "#4a8ac8", 5);
+  line([[15.9, 45.6], [16.8, 45.25], [17.6, 45.15], [18.6, 45.05], [19.2, 44.9], [19.8, 44.75], [20.46, 44.82]], "#4a8ac8", 3.5);
+  line([[19.35, 43.4], [19.3, 44.0], [19.2, 44.6], [19.2, 44.9]], "#4a8ac8", 3);
+  line([[21.1, 44.65], [21.3, 44.1], [21.5, 43.7], [21.85, 43.3], [21.7, 42.9]], "#4a8ac8", 3);
+  line([[20.1, 46.3], [20.2, 45.7], [20.25, 45.15]], "#4a8ac8", 3);
+  // borders: FRY in red, Kosovo dashed, Montenegro dotted
+  const FRY = [[19.0, 46.17], [20.26, 46.12], [21.1, 45.8], [21.4, 45.2], [22.0, 44.65], [22.7, 44.5], [22.6, 44.2], [22.4, 43.8], [22.9, 43.2], [22.4, 42.6], [22.3, 42.3], [21.6, 42.25], [21.0, 42.0], [20.6, 41.9], [20.5, 42.2], [20.0, 42.5], [19.6, 42.6], [19.4, 41.9], [18.9, 42.3], [18.5, 42.45], [18.7, 43.0], [19.2, 43.5], [19.5, 44.0], [19.1, 44.4], [19.3, 44.9], [19.0, 45.5], [18.9, 45.9], [19.0, 46.17]];
+  g.save(); g.beginPath(); FRY.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.fillStyle = "rgba(220,60,40,0.12)"; g.fill(); g.restore();
+  line(FRY, "rgba(20,10,10,0.6)", 7); line(FRY, "#e85a3a", 3.5);
+  const KOS = [[20.0, 42.6], [20.3, 43.0], [20.8, 43.27], [21.5, 42.9], [21.7, 42.4], [21.4, 42.2], [20.6, 41.9], [20.5, 42.2], [20.0, 42.5], [20.0, 42.6]];
+  g.save(); g.beginPath(); KOS.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.fillStyle = "rgba(255,90,60,0.22)"; g.fill(); g.restore();
+  line(KOS, "#ffd2c0", 3, [10, 8]); line([[19.2, 43.5], [19.7, 43.1], [20.0, 42.6]], "rgba(255,255,255,0.6)", 2.5, [3, 7]);
+  const lab = (lo: number, la: number, t: string, px: number, c = "#ffffff") => { g.save(); g.shadowColor = "rgba(0,0,0,0.8)"; g.shadowBlur = 8; txt(g, t, X(lo), Y(la), px, c, { w: 800, spacing: 4 }); g.restore(); };
+  const city = (lo: number, la: number, t: string, big = false) => { g.fillStyle = "#ffffff"; g.strokeStyle = "#16161c"; g.lineWidth = 4; g.beginPath(); g.arc(X(lo), Y(la), big ? 11 : 7, 0, TAU); g.fill(); g.stroke(); lab(lo, la + 0.17, t, big ? 40 : 30); };
+  city(20.46, 44.82, "BELGRADE", true); city(21.17, 42.66, "PRIŠTINA"); city(19.26, 42.44, "PODGORICA"); city(19.85, 45.25, "NOVI SAD"); city(21.9, 43.32, "NIŠ");
+  lab(20.9, 44.15, "YUGOSLAVIA", 48, "#ffe0d0"); lab(20.95, 42.55, "KOSOVO", 34, "#ffd2c0");
+  for (const [lo, la, t] of [[17.6, 44.3, "BOSNIA"], [16.0, 45.75, "CROATIA"], [19.6, 46.9, "HUNGARY"], [23.4, 45.7, "ROMANIA"], [23.7, 42.9, "BULGARIA"], [21.7, 41.45, "MACEDONIA"], [20.0, 40.6, "ALBANIA"], [15.6, 40.7, "ITALY"]] as [number, number, string][]) lab(lo, la, t, 32, "rgba(255,255,255,0.85)");
+  lab(16.7, 42.4, "ADRIATIC SEA", 34, "rgba(200,225,255,0.75)");
+  txt(g, "subscribe to TheGeocist", 1400, 1515, 16, "rgba(255,255,255,0.22)", { w: 600, align: "right" }); // a secret stamp
 });
 const facadeTex = (k: number) => ctex("bgFacade" + k, 512, 512, (g, r) => {
   const walls = ["#d8cdb8", "#c9b9a0", "#e2dbcc", "#b8a88e"]; g.fillStyle = walls[k % 4]; g.fillRect(0, 0, 512, 512);
@@ -93,7 +120,8 @@ const signTex = () => ctex("invisibleSign", 1024, 512, (g) => {
 const plaqueTex = () => ctex("museumPlaque", 1024, 512, (g) => {
   g.fillStyle = "#1d2230"; g.fillRect(0, 0, 1024, 512); g.strokeStyle = "#c9a24a"; g.lineWidth = 10; g.strokeRect(14, 14, 996, 484);
   txt(g, "F-117A NIGHTHAWK", 512, 120, 86, "#ffffff"); txt(g, "SHOT DOWN 27 MARCH 1999", 512, 240, 56, "#c9a24a", { w: 800 });
-  txt(g, "NEAR BUĐANOVCI, SERBIA", 512, 330, 46, "#c9ced6", { w: 700 }); txt(g, "S-125 NEVA · 3rd BATTALION, 250th BRIGADE", 512, 410, 36, "#9aa3ad", { w: 700 });
+  txt(g, "NEAR BUĐANOVCI, SERBIA", 512, 330, 46, "#c9ced6", { w: 700 }); txt(g, "S-125 NEVA · 3rd BATTALION, 250th BRIGADE", 512, 400, 36, "#9aa3ad", { w: 700 });
+  txt(g, "subscribe to TheGeocist", 512, 466, 22, "rgba(201,162,74,0.55)", { w: 600 });
 });
 
 // ---------------- aircraft + hardware ----------------
@@ -299,6 +327,9 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     for (const zz of [-len / 2 + 1.2, -len / 2 + 2.6, len / 2 - 1.2]) for (const s of [-1, 1]) b.add(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 14).rotateZ(Math.PI / 2), black, M4(x + Math.cos(ry) * s * 1.25 + Math.sin(ry) * zz, 0.55, z - Math.sin(ry) * s * 1.25 + Math.cos(ry) * zz, ry));
   };
   truck(-16, 6, 0.4); b.add(boxGeo(V(-2.2, 3.4, -1.6), V(2.2, 6.2, 1.6)), steel, M4(-16, 0, 6, 0.4)); b.add(boxGeo(V(-2.0, 3.6, -1.62), V(2.0, 6.0, -1.5)), phong("#7a828c", 60, "#bbbbbb"), M4(-16, 0, 6, 0.4));
+  // a stencil on the guidance van's side (a secret)
+  { const st = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.45), new THREE.MeshBasicMaterial({ map: ctex("stencilGeo", 512, 104, (gg) => { gg.clearRect(0, 0, 512, 104); txt(gg, "SUBSCRIBE · THEGEOCIST", 256, 54, 40, "rgba(230,230,220,0.7)", { w: 900, spacing: 3, fam: '"DejaVu Sans Mono", monospace' }); }), transparent: true, depthWrite: false }));
+    st.position.set(-16 + Math.cos(0.4) * 1.22, 2.2, 6 - Math.sin(0.4) * 1.22); st.rotation.y = 0.4 + Math.PI / 2; G.add(st); }
   // camouflage net over the command van
   truck(14, 10, -0.6);
   const net = new THREE.Mesh(new THREE.PlaneGeometry(14, 10, 14, 10).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: ctex("camoNet", 256, 256, (cg, rr) => { cg.clearRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { cg.fillStyle = ["#3a4a2a", "#4d5a34", "#5a5236", "#2e3a22"][Math.floor(rr() * 4)]; cg.beginPath(); cg.ellipse(rr() * 256, rr() * 256, 6 + rr() * 12, 4 + rr() * 8, rr() * 3, 0, TAU); cg.fill(); } }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
@@ -365,6 +396,8 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     for (let k = 0; k < 8; k++) { const x = -32 + k * 9, h = 14 + (k % 3) * 4; const fm = lam("bgFac" + (k % 4), () => ({ map: facadeTex(k % 4) }));
       sb.add(quad(V(x - 4.4, 0, -10), V(x + 4.4, 0, -10), V(x + 4.4, h, -10), V(x - 4.4, h, -10), 1, h / 9), fm); sb.add(boxGeo(V(x - 4.5, h, -11), V(x + 4.5, h + 0.6, -9.6)), col("#8a3f2a")); }
     sb.build(B);
+    const graf = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ map: ctex("graffitiGeo", 512, 144, (gg) => { gg.clearRect(0, 0, 512, 144); gg.save(); gg.translate(256, 76); gg.rotate(-0.06); txt(gg, "SUBSCRIBE TO", 0, -26, 34, "rgba(30,30,40,0.85)", { w: 900, italic: true }); txt(gg, "THEGEOCIST", 0, 22, 60, "rgba(200,40,60,0.85)", { w: 900, italic: true, ol: 4, olc: "rgba(255,255,255,0.6)" }); gg.restore(); }), transparent: true, depthWrite: false }));
+    graf.position.set(10.5, 1.3, -9.95); B.add(graf);
   }
   // =============== the aviation museum (clinic slot) ===============
   { const Mu = groups.clinic, sb = new Batch();
