@@ -124,6 +124,41 @@ const plaqueTex = () => ctex("museumPlaque", 1024, 512, (g) => {
   txt(g, "subscribe to TheGeocist", 512, 466, 22, "rgba(201,162,74,0.55)", { w: 600 });
 });
 
+const brickFacade = (k: number) => ctex("brickFac" + k, 1024, 1024, (g, r) => {
+  // red brick, two floors of tall arched windows (lit or dark), plaster cornices and sills
+  g.fillStyle = ["#9a4a32", "#a55538", "#8e4430"][k % 3]; g.fillRect(0, 0, 1024, 1024);
+  for (let y = 0; y < 1024; y += 16) for (let x = (y / 16) % 2 ? -16 : 0; x < 1024; x += 32) { g.fillStyle = `rgba(${r() < 0.5 ? "60,20,10" : "200,120,90"},${0.06 + r() * 0.12})`; g.fillRect(x + 1, y + 1, 30, 14); }
+  g.strokeStyle = "rgba(210,200,185,0.45)"; g.lineWidth = 2; for (let y = 0; y < 1024; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }
+  for (let fl = 0; fl < 2; fl++) for (let bay = 0; bay < 3; bay++) {
+    const x = 90 + bay * 320, y = 150 + fl * 460, w = 200, h = 300;
+    g.fillStyle = "#e2d8c4"; g.beginPath(); g.moveTo(x - 18, y + h + 18); g.lineTo(x - 18, y + 100); g.arc(x + w / 2, y + 100, w / 2 + 18, Math.PI, 0); g.lineTo(x + w + 18, y + h + 18); g.closePath(); g.fill();
+    const lit = r() < 0.3; g.fillStyle = lit ? "#f2d79a" : "#26303e"; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + 100); g.arc(x + w / 2, y + 100, w / 2, Math.PI, 0); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+    g.strokeStyle = "#e9e2d2"; g.lineWidth = 10; g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.moveTo(x, y + 140); g.lineTo(x + w, y + 140); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.12)"; g.fillRect(x + 12, y + 110, 60, 160);
+    g.fillStyle = "#d9cfba"; g.fillRect(x - 26, y + h + 12, w + 52, 18);
+  }
+  g.fillStyle = "#e2d8c4"; g.fillRect(0, 0, 1024, 40); g.fillRect(0, 520, 1024, 26); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, 40, 1024, 8); g.fillRect(0, 546, 1024, 6);
+  for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(40,30,20,0.12)"; g.fillRect(r() * 1024, 940 + r() * 80, 8, 80); } // grime at the base
+});
+const cobbleTex = () => ctex("bgCobble", 1024, 1024, (g, r) => {
+  g.fillStyle = "#5a5652"; g.fillRect(0, 0, 1024, 1024);
+  for (let y = 0; y < 1024; y += 28) for (let x = (y / 28) % 2 ? -18 : 0; x < 1024; x += 36) { const c = 90 + r() * 50; g.fillStyle = `rgb(${c},${c - 4},${c - 10})`; g.beginPath(); g.ellipse(x + 18, y + 14, 16, 12, 0, 0, TAU); g.fill(); g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); g.ellipse(x + 13, y + 9, 7, 4, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < 9; i++) { const x = r() * 1024, y = r() * 1024, gr = g.createRadialGradient(x, y, 0, x, y, 60 + r() * 80); gr.addColorStop(0, "rgba(40,55,75,0.85)"); gr.addColorStop(0.7, "rgba(60,75,95,0.6)"); gr.addColorStop(1, "rgba(60,75,95,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 140, 70, r() * 3, 0, TAU); g.fill(); } // puddles
+});
+const mudTex = () => ctex("natoMud", 1024, 1024, (g, r) => {
+  g.fillStyle = "#4a3e2e"; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 900; i++) { g.fillStyle = r() < 0.5 ? `rgba(90,75,55,${0.2 + r() * 0.3})` : `rgba(30,24,16,${0.2 + r() * 0.3})`; g.beginPath(); g.ellipse(r() * 1024, r() * 1024, 6 + r() * 30, 4 + r() * 16, r() * 3, 0, TAU); g.fill(); }
+  for (let k = 0; k < 4; k++) { const y0 = 200 + k * 180 + r() * 40; for (const o of [0, 70]) { g.strokeStyle = "rgba(25,20,14,0.6)"; g.lineWidth = 22; g.beginPath(); g.moveTo(0, y0 + o); g.bezierCurveTo(300, y0 + o + 60, 700, y0 + o - 60, 1024, y0 + o + 20); g.stroke(); g.strokeStyle = "rgba(255,240,210,0.06)"; g.lineWidth = 4; g.setLineDash([6, 8]); g.stroke(); g.setLineDash([]); } } // tyre ruts
+  for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(70,95,45,0.5)"; g.beginPath(); g.ellipse(r() * 1024, r() * 1024, 10 + r() * 40, 6 + r() * 20, r() * 3, 0, TAU); g.fill(); } // grass tufts
+});
+const oliveTex = () => ctex("olivePanels", 512, 512, (g, r) => {
+  g.fillStyle = "#56603f"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 50; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.07)"; g.fillRect(r() * 512, r() * 512, 40 + r() * 140, 30 + r() * 100); }
+  g.strokeStyle = "rgba(20,24,14,0.6)"; g.lineWidth = 3; for (let k = 0; k <= 512; k += 128) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.stroke(); } g.beginPath(); g.moveTo(0, 256); g.lineTo(512, 256); g.stroke();
+  g.fillStyle = "rgba(20,24,14,0.7)"; for (let k = 0; k <= 512; k += 128) for (let y = 8; y < 512; y += 18) { g.beginPath(); g.arc(k + 8, y, 2.4, 0, TAU); g.fill(); } // rivets
+  g.fillStyle = "rgba(60,40,20,0.35)"; for (let i = 0; i < 30; i++) g.fillRect(r() * 512, 420 + r() * 92, 6 + r() * 20, 40); // mud splashes low down
+});
+
 // ---------------- aircraft + hardware ----------------
 /** skin textures with panel lines (planar-mapped onto the jets) */
 const f117Skin = () => ctex("f117Skin", 1024, 1024, (g, r) => {
@@ -309,8 +344,13 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   // dirt road into the clearing
   nb.add(new THREE.PlaneGeometry(5, 900).rotateX(-Math.PI / 2).translate(0, 0.03, 0), col("#6a5a44"), M4(300, 0, 20, Math.PI / 2 + 0.1));
   // ---- the battery in the clearing ----
-  nb.add(new THREE.CircleGeometry(36, 40).rotateX(-Math.PI / 2).translate(0, 0.02, 0), col("#3f4a2c"));
-  const olive = phong("#4d5a3a", 18), oliveD = phong("#3a452c", 15), steel = phong("#5d6476", 40, "#8a8a8a"), black = phong("#1d1f22", 10), canvas = col("#5a6040");
+  { const cg = new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2).translate(0, 0.02, 0); const uv = cg.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4, uv.getY(i) * 4);
+    nb.add(cg, lam("natoMudM", () => ({ map: mudTex() })));
+    const pud = twoTone(new THREE.MeshPhongMaterial({ color: "#1a2234", specular: "#d8e4ff", shininess: 160 }));
+    for (const [x, z, w, d] of [[-6, 9, 4, 2.2], [8, -6, 3, 1.6], [2, 14, 5, 2.5], [-12, -8, 3.5, 1.8], [18, 4, 2.6, 1.4]]) nb.add(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2).scale(w, 1, d).translate(x, 0.035, z), pud);
+    const bag = phong("#8a7a58", 10);
+    for (let k = 0; k < 26; k++) { const a = (k / 26) * TAU * 0.78 + 0.9; for (let row = 0; row < 3; row++) nb.add(new THREE.CapsuleGeometry(0.22, 0.55, 4, 8).rotateZ(Math.PI / 2).scale(1, 0.75, 1.2), bag, M4(Math.cos(a) * 6.2, 0.2 + row * 0.32, Math.sin(a) * 6.2, -a + (row % 2) * 0.15)); } }
+  const olive = twoTone(new THREE.MeshPhongMaterial({ map: oliveTex(), color: "#ffffff", specular: "#3a3a3a", shininess: 18 })), oliveD = phong("#3a452c", 15), steel = phong("#5d6476", 40, "#8a8a8a"), black = phong("#1d1f22", 10), canvas = col("#5a6040");
   // launcher: 4-wheel trailer base with jacks, a turntable, two rails angled up (the launcher yaw/elev group is dynamic)
   b.add(boxGeo(V(-1.6, 0.6, -2.6), V(1.6, 1.2, 2.6)), olive, M4(0, 0, 0));
   for (const [x, z] of [[-1.9, -2.4], [1.9, -2.4], [-1.9, 2.4], [1.9, 2.4]]) { b.add(cyl(0.12, 0.2, 0.7), steel, M4(x, 0, z)); b.add(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 12), steel, M4(x, 0.03, z)); }
@@ -324,7 +364,15 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     b.add(boxGeo(V(-1.2, 0.9, -len / 2), V(1.2, 3.4, len / 2 - 2.4)), olive, M4(x, 0, z, ry));
     b.add(boxGeo(V(-1.2, 0.9, len / 2 - 2.3), V(1.2, 2.8, len / 2)), oliveD, M4(x, 0, z, ry));
     b.add(boxGeo(V(-1.1, 2.0, len / 2 - 0.05), V(1.1, 2.6, len / 2 + 0.02)), phong("#2a3440", 80, "#9ab0c8"), M4(x, 0, z, ry));
-    for (const zz of [-len / 2 + 1.2, -len / 2 + 2.6, len / 2 - 1.2]) for (const s of [-1, 1]) b.add(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 14).rotateZ(Math.PI / 2), black, M4(x + Math.cos(ry) * s * 1.25 + Math.sin(ry) * zz, 0.55, z - Math.sin(ry) * s * 1.25 + Math.cos(ry) * zz, ry));
+    for (const zz of [-len / 2 + 1.2, -len / 2 + 2.6, len / 2 - 1.2]) for (const s of [-1, 1]) {
+      const wx = x + Math.cos(ry) * s * 1.25 + Math.sin(ry) * zz, wz = z - Math.sin(ry) * s * 1.25 + Math.cos(ry) * zz;
+      b.add(new THREE.CylinderGeometry(0.55, 0.55, 0.42, 18).rotateZ(Math.PI / 2), black, M4(wx, 0.55, wz, ry));
+      b.add(new THREE.CylinderGeometry(0.26, 0.26, 0.46, 12).rotateZ(Math.PI / 2), oliveD, M4(wx, 0.55, wz, ry));
+      b.add(new THREE.TorusGeometry(0.55, 0.06, 6, 18).rotateY(Math.PI / 2), black, M4(wx + Math.cos(ry) * s * 0.18, 0.55, wz - Math.sin(ry) * s * 0.18, ry));
+    }
+    for (const s of [-1, 1]) { const hx = x + Math.cos(ry) * s * 0.8 + Math.sin(ry) * (len / 2 + 0.03), hz = z - Math.sin(ry) * s * 0.8 + Math.cos(ry) * (len / 2 + 0.03); b.add(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 14).rotateX(Math.PI / 2), phong("#d8d0b0", 120, "#ffffff"), M4(hx, 1.35, hz, ry)); }
+    b.add(boxGeo(V(-1.16, 2.62, len / 2 - 0.02), V(1.16, 2.7, len / 2 + 0.05)), black, M4(x, 0, z, ry)); b.add(boxGeo(V(-1.16, 1.95, len / 2 - 0.02), V(1.16, 2.02, len / 2 + 0.05)), black, M4(x, 0, z, ry));
+    b.add(boxGeo(V(-1.25, 0.9, -len / 2 - 0.05), V(1.25, 1.0, len / 2 + 0.1)), black, M4(x, 0, z, ry)); // chassis rail
   };
   truck(-16, 6, 0.4); b.add(boxGeo(V(-2.2, 3.4, -1.6), V(2.2, 6.2, 1.6)), steel, M4(-16, 0, 6, 0.4)); b.add(boxGeo(V(-2.0, 3.6, -1.62), V(2.0, 6.0, -1.5)), phong("#7a828c", 60, "#bbbbbb"), M4(-16, 0, 6, 0.4));
   // a stencil on the guidance van's side (a secret)
@@ -392,12 +440,22 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   }
   // =============== a Belgrade street in daylight (press slot) ===============
   { const B = groups.press, sb = new Batch();
-    sb.add(flat(-40, 40, -40, 40, 0, 20, 20), lam("bgPave", () => ({ map: ctex("bgPave", 256, 256, (g2, rr) => { g2.fillStyle = "#8a8680"; g2.fillRect(0, 0, 256, 256); g2.strokeStyle = "rgba(0,0,0,0.25)"; g2.lineWidth = 2; for (let k = 0; k <= 256; k += 32) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 256); g2.moveTo(0, k); g2.lineTo(256, k); g2.stroke(); } for (let i = 0; i < 600; i++) { g2.fillStyle = rr() < 0.5 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"; g2.fillRect(rr() * 256, rr() * 256, 3, 3); } }) })));
-    for (let k = 0; k < 8; k++) { const x = -32 + k * 9, h = 14 + (k % 3) * 4; const fm = lam("bgFac" + (k % 4), () => ({ map: facadeTex(k % 4) }));
-      sb.add(quad(V(x - 4.4, 0, -10), V(x + 4.4, 0, -10), V(x + 4.4, h, -10), V(x - 4.4, h, -10), 1, h / 9), fm); sb.add(boxGeo(V(x - 4.5, h, -11), V(x + 4.5, h + 0.6, -9.6)), col("#8a3f2a")); }
+    const cob = cobbleTex(); cob.anisotropy = 16;
+    sb.add(flat(-40, 40, -40, 40, 0, 80 / 12, 80 / 12), twoTone(new THREE.MeshPhongMaterial({ map: cob, specular: "#5a6a80", shininess: 50 })));
+    sb.add(boxGeo(V(-40, 0, -10), V(40, 0.18, -7.5)), col("#9a948a")); // pavement kerb
+    for (let k = 0; k < 7; k++) { const x = -30 + k * 10, h = 15 + (k % 3) * 2.5; const fm = lam("brickFacM" + (k % 3), () => ({ map: brickFacade(k % 3) }));
+      sb.add(quad(V(x - 5, 0, -10), V(x + 5, 0, -10), V(x + 5, h, -10), V(x - 5, h, -10), 1, h / 10), fm);
+      sb.add(boxGeo(V(x - 5.1, h, -10.6), V(x + 5.1, h + 0.7, -9.6)), col("#d9cfba"));
+      sb.add(boxGeo(V(x - 5, h + 0.7, -11), V(x + 5, h + 2.6, -10.2)), col("#7a3a28"));
+      sb.add(boxGeo(V(x - 0.18, 0, -10.05), V(x + 0.18, h, -9.9)), col("#c9bfa8")); }
+    for (let k = 0; k < 4; k++) { const x = -24 + k * 16; sb.add(cyl(0.08, 0.1, 5.2, 10), col("#2a2d32"), M4(x, 0, -8.2)); sb.add(new THREE.SphereGeometry(0.3, 12, 8), col("#f2e8c8"), M4(x, 5.3, -8.2)); }
+    // a parked Zastava Yugo
+    { const yu = phong("#b8202a", 70, "#ffffff"), tyre = phong("#1d1f22", 10), gl = phong("#2a3444", 110, "#ffffff");
+      sb.add(new THREE.BoxGeometry(3.5, 0.75, 1.55).translate(0, 0.62, 0), yu, M4(7.5, 0, -6.4)); sb.add(new THREE.BoxGeometry(2.0, 0.62, 1.42).translate(0.15, 1.28, 0), gl, M4(7.5, 0, -6.4));
+      for (const [wx, wz] of [[-1.1, -0.78], [1.1, -0.78], [-1.1, 0.78], [1.1, 0.78]]) sb.add(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14).rotateX(Math.PI / 2), tyre, M4(7.5 + wx, 0.3, -6.4 + wz)); }
     sb.build(B);
-    const graf = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ map: ctex("graffitiGeo", 512, 144, (gg) => { gg.clearRect(0, 0, 512, 144); gg.save(); gg.translate(256, 76); gg.rotate(-0.06); txt(gg, "SUBSCRIBE TO", 0, -26, 34, "rgba(30,30,40,0.85)", { w: 900, italic: true }); txt(gg, "THEGEOCIST", 0, 22, 60, "rgba(200,40,60,0.85)", { w: 900, italic: true, ol: 4, olc: "rgba(255,255,255,0.6)" }); gg.restore(); }), transparent: true, depthWrite: false }));
-    graf.position.set(10.5, 1.3, -9.95); B.add(graf);
+    const graf = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ map: ctex("graffitiGeo", 512, 144, (gg) => { gg.clearRect(0, 0, 512, 144); gg.save(); gg.translate(256, 76); gg.rotate(-0.06); txt(gg, "SUBSCRIBE TO", 0, -26, 34, "rgba(30,30,40,0.85)", { w: 900, italic: true }); txt(gg, "THEGEOCIST", 0, 22, 60, "rgba(240,240,240,0.9)", { w: 900, italic: true, ol: 4, olc: "rgba(30,30,40,0.7)" }); gg.restore(); }), transparent: true, depthWrite: false }));
+    graf.position.set(10.5, 1.2, -9.95); B.add(graf);
   }
   // =============== the aviation museum (clinic slot) ===============
   { const Mu = groups.clinic, sb = new Batch();
