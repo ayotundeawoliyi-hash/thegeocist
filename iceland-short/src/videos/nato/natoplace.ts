@@ -97,49 +97,108 @@ const plaqueTex = () => ctex("museumPlaque", 1024, 512, (g) => {
 });
 
 // ---------------- aircraft + hardware ----------------
-/** F-117A: faceted flying wedge, 20 m long, swept wings, V tail, gold-tinted cockpit panes (nose toward -z) */
+/** skin textures with panel lines (planar-mapped onto the jets) */
+const f117Skin = () => ctex("f117Skin", 1024, 1024, (g, r) => {
+  g.fillStyle = "#353943"; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 140; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)"; g.fillRect(r() * 1024, r() * 1024, 40 + r() * 200, 30 + r() * 160); } // RAM tile mottling
+  g.strokeStyle = "rgba(15,16,20,0.75)"; g.lineWidth = 3;
+  for (let i = 0; i < 60; i++) { const x = r() * 1024, y = r() * 1024, w = 60 + r() * 220, h = 40 + r() * 160; g.strokeRect(x, y, w, h); }
+  g.strokeStyle = "rgba(200,205,215,0.12)"; g.lineWidth = 2; for (let k = 0; k < 1024; k += 64) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 300, 1024); g.stroke(); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(r() * 1024, r() * 1024, 2, 2); } // fasteners
+});
+const f16Skin = () => ctex("f16Skin", 1024, 1024, (g, r) => {
+  g.fillStyle = "#8f979f"; g.fillRect(0, 0, 1024, 1024);
+  g.fillStyle = "#7a838d"; for (let i = 0; i < 9; i++) { g.beginPath(); const x = r() * 1024, y = r() * 1024; g.ellipse(x, y, 120 + r() * 160, 60 + r() * 90, r() * 3, 0, TAU); g.fill(); } // two-tone grey
+  g.strokeStyle = "rgba(40,45,52,0.55)"; g.lineWidth = 2.5;
+  for (let k = 0; k < 1024; k += 92) { g.beginPath(); g.moveTo(0, k); g.lineTo(1024, k); g.stroke(); }
+  for (let i = 0; i < 70; i++) { const x = r() * 1024, y = r() * 1024; g.strokeRect(x, y, 30 + r() * 90, 20 + r() * 60); }
+  for (let i = 0; i < 1200; i++) { g.fillStyle = "rgba(30,30,35,0.3)"; g.fillRect(r() * 1024, r() * 1024, 2, 2); }
+  g.fillStyle = "rgba(60,60,60,0.15)"; for (let i = 0; i < 30; i++) g.fillRect(r() * 1024, r() * 1024, 4, 80 + r() * 120); // streaks
+});
+const planarUV = (geo: THREE.BufferGeometry, sx: number, sz: number) => {
+  const p = geo.attributes.position as THREE.BufferAttribute, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / sx + 0.5 + p.getY(i) * 0.03; uv[i * 2 + 1] = p.getZ(i) / sz + 0.5; }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+};
+/** F-117A Nighthawk (20.1 m long, 13.2 m span): the faceted body, 67.5-degree leading edges, the sawtooth trailing
+ *  edge with the flat 'platypus' exhaust, the framed five-pane cockpit, grilled intakes, the canted ruddervators */
 export const f117 = (): THREE.Group => {
-  const g = new THREE.Group(), skin = twoTone(new THREE.MeshPhongMaterial({ color: "#6a717e", specular: "#e8eef8", shininess: 50, flatShading: true }));
+  const g = new THREE.Group(), tex = f117Skin();
+  const skin = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#c8ccd6", specular: "#c8d0e0", shininess: 45, flatShading: true }));
   const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const tris: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [];
+  const tris: THREE.Vector3[][] = [];
   const T = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => { tris.push([a, b, c]); tris.push([c.clone().setX(-c.x), b.clone().setX(-b.x), a.clone().setX(-a.x)]); };
-  const nose = P(0, 0.1, -10), ridge = P(0, 1.55, -1.5), back = P(0, 1.1, 6.5), tail = P(0, 0.5, 9.5);
-  const wl = P(-1.6, 0.35, -5.0), ws = P(-6.6, 0.05, 6.2), wt = P(-5.4, 0.1, 8.2), wb = P(-1.8, 0.15, 9.2);
-  const keel = P(0, -0.35, -1), kb = P(0, -0.25, 7.5);
-  T(nose, ridge, wl); T(wl, ridge, ws); T(ridge, back, ws); T(back, wt, ws); T(back, wb, wt); T(back, tail, wb);
-  T(wl, nose, keel); T(ws, wl, keel); T(ws, keel, kb); T(wt, ws, kb); T(wb, wt, kb); T(tail, wb, kb);
+  const N = P(0, 0.05, -10.0), C1 = P(-0.62, 0.62, -6.1), CT = P(0, 1.32, -4.5), C3 = P(-0.8, 1.12, -2.9), S1 = P(0, 1.62, -1.2), S2 = P(0, 1.42, 4.8), TL = P(0, 0.95, 8.9);
+  const L0 = P(-1.0, 0.08, -7.2), L1 = P(-2.6, 0.3, -2.6), W = P(-6.6, 0.0, 4.4), E1 = P(-5.3, 0.05, 6.7), E2 = P(-3.2, 0.12, 5.5), E3 = P(-1.95, 0.18, 9.7), E4 = P(-0.9, 0.3, 9.1);
+  const B0 = P(0, -0.32, -6.0), B1 = P(-1.3, -0.4, 0), B2 = P(0, -0.45, 3.0), B3 = P(-1.2, -0.3, 7.5);
+  // top
+  T(N, C1, L0); T(C1, L1, L0); T(C1, C3, L1); T(C3, S1, L1); T(S1, S2, L1); T(L1, S2, W); T(S2, E1, W); T(S2, E2, E1); T(S2, E3, E2); T(S2, TL, E3); T(TL, E4, E3);
+  T(N, CT, C1); T(CT, C3, C1); T(CT, S1, C3);
+  // bottom
+  T(L0, B0, N); T(L1, B1, L0); T(B0, L0, B1); T(W, B1, L1); T(W, B2, B1); T(E1, B2, W); T(E2, B2, E1); T(E3, B3, E2); T(B3, B2, E2); T(E4, B3, E3); T(TL, P(0, -0.3, 8.5), E4); T(E4, P(0, -0.3, 8.5), B3);
   const pos: number[] = []; for (const [a, b, c] of tris) pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); planarUV(geo, 14, 20);
   const body = new THREE.Mesh(geo, skin); body.castShadow = true; g.add(body);
-  // V tails (canted 40 deg out)
+  // ruddervators: swept, canted ~50 degrees outward
   for (const s of [-1, 1]) {
-    const fin = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([P(0, 0, 0), P(0, 0, 3.0), P(0, 3.2, 3.6), P(0, 0, 0), P(0, 3.2, 3.6), P(0, 3.0, 2.0)]), skin);
-    fin.geometry.computeVertexNormals(); fin.position.set(s * 1.4, 1.0, 5.6); fin.rotation.z = -s * 0.7; (fin.material as THREE.Material).side = THREE.DoubleSide; g.add(fin);
+    const fg = new THREE.BufferGeometry().setFromPoints([P(0, 0, 0), P(0, 0, 3.3), P(0, 3.3, 4.6), P(0, 0, 0), P(0, 3.3, 4.6), P(0, 3.4, 3.0)]); fg.computeVertexNormals(); planarUV(fg, 4, 6);
+    const fin = new THREE.Mesh(fg, skin); fin.position.set(s * 1.25, 1.25, 4.9); fin.rotation.z = -s * 0.85; (fin.material as THREE.Material).side = THREE.DoubleSide; g.add(fin);
   }
-  // cockpit panes (gold tint) + exhaust slots
-  const glass = new THREE.MeshPhongMaterial({ color: "#6a5a2a", specular: "#ffe7a0", shininess: 120, flatShading: true });
-  const cp = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([P(-0.55, 0.62, -5.6), P(0.55, 0.62, -5.6), P(0, 1.2, -4.0), P(-0.55, 0.62, -5.6), P(0, 1.2, -4.0), P(-0.7, 0.95, -3.4), P(0.55, 0.62, -5.6), P(0.7, 0.95, -3.4), P(0, 1.2, -4.0)]), glass);
-  cp.geometry.computeVertexNormals(); g.add(cp);
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 0.4), new THREE.MeshBasicMaterial({ color: "#0a0a0c" })); slot.position.set(0, 0.95, 8.4); g.add(slot);
+  // cockpit: five flat panes in a dark frame
+  const glass = new THREE.MeshPhongMaterial({ color: "#3a3220", specular: "#ffe7a0", shininess: 140, flatShading: true, side: THREE.DoubleSide });
+  const pane = (pts: THREE.Vector3[]) => { const pg = new THREE.BufferGeometry().setFromPoints(pts); pg.computeVertexNormals(); const m = new THREE.Mesh(pg, glass); g.add(m); };
+  const lift = (v: THREE.Vector3) => v.clone().add(P(0, 0.02, 0));
+  pane([lift(P(-0.5, 0.66, -5.9)), lift(P(0.5, 0.66, -5.9)), lift(P(0, 1.27, -4.6))]);
+  for (const s of [-1, 1]) pane([lift(P(s * 0.52, 0.68, -5.8)), lift(P(s * 0.74, 1.05, -3.1)), lift(P(s * 0.05, 1.27, -4.5))]);
+  const fr = [P(-0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(0, 1.29, -4.6), P(-0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(-0.74, 1.06, -3.1), P(0, 1.29, -4.6), P(0.74, 1.06, -3.1)];
+  const frame = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr), new THREE.LineBasicMaterial({ color: "#111216" }));
+  g.add(frame);
+  // intakes with grilles, the platypus exhaust slot, IR heat shield tiles
+  const grille = new THREE.MeshBasicMaterial({ map: ctex("f117Grille", 128, 64, (gg) => { gg.fillStyle = "#0b0c0f"; gg.fillRect(0, 0, 128, 64); gg.strokeStyle = "#3a3d44"; gg.lineWidth = 2; for (let k = 0; k < 128; k += 6) { gg.beginPath(); gg.moveTo(k, 0); gg.lineTo(k, 64); gg.stroke(); } for (let k = 0; k < 64; k += 6) { gg.beginPath(); gg.moveTo(0, k); gg.lineTo(128, k); gg.stroke(); } }) });
+  for (const s of [-1, 1]) { const ig = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.55), grille); ig.position.set(s * 1.25, 1.02, -2.2); ig.rotation.set(-0.35, s * 0.9, 0); g.add(ig); }
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 0.5), new THREE.MeshBasicMaterial({ color: "#07080a" })); slot.position.set(0, 0.6, 8.7); g.add(slot);
+  const shield = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.4).rotateX(-Math.PI / 2 + 0.2), phong("#6a5a48", 30, "#8a7a6a")); shield.position.set(0, 0.62, 8.0); g.add(shield);
   return g;
 };
-/** F-16 for the intro: lathe fuselage, cropped-delta wings, single fin, belly intake, bubble canopy, afterburner glow */
+/** F-16C for the intro: area-ruled fuselage with the chin intake, LERX strakes, 40-degree wings with wingtip AIM-9s,
+ *  anhedral stabilators, ventral fins, a framed bubble canopy, a petal nozzle, two-tone grey with panel lines, roundels */
 export const f16 = (): THREE.Group => {
-  const g = new THREE.Group(), grey = twoTone(new THREE.MeshPhongMaterial({ color: "#8a929c", specular: "#c9d0d8", shininess: 60 }));
-  const prof: THREE.Vector2[] = []; for (let i = 0; i <= 24; i++) { const u = i / 24, z = -7.5 + u * 15, r = u < 0.2 ? 0.75 * Math.sqrt(u / 0.2) : u > 0.92 ? 0.75 - (u - 0.92) * 3 : 0.75; prof.push(new THREE.Vector2(Math.max(0.02, r * (u < 0.05 ? u / 0.05 : 1)), z)); }
-  const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 20).rotateX(Math.PI / 2), grey); fus.scale.set(1, 0.92, 1); fus.castShadow = true; g.add(fus);
-  const wing = new THREE.Shape(); wing.moveTo(0, -1.5); wing.lineTo(4.7, 2.6); wing.lineTo(4.7, 3.6); wing.lineTo(0, 4.2); wing.closePath();
-  for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.ExtrudeGeometry(wing, { depth: 0.12, bevelEnabled: false }).rotateX(Math.PI / 2), grey); w.scale.x = s; w.position.set(s * 0.4, 0.05, 0); g.add(w);
-    const st = new THREE.Shape(); st.moveTo(0, 5.2); st.lineTo(2.6, 6.8); st.lineTo(2.6, 7.4); st.lineTo(0, 7.4); st.closePath(); const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.08, bevelEnabled: false }).rotateX(Math.PI / 2), grey); sm.scale.x = s; sm.position.set(s * 0.35, -0.1, 0); g.add(sm); }
-  const fin = new THREE.Shape(); fin.moveTo(0, 0); fin.lineTo(2.6, 1.6); fin.lineTo(2.6, 2.4); fin.lineTo(0, 3.6); fin.closePath();
-  const fm: THREE.Mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(fin, { depth: 0.1, bevelEnabled: false }) as THREE.BufferGeometry, grey); fm.rotation.set(0, -Math.PI / 2, -Math.PI / 2); fm.position.set(0.05, 0.6, 3.6); fm.rotation.set(Math.PI / 2, 0, 0); fm.rotation.set(0, Math.PI / 2, 0); g.add(fm);
-  (fm as THREE.Mesh).geometry = new THREE.BufferGeometry().setFromPoints([V(0, 0, 3.6), V(0, 0, 7.2), V(0, 3.2, 7.4), V(0, 0, 3.6), V(0, 3.2, 7.4), V(0, 3.0, 6.0)]); fm.geometry.computeVertexNormals(); fm.position.set(0, 0.5, 0); fm.rotation.set(0, 0, 0); (fm.material as THREE.Material).side = THREE.DoubleSide;
-  const intake = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.7, 3.2), grey); intake.position.set(0, -0.75, -1.2); g.add(intake);
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 12, 0, TAU, 0, Math.PI / 2).scale(1, 0.9, 3.2), new THREE.MeshPhongMaterial({ color: "#3a4a5a", specular: "#ffffff", shininess: 120, transparent: true, opacity: 0.85 }));
-  canopy.position.set(0, 0.55, -4.0); g.add(canopy);
-  const ab = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.2, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 9.0), ADD(new THREE.Color(2.4, 1.3, 0.5), 0.85)); ab.layers.set(NOINK); g.add(ab);
-  const abCore = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.8, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0, 8.4), ADD(new THREE.Color(3, 3, 2.6), 0.9)); abCore.layers.set(NOINK); g.add(abCore);
-  for (const s of [-1, 1]) { const navL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? new THREE.Color(3, 0.2, 0.2) : new THREE.Color(0.2, 3, 0.4) })); navL.position.set(s * 5.05, 0.05, 3.2); navL.layers.set(NOINK); g.add(navL); }
+  const g = new THREE.Group(), tex = f16Skin();
+  const grey = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#ffffff", specular: "#c9d0d8", shininess: 55 }));
+  const greyD = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#d8dde2", specular: "#c9d0d8", shininess: 55, side: THREE.DoubleSide }));
+  const prof: THREE.Vector2[] = [];
+  for (let i = 0; i <= 30; i++) { const u = i / 30, z = -7.5 + u * 15; let rr = 0.78; if (u < 0.22) rr = 0.78 * Math.pow(u / 0.22, 0.6); if (u > 0.9) rr = 0.78 - (u - 0.9) * 2.4; prof.push(new THREE.Vector2(Math.max(0.02, rr), z)); }
+  const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 28).rotateX(Math.PI / 2), grey); fus.scale.set(0.95, 0.9, 1); fus.castShadow = true; g.add(fus);
+  const pitot = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.0, 6).rotateX(Math.PI / 2).translate(0, 0, -8.0), phong("#2a2a2a", 40)); g.add(pitot);
+  // chin intake: an open scoop under the forward fuselage
+  const intake = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 4.4, 20, 1, true).rotateX(Math.PI / 2).scale(1.15, 0.8, 1), greyD); intake.position.set(0, -0.78, -0.8); g.add(intake);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.48, 20).scale(1.15, 0.8, 1), new THREE.MeshBasicMaterial({ color: "#0c0d10" })); mouth.position.set(0, -0.78, -3.0); mouth.rotation.y = Math.PI; g.add(mouth);
+  const flatS = (pts: number[][], y: number, mat: THREE.Material) => { const sh = new THREE.Shape(); pts.forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z))); const ge = new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 }).rotateX(Math.PI / 2); planarUV(ge, 12, 16); const m = new THREE.Mesh(ge, mat); m.position.y = y; return m; };
+  for (const s of [-1, 1]) {
+    const w = flatS([[0.6, -1.2], [4.9, 2.4], [4.9, 3.5], [0.6, 4.0]], 0.05, grey); w.scale.x = s; g.add(w);
+    const lerx = flatS([[0.55, -4.8], [1.1, -1.2], [0.6, -1.2]], 0.08, grey); lerx.scale.x = s; g.add(lerx);
+    const st = flatS([[0.6, 5.0], [3.0, 6.6], [3.0, 7.4], [0.6, 7.3]], -0.05, grey); st.scale.x = s; st.rotation.z = s * 0.08; g.add(st);
+    const vf = flatS([[0, 0], [0.0, 1.2], [0.6, 1.6]], 0, greyD); vf.rotation.set(0, 0, s * 1.35); vf.position.set(s * 0.45, -0.6, 4.2); g.add(vf);
+    // wingtip AIM-9 on its rail
+    const aim = new THREE.Group(); aim.add(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 2.9, 10).rotateX(Math.PI / 2), phong("#e8e8e2", 40)));
+    aim.add(new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.3, 10).rotateX(-Math.PI / 2).translate(0, 0, -1.6), phong("#6a6a62", 40)));
+    for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.3, 0.3).translate(0, 0.2, 1.2), phong("#e8e8e2", 30)); f.rotation.z = (k / 4) * TAU + Math.PI / 4; aim.add(f); }
+    aim.position.set(s * 5.0, 0.02, 2.8); g.add(aim);
+  }
+  const fin = new THREE.BufferGeometry().setFromPoints([V(0, 0, 3.4), V(0, 0, 7.1), V(0, 3.3, 7.5), V(0, 0, 3.4), V(0, 3.3, 7.5), V(0, 3.1, 6.1)]); fin.computeVertexNormals(); planarUV(fin, 6, 8);
+  const fm = new THREE.Mesh(fin, greyD); fm.position.y = 0.55; g.add(fm);
+  const code = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.5), new THREE.MeshBasicMaterial({ map: ctex("tailAV", 128, 64, (cg) => { cg.clearRect(0, 0, 128, 64); cg.fillStyle = "rgba(40,44,50,0.9)"; cg.font = "900 44px Inter, DejaVu Sans, sans-serif"; cg.textAlign = "center"; cg.textBaseline = "middle"; cg.fillText("AV", 64, 34); }), transparent: true, side: THREE.DoubleSide }));
+  code.position.set(0.03, 2.3, 6.4); code.rotation.y = Math.PI / 2; g.add(code);
+  const star = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), new THREE.MeshBasicMaterial({ map: ctex("usafStar", 128, 128, (cg) => { cg.clearRect(0, 0, 128, 128); cg.fillStyle = "#4a5260"; cg.beginPath(); cg.arc(64, 64, 60, 0, TAU); cg.fill(); cg.fillStyle = "#c9ced6"; cg.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 22 : 54; cg.lineTo(64 + Math.cos(a) * rr, 64 + Math.sin(a) * rr); } cg.fill(); }), transparent: true }));
+  star.position.set(0.86, -0.4, -0.6); star.rotation.y = Math.PI / 2; g.add(star);
+  // canopy with a frame, petal nozzle, afterburner
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 14, 0, TAU, 0, Math.PI / 2).scale(1, 0.95, 3.3), new THREE.MeshPhongMaterial({ color: "#5a6a2a", specular: "#ffffff", shininess: 140, transparent: true, opacity: 0.78 }));
+  canopy.position.set(0, 0.6, -4.1); g.add(canopy);
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 6, 24, Math.PI), phong("#2a2d32", 40)); bow.position.set(0, 0.6, -3.2); g.add(bow);
+  const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 1.2, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 7.9), twoTone(new THREE.MeshPhongMaterial({ color: "#5a5048", specular: "#c0b0a0", shininess: 60, side: THREE.DoubleSide }))); g.add(noz);
+  const ab = new THREE.Mesh(new THREE.ConeGeometry(0.42, 3.6, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 10.2), ADD(new THREE.Color(2.4, 1.3, 0.5), 0.85)); ab.layers.set(NOINK); g.add(ab);
+  const abCore = new THREE.Mesh(new THREE.ConeGeometry(0.22, 2.0, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0, 9.4), ADD(new THREE.Color(3, 3, 2.6), 0.9)); abCore.layers.set(NOINK); g.add(abCore);
+  for (const s of [-1, 1]) { const navL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? new THREE.Color(3, 0.2, 0.2) : new THREE.Color(0.2, 3, 0.4) })); navL.position.set(s * 4.95, 0.1, 2.0); navL.layers.set(NOINK); g.add(navL); }
   return g;
 };
 /** S-125 (SA-3) missile: two-stage body, big booster fins, small canards, ~6 m long, nose toward -z */

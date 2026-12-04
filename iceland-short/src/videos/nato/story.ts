@@ -198,9 +198,9 @@ const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const T = (f: number) => f / FPS;
 /** intro formation: four F-16s low over the fields at dusk, toward and over the camera */
 export const F16_0 = 0.0;
-export const f16At = (k: number, t: number): V3 => { const off2: V3 = [[0, 0, 0], [-14, 2, 12], [14, -1, 12], [28, 1, 24]][k] as V3; return [-300 + off2[0], 44 + off2[1] - 4 * t, -120 + off2[2] + 420 * (t - 1.15)]; };
+export const f16At = (k: number, t: number): V3 => { const off2: V3 = [[0, 0, 0], [-14, 2, 12], [14, -1, 12], [28, 1, 24]][k] as V3; return [-305 + off2[0], 40 + off2[1], -60 + off2[2] + 170 * (t - 1.5)]; };
 const CAMS: Record<number, Key[]> = {
-  1: [{ f: 0, s: (f) => ({ pos: O(NV, [-322, 28, -60]), look: O(NV, add3(f16At(0, Math.min(T(f), 0.95)), [3, 3, 0])), fov: 44, roll: -0.08 + 0.05 * T(f) }) }],
+  1: [{ f: 0, s: (f) => ({ pos: O(NV, [-318, 27, -48]), look: O(NV, add3(f16At(0, Math.min(T(f), 1.8)), [2, 2, 0])), fov: 46, roll: -0.08 + 0.05 * T(f) }) }],
   2: [{ f: F(1.9), s: (f) => { const t = T(f), j = jetAt(Math.min(t, EV.hit2), jetT0For(EV.hit2)); return { pos: O(NV, [j[0] - 30, j[1] + 5, j[2] + 36]), look: O(NV, [j[0] + 1, j[1] - 3, j[2] - 2]), fov: 50, roll: 0.04 }; } }],
   3: [{ f: F(5.7), s: (f) => dolly(MAP, [0.4, 4.2, 2.6], [0.4, 0.95, -0.2], pushK(f, F(5.7), 0.003), { fov: 42 }) },
     { f: F(9.0), dur: 60, s: (f) => dolly(MAP, [0.9, 2.4, 0.8], [0.75, 0.95, 0.5], pushK(f, F(9.0), 0.002), { fov: 40 }) }],

@@ -566,8 +566,10 @@ export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer"
 /** both-arm poses: up = V over the head (k = spread), clap = hands meet over the head at k = 1, fists = bent celebration */
 export type ArmPose = { kind: "up" | "clap" | "fists" | "cross" | "shrug"; k: number };
 
+/** the clean channel style: every character has the same round white head */
+const WHITE_HEAD = "#f7f5f0";
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
-  adult: { a: 142, torso: 0.88, legs: 1.02, tw: 0.78 },
+  adult: { a: 158, torso: 0.8, legs: 0.98, tw: 0.72 },
   stout: { a: 142, torso: 0.92, legs: 0.98, tw: 0.9 },
   kid: { a: 130, torso: 0.68, legs: 0.78, tw: 0.7 },
 };
@@ -638,7 +640,7 @@ const torsoExtras = (p: Pen, o: Outfit, tcx: number, chin: number, bot: number, 
       p.stroke([[tcx + sd * 0.8 * ta, chin + 0.16 * HH], [tcx + sd * 0.74 * ta, bot]], 1.6 * u, mix(o.side, INK, 0.5));
     }
     p.poly([[nx - 16 * u, chin - 2 * u], [nx + 16 * u, chin - 2 * u], [nx, chin + 0.17 * HH]], tc, 1.8 * u);
-    p.poly([[nx - 10 * u, chin - 3 * u], [nx + 10 * u, chin - 3 * u], [nx, chin + 0.1 * HH]], o.skin ?? SKIN, 0);
+    p.poly([[nx - 10 * u, chin - 3 * u], [nx + 10 * u, chin - 3 * u], [nx, chin + 0.1 * HH]], WHITE_HEAD, 0);
     if (o.trim) for (const s of [-1, 1]) p.band([[tcx + s * 0.55 * ta, chin + 0.02 * HH], [tcx + s * 1.1 * ta, chin + 0.2 * HH]], o.trim, 4 * u, 0);
     // crest on the wearer's left chest (screen right), a little maker chevron on the other side, the number below
     const cy = chin + 0.3 * HH, cxr = tcx + 0.42 * ta + 2 * u * facing, cxl = tcx - 0.42 * ta + 2 * u * facing;
@@ -690,7 +692,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
     light = DEF_LIGHT, facing = 0, seed = 1, arms: armPose, tuck = 0 } = opts;
-  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
+  const Bd = BUILD[o.build ?? "adult"], skin = WHITE_HEAD, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
@@ -699,7 +701,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
-  const legW = 5.8 * u, footW = 7.5 * u;
+  const legW = 4.2 * u, footW = 6.5 * u;
   /** a leg: plain dark stick, or (football kit) skin thigh + coloured sock with a thin ink rim */
   const leg = (pts: P2[]) => {
     if (!o.shorts) { p.stroke(pts, legW, legCol); return; }
@@ -954,7 +956,7 @@ const SWING_HIP = 733;
  *  The stance foot is planted: it slides back at exactly the walking speed while the hip rises and falls over it. */
 export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", blink = false, stomp = 1, pose = 0, stride = 1, light = DEF_LIGHT, seed = 1 } = opts;
-  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
+  const Bd = BUILD[o.build ?? "adult"], skin = WHITE_HEAD, two = Math.PI * 2, lid = lidOf(blink);
   const H: Blob = { ...headBlob(seed, Bd.a, 1), asym: 0.12, rot: rad(3 + 3 * (rnd(seed, 7) - 0.5)) };
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, ankY = sole - 4 * u;
   const thick = thickAngle(light), ow = 5 * u;
