@@ -8,7 +8,7 @@ import { CAST } from "./cast";
 import { SHOTS, CAMS, POSES, FPS, TOTAL, Shot } from "./story";
 import { waveFlag, inkAll } from "./lib";
 
-export type SetKey = "town" | "map" | "stage" | "eu" | "paper" | "court";
+export type SetKey = "town" | "map" | "stage" | "eu" | "paper" | "court" | "hall";
 export class World {
   root = new THREE.Group();
   sun = new THREE.DirectionalLight("#fff6e6", 2.4);
@@ -16,10 +16,10 @@ export class World {
   sets: Record<SetKey, THREE.Group>;
   town: Town; map: MapSet; stage: Stage; eu: EU; paper: Paper; court: Court;
   toys: Record<string, Toy> = {};
-  private env?: THREE.Texture;
+  private env?: THREE.Texture; dofScale = 2.4;
   constructor() {
     this.town = buildTown(this.root); this.map = buildMap(this.root); this.stage = buildStage(this.root); this.eu = buildEU(this.root); this.paper = buildPaper(this.root); this.court = buildCourt(this.root);
-    this.sets = { town: this.town.g, map: this.map.g, stage: this.stage.g, eu: this.eu.g, paper: this.paper.g, court: this.court.g };
+    this.sets = { town: this.town.g, map: this.map.g, stage: this.stage.g, eu: this.eu.g, paper: this.paper.g, court: this.court.g, hall: this.stage.hall };
     for (const k in this.sets) inkAll(this.sets[k as SetKey], k === "map" ? 0.0022 : 0.0034);
     this.root.add(this.sun, this.sun.target, this.hemi);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
@@ -28,6 +28,7 @@ export class World {
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     if (!this.env) { const pm = new THREE.PMREMGenerator(renderer); this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
     scene.environment = this.env; (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.55;
+    { const S0 = SHOTS[id - 1]; (scene as unknown as { environmentIntensity: number }).environmentIntensity = S0.env ?? 0.55; this.sun.color.set(S0.sunC ?? "#fff6e6"); this.hemi.color.set(S0.skyC ?? "#cfe6ff"); this.hemi.groundColor.set(S0.gndC ?? "#6f9a55"); this.dofScale = S0.dof ?? 2.4; }
     const S: Shot = SHOTS[id - 1], t = f / FPS;
     for (const k in this.sets) this.sets[k as SetKey].visible = k === S.set;
     // camera

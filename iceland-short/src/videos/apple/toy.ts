@@ -60,54 +60,52 @@ const faceTex = (expr: Expr, blink: boolean, glasses: boolean, skin: string) => 
   return t;
 };
 const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses: boolean) => {
-  // the reference face: sleepy half-lidded eyes = a thick dark lid line with a small grey half-moon under it,
-  // short thin grey brows set high, a small smirk
-  const cx = 256, ey = 226, ex = 54, my = 300, LID = "#1f1d24", IRIS = "#4f5058", BROW = "#55565e";
+  // the reference face: flat soft-grey vertical oval eyes (no lids, no outlines), thick rounded grey brows,
+  // thin grey line mouths; laughing = closed arcs + a big open mouth; grin = a grey box of teeth
+  const cx = 256, ey = 224, ex = 50, my = 298, EYE = "#6c6d75", BROW = "#8d8e95", LINE = "#74757d", DARK = "#3b3a42";
   g.lineCap = "round"; g.lineJoin = "round";
   const open = e === "shock" || e === "wow", closed = e === "laugh" || (blink && !open);
   for (const s of [-1, 1]) {
     const x = cx + s * ex;
-    if (closed) { g.strokeStyle = LID; g.lineWidth = 9; g.beginPath(); g.arc(x, ey + 12, 22, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
-    else if (open) {
-      // reference style: no eyeball outline, just small dark pupils drawn on the face
-      g.fillStyle = LID; g.beginPath(); g.ellipse(x, ey + 2, 11, 14, 0, 0, TAU); g.fill();
-    } else {
-      // lid angle by mood: + = inner end lower (stern), - = outer end lower (sad / nervous)
-      const ang = e === "stern" ? 0.22 : e === "sad" || e === "nervous" ? -0.2 : e === "cool" ? 0.04 : 0;
-      const k = e === "cool" ? 0.62 : e === "nervous" ? 0.85 : 0.75; // how much of the iris shows
-      g.save(); g.translate(x, ey); g.rotate(s * -ang);
-      g.fillStyle = IRIS; g.beginPath(); g.ellipse(e === "nervous" ? -s * 4 : 2, 0, 21, 24 * k, 0, 0, Math.PI); g.fill();
-      g.strokeStyle = LID; g.lineWidth = 10; g.beginPath(); g.moveTo(-29, 2); g.quadraticCurveTo(0, -5, 29, 2); g.stroke();
-      g.restore();
+    if (e === "laugh") { g.strokeStyle = DARK; g.lineWidth = 9; g.beginPath(); g.arc(x, ey + 10, 17, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    else if (closed) { g.strokeStyle = EYE; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 14, ey + 2); g.lineTo(x + 14, ey + 2); g.stroke(); }
+    else {
+      const rx = open ? 16 : 13, ry = open ? 23 : 19, dx = e === "nervous" ? -s * 3 : e === "cool" ? 3 : 0;
+      g.fillStyle = EYE; g.beginPath();
+      if (e === "cool") { g.ellipse(x + dx, ey + 4, rx, ry * 0.8, 0, Math.PI * 1.02, Math.PI * 1.98, true); g.closePath(); } // half-lidded smirk eye
+      else g.ellipse(x + dx, ey, rx, ry, 0, 0, TAU);
+      g.fill();
     }
-    // brows: thin short dashes, high above the eye, tilted by mood
-    const tilt = e === "stern" ? 9 : e === "sad" || e === "nervous" ? -9 : e === "cool" ? 3 : 0, by = ey - (open ? 62 : 52);
-    g.strokeStyle = BROW; g.lineWidth = 7; g.beginPath(); g.moveTo(x - s * 17, by + tilt); g.quadraticCurveTo(x, by - 4, x + s * 17, by - tilt * 0.4); g.stroke();
+    // brows: thick rounded grey bars, tilted by mood (+ = inner end lower)
+    const tilt = e === "stern" ? 10 : e === "sad" || e === "nervous" ? -10 : e === "cool" ? (s > 0 ? -7 : 4) : 0, by = ey - (open ? 56 : 44);
+    g.strokeStyle = BROW; g.lineWidth = 15; g.beginPath(); g.moveTo(x - s * 21, by + tilt); g.quadraticCurveTo(x, by - 5, x + s * 21, by - tilt * 0.5); g.stroke();
   }
-  g.strokeStyle = LID;
   if (glasses) {
     g.strokeStyle = "#5a5c66"; g.lineWidth = 7;
-    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(cx + s * ex - 40, ey - 38, 80, 74, 20); g.stroke(); }
-    g.beginPath(); g.moveTo(cx - 16, ey - 8); g.quadraticCurveTo(cx, ey - 16, cx + 16, ey - 8); g.stroke();
-    g.beginPath(); g.moveTo(cx - ex - 40, ey - 10); g.lineTo(cx - ex - 96, ey - 16); g.moveTo(cx + ex + 40, ey - 10); g.lineTo(cx + ex + 96, ey - 16); g.stroke();
-    g.strokeStyle = INK;
+    g.beginPath(); g.arc(cx - ex, ey, 34, 0, TAU); g.stroke(); g.beginPath(); g.roundRect(cx + ex - 34, ey - 31, 68, 62, 16); g.stroke();
+    g.beginPath(); g.moveTo(cx - 16, ey - 6); g.quadraticCurveTo(cx, ey - 14, cx + 16, ey - 6); g.stroke();
+    g.beginPath(); g.moveTo(cx - ex - 34, ey - 8); g.lineTo(cx - ex - 92, ey - 14); g.moveTo(cx + ex + 34, ey - 8); g.lineTo(cx + ex + 92, ey - 14); g.stroke();
   }
   // mouths
-  const dm = (w: number, h: number) => {
+  const big = (w: number, h: number) => {
     g.save(); g.beginPath(); g.moveTo(cx - w, my); g.lineTo(cx + w, my); g.ellipse(cx, my, w, h, 0, 0, Math.PI); g.closePath();
-    g.fillStyle = "#4a1a1e"; g.fill(); g.clip(); g.fillStyle = "#ffffff"; g.fillRect(cx - w, my - 2, 2 * w, h * 0.32);
-    g.fillStyle = "#ef6f7f"; g.beginPath(); g.ellipse(cx, my + h * 0.95, w * 0.55, h * 0.45, 0, 0, TAU); g.fill(); g.restore();
-    g.lineWidth = 6; g.beginPath(); g.moveTo(cx - w, my); g.lineTo(cx + w, my); g.ellipse(cx, my, w, h, 0, 0, Math.PI); g.closePath(); g.stroke();
+    g.fillStyle = "#3a1c22"; g.fill(); g.clip(); g.fillStyle = "#ffffff"; g.fillRect(cx - w, my - 2, 2 * w, h * 0.3);
+    g.fillStyle = "#f08a98"; g.beginPath(); g.ellipse(cx, my + h * 0.95, w * 0.55, h * 0.45, 0, 0, TAU); g.fill(); g.restore();
+    g.strokeStyle = DARK; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - w, my); g.lineTo(cx + w, my); g.ellipse(cx, my, w, h, 0, 0, Math.PI); g.closePath(); g.stroke();
   };
-  g.lineWidth = 7;
-  if (e === "grin" || e === "laugh") dm(e === "laugh" ? 44 : 36, e === "laugh" ? 40 : 30);
-  else if (e === "smile") { g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 24, my - 4); g.quadraticCurveTo(cx + 2, my + 14, cx + 26, my - 6); g.stroke(); }
-  else if (e === "cool") { g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 14, my + 2); g.quadraticCurveTo(cx + 8, my + 10, cx + 28, my - 8); g.stroke(); }
-  else if (e === "shock" || e === "wow") { g.save(); g.beginPath(); g.ellipse(cx, my + 10, 24, 32, 0, 0, TAU); g.fillStyle = "#4a1a1e"; g.fill(); g.clip(); g.fillStyle = "#ef6f7f"; g.beginPath(); g.ellipse(cx, my + 36, 16, 11, 0, 0, TAU); g.fill(); g.restore(); g.lineWidth = 6; g.beginPath(); g.ellipse(cx, my + 10, 24, 32, 0, 0, TAU); g.stroke(); }
-  else if (e === "stern" || e === "sad") { g.beginPath(); g.arc(cx, my + 24, 22, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+  const teeth = (w: number, h: number) => {
+    g.fillStyle = "#ffffff"; g.strokeStyle = LINE; g.lineWidth = 6; g.beginPath(); g.roundRect(cx - w, my - h / 2, 2 * w, h, 8); g.fill(); g.stroke();
+    g.lineWidth = 3.5; g.beginPath(); g.moveTo(cx - w, my); g.lineTo(cx + w, my); for (let i = 1; i < 6; i++) { const x = cx - w + (i * 2 * w) / 6; g.moveTo(x, my - h / 2); g.lineTo(x, my + h / 2); } g.stroke();
+  };
+  g.strokeStyle = LINE; g.lineWidth = 8;
+  if (e === "laugh") big(42, 38);
+  else if (e === "grin") teeth(38, 26);
+  else if (e === "smile") { g.beginPath(); g.moveTo(cx - 24, my - 4); g.quadraticCurveTo(cx + 2, my + 14, cx + 26, my - 6); g.stroke(); }
+  else if (e === "cool") { g.beginPath(); g.moveTo(cx - 16, my + 2); g.quadraticCurveTo(cx + 8, my + 8, cx + 28, my - 8); g.stroke(); }
+  else if (open) { g.save(); g.beginPath(); g.ellipse(cx, my + 10, 20, 27, 0, 0, TAU); g.fillStyle = "#3a1c22"; g.fill(); g.clip(); g.fillStyle = "#f08a98"; g.beginPath(); g.ellipse(cx, my + 32, 14, 10, 0, 0, TAU); g.fill(); g.restore(); g.strokeStyle = DARK; g.lineWidth = 6; g.beginPath(); g.ellipse(cx, my + 10, 20, 27, 0, 0, TAU); g.stroke(); }
+  else if (e === "stern" || e === "sad") { g.beginPath(); g.moveTo(cx - 22, my + 8); g.quadraticCurveTo(cx, my - 6, cx + 22, my + 8); g.stroke(); }
   else if (e === "nervous") { g.beginPath(); for (let i = 0; i <= 10; i++) { const x = cx - 26 + i * 5.2, y = my + 5 * Math.sin(i * 1.5); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-  else { g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 16, my); g.quadraticCurveTo(cx + 2, my + 8, cx + 20, my - 4); g.stroke(); }
-  // rosy cheeks
+  else { g.beginPath(); g.moveTo(cx - 22, my); g.lineTo(cx + 22, my - 1); g.stroke(); }
 };
 
 /** chest print: apple logo / EU stars / shamrock */

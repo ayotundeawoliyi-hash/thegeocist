@@ -15,7 +15,7 @@ const tileTex = (c: string, key: string) => ctex("ap_tile" + key, 512, 512, (g, 
   g.fillStyle = "#0d1430"; g.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const l = 0.85 + r() * 0.3; const cc = new THREE.Color(c).multiplyScalar(l); g.fillStyle = "#" + cc.getHexString(); g.fillRect(x * 64 + 3, y * 64 + 3, 58, 58); g.fillStyle = "rgba(255,255,255,0.12)"; g.fillRect(x * 64 + 3, y * 64 + 3, 58, 6); }
 });
-export type Stage = { g: THREE.Group; update: (id: number, t: number) => void };
+export type Stage = { g: THREE.Group; hall: THREE.Group; update: (id: number, t: number) => void };
 export const buildStage = (root: THREE.Object3D): Stage => {
   const g = new THREE.Group(); root.add(g);
   const ft = tileTex("#2f62d8", "f").clone(); ft.repeat.set(10, 10); ft.needsUpdate = true;
@@ -36,6 +36,27 @@ export const buildStage = (root: THREE.Object3D): Stage => {
   for (const s of [-1, 1]) { box(g, 3.4, 5.0, 0.4, mat("#1a1d26", 0.3, 0.6), s * 6.8, 5.2, -7.2, 0.12); const m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 4.65), new THREE.MeshBasicMaterial({ map: side, toneMapped: false })); m.position.set(s * 6.8, 5.2, -6.98); g.add(m); }
   const rings: THREE.Mesh[] = [];
   for (const [c, r] of [["#ff5fd2", 10.4], ["#5fe6ff", 11.1]] as [string, number][]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 8, 96, Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2) })); ring.position.set(0, 0, -7.95); g.add(ring); rings.push(ring); }
+  // ---- the server hall (shot 18): two rows of racks, cold strip lights, the quarter's chart on the end wall, a red alarm
+  const hall = new THREE.Group(); root.add(hall); hall.visible = false;
+  const alarms: THREE.PointLight[] = [], beacons: THREE.Mesh[] = [];
+  { const fl = new THREE.Mesh(new THREE.PlaneGeometry(14, 44).rotateX(-Math.PI / 2), mat("#1b2030", 0.22, 0.4, {}, "hallfloor")); fl.position.z = -6; fl.receiveShadow = true; hall.add(fl);
+    const cyan = new THREE.MeshBasicMaterial({ color: new THREE.Color("#5fe6ff").multiplyScalar(1.5) }), strip = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.6) });
+    for (const x of [-1.35, 1.35]) mesh(new THREE.PlaneGeometry(0.08, 40).rotateX(-Math.PI / 2), cyan, x, 0.012, -6, hall);
+    const wallM = mat("#151a28", 0.7, 0, {}, "hallwall");
+    const back = mesh(new THREE.PlaneGeometry(14, 7), wallM, 0, 3.5, -18, hall); back.castShadow = false;
+    for (const sx of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(44, 7), wallM, sx * 6.5, 3.5, -6, hall); w.rotation.y = -sx * Math.PI / 2; w.castShadow = false; }
+    const ce = mesh(new THREE.PlaneGeometry(14, 44).rotateX(Math.PI / 2), mat("#0e1220", 0.8, 0, {}, "hallceil"), 0, 6, -6, hall); ce.castShadow = false;
+    for (const x of [-0.9, 0.9]) mesh(new THREE.BoxGeometry(0.18, 0.06, 36), strip, x, 5.95, -5, hall).castShadow = false;
+    const led = ctex("ap_rackLed", 256, 512, (gg, r) => { gg.fillStyle = "#0b0e16"; gg.fillRect(0, 0, 256, 512);
+      for (let y = 0; y < 24; y++) { gg.fillStyle = y % 6 === 0 ? "#3a4252" : "#262c3a"; gg.fillRect(10, y * 21 + 3, 236, 17); for (let k = 0; k < 6; k++) if (r() < 0.7) { gg.fillStyle = r() < 0.75 ? "#49f08a" : r() < 0.5 ? "#5fb8ff" : "#ffb347"; gg.fillRect(22 + k * 12, y * 21 + 9, 6, 5); } gg.fillStyle = "#11151f"; for (let k = 0; k < 9; k++) gg.fillRect(110 + k * 14, y * 21 + 6, 8, 11); } });
+    const face = new THREE.MeshStandardMaterial({ map: led, emissiveMap: led, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.3 }), body = mat("#232835", 0.35, 0.5, {}, "rackbody");
+    for (const sx of [-1, 1]) for (let i = 0; i < 10; i++) { const ms = [body, body, body, body, body, body]; ms[sx < 0 ? 0 : 1] = face; const rk = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.7, 0.92), ms); rk.position.set(sx * 2.0, 1.35, 4 - i * 1.96); rk.castShadow = rk.receiveShadow = true; hall.add(rk); }
+    box(hall, 6.5, 4.2, 0.2, mat("#1a1d26", 0.3, 0.6), 0, 3.1, -17.85, 0.08);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 3.81), new THREE.MeshBasicMaterial({ map: stex, toneMapped: false })); sc.position.set(0, 3.1, -17.73); hall.add(sc);
+    { const sgn = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.28), new THREE.MeshStandardMaterial({ map: geoSign() })); sgn.position.set(1.44, 2.86, -9.8); sgn.rotation.y = -Math.PI / 2; hall.add(sgn); } // hidden sign on a rack end
+    for (const z of [2, -8]) { const pl = new THREE.PointLight("#ff2a2a", 0, 14, 1.6); pl.position.set(0, 5.4, z); hall.add(pl); alarms.push(pl);
+      const bc = mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: "#ff3030" }), 0, 5.8, z, hall); bc.castShadow = false; beacons.push(bc); }
+    const fill = new THREE.PointLight("#7fb0ff", 6, 16, 1.6); fill.position.set(0, 4.5, 3); hall.add(fill); }
   // a podium
   const podium = new THREE.Group(); g.add(podium); box(podium, 3.0, 0.5, 2.6, mat("#23283a", 0.35, 0.3), 0, 0.25, 1.5, 0.12);
   for (const z of [0.18, 2.82]) mesh(new THREE.BoxGeometry(3.02, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color("#7fe7ff").multiplyScalar(1.8) }), 0, 0.42, z, podium);
@@ -85,25 +106,26 @@ export const buildStage = (root: THREE.Object3D): Stage => {
   const update = (id: number, t: number) => {
     if (![4, 5, 7, 8, 18].includes(id)) return;
     draw(id, t);
+    if (id === 18) { const on = t > 61.7, k = on ? 0.5 + 0.5 * Math.sin(t * 9) : 0; alarms.forEach((a) => (a.intensity = 140 * k)); beacons.forEach((b) => ((b.material as THREE.MeshBasicMaterial).color.setRGB(on ? 1.2 + 1.8 * k : 0.4, on ? 0.15 : 0.05, on ? 0.15 : 0.05))); }
     money.visible = fifty.visible = false; podium.visible = id === 7 || id === 8 || id === 18;
     rings.forEach((rg, i) => (rg.rotation.z = Math.sin(t * 0.6 + i) * 0.08));
     coins.visible = false; const u = t - at(18), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     if (false as boolean) cs.forEach((c, i) => { const tt = Math.max(0, u - c[3] * 0.25); const y = 9 + c[1] - tt * tt * 6; e.set(tt * c[4], tt * 3, 0); q.setFromEuler(e); M.compose(V(c[0], Math.max(0.05, y), c[2] + 1.5), q, V(1, 1, 1)); coins.setMatrixAt(i, M); });
     coins.instanceMatrix.needsUpdate = true;
   };
-  return { g, update };
+  return { g, hall, update };
 };
 
 // ================= the EU building + stamp desk =================
 export type EU = { g: THREE.Group; update: (id: number, t: number) => void };
 export const buildEU = (root: THREE.Object3D): EU => {
-  const g = new THREE.Group(); root.add(g); SKY(g);
+  const g = new THREE.Group(); root.add(g); SKY(g, 900, "night");
   const lt = lawnTex().clone(); lt.repeat.set(10, 10); lt.needsUpdate = true;
   mesh(new THREE.CircleGeometry(300, 48).rotateX(-Math.PI / 2), tmat(lt, 0.9), 0, 0, 0, g);
   const pav = ctex("ap_euPav", 512, 512, (gg, r) => { gg.fillStyle = "#d8d8dc"; gg.fillRect(0, 0, 512, 512); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { gg.fillStyle = `hsl(220,6%,${78 + r() * 10}%)`; gg.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); } }).clone(); pav.repeat.set(8, 6); pav.needsUpdate = true;
   mesh(new THREE.BoxGeometry(60, 0.1, 40), tmat(pav, 0.7), 0, 0.05, -6, g);
   // a curved glass HQ with white fins
-  const glass = mat("#5c8fc4", 0.08, 0.5, { emissive: new THREE.Color("#1d3d66"), emissiveIntensity: 0.25, side: THREE.DoubleSide }, "euglass"), white = mat("#f2f2f4", 0.45);
+  const glass = mat("#3c5f94", 0.08, 0.5, { emissive: new THREE.Color("#ffc070"), emissiveIntensity: 0.3, side: THREE.DoubleSide }, "euglass"), white = mat("#f2f2f4", 0.45);
   const hq = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 24, 64, 1, true, -0.75, 1.5), glass); hq.position.set(0, 12, 0); g.add(hq);
   // (open cylinder: the visible face is the arc toward +z) -> push it back
   hq.position.z = -40;
@@ -114,7 +136,10 @@ export const buildEU = (root: THREE.Object3D): EU => {
   const flags: THREE.Mesh[] = [];
   for (let i = 0; i < 9; i++) flags.push(flagPole(g, euFlag(), -12 + i * 3, -12, 8, 2.2));
   for (const x of [-22, 22, -28, 28]) tree(g, x, -8, 1.6, x + 99);
-  clouds(g, 12, 21, 0, -60, 120, 40, 70, 3);
+  // Brussels skyline at night: towers with lit windows
+  { const wt = ctex("ap_nightWin", 128, 256, (gg, r) => { gg.fillStyle = "#121a30"; gg.fillRect(0, 0, 128, 256); for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { gg.fillStyle = r() < 0.55 ? `hsl(${38 + r() * 10},90%,${62 + r() * 18}%)` : "#1c2540"; gg.fillRect(6 + x * 20, 6 + y * 16, 12, 9); } });
+    const tm = new THREE.MeshStandardMaterial({ map: wt, emissiveMap: wt, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 1.1, roughness: 0.6 }); tm.userData.noInk = true;
+    const r = rng(31); for (let i = 0; i < 26; i++) { const a = -1.25 + (i / 25) * 2.5, d = 85 + r() * 40, h = 14 + r() * 34, w = 7 + r() * 8; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), tm); b.position.set(Math.sin(a) * d, h / 2, -Math.cos(a) * d); b.rotation.y = -a; b.userData.noInk = true; g.add(b); } }
   // the desk with the case file and the stamp mark
   const desk = new THREE.Group(); desk.position.set(0, 0, 2); g.add(desk);
   box(desk, 4.2, 0.2, 2.2, mat("#8a5a34", 0.45), 0, 1.15, 0, 0.06); for (const [x, z] of [[-1.9, -0.9], [1.9, -0.9], [-1.9, 0.9], [1.9, 0.9]]) box(desk, 0.16, 1.1, 0.16, mat("#6b4428", 0.5), x, 0.55, z, 0.04);

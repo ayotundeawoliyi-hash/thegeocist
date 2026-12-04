@@ -15,9 +15,13 @@ const pavTex = () => ctex("ap_pav", 512, 512, (g, r) => {
   g.fillStyle = "#e6dcc8"; g.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const o = y % 2 ? 32 : 0; g.fillStyle = `hsl(38,${22 + r() * 10}%,${80 + r() * 8}%)`; g.fillRect(x * 64 + o + 2, y * 64 + 2, 60, 60); }
 });
-const skyTex = () => ctex("ap_sky", 16, 512, (g) => {
-  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#3d8fe0"); gr.addColorStop(0.45, "#7cbcf2"); gr.addColorStop(0.62, "#cfe8fb"); gr.addColorStop(1, "#e8f4fb");
-  g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
+const skyTex = (kind: "day" | "dusk" | "night" = "dusk") => ctex("ap_sky_" + kind, kind === "night" ? 512 : 16, 512, (g, r) => {
+  const W = kind === "night" ? 512 : 16, gr = g.createLinearGradient(0, 0, 0, 512);
+  const st: [number, string][] = kind === "day" ? [[0, "#3d8fe0"], [0.45, "#7cbcf2"], [0.62, "#cfe8fb"], [1, "#e8f4fb"]]
+    : kind === "dusk" ? [[0, "#27306e"], [0.3, "#5b4f9e"], [0.43, "#c07ab0"], [0.5, "#f59a8c"], [0.56, "#ffc28a"], [1, "#ffdcb0"]]
+    : [[0, "#040818"], [0.35, "#0b1638"], [0.5, "#1a2a5e"], [0.56, "#3a3f7a"], [1, "#2a2f5a"]];
+  for (const [o, c] of st) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, W, 512);
+  if (kind === "night") for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`; g.fillRect(r() * 512, r() * 240, 1.2, 1.6); }
 });
 const roofTex = (c: string) => ctex("ap_roof" + c, 256, 256, (g, r) => {
   g.fillStyle = c; g.fillRect(0, 0, 256, 256);
@@ -29,8 +33,8 @@ const brickTex = () => ctex("ap_brick", 512, 512, (g, r) => {
 });
 
 // ---------------- props ----------------
-export const SKY = (p: THREE.Object3D, r = 900) => {
-  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), new THREE.MeshBasicMaterial({ map: skyTex(), side: THREE.BackSide, fog: false, depthWrite: false }));
+export const SKY = (p: THREE.Object3D, r = 900, kind: "day" | "dusk" | "night" = "dusk") => {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), new THREE.MeshBasicMaterial({ map: skyTex(kind), side: THREE.BackSide, fog: false, depthWrite: false }));
   s.renderOrder = -10; p.add(s); return s;
 };
 const cloudGeo = (seed: number) => {
@@ -56,7 +60,7 @@ export const lamp = (p: THREE.Object3D, x: number, z: number) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); p.add(g);
   const m = mat("#2f4a3a", 0.4, 0.4);
   mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.3, 10), m, 0, 0.15, 0, g); mesh(new THREE.CylinderGeometry(0.06, 0.07, 3, 8), m, 0, 1.7, 0, g);
-  mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.5, 6), mat("#fff4d0", 0.2, 0, { emissive: new THREE.Color("#ffe9a8"), emissiveIntensity: 0.4 }, "lampglass"), 0, 3.4, 0, g);
+  mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.5, 6), mat("#fff4d0", 0.2, 0, { emissive: new THREE.Color("#ffe0a0"), emissiveIntensity: 2.2 }, "lampglass"), 0, 3.4, 0, g);
   mesh(new THREE.ConeGeometry(0.3, 0.25, 6), m, 0, 3.78, 0, g);
   return g;
 };
@@ -106,7 +110,7 @@ export const house = (p: THREE.Object3D, x: number, z: number, w: number, h: num
 // the Apple campus: white offices, glass bands, a huge silver apple logo
 const appleCampus = (p: THREE.Object3D, x: number, z: number) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); p.add(g);
-  const white = mat("#f4f4f2", 0.45), glass = mat("#4f86b8", 0.08, 0.4, { emissive: new THREE.Color("#22476e"), emissiveIntensity: 0.2 }, "cglass");
+  const white = mat("#f4f4f2", 0.45), glass = mat("#4a6fa0", 0.08, 0.4, { emissive: new THREE.Color("#ffc98a"), emissiveIntensity: 0.32 }, "cglass");
   box(g, 22, 9.2, 9, white, 0, 4.6, 0, 0.3);
   for (let f = 0; f < 3; f++) { mesh(new THREE.BoxGeometry(21.2, 1.6, 0.2), glass, 0, 1.6 + f * 2.8, 4.45, g); for (let i = 0; i < 22; i++) box(g, 0.1, 1.6, 0.14, white, -10.5 + i, 1.6 + f * 2.8, 4.6, 0.02); }
   box(g, 24, 0.5, 10, mat("#dcdcd8", 0.5), 0, 9.4, 0, 0.1);
@@ -235,7 +239,7 @@ const islandMesh = (pts: [number, number][], top: THREE.Texture, side: string) =
 export type MapSet = { g: THREE.Group; pin: THREE.Group; label: THREE.Mesh };
 export const buildMap = (root: THREE.Object3D): MapSet => {
   const g = new THREE.Group(); root.add(g);
-  SKY(g, 1200);
+  SKY(g, 1200, "day");
   const st = seaTex().clone(); st.repeat.set(40, 40); st.needsUpdate = true;
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), tmat(st, 0.25, { metalness: 0.1 })); sea.receiveShadow = true; g.add(sea);
   const ie = islandMesh(IE, landTex("#5cbc45", "#4fa83a", "ie"), "#e8d6a0"); g.add(ie);
