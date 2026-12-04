@@ -272,6 +272,17 @@ const planarUV = (geo: THREE.BufferGeometry, sx: number, sz: number) => {
 };
 /** F-117A Nighthawk (20.1 m long, 13.2 m span): the faceted body, 67.5-degree leading edges, the sawtooth trailing
  *  edge with the flat 'platypus' exhaust, the framed five-pane cockpit, grilled intakes, the canted ruddervators */
+/** a pilot under the canopy: torso + harness, helmet with a tinted visor, oxygen mask and hose */
+const pilot = (suit = "#5d6448", helmet = "#e8e8e4"): THREE.Group => {
+  const p = new THREE.Group();
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12).scale(1.1, 0.8, 0.8), phong(suit, 20)); torso.position.y = -0.15; p.add(torso);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.12), phong("#2a2c30", 20)); seat.position.set(0, 0.05, 0.28); p.add(seat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), phong(helmet, 80, "#ffffff")); head.position.y = 0.3; p.add(head);
+  const visor = new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 10, Math.PI * 0.75, Math.PI * 0.5, Math.PI * 0.32, Math.PI * 0.3), new THREE.MeshPhongMaterial({ color: "#1a1d26", specular: "#ffd88a", shininess: 160 })); visor.position.copy(head.position); p.add(visor);
+  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8).scale(1, 1, 1.3), phong("#6a6e74", 30)); mask.position.set(0, 0.22, -0.15); p.add(mask);
+  const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), phong("#3a3d42", 20)); hose.position.set(0.05, 0.08, -0.12); hose.rotation.x = 0.4; p.add(hose);
+  return p;
+};
 export const f117 = (): THREE.Group => {
   const g = new THREE.Group(), tex = f117Skin();
   const skin = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#c8ccd6", specular: "#c8d0e0", shininess: 40, side: THREE.DoubleSide }));
@@ -297,12 +308,13 @@ export const f117 = (): THREE.Group => {
     const fin = new THREE.Mesh(fg, skin); fin.position.set(s * 0.62, 1.12, 4.6); /* root sunk into the spine */ fin.rotation.z = -s * 0.85; fin.castShadow = true; g.add(fin);
   }
   // cockpit: five flat panes in a dark frame
-  const glass = new THREE.MeshPhongMaterial({ color: "#3a3220", specular: "#ffe7a0", shininess: 140, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+  const glass = new THREE.MeshPhongMaterial({ color: "#8a7a40", specular: "#ffe7a0", shininess: 160, flatShading: true, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+  const pl117 = pilot("#4a4e44", "#8a8e94"); pl117.scale.setScalar(0.9); pl117.position.set(0, 1.05, -4.6); g.add(pl117);
   const pane = (pts: THREE.Vector3[]) => { const pg = new THREE.BufferGeometry().setFromPoints(pts); pg.computeVertexNormals(); const m = new THREE.Mesh(pg, glass); g.add(m); };
-  const lift = (v: THREE.Vector3) => v.clone().add(P(0, 0.07, 0)); // clear of the hull: no flicker
+  const lift = (v: THREE.Vector3) => v.clone().add(P(0, 0.28, 0)); // a raised faceted canopy over the pilot (clear of the hull: no flicker)
   pane([lift(P(-0.5, 0.66, -5.9)), lift(P(0.5, 0.66, -5.9)), lift(P(0, 1.27, -4.6))]);
   for (const s of [-1, 1]) pane([lift(P(s * 0.52, 0.68, -5.8)), lift(P(s * 0.74, 1.05, -3.1)), lift(P(s * 0.05, 1.27, -4.5))]);
-  const fr = [P(-0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(0, 1.29, -4.6), P(-0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(-0.74, 1.06, -3.1), P(0, 1.29, -4.6), P(0.74, 1.06, -3.1)].map((v) => v.add(P(0, 0.09, 0)));
+  const fr = [P(-0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(0, 1.29, -4.6), P(-0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(-0.74, 1.06, -3.1), P(0, 1.29, -4.6), P(0.74, 1.06, -3.1)].map((v) => v.add(P(0, 0.3, 0)));
   const frame = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr), new THREE.LineBasicMaterial({ color: "#111216" }));
   g.add(frame);
   // intakes with grilles, the platypus exhaust slot, IR heat shield tiles
@@ -344,8 +356,10 @@ export const f16 = (): THREE.Group => {
   const star = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), new THREE.MeshBasicMaterial({ map: ctex("usafStar", 128, 128, (cg) => { cg.clearRect(0, 0, 128, 128); cg.fillStyle = "#4a5260"; cg.beginPath(); cg.arc(64, 64, 60, 0, TAU); cg.fill(); cg.fillStyle = "#c9ced6"; cg.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 22 : 54; cg.lineTo(64 + Math.cos(a) * rr, 64 + Math.sin(a) * rr); } cg.fill(); }), transparent: true }));
   star.position.set(0.86, -0.4, -0.6); star.rotation.y = Math.PI / 2; g.add(star);
   // canopy with a frame, petal nozzle, afterburner
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 14, 0, TAU, 0, Math.PI / 2).scale(1, 0.95, 3.3), new THREE.MeshPhongMaterial({ color: "#5a6a2a", specular: "#ffffff", shininess: 140, transparent: true, opacity: 0.78 }));
-  canopy.position.set(0, 0.6, -4.1); g.add(canopy);
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 16, 0, TAU, 0, Math.PI / 2).scale(1, 0.95, 3.3), new THREE.MeshPhongMaterial({ color: "#b8d0e0", specular: "#ffffff", shininess: 160, transparent: true, opacity: 0.32, depthWrite: false }));
+  canopy.position.set(0, 0.6, -4.1); canopy.renderOrder = 2; g.add(canopy);
+  const cbow = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.035, 8, 24, Math.PI), phong("#3a3f48", 40)); cbow.position.set(0, 0.6, -3.2); g.add(cbow); // canopy frame bow
+  const pl16 = pilot("#5d6448"); pl16.scale.setScalar(0.95); pl16.position.set(0, 0.62, -4.25); g.add(pl16);
   const bow = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 6, 24, Math.PI), phong("#2a2d32", 40)); bow.position.set(0, 0.6, -3.2); g.add(bow);
   const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 1.2, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 7.9), twoTone(new THREE.MeshPhongMaterial({ color: "#5a5048", specular: "#c0b0a0", shininess: 60, side: THREE.DoubleSide }))); g.add(noz);
   const ab = new THREE.Mesh(new THREE.ConeGeometry(0.42, 3.6, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 10.2), ADD(new THREE.Color(2.4, 1.3, 0.5), 0.85)); ab.layers.set(NOINK); g.add(ab);
