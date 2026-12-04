@@ -7,6 +7,7 @@
 //   press slot   -> a Belgrade street in daylight (the "Sorry, we didn't know it was invisible" signs);
 //   clinic slot  -> the aviation museum: the wreck on display.
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, boxGeo, V, lam, quad } from "./build";
 import { ctex, rng } from "./paint";
 import { twoTone } from "./shade";
@@ -196,7 +197,7 @@ const planarUV = (geo: THREE.BufferGeometry, sx: number, sz: number) => {
  *  edge with the flat 'platypus' exhaust, the framed five-pane cockpit, grilled intakes, the canted ruddervators */
 export const f117 = (): THREE.Group => {
   const g = new THREE.Group(), tex = f117Skin();
-  const skin = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#c8ccd6", specular: "#c8d0e0", shininess: 45, flatShading: true }));
+  const skin = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#c8ccd6", specular: "#c8d0e0", shininess: 40 }));
   const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const tris: THREE.Vector3[][] = [];
   const T = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => { tris.push([a, b, c]); tris.push([c.clone().setX(-c.x), b.clone().setX(-b.x), a.clone().setX(-a.x)]); };
@@ -209,7 +210,8 @@ export const f117 = (): THREE.Group => {
   // bottom
   T(L0, B0, N); T(L1, B1, L0); T(B0, L0, B1); T(W, B1, L1); T(W, B2, B1); T(E1, B2, W); T(E2, B2, E1); T(E3, B3, E2); T(B3, B2, E2); T(E4, B3, E3); T(TL, P(0, -0.3, 8.5), E4); T(E4, P(0, -0.3, 8.5), B3);
   const pos: number[] = []; for (const [a, b, c] of tris) pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); planarUV(geo, 14, 20);
+  const raw = new THREE.BufferGeometry(); raw.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  const geo = mergeVertices(raw, 1e-3); geo.computeVertexNormals(); planarUV(geo, 14, 20); // shared vertices -> soft, rounded shading
   const body = new THREE.Mesh(geo, skin); body.castShadow = true; g.add(body);
   // ruddervators: swept, canted ~50 degrees outward
   for (const s of [-1, 1]) {
@@ -239,13 +241,13 @@ export const f16 = (): THREE.Group => {
   const grey = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#ffffff", specular: "#c9d0d8", shininess: 55 }));
   const greyD = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#d8dde2", specular: "#c9d0d8", shininess: 55, side: THREE.DoubleSide }));
   const prof: THREE.Vector2[] = [];
-  for (let i = 0; i <= 30; i++) { const u = i / 30, z = -7.5 + u * 15; let rr = 0.78; if (u < 0.22) rr = 0.78 * Math.pow(u / 0.22, 0.6); if (u > 0.9) rr = 0.78 - (u - 0.9) * 2.4; prof.push(new THREE.Vector2(Math.max(0.02, rr), z)); }
-  const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 28).rotateX(Math.PI / 2), grey); fus.scale.set(0.95, 0.9, 1); fus.castShadow = true; g.add(fus);
+  for (let i = 0; i <= 60; i++) { const u = i / 60, z = -7.5 + u * 15; let rr = 0.78; if (u < 0.22) rr = 0.78 * Math.pow(u / 0.22, 0.6); if (u > 0.9) rr = 0.78 - (u - 0.9) * 2.4; prof.push(new THREE.Vector2(Math.max(0.02, rr), z)); }
+  const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 48).rotateX(Math.PI / 2), grey); fus.scale.set(0.95, 0.9, 1); fus.castShadow = true; g.add(fus);
   const pitot = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.0, 6).rotateX(Math.PI / 2).translate(0, 0, -8.0), phong("#2a2a2a", 40)); g.add(pitot);
   // chin intake: an open scoop under the forward fuselage
   const intake = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 4.4, 20, 1, true).rotateX(Math.PI / 2).scale(1.15, 0.8, 1), greyD); intake.position.set(0, -0.78, -0.8); g.add(intake);
   const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.48, 20).scale(1.15, 0.8, 1), new THREE.MeshBasicMaterial({ color: "#0c0d10" })); mouth.position.set(0, -0.78, -3.0); mouth.rotation.y = Math.PI; g.add(mouth);
-  const flatS = (pts: number[][], y: number, mat: THREE.Material) => { const sh = new THREE.Shape(); pts.forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z))); const ge = new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 }).rotateX(Math.PI / 2); planarUV(ge, 12, 16); const m = new THREE.Mesh(ge, mat); m.position.y = y; return m; };
+  const flatS = (pts: number[][], y: number, mat: THREE.Material) => { const sh = new THREE.Shape(); pts.forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z))); const ge = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4, curveSegments: 12 }).rotateX(Math.PI / 2); planarUV(ge, 12, 16); const m = new THREE.Mesh(ge, mat); m.position.y = y; return m; };
   for (const s of [-1, 1]) {
     const w = flatS([[0.6, -1.2], [4.9, 2.4], [4.9, 3.5], [0.6, 4.0]], 0.05, grey); w.scale.x = s; g.add(w);
     const lerx = flatS([[0.55, -4.8], [1.1, -1.2], [0.6, -1.2]], 0.08, grey); lerx.scale.x = s; g.add(lerx);
@@ -404,9 +406,10 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   for (let i = 0; i < 8; i++) b.add(new THREE.BoxGeometry(1.4, 0.8, 0.9).translate(0, 0.4, 0), olive, M4(-6 + (i % 4) * 1.6, 0, -10 - Math.floor(i / 4) * 1.1, 0.2));
   b.add(boxGeo(V(-1.2, 0, -0.8), V(1.2, 1.4, 0.8)), oliveD, M4(6, 0, 16, 0.3));
   // ---- dynamic: jets, missiles, trails, fire, helicopter, parachute, waves, routes, the convoy ----
-  const jet = f117(); jet.visible = false; G.add(jet);
-  const wreck = f117(); wreck.visible = false; G.add(wreck);
-  const f16s = [0, 1, 2, 3].map(() => { const j = f16(); j.visible = false; G.add(j); return j; });
+  const noInk = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(NOINK)); return o; };
+  const jet = noInk(f117()) as THREE.Group; jet.visible = false; G.add(jet);
+  const wreck = noInk(f117()) as THREE.Group; wreck.visible = false; G.add(wreck);
+  const f16s = [0, 1, 2, 3].map(() => { const j = noInk(f16()) as THREE.Group; j.visible = false; G.add(j); return j; });
   const missiles = [missile(), missile(), missile()]; missiles.forEach((m) => { m.visible = false; G.add(m); });
   const trailPos: Float32Array[] = [], trails: THREE.Points[] = [];
   for (let k = 0; k < 3; k++) {
@@ -475,7 +478,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     for (let k = -3; k <= 3; k++) { const pan = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.6, 1.75) })); pan.position.set(k * 5.4, 4.6, -7.95); pan.layers.set(NOINK); Mu.add(pan); }
     sb.add(boxGeo(V(-4, 0, -3.5), V(4, 0.25, 3.5)), phong("#3a3f46", 30));
     sb.build(Mu);
-    const w = f117(); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
+    const w = f117(); w.traverse((c) => c.layers.set(NOINK)); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
     const gs = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(0, 3.2, -7.9); gs.layers.set(NOINK); Mu.add(gs);
     const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: plaqueTex() })); plaque.position.set(3.4, 1.0, 3.6); plaque.rotation.set(-0.5, -0.3, 0); plaque.layers.set(NOINK); Mu.add(plaque);
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
