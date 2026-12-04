@@ -1,9 +1,10 @@
 // The outdoor sets: the Cork town square (Apple's campus, shops, pub, trees, flowers, lamps, flags, a hidden
-// TheGeocist sign, the money pile, the crowd, and the new houses / water tower / wind turbines of the ending) and the
+// TheGeocist sign, the LED news board, the crowd, and the new houses / water tower / wind turbines of the ending) and the
 // tabletop map of Ireland with the Cork pin. Bright toy-world look: soft plastic, puffy clouds, mowed-stripe lawns.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ctex, txt, mat, tmat, mesh, box, rbox, appleMesh, geoSign, plate, irishFlag, flagPole, sack, coinGeo, coinMats, rng, TAU, V, GOLD } from "./lib";
+import { ctex, txt, mat, tmat, mesh, box, rbox, appleMesh, geoSign, plate, irishFlag, flagPole, star, rng, TAU, V, GOLD } from "./lib";
+import { Toy, Look } from "./toy";
 
 // ---------------- textures ----------------
 export const lawnTex = () => ctex("ap_lawn", 1024, 1024, (g, r) => {
@@ -112,13 +113,14 @@ const appleCampus = (p: THREE.Object3D, x: number, z: number) => {
   box(g, 6, 3.2, 1.8, glass, 0, 1.6, 5, 0.1); box(g, 6.6, 0.3, 2.4, white, 0, 3.3, 5.1, 0.08); // glass entrance
   const logo = appleMesh(mat("#d9dbe0", 0.18, 0.85), 0.2); logo.scale.setScalar(5); logo.position.set(0, 14.2, 0); g.add(logo);
   box(g, 1.2, 3, 1.2, white, 0, 10.8, 0, 0.1);
-  const nm = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), new THREE.MeshStandardMaterial({ map: ctex("ap_corkname", 1024, 176, (gg) => { gg.clearRect(0, 0, 1024, 176); txt(gg, "Apple · Cork", 512, 92, 120, "#3a3d44", { w: 700 }); }), transparent: true, roughness: 0.4 }));
+  const nm = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), new THREE.MeshStandardMaterial({ map: ctex("ap_corkname", 1024, 176, (gg) => { gg.fillStyle = "#f4f4f2"; gg.fillRect(0, 0, 1024, 176); txt(gg, "Apple · Cork", 512, 92, 120, "#2a2c33", { w: 700 }); }), roughness: 0.4 }));
   nm.position.set(0, 4.0, 6.05); g.add(nm);
   return g;
 };
 
 // ---------------- the town square ----------------
-export type Town = { g: THREE.Group; flags: THREE.Mesh[]; money: THREE.Group; sack13: THREE.Group; crowd: { x: number; z: number; i: number }[]; grow: { o: THREE.Object3D; k: number }[]; blades: THREE.Group[]; truck: THREE.Group };
+export type Town = { g: THREE.Group; flags: THREE.Mesh[]; board: THREE.Group; drawBoard: (id: number, t: number, tl: number) => void; crowd: Toy[]; grow: { o: THREE.Object3D; k: number }[]; blades: THREE.Group[] };
+const WORKER = (i: number): Look => ({ top: ["#f2f2f0", "#9aa3ad", "#2b2d33", "#e9e3d6", "#bcd6ee", "#f4c9c9"][i % 6], hair: ["#7a4a2a", "#3a2a20", "#c8803a", "#1c1a1a", "#a0522d"][i % 5], logo: "apple", badge: "#ffffff" });
 export const buildTown = (root: THREE.Object3D): Town => {
   const g = new THREE.Group(); root.add(g);
   SKY(g);
@@ -147,18 +149,54 @@ export const buildTown = (root: THREE.Object3D): Town => {
   for (const [x, z, s] of [[-12, 6, 1.3], [12, 6, 1.2], [-15, 12, 1.5], [15, 12, 1.4], [-20, 6, 1.6], [20, 6, 1.5], [-11, -16, 1.2], [11, -16, 1.3], [-28, 10, 1.8], [28, 10, 1.7]] as [number, number, number][]) tree(g, x, z, s, Math.floor(x * 7 + z));
   // a clock plinth with a ticker board: Apple's shares (tiny, in the back)
   clouds(g, 16, 7, 0, -60, 150, 45, 80, 3.2);
-  // the money pile: gold coins + sacks
-  const money = new THREE.Group(); money.position.set(-2.8, 0, 1.2); money.scale.setScalar(0.85); g.add(money);
-  { const r = rng(77), n = 340, inst = new THREE.InstancedMesh(coinGeo(), coinMats(), n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(1, 1, 1);
-    for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 3.1, h = Math.max(0, 2.1 * (1 - d / 3.1)) * (0.6 + r() * 0.4); e.set(r() * 1.2 - 0.6, r() * 3, r() * 1.2 - 0.6); q.setFromEuler(e); M.compose(V(Math.cos(a) * d, h * r() + 0.04, Math.sin(a) * d * 0.8), q, s); inst.setMatrixAt(i, M); }
-    inst.castShadow = inst.receiveShadow = true; money.add(inst);
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(2.6, 24, 12, 0, TAU, 0, Math.PI / 2), GOLD()); mound.scale.set(1.0, 0.42, 0.8); money.add(mound);
-    for (const [x, z, s] of [[-2.6, 0.8, 1.2], [2.5, 0.6, 1.3], [-1.2, -1.6, 1.4], [1.4, -1.5, 1.5], [0, -2.2, 1.7]] as [number, number, number][]) sack(money, s, "€").position.set(x, 0, z);
-    const big = sack(money, 2.4, "€14B"); big.position.set(0, 0.9, -1.0); }
-  const sack13 = sack(g, 2.6, "€13B"); sack13.position.set(0, 0, 2); sack13.visible = false;
+  // the LED news board in the square: the money moments play on it (no cash lying on the ground)
+  const board = new THREE.Group(); board.position.set(-0.1, 0, 1.6); board.rotation.y = 0.12; board.scale.setScalar(0.9); g.add(board);
+  const bcv = document.createElement("canvas"); bcv.width = 1024; bcv.height = 576; const bg = bcv.getContext("2d")!;
+  const btex = new THREE.CanvasTexture(bcv); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8;
+  { const steel = mat("#3a3f4a", 0.35, 0.6, {}, "bsteel");
+    for (const s of [-1, 1]) { mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.5, 14), steel, s * 1.25, 1.25, -0.12, board); box(board, 0.5, 0.16, 0.5, mat("#c9c6bf", 0.8), s * 1.25, 0.08, -0.12, 0.04); }
+    box(board, 3.5, 2.06, 0.22, mat("#1b1e26", 0.3, 0.5), 0, 3.3, -0.12, 0.06);
+    const bs = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.86), new THREE.MeshBasicMaterial({ map: btex, toneMapped: false })); bs.position.set(0, 3.3, 0.005); board.add(bs); }
+  const drawBoard = (id: number, t: number, tl: number) => {
+    const W = 1024, H = 576, X = bg;
+    const gr = X.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#0c1a3c"); gr.addColorStop(1, "#06102a"); X.fillStyle = gr; X.fillRect(0, 0, W, H);
+    X.fillStyle = "#c0392b"; X.fillRect(0, 0, W, 70); txt(X, "CORK NEWS", 34, 36, 40, "#ffffff", { w: 900, align: "left", spacing: 2 });
+    X.fillStyle = "#ffffff"; X.beginPath(); X.arc(W - 150, 35, 10, 0, TAU); X.fill(); txt(X, "LIVE", W - 100, 36, 34, "#ffffff", { w: 900 });
+    const u = (a: number) => Math.min(1, Math.max(0, a));
+    if (id === 1 || id === 20) {
+      txt(X, "IRELAND GETS APPLE'S TAXES", W / 2, 140, 46, "#c9d4ff", { w: 800, spacing: 2 });
+      txt(X, "€14 BILLION", W / 2, 270, 150, "#4fe08a", { w: 900 });
+      ["#169b62", "#ffffff", "#ff883e"].forEach((c, i) => { X.fillStyle = c; X.fillRect(W / 2 - 66 + i * 44, 370, 44, 60); });
+      txt(X, "EU COURT RULING · 2024", W / 2, 465, 36, "#ffffff", { w: 800, spacing: 3 });
+    } else if (id === 12) {
+      X.fillStyle = "#003399"; X.beginPath(); X.arc(170, 300, 110, 0, TAU); X.fill();
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; star(X, 170 + 72 * Math.cos(a), 300 + 72 * Math.sin(a), 12, "#ffcc00"); }
+      txt(X, "EU ORDERS APPLE", 640, 170, 58, "#ffffff", { w: 900 });
+      const k = u((t - 40.4) / 0.6); txt(X, "€13 BILLION", 640, 300, 110 * (0.7 + 0.3 * k), "#ffcc00", { w: 900 });
+      txt(X, "+ INTEREST · BACK TAXES", 640, 410, 40, "#c9d4ff", { w: 800, spacing: 2 });
+    } else if (id === 13) {
+      txt(X, "IRELAND SAYS", W / 2, 160, 56, "#c9d4ff", { w: 900, spacing: 3 });
+      txt(X, "\u201CNO THANKS\u201D", W / 2, 290, 120, "#ffffff", { w: 900 });
+      X.fillStyle = "#ff883e"; X.fillRect(W / 2 - 200, 380, 400, 70); txt(X, "APPEAL FILED", W / 2, 416, 44, "#1b1e26", { w: 900, spacing: 3 });
+    } else if (id === 19) {
+      const k = u((t - 65.1) / 1.3), kk = 1 - Math.pow(1 - k, 3);
+      txt(X, k < 1 ? "TRANSFER IN PROGRESS" : "TRANSFER COMPLETE", W / 2, 150, 50, k < 1 ? "#c9d4ff" : "#4fe08a", { w: 900, spacing: 2 });
+      txt(X, "€" + Math.round(14e9 * kk).toLocaleString("en-US"), W / 2, 270, 96, "#ffffff", { w: 900 });
+      X.fillStyle = "rgba(255,255,255,0.15)"; X.fillRect(162, 360, 700, 44); X.fillStyle = "#4fe08a"; X.fillRect(162, 360, 700 * kk, 44);
+      txt(X, "APPLE  >  IRELAND", W / 2, 460, 40, "#c9d4ff", { w: 800, spacing: 4 });
+    }
+    // ticker
+    X.fillStyle = "#ffcc00"; X.fillRect(0, H - 64, W, 64);
+    const msg = "APPLE · IRELAND · EU COURT OF JUSTICE · CORK ·  SUBSCRIBE TO THEGEOCIST  · ", fs = 34;
+    X.save(); X.font = `900 ${fs}px Inter, 'DejaVu Sans', sans-serif`; X.textBaseline = "middle"; X.fillStyle = "#111318";
+    const mw = X.measureText(msg).width, off = ((tl * 110) % mw + mw) % mw;
+    for (let x = -off; x < W; x += mw) X.fillText(msg, x, H - 31); X.restore();
+    X.fillStyle = "rgba(0,0,0,0.14)"; for (let y = 0; y < H; y += 4) X.fillRect(0, y, W, 1);
+    btex.needsUpdate = true;
+  };
   // the crowd of Apple workers
-  const crowd: { x: number; z: number; i: number }[] = [];
-  { const r = rng(5); for (let i = 0; i < 16; i++) { const row = Math.floor(i / 6); crowd.push({ x: -6 + (i % 6) * 2.4 + (row % 2) * 1.1 + (r() - 0.5) * 0.5, z: -2 + row * 2.0 + (r() - 0.5) * 0.4, i }); } }
+  const crowd: Toy[] = [];
+  { const r = rng(5); for (let i = 0; i < 16; i++) { const t = new Toy(g, WORKER(i), i * 1.7); const row = Math.floor(i / 6); t.g.position.set(-6 + (i % 6) * 2.4 + (row % 2) * 1.1 + (r() - 0.5) * 0.5, 0, -2 + row * 2.0 + (r() - 0.5) * 0.4); t.g.rotation.y = (r() - 0.5) * 0.3; t.g.scale.setScalar(1.25); t.g.visible = false; crowd.push(t); } }
   // the ending: new houses, a water tower, wind turbines (they grow in)
   const grow: { o: THREE.Object3D; k: number }[] = [];
   for (let i = 0; i < 6; i++) { const hx = -30 + i * 12, hz = 22 + (i % 2) * 6; const h = house(g, hx, hz, 6, 4.6, 5, i % 2 ? wallC : wallY, i % 3 ? "#d9583b" : "#5a7a9a", undefined, Math.PI, 1); grow.push({ o: h, k: 0.3 + i * 0.08 }); }
@@ -170,12 +208,7 @@ export const buildTown = (root: THREE.Object3D): Town => {
   for (let i = 0; i < 5; i++) { const t = new THREE.Group(); t.position.set(-80 + i * 40, 0, -95 - (i % 2) * 15); g.add(t); mesh(new THREE.CylinderGeometry(0.4, 0.8, 26, 12), mat("#f4f4f4", 0.4), 0, 13, 0, t); box(t, 1.2, 1.2, 2.6, mat("#f4f4f4", 0.4), 0, 26.2, 0.4, 0.3);
     const b = new THREE.Group(); b.position.set(0, 26.2, 1.8); t.add(b); for (let k = 0; k < 3; k++) { const bl = mesh(new THREE.BoxGeometry(0.6, 11, 0.15), mat("#ffffff", 0.35), 0, 5.5, 0, undefined); const pv = new THREE.Group(); pv.rotation.z = (k / 3) * TAU; pv.add(bl); b.add(pv); }
     mesh(new THREE.SphereGeometry(0.6, 12, 8), mat("#ffffff", 0.3), 0, 0, 0, b); blades.push(b); grow.push({ o: t, k: 0.7 + i * 0.03 }); }
-  // the cash truck (money arrives)
-  const truck = new THREE.Group(); g.add(truck); truck.visible = false;
-  { box(truck, 2.6, 2.4, 5, mat("#2f6b45", 0.35, 0.2), 0, 1.7, 0, 0.25); box(truck, 2.6, 1.6, 1.8, mat("#2f6b45", 0.35, 0.2), 0, 1.3, 3.3, 0.25); mesh(new THREE.BoxGeometry(2.3, 0.7, 0.1), mat("#9fd1ef", 0.08), 0, 1.6, 4.2, truck);
-    for (const [x, z] of [[-1.2, -1.6], [1.2, -1.6], [-1.2, 1.8], [1.2, 1.8], [-1.2, 3.4], [1.2, 3.4]]) mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 18).rotateZ(Math.PI / 2), mat("#22232a", 0.7), x, 0.5, z, truck);
-    for (const s of [-1, 1]) { const sd = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.6), new THREE.MeshStandardMaterial({ map: ctex("ap_truck", 512, 200, (gg) => { gg.clearRect(0, 0, 512, 200); txt(gg, "€14,000,000,000", 256, 80, 64, "#ffe066", { w: 900, ol: 8, olc: "#1f4a30" }); txt(gg, "DELIVERY · IRELAND", 256, 150, 34, "#ffffff", { w: 800, spacing: 3 }); }), transparent: true, roughness: 0.4 })); sd.position.set(s * 1.32, 1.9, -0.2); sd.rotation.y = s * Math.PI / 2; truck.add(sd); } }
-  return { g, flags, money, sack13, crowd, grow, blades, truck };
+  return { g, flags, board, drawBoard, crowd, grow, blades };
 };
 
 // ---------------- the map of Ireland ----------------

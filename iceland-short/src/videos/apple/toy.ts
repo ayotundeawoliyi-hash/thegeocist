@@ -69,8 +69,8 @@ const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses:
     const x = cx + s * ex;
     if (closed) { g.strokeStyle = LID; g.lineWidth = 9; g.beginPath(); g.arc(x, ey + 12, 22, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
     else if (open) {
-      g.fillStyle = "#ffffff"; g.strokeStyle = LID; g.lineWidth = 6; g.beginPath(); g.ellipse(x, ey, 25, 29, 0, 0, TAU); g.fill(); g.stroke();
-      g.fillStyle = IRIS; g.beginPath(); g.arc(x + 2, ey + 4, 10, 0, TAU); g.fill();
+      // reference style: no eyeball outline, just small dark pupils drawn on the face
+      g.fillStyle = LID; g.beginPath(); g.ellipse(x, ey + 2, 11, 14, 0, 0, TAU); g.fill();
     } else {
       // lid angle by mood: + = inner end lower (stern), - = outer end lower (sad / nervous)
       const ang = e === "stern" ? 0.22 : e === "sad" || e === "nervous" ? -0.2 : e === "cool" ? 0.04 : 0;

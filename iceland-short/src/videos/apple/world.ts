@@ -3,8 +3,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildTown, buildMap, Town, MapSet } from "./sets";
 import { buildStage, buildEU, buildPaper, buildCourt, Stage, EU, Paper, Court } from "./sets2";
-import { CAST, WORKER } from "./cast";
-import { Cast2D } from "./cards";
+import { Toy } from "./toy";
+import { CAST } from "./cast";
 import { SHOTS, CAMS, POSES, FPS, TOTAL, Shot } from "./story";
 import { waveFlag, inkAll } from "./lib";
 
@@ -15,7 +15,7 @@ export class World {
   hemi = new THREE.HemisphereLight("#cfe6ff", "#6f9a55", 1.1);
   sets: Record<SetKey, THREE.Group>;
   town: Town; map: MapSet; stage: Stage; eu: EU; paper: Paper; court: Court;
-  cast = new Cast2D(this.root);
+  toys: Record<string, Toy> = {};
   private env?: THREE.Texture;
   constructor() {
     this.town = buildTown(this.root); this.map = buildMap(this.root); this.stage = buildStage(this.root); this.eu = buildEU(this.root); this.paper = buildPaper(this.root); this.court = buildCourt(this.root);
@@ -23,6 +23,7 @@ export class World {
     for (const k in this.sets) inkAll(this.sets[k as SetKey], k === "map" ? 0.0022 : 0.0034);
     this.root.add(this.sun, this.sun.target, this.hemi);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
+    for (const [k, L] of Object.entries(CAST)) { const t = new Toy(this.root, L.look, L.seed); t.g.visible = false; this.toys[k] = t; }
   }
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     if (!this.env) { const pm = new THREE.PMREMGenerator(renderer); this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
@@ -39,25 +40,24 @@ export class World {
     this.sun.intensity = S.sun ?? 2.4; this.hemi.intensity = S.hemi ?? 1.1;
     scene.background = null; scene.fog = null;
     // characters
+    for (const k in this.toys) this.toys[k].g.visible = false;
     const P = POSES[id]?.(t, f) ?? [];
-    for (const p of P) this.cast.add({ who: CAST[p.who], key: p.who, x: p.at[0], y: p.at[1], z: p.at[2], s: (p.s ?? 1) * 0.78, P: p.pose, t: p.t ?? t });
+    for (const p of P) { const toy = this.toys[p.who]; toy.g.visible = true; toy.g.position.set(...p.at); toy.g.rotation.set(0, p.ry ?? 0, 0); toy.g.scale.setScalar(p.s ?? 1); toy.pose(p.pose, p.t ?? t); }
     // set animation
     for (const fl of this.town.flags) waveFlag(fl, t);
     for (const b of this.town.blades) b.rotation.z = t * 1.4;
     this.anim(id, t, f);
-    cam.updateMatrixWorld(); this.cast.flush(cam);
     return L;
   }
   private anim(id: number, t: number, f: number) {
     void f;
     const T = this.town;
-    T.money.visible = [1, 19, 20].includes(id); T.sack13.visible = id === 12 || id === 13; T.truck.visible = id === 19;
-    { const u = t - 40.4, fall = id === 12 ? Math.max(0, 16 - Math.max(0, u) * Math.max(0, u) * 60) : 0; T.sack13.position.y = fall; const sq = id === 12 && u > 0.5 && u < 0.9 ? 1 - 0.25 * Math.sin((u - 0.5) / 0.4 * Math.PI) : 1; T.sack13.scale.set(2.6 * (2 - sq), 2.6 * sq, 2.6 * (2 - sq)); }
-    if ([1, 3, 12, 13, 19, 20].includes(id)) { const tl = id === 20 ? t - TOTAL / FPS : t; T.crowd.slice(0, 7).forEach((c, i) => { const dir = i % 2 ? 1 : -1, x = ((((tl * 1.1 + i * 6.3) % 44) + 44) % 44 - 22) * dir; this.cast.add({ who: WORKER(i), key: "w" + i, x, y: 0.12, z: -4.2 - (i % 3) * 1.8, s: 0.92, P: { walk: 1, expr: i % 3 ? "smile" : "neutral" }, t: tl + i, dir: [dir, 0] }); }); }
-    if (id === 15) T.crowd.forEach((c, i) => this.cast.add({ who: WORKER(i), key: "w" + i, x: c.x, y: 0, z: c.z, s: 0.98, P: { arms: "up", k: Math.round((0.5 + 0.5 * Math.abs(Math.sin(t * 3 + i))) * 4) / 4, expr: i % 3 ? "laugh" : "grin", bounce: 0.06 }, t }));
+    T.board.visible = [1, 12, 13, 19, 20].includes(id); if (T.board.visible) T.drawBoard(id, t, id === 20 ? t - TOTAL / FPS : t);
+    for (const c of T.crowd) c.g.visible = false;
+    if ([1, 3, 12, 13, 19, 20].includes(id)) { const tl = id === 20 ? t - TOTAL / FPS : t; T.crowd.slice(0, 7).forEach((c, i) => { const dir = i % 2 ? 1 : -1, x = ((((tl * 1.1 + i * 6.3) % 44) + 44) % 44 - 22) * dir; c.g.visible = true; c.g.position.set(x, 0.12, -4.2 - (i % 3) * 1.8); c.g.rotation.y = dir * Math.PI / 2; c.pose({ walk: 1, expr: i % 3 ? "smile" : "neutral" }, tl + i); }); }
+    if (id === 15) T.crowd.forEach((c, i) => { c.g.visible = true; c.pose({ arms: "up", k: 0.5 + 0.5 * Math.abs(Math.sin(t * 3 + i)), expr: i % 3 ? "laugh" : "grin", bounce: 0.06 }, t); });
     const g0 = id === 20 ? Math.min(1, Math.max(0, (t - SHOTS[19].a) / 2.6)) : 0;
     for (const G of T.grow) { const k = id === 20 ? smooth(Math.min(1, Math.max(0, (g0 - G.k * 0.5) / 0.5))) : 0; G.o.visible = k > 0.001; G.o.scale.setScalar(Math.max(0.001, k)); }
-    if (id === 19) { const u = Math.min(1, (t - SHOTS[18].a) / 1.6); T.truck.position.set(-14 + 10 * smooth(u), 0, 7); T.truck.rotation.y = Math.PI / 2; }
     const M = this.map; M.pin.position.y = 1.6 + Math.abs(Math.sin(t * 3)) * 0.6; M.pin.rotation.y = t * 0.8;
     this.stage.update(id, t); this.eu.update(id, t); this.paper.update(id, t); this.court.update(id, t);
   }

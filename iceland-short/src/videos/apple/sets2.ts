@@ -35,9 +35,10 @@ export const buildStage = (root: THREE.Object3D): Stage => {
   const side = ctex("ap_sideScr", 512, 768, (gg, r) => { gg.fillStyle = "#2a0b45"; gg.fillRect(0, 0, 512, 768); for (let i = 0; i < 140; i++) { gg.fillStyle = ["#ff7ad9", "#7fe7ff", "#ffffff", "#ffd36b"][i % 4]; gg.globalAlpha = 0.4 + r() * 0.6; gg.beginPath(); gg.arc(r() * 512, r() * 768, 3 + r() * 12, 0, TAU); gg.fill(); } gg.globalAlpha = 1; drawApple(gg, 256, 384, 220, "rgba(255,255,255,0.85)"); });
   for (const s of [-1, 1]) { box(g, 3.4, 5.0, 0.4, mat("#1a1d26", 0.3, 0.6), s * 6.8, 5.2, -7.2, 0.12); const m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 4.65), new THREE.MeshBasicMaterial({ map: side, toneMapped: false })); m.position.set(s * 6.8, 5.2, -6.98); g.add(m); }
   const rings: THREE.Mesh[] = [];
-  for (const [c, r] of [["#ff5fd2", 8.6], ["#5fe6ff", 9.3]] as [string, number][]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 8, 96, Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2) })); ring.position.set(0, 0, -6.5); g.add(ring); rings.push(ring); }
+  for (const [c, r] of [["#ff5fd2", 10.4], ["#5fe6ff", 11.1]] as [string, number][]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 8, 96, Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2) })); ring.position.set(0, 0, -7.95); g.add(ring); rings.push(ring); }
   // a podium
-  box(g, 3.4, 0.5, 3.4, mat("#f4f4f6", 0.3), 0, 0.25, 1.5, 0.2);
+  const podium = new THREE.Group(); g.add(podium); box(podium, 3.0, 0.5, 2.6, mat("#23283a", 0.35, 0.3), 0, 0.25, 1.5, 0.12);
+  for (const z of [0.18, 2.82]) mesh(new THREE.BoxGeometry(3.02, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color("#7fe7ff").multiplyScalar(1.8) }), 0, 0.42, z, podium);
   // the million-euro stack and the lone fifty (shot 8)
   const money = new THREE.Group(); money.position.set(-1.3, 0, -1); money.scale.setScalar(0.75); g.add(money);
   { const nt = noteTex("100"); const top = tmat(nt, 0.6), sideM = mat("#9fd3a8", 0.8); const geo = new THREE.BoxGeometry(0.9, 0.5, 0.45);
@@ -84,10 +85,10 @@ export const buildStage = (root: THREE.Object3D): Stage => {
   const update = (id: number, t: number) => {
     if (![4, 5, 7, 8, 18].includes(id)) return;
     draw(id, t);
-    money.visible = fifty.visible = id === 8;
+    money.visible = fifty.visible = false; podium.visible = id === 7 || id === 8 || id === 18;
     rings.forEach((rg, i) => (rg.rotation.z = Math.sin(t * 0.6 + i) * 0.08));
-    coins.visible = id === 18; const u = t - at(18), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    if (id === 18) cs.forEach((c, i) => { const tt = Math.max(0, u - c[3] * 0.25); const y = 9 + c[1] - tt * tt * 6; e.set(tt * c[4], tt * 3, 0); q.setFromEuler(e); M.compose(V(c[0], Math.max(0.05, y), c[2] + 1.5), q, V(1, 1, 1)); coins.setMatrixAt(i, M); });
+    coins.visible = false; const u = t - at(18), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    if (false as boolean) cs.forEach((c, i) => { const tt = Math.max(0, u - c[3] * 0.25); const y = 9 + c[1] - tt * tt * 6; e.set(tt * c[4], tt * 3, 0); q.setFromEuler(e); M.compose(V(c[0], Math.max(0.05, y), c[2] + 1.5), q, V(1, 1, 1)); coins.setMatrixAt(i, M); });
     coins.instanceMatrix.needsUpdate = true;
   };
   return { g, update };

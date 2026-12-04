@@ -43,7 +43,7 @@ const Captions: React.FC = () => {
   const c = CAPS.find((k) => t >= k.s - 0.04 && t < k.e);
   if (!c) return null;
   const age = (t - c.s + 0.04) * FPS, sc = age < 5 ? 0.8 + 0.2 * (age / 5) + 0.07 * Math.sin((age / 5) * Math.PI) : 1;
-  const base: React.CSSProperties = { position: "absolute", left: 40, right: 40, top: 1150, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
+  const base: React.CSSProperties = { position: "absolute", left: 40, right: 40, top: 1420, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
     fontSize: 74, lineHeight: 1.04, letterSpacing: -0.5, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: "#ffffff" };
   const s = c.w.join(" ");
   return (
