@@ -12,8 +12,8 @@ import { Places } from "./places";
 import { Crowd10 } from "./art2010";
 import { Smoke } from "./flow";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP, moonBallAt, tauMain, tau45, tau211, flightT, K_MAIN, K_45, K_211, CATCH_T, EV, jetAt, jetT0For, wreckAt, missileAt, HIT, chuteAt, f16At } from "./story";
-import { moonTex } from "./natosky";
+import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP, moonBallAt, tauMain, tau45, tau211, flightT, K_MAIN, K_45, K_211, CATCH_T, EV, jetAt, jetT0For, wreckAt, missileAt, HIT, chuteAt, f16At, TOTAL } from "./story";
+import { moonTex, softCloudTex } from "./natosky";
 
 const discTex = () => ctex("sunDisc", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -48,7 +48,7 @@ const sightLines = (): Ray[] => {
 };
 
 /** fog range per place (rooms never see far) */
-const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [140, 1500], village: [300, 5200] };
+const FOG: Partial<Record<PlaceName, [number, number]>> = { clinic: [200, 600], press: [200, 600], stage: [200, 600], stadium: [140, 1500], village: [500, 15000] };
 type CrowdSet = { k: Record<"e" | "w" | "n" | "s", Crowd10>; up: Record<"e" | "w" | "n" | "s", boolean> };
 const crowdFor = (id: number, t: number): CrowdSet => {
   const c: CrowdSet = { k: { e: "rsa", w: "mix", n: "rsa", s: "mix" }, up: { e: false, w: false, n: false, s: false } };
@@ -69,6 +69,7 @@ export class World {
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
   private cloudMaps: Record<"day" | "golden" | "night" | "moon", THREE.Texture[]>;
+  private skyClouds: THREE.Mesh[] = [];
   private stars: THREE.Points; private earth: THREE.Sprite; private earthCache = new Map<number, THREE.Vector3>();
   private clouds: THREE.Mesh[] = [];
   private frustum = new THREE.Frustum();
@@ -107,6 +108,10 @@ export class World {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }));
       m.layers.set(NOINK); m.frustumCulled = false;
       this.clouds.push(m); R.add(m);
+    }
+    for (let i = 0; i < 44; i++) { // high moonlit (or dusk) cloud banks over the countryside
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softCloudTex(i % 5), transparent: true, depthWrite: false, fog: false }));
+      m.layers.set(NOINK); m.frustumCulled = false; this.skyClouds.push(m); R.add(m);
     }
     { // the lunar sky: a field of stars on the sky dome (follows the camera) and the Earth
       const n = 2600, pos = new Float32Array(n * 3), colr = new Float32Array(n * 3), rr = Math.random; void rr;
@@ -168,7 +173,7 @@ export class World {
     // ---- camera ----
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
-    cam.fov = c.fov; cam.near = THREE.MathUtils.clamp(Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]) * 0.01, 0.1, 6); cam.far = s.place === "village" ? 9000 : 3000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = c.fov; cam.near = THREE.MathUtils.clamp(Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]) * 0.01, 0.1, 6); cam.far = s.place === "village" ? 30000 : 3000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     // ---- places ----
@@ -216,6 +221,14 @@ export class World {
       const ed = this.shotEarth(id, s);
       this.earth.position.copy(cam.position).addScaledVector(ed, 8600); this.earth.scale.setScalar(2 * 8600 * Math.tan(THREE.MathUtils.degToRad(1.6)));
     }
+    const countryside = s.place === "village", ov = ORIGIN.village;
+    this.skyClouds.forEach((m, i) => {
+      m.visible = countryside; if (!countryside) return;
+      const a = i * 2.39996, d = 2400 + ((i * 977) % 5200), w = 1100 + ((i * 613) % 1300);
+      m.position.set(ov[0] + Math.cos(a) * d + (id === 16 ? t - TOTAL / FPS : t) * 2, 1150 + ((i * 331) % 1100), ov[2] + Math.sin(a) * d); m.scale.set(w, w * 0.42, 1); m.lookAt(cam.position);
+      const mat = m.material as THREE.MeshBasicMaterial;
+      if (s.light === "golden") mat.color.setRGB(1.25, 0.86, 0.78); else mat.color.setRGB(0.5, 0.56, 0.78); mat.opacity = 0.75;
+    });
     const outdoor = s.place === "stadium";
     const o0 = ORIGIN[s.place];
     for (let i = 0; i < this.clouds.length; i++) {
@@ -230,7 +243,8 @@ export class World {
     const P = this.places, N = P.nato;
     if (s.place === "village") {
       // intro F-16s
-      N.f16s.forEach((j, k) => { j.visible = id === 1; if (id === 1) { j.position.set(...f16At(k, t)); j.rotation.set(-0.05, Math.PI, 0.05 * Math.sin(t * 2 + k)); } });
+      const tf = id === 16 ? t - TOTAL / FPS : t; // shot 16 is the lead-in to shot 1: the loop is seamless
+      N.f16s.forEach((j, k) => { j.visible = id === 1 || id === 16; if (j.visible) { j.position.set(...f16At(k, tf)); j.rotation.set(-0.05, Math.PI, 0.05 * Math.sin(tf * 2 + k)); } });
       // the F-117 + the hit (shots 2 and 11 share it)
       const hitT = id === 2 ? EV.hit2 : id === 11 ? EV.hit11 : -1;
       const jetShot = id === 2 || id === 4 || id === 6 || id === 7 || id === 11;
@@ -240,20 +254,47 @@ export class World {
       const falling = (hitT > 0 && t >= hitT) || id === 12;
       N.wreck.visible = falling;
       if (falling) { const w = wreckAt(t, id === 12 ? EV.hit11 - 1.3 : hitT); N.wreck.position.set(...w.p); N.wreck.rotation.set(w.rot[0], -Math.PI / 2 + w.rot[1], w.rot[2]); }
-      // fire: a fireball at the hit, then flames trailing the wreck
-      const fireOn = falling; N.fire.visible = fireOn;
-      if (fireOn) {
-        const u = hitT > 0 ? t - hitT : 3;
-        const c = N.wreck.position;
-        N.fire.children.forEach((sp, k) => {
-          const S2 = sp as THREE.Sprite, ball = u < 0.8 && k < 16, a = k * 2.4;
-          if (ball) { const rr = 3 + 16 * Math.min(1, u / 0.5) * ((k % 5) / 5 + 0.4); S2.position.set(HIT[0] + Math.cos(a) * rr, HIT[1] + Math.sin(a * 1.3) * rr * 0.7, HIT[2] + Math.sin(a) * rr); S2.scale.setScalar(10 + 22 * u); (S2.material as THREE.SpriteMaterial).opacity = Math.max(0, 1 - u / 0.8); }
-          else { const back = (k % 13) * 3.2; S2.position.set(c.x - back * 1.4 + Math.sin(t * 9 + k) * 1.5, c.y + back * 0.5 + Math.cos(t * 7 + k), c.z + Math.sin(k) * 2); S2.scale.setScalar(Math.max(3, 14 - back * 0.25)); (S2.material as THREE.SpriteMaterial).opacity = 0.9 - (k % 13) * 0.05; }
+      // the airburst + the burning wreck
+      const tHitW = id === 12 ? EV.hit11 - 1.3 : hitT;
+      const uB = id === 12 ? t - EV.hit11 : hitT > 0 ? t - hitT : -1; // seconds since the airburst
+      N.fire.visible = falling;
+      if (falling) {
+        const B = N.boom, H = HIT, cl = (x: number) => Math.max(0, Math.min(1, x));
+        const setS = (s2: THREE.Sprite, p: [number, number, number], sc: number, cr: number, cg: number, cb: number, op: number, rot = 0) => {
+          s2.visible = op > 0.003 && sc > 0; if (!s2.visible) return; s2.position.set(...p); s2.scale.setScalar(sc);
+          const m = s2.material as THREE.SpriteMaterial; m.color.setRGB(cr, cg, cb); m.opacity = op; m.rotation = rot;
+        };
+        const fl = cl(1 - uB / 0.3);
+        setS(B.flash, H, 16 + 40 * uB, 2.2, 1.9, 1.4, uB >= 0 ? fl : 0);
+        const hk = uB >= 0 ? Math.exp(-uB * 1.5) : 0;
+        setS(B.halo, H, 90 + 40 * uB, 0.45 * hk, 0.2 * hk, 0.06 * hk, hk > 0.02 ? 1 : 0);
+        B.balls.forEach((s2, k) => {
+          const D = s2.userData, R = 8 * D.sp * (1 - Math.exp(-uB * 4.5)), heat = Math.exp(-uB * 1.5);
+          const p: [number, number, number] = [H[0] + D.d[0] * R + uB * 3, H[1] + D.d[1] * R + uB * 4, H[2] + D.d[2] * R];
+          setS(s2, p, (5 + 13 * (1 - Math.exp(-uB * 3.2))) * D.sz, 1.05 * heat + 0.32, 0.5 * heat ** 1.3 + 0.07, 0.14 * heat ** 2.4, uB >= 0 ? 0.7 * cl((1.9 - uB) / 0.9) * cl(uB / 0.04 + 0.3) : 0, D.rot + D.spin * uB + k);
+        });
+        B.smoke.forEach((s2) => {
+          const D = s2.userData, R = 11 * D.sp * (1 - Math.exp(-uB * 1.4)), glow = Math.exp(-uB * 1.8);
+          const p: [number, number, number] = [H[0] + D.d[0] * R + uB * 2.5, H[1] + D.d[1] * R * 0.8 + uB * 3.5, H[2] + D.d[2] * R];
+          setS(s2, p, (8 + 14 * cl(uB / 2.5) + uB * 1.5) * D.sz, 0.16 + 0.9 * glow, 0.15 + 0.38 * glow, 0.15 + 0.1 * glow, uB >= 0 ? 0.92 * cl((uB - 0.12) / 0.45) * cl(1 - (uB - 7) / 4) : 0, D.rot + D.spin * uB * 0.3);
+        });
+        const sp = B.sparks.geometry.attributes.position as THREE.BufferAttribute, V = B.sparkV;
+        B.sparks.visible = uB >= 0 && uB < 2.2;
+        if (B.sparks.visible) { for (let k = 0; k < V.length / 3; k++) sp.setXYZ(k, H[0] + V[k * 3] * uB * 0.5, H[1] + V[k * 3 + 1] * uB * 0.5 - 12 * uB * uB, H[2] + V[k * 3 + 2] * uB * 0.5); sp.needsUpdate = true; (B.sparks.material as THREE.PointsMaterial).opacity = cl(1 - uB / 2.2); }
+        B.debris.forEach((m) => { const D = m.userData; m.visible = uB >= 0 && uB < 6; if (m.visible) { m.position.set(H[0] + D.v[0] * uB, H[1] + D.v[1] * uB - 9.8 * uB * uB, H[2] + D.v[2] * uB); m.rotation.set(D.w[0] * uB, D.w[1] * uB, D.w[2] * uB); } });
+        // the wreck burns: flames at the tail, a thick smoke trail along its real fall path
+        B.flames.forEach((s2, k) => {
+          const tw = t - k * 0.018, ok = tw >= tHitW + 0.05, w = wreckAt(tw, tHitW).p, D = s2.userData, fk = 1 + 0.25 * Math.sin(t * 23 + k * 2.1);
+          setS(s2, [w[0] + D.d[0] * 2, w[1] + D.d[1] * 2 + 1, w[2] + D.d[2] * 2], (9 - k * 0.45) * D.sz * fk, 2.8, 1.3, 0.35, ok ? 0.95 - k * 0.05 : 0, D.rot + t * D.spin);
+        });
+        B.trail.forEach((s2, k) => {
+          const lag = 0.06 + k * 0.1, tw = t - lag, ok = tw >= tHitW + 0.05, w = wreckAt(tw, tHitW).p, D = s2.userData, glow = Math.exp(-lag * 4);
+          setS(s2, [w[0] + D.d[0] * lag * 3, w[1] + D.d[1] * lag * 2 + lag * 3, w[2] + D.d[2] * lag * 3], (5 + lag * 10) * D.sz, 0.12 + 1.4 * glow, 0.11 + 0.55 * glow, 0.11 + 0.14 * glow, ok ? 0.85 * cl(1 - lag / 3.6) : 0, D.rot + lag * D.spin);
         });
       }
       // missiles: shot 2 one missile, shot 11 two, shot 16 the first one leaving the rail
-      const shots: { tl: number; ti: number; side: number }[] = id === 2 ? [{ tl: 2.3, ti: hitT, side: -1 }] : id === 11 ? [{ tl: EV.fire1, ti: EV.hit11, side: -1 }, { tl: EV.fire2, ti: EV.hit11 + 0.6, side: 1 }] : id === 16 ? [{ tl: EV.launch16, ti: EV.launch16 + 2.6, side: -1 }] : [];
-      const atLauncher = id === 5 || id === 10 || id === 11 || id === 16 || id === 8;
+      const shots: { tl: number; ti: number; side: number }[] = id === 2 ? [{ tl: 2.3, ti: hitT, side: -1 }] : id === 11 ? [{ tl: EV.fire1, ti: EV.hit11, side: -1 }, { tl: EV.fire2, ti: EV.hit11 + 0.6, side: 1 }] : [];
+      const atLauncher = id === 5 || id === 10 || id === 11 || id === 8;
       N.missiles.forEach((m, k) => {
         const sh = shots[k];
         if (!sh && !(atLauncher && k < 2)) { m.visible = false; N.trails[k].visible = false; return; }

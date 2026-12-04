@@ -73,17 +73,18 @@ def ping(r, f=1400): return modal(0.9, [(f, 1.0, 0.6), (f * 1.5, 0.3, 0.4)], r) 
 def build_sfx():
     r = rng(1999)
     out = np.zeros((2, N)); rows = []
+    PAD = ns(8.0); big = np.zeros((2, N + 2 * PAD))
     def put(name, x, t, g=0.0, p=0.0, note=""):
         if np.ndim(x) == 1: x = pan(x, p)
-        place(out, x, max(0.0, t), dbg(g)); rows.append((t, name, g, note))
-    put("F-16 formation pass", jet_roar(2.6, r, 1.3), -0.2, 0)
+        place(big, x, t + PAD / SR, dbg(g)); rows.append((t, name, g, note))
+    put("F-16 formation pass (rises over the loop point)", jet_roar(3.4, r, 1.3), -1.0, 0)
     put("second pass", jet_roar(2.2, r, 0.8), 0.5, -4, 0.3)
     put("missile streak", G.whoosh(2.0, r, peak=0.9, f_lo=500, f_hi=4000, tail=0.2, air=0.6), 2.7, -6)
     put("airburst", explosion(r), 4.75, 0); put("debris", G.rattle(1.2, r, heavy=False), 4.95, -12)
     put("map room", st(lp(colored(ns(6.9), r, 1.0), 250) * 0.15), 5.7, -20)
     for t_ in (9.0, 14.1, 20.7, 23.2, 27.8, 32.5, 48.3, 62.4, 72.1, 74.2, 77.2, 79.6): put("hud ping", ding(r, 1320), t_, -14)
     put("F-117 overhead", jet_roar(7.0, r, 0.6), 12.8, -8)
-    for (a, b_) in [(19.9, 25.5), (30.0, 44.2), (48.3, 57.5), (82.75, DUR)]: put("night", night_amb(b_ - a, r), a, -12)
+    for (a, b_) in [(19.9, 25.5), (30.0, 44.2), (48.3, 57.5)]: put("night", night_amb(b_ - a, r), a, -12)
     for t_ in np.arange(25.6, 30.0, 0.6): put("radar pulse", ping(r, 2600) * 0.4, t_, -16)
     put("P-18 hum", radar_hum(7.4, r), 30.0, -10)
     for t_ in np.arange(30.2, 37.4, 1.4): put("long echo", ping(r, 700), t_, -14)
@@ -97,9 +98,9 @@ def build_sfx():
     put("helicopter", rotor(5.0, r), 60.4, -6)
     put("street crowd", crowd_bed(5.6, r, voices=10), 65.5, -14); put("laughs", cheer(1.2, r, 12), 70.0, -16)
     put("museum room", st(lp(colored(ns(3.2), r, 1.0), 300) * 0.12), 79.6, -20)
-    put("loop launch", launch(r), 82.95, 0)
-    for tw in (1.9, 5.7, 12.6, 19.9, 25.5, 44.2, 48.3, 57.5, 65.5, 71.0, 79.6):
+    for tw in (1.9, 5.7, 12.6, 19.9, 25.5, 44.2, 48.3, 57.5, 65.5, 71.0, 79.6, 82.75):
         put("transition whoosh", G.whoosh(0.7, r, peak=0.38, f_lo=300, f_hi=1700, tail=0.3), tw - 0.35, -16)
+    out = big[:, PAD:PAD + N].copy(); out[:, :PAD] += big[:, PAD + N:]; out[:, N - PAD:] += big[:, :PAD]  # wrap both ends
     return out, rows
 
 def main():
@@ -119,7 +120,7 @@ def main():
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 14.0) < 0.03: break
         Gm += -14.0 - L
-    y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix_sfx.wav" if nomusic else "mix.wav"), y)
+    y = fades(y, 0.0, 0.0); write_wav(os.path.join(OUT, "mix_sfx.wav" if nomusic else "mix.wav"), y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(OUT, "cues.md"), "w") as f:
         f.write("# NATO short: sound cues\n\nMusic sits ~20 LU under the voice (about 10 %), ducked 4 dB more under speech.\n\n## Score\n" + "".join(f"- {t:6.2f} s  {w}\n" for t, w in sorted(b.cues)))

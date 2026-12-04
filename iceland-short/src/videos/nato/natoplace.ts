@@ -7,7 +7,7 @@
 //   press slot   -> a Belgrade street in daylight (the "Sorry, we didn't know it was invisible" signs);
 //   clinic slot  -> the aviation museum: the wreck on display.
 import * as THREE from "three";
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeVertices, mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, boxGeo, V, lam, quad } from "./build";
 import { ctex, rng } from "./paint";
 import { twoTone } from "./shade";
@@ -25,17 +25,86 @@ const ADD = (c: THREE.ColorRepresentation, o = 1) => new THREE.MeshBasicMaterial
 const softDot = () => ctex("natoDot", 128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
 
 // ---------------- textures ----------------
-const fieldsTex = () => ctex("natoFields", 2048, 2048, (g, r) => {
-  // a patchwork of fields (200 m tile): ploughed brown strips, winter wheat, meadow, hedgerows and tracks
-  const cols = ["#4f8a3a", "#6a9a40", "#8a7040", "#7a6a40", "#5a9a44", "#8aa850", "#6a5a38"];
-  for (let i = 0; i < 26; i++) {
-    const x = r() * 2048, y = r() * 2048, w = 300 + r() * 700, h = 200 + r() * 500, a = (r() - 0.5) * 0.5, c = cols[Math.floor(r() * cols.length)];
-    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.fillRect(-w / 2, -h / 2, w, h);
-    g.strokeStyle = "rgba(0,0,0,0.18)"; g.lineWidth = 3; for (let k = -w / 2; k < w / 2; k += 10 + r() * 6) { g.beginPath(); g.moveTo(k, -h / 2); g.lineTo(k, h / 2); g.stroke(); }
-    g.strokeStyle = "rgba(30,40,20,0.8)"; g.lineWidth = 10; g.strokeRect(-w / 2, -h / 2, w, h); g.restore();
+// periodic value noise (period p lattice cells) so ground textures tile without seams
+const hsh2 = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+const md = (a: number, p: number) => ((a % p) + p) % p;
+const vnp = (x: number, y: number, p: number) => {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hsh2(md(xi, p), md(yi, p)), b = hsh2(md(xi + 1, p), md(yi, p)), c = hsh2(md(xi, p), md(yi + 1, p)), e = hsh2(md(xi + 1, p), md(yi + 1, p));
+  return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v;
+};
+const fbmp = (x: number, y: number, p: number, oct = 4) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < oct; i++) { s += a * vnp(x * f, y * f, p * f); f *= 2; a *= 0.5; } return s / (1 - Math.pow(0.5, oct)); };
+const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+const fieldsTex = () => ctex("natoFields3", 2048, 2048, (g) => {
+  // Balkan farmland seen from the air (1600 m tile): blocks of long narrow strip-fields (ploughed earth, winter wheat,
+  // stubble, meadow), thin grass margins, hedgerows and dirt tracks between blocks, woodlots, soft moisture variation
+  const S = 2048, NB = 8, BS = S / NB, P = 16;
+  const crops: [number, number, number][] = [[96, 76, 56], [78, 60, 45], [76, 98, 50], [92, 112, 58], [134, 120, 84], [100, 116, 66], [112, 106, 74], [84, 104, 56]];
+  const wts = [0.2, 0.12, 0.18, 0.12, 0.12, 0.12, 0.08, 0.06];
+  const pick = (h: number) => { let acc = 0; for (let i = 0; i < wts.length; i++) { acc += wts[i]; if (h < acc) return i; } return 0; };
+  // per block: strip direction, strip cuts, block kind (0 strips, 1 pasture, 2 woodlot), edge kind (hedge or track)
+  type Blk = { vert: boolean; cuts: number[]; crop: number[]; kind: number; edge: number };
+  const blocks: Blk[] = [];
+  for (let by = 0; by < NB; by++) for (let bx = 0; bx < NB; bx++) {
+    const h = hsh2(bx * 7.13 + 0.5, by * 3.71 + 0.25), h2 = hsh2(bx * 1.9 + 4.1, by * 5.3 + 1.7);
+    const cuts = [0], crop: number[] = []; let x = 0, k = 0;
+    while (x < BS) { const w = 22 + hsh2(bx * 13 + k, by * 17 + k * 3) * 48; x = Math.min(BS, x + w); if (BS - x < 14) x = BS; cuts.push(x); crop.push(pick(hsh2(bx * 31 + k * 7.7, by * 29 + k * 1.3))); k++; }
+    blocks.push({ vert: h < 0.5, cuts, crop, kind: h2 < 0.12 ? 2 : h2 < 0.24 ? 1 : 0, edge: hsh2(bx + 9.1, by + 2.2) < 0.4 ? 1 : 0 });
   }
-  for (let i = 0; i < 26000; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.07)"; g.fillRect(r() * 2048, r() * 2048, 2 + r() * 3, 2); }
-  g.strokeStyle = "rgba(150,130,100,0.6)"; g.lineWidth = 12; for (let k = 0; k < 3; k++) { g.beginPath(); const y0 = r() * 2048; g.moveTo(0, y0); g.bezierCurveTo(700, y0 + 300, 1300, y0 - 300, 2048, y0 + 100); g.stroke(); }
+  const im = g.createImageData(S, S), d = im.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = (x / S) * P, v = (y / S) * P;
+    const wx = md(x + (fbmp(u * 0.5, v * 0.5, P / 2, 3) - 0.5) * 90, S), wy = md(y + (fbmp(u * 0.5 + 3.3, v * 0.5 + 7.1, P / 2, 3) - 0.5) * 90, S);
+    const bx = Math.floor(wx / BS), by = Math.floor(wy / BS), B = blocks[by * NB + bx];
+    const lx = wx - bx * BS, ly = wy - by * BS, across = B.vert ? lx : ly, along = B.vert ? ly : lx;
+    const fine = vnp(x * 0.5, y * 0.5, S / 2), mid = fbmp(u * 4, v * 4, P * 4, 3), macro = fbmp(u, v, P, 3);
+    let r: number, gg: number, b: number;
+    let si = 0; while (si < B.crop.length - 1 && across >= B.cuts[si + 1]) si++;
+    if (B.kind === 2) { const t = mid; r = 40 + 18 * t; gg = 62 + 22 * t; b = 36 + 10 * t; }
+    else if (B.kind === 1) { r = 98 + 16 * mid; gg = 118 + 16 * mid; b = 66 + 8 * mid; }
+    else {
+      [r, gg, b] = crops[B.crop[si]];
+      const ci = B.crop[si];
+      if (ci <= 1) { const fur = 0.92 + 0.08 * Math.sin(along * 1.9 + si); r *= fur; gg *= fur; b *= fur; } // furrows along the strip
+      const sv = 0.9 + 0.2 * hsh2(bx * 5 + si, by * 9 + si); r *= sv; gg *= sv; b *= sv;
+      const m = 0.88 + 0.24 * mid; r *= m; gg *= m; b *= m;
+      // grass margin between strips
+      const de = Math.min(across - B.cuts[si], B.cuts[si + 1] - across);
+      if (de < 1.6 && si > 0 && across > 2) { const k = sst(1.6, 0.4, de) * 0.6; r += (88 - r) * k; gg += (108 - gg) * k; b += (62 - b) * k; }
+    }
+    // block edges: hedgerows (dark, lumpy) or dirt tracks (pale)
+    const dEdge = Math.min(lx, BS - lx, ly, BS - ly);
+    if (B.edge === 0) { const hw = 2.5 + 2.5 * vnp(x * 0.125, y * 0.125, S * 0.125); if (dEdge < hw) { const k = sst(hw, hw - 1.5, dEdge) * 0.9; r += (38 - r) * k; gg += (56 - gg) * k; b += (32 - b) * k; } }
+    else if (dEdge < 2.2) { const k = sst(2.2, 0.8, dEdge) * 0.8; r += (150 - r) * k; gg += (134 - gg) * k; b += (100 - b) * k; }
+    const lum = (0.86 + 0.28 * macro) * (0.96 + 0.08 * fine);
+    const i = (y * S + x) * 4; d[i] = Math.min(255, r * lum); d[i + 1] = Math.min(255, gg * lum); d[i + 2] = Math.min(255, b * lum); d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+});
+// billowy fire and smoke puffs (alpha-shaped by noise so they read as volumes, not soft dots)
+const puffShape = (x: number, y: number, S: number, v: number) => {
+  const dx = x / S - 0.5, dy = y / S - 0.5, dd = Math.hypot(dx, dy) * 2;
+  const n = fbmp(x / S * 6 + v * 3.1, y / S * 6 + v * 7.7, 1e6, 4), n2 = fbmp(x / S * 14 + v, y / S * 14 - v, 1e6, 3);
+  return { dd, dy, n, n2, dens: sst(0.98, 0.35, dd + (n - 0.5) * 0.7 + (n2 - 0.5) * 0.18) };
+};
+const fireTex = (v: number) => ctex("natoFire" + v, 256, 256, (g) => {
+  const S = 256, im = g.createImageData(S, S), d = im.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const { dd, n, n2, dens } = puffShape(x, y, S, v), heat = Math.max(0, Math.min(1, dens * (1.15 - dd * 0.7) + (n2 - 0.5) * 0.5));
+    const r = 255, gg = 40 + 215 * sst(0.15, 0.85, heat), b = 10 + 220 * sst(0.7, 1.0, heat);
+    const i = (y * S + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255 * dens * (0.55 + 0.45 * heat) * (0.8 + 0.4 * n);
+  }
+  g.putImageData(im, 0, 0);
+});
+const smokeTex = (v: number) => ctex("natoSmoke" + v, 256, 256, (g) => {
+  const S = 256, im = g.createImageData(S, S), d = im.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const { dy, n, n2, dens } = puffShape(x, y, S, v + 11), sh = 0.55 + 0.45 * sst(0.4, -0.4, dy * 2) + (n2 - 0.5) * 0.35;
+    const c = Math.max(0, Math.min(255, 255 * sh));
+    const i = (y * S + x) * 4; d[i] = c; d[i + 1] = c; d[i + 2] = c; d[i + 3] = 235 * dens * (0.7 + 0.3 * n);
+  }
+  g.putImageData(im, 0, 0);
 });
 const scopeTex = (blip: number, key: string) => ctex("scope" + key, 512, 512, (g) => { // a green radar CRT with a sweep and (maybe) a faint blip
   g.fillStyle = "#0b1a10"; g.fillRect(0, 0, 512, 512);
@@ -152,14 +221,22 @@ const mudTex = () => ctex("natoMud", 1024, 1024, (g, r) => {
   for (let k = 0; k < 4; k++) { const y0 = 200 + k * 180 + r() * 40; for (const o of [0, 70]) { g.strokeStyle = "rgba(25,20,14,0.6)"; g.lineWidth = 22; g.beginPath(); g.moveTo(0, y0 + o); g.bezierCurveTo(300, y0 + o + 60, 700, y0 + o - 60, 1024, y0 + o + 20); g.stroke(); g.strokeStyle = "rgba(255,240,210,0.06)"; g.lineWidth = 4; g.setLineDash([6, 8]); g.stroke(); g.setLineDash([]); } } // tyre ruts
   for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(70,95,45,0.5)"; g.beginPath(); g.ellipse(r() * 1024, r() * 1024, 10 + r() * 40, 6 + r() * 20, r() * 3, 0, TAU); g.fill(); } // grass tufts
 });
-const oliveTex = () => ctex("olivePanels", 512, 512, (g, r) => {
-  g.fillStyle = "#56603f"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 50; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.07)"; g.fillRect(r() * 512, r() * 512, 40 + r() * 140, 30 + r() * 100); }
-  g.strokeStyle = "rgba(20,24,14,0.6)"; g.lineWidth = 3; for (let k = 0; k <= 512; k += 128) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.stroke(); } g.beginPath(); g.moveTo(0, 256); g.lineTo(512, 256); g.stroke();
-  g.fillStyle = "rgba(20,24,14,0.7)"; for (let k = 0; k <= 512; k += 128) for (let y = 8; y < 512; y += 18) { g.beginPath(); g.arc(k + 8, y, 2.4, 0, TAU); g.fill(); } // rivets
-  g.fillStyle = "rgba(60,40,20,0.35)"; for (let i = 0; i < 30; i++) g.fillRect(r() * 512, 420 + r() * 92, 6 + r() * 20, 40); // mud splashes low down
+const oliveTex = () => ctex("olivePanels2", 1024, 1024, (g, r) => {
+  const S = 1024, im = g.createImageData(S, S), d = im.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { // olive drab with soft mottling, rain streaks and dust collecting low down
+    const m = fbmp(x / 128, y / 128, 8, 4), fine = vnp(x / 3, y / 3, S / 3), streak = vnp(x / 5, y / 90, S / 5) ** 3, dust = sst(0.55, 1.0, y / S) * (0.6 + 0.4 * m);
+    let r0 = 88 + 18 * m, g0 = 98 + 18 * m, b0 = 64 + 10 * m; const k = 1 - 0.18 * streak; r0 *= k; g0 *= k; b0 *= k;
+    r0 += (122 - r0) * dust * 0.55; g0 += (108 - g0) * dust * 0.55; b0 += (80 - b0) * dust * 0.55; const f2 = 0.95 + 0.1 * fine;
+    const i = (y * S + x) * 4; d[i] = r0 * f2; d[i + 1] = g0 * f2; d[i + 2] = b0 * f2; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  for (const k of [256, 512, 768]) { g.fillStyle = "rgba(25,30,18,0.55)"; g.fillRect(k - 2, 0, 3, S); g.fillStyle = "rgba(255,255,240,0.12)"; g.fillRect(k + 1, 0, 2, S); } // panel seams + lit edge
+  g.fillStyle = "rgba(25,30,18,0.55)"; g.fillRect(0, 510, S, 3); g.fillStyle = "rgba(255,255,240,0.12)"; g.fillRect(0, 513, S, 2);
+  for (const k of [0, 256, 512, 768, 1024]) for (let y = 14; y < S; y += 32) { g.fillStyle = "rgba(20,24,14,0.6)"; g.beginPath(); g.arc(k + 9, y, 3.2, 0, TAU); g.fill(); g.fillStyle = "rgba(255,255,230,0.18)"; g.beginPath(); g.arc(k + 8, y - 1, 1.4, 0, TAU); g.fill(); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "70,50,30" : "40,36,26"},${0.15 + r() * 0.25})`; g.beginPath(); g.ellipse(r() * S, 880 + r() * 140, 6 + r() * 26, 3 + r() * 10, 0, 0, TAU); g.fill(); } // mud spatter
+  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(200,200,180,${0.1 + r() * 0.15})`; g.lineWidth = 1; g.beginPath(); const x = r() * S, y = r() * S; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 50, y + (r() - 0.5) * 12); g.stroke(); } // scratches
+  txt(g, "ЈНА 21-347", 640, 380, 54, "rgba(235,235,215,0.75)", { w: 800, spacing: 6 }); // army stencil
 });
-
 /** the channel sign (like a creator's in-scene banner): a dark plaque, a red play button, TheGeocist, SUBSCRIBE */
 export const geoSign = () => ctex("geoSign", 1024, 320, (g) => {
   g.fillStyle = "#1d2030"; g.fillRect(0, 0, 1024, 320); g.strokeStyle = "#4a4f62"; g.lineWidth = 16; g.strokeRect(8, 8, 1008, 304);
@@ -312,9 +389,10 @@ const parachute = (): THREE.Group => {
   return g;
 };
 
+export type Boom = { halo: THREE.Sprite; flash: THREE.Sprite; balls: THREE.Sprite[]; smoke: THREE.Sprite[]; trail: THREE.Sprite[]; flames: THREE.Sprite[]; sparks: THREE.Points; sparkV: Float32Array; debris: THREE.Mesh[] };
 export type NatoParts = {
   jet: THREE.Group; wreck: THREE.Group; f16s: THREE.Group[]; missiles: THREE.Group[]; trails: THREE.Points[]; trailPos: Float32Array[];
-  fire: THREE.Group; heli: THREE.Group; chute: THREE.Group; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
+  fire: THREE.Group; boom: Boom; heli: THREE.Group; chute: THREE.Group; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
   waves: THREE.Mesh[]; routes: THREE.Group; launcherYaw: THREE.Group; convoy: THREE.Group;
 };
 
@@ -323,15 +401,47 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   // =============== the countryside at night (village slot) ===============
   const G = groups.village, b = new Batch(), nb = new Batch();
   const ft = fieldsTex(); ft.anisotropy = 16;
-  nb.add(flat(-5000, 5000, -5000, 5000, 0, 10000 / 200, 10000 / 200), lam("natoFieldsM", () => ({ map: ft })));
-  // forest: conifers + broadleaf blobs, dense round the clearing, in belts out to the horizon
-  const conM = col("#2f6a3a"), conM2 = col("#3a7a44"), leafM = col("#4a8a3a"), barkM = col("#6a4a32");
+  nb.add(flat(-20000, 20000, -20000, 20000, 0, 40000 / 1600, 40000 / 1600), lam("natoFieldsM", () => ({ map: ft })));
+  // forest (like the reference): fluffy broadleaf crowns built from several lumpy smooth blobs, layered conifers,
+  // many leaf tones, no ink outlines; dense round the clearing, in belts out to the horizon
+  const tb = new Batch(), barkM = col("#5a4030");
+  const leafMs = ["#3f7a34", "#4f8a3a", "#5d9640", "#6a8f3a", "#7a9a3e", "#4a7040", "#8a8a3a", "#56803c"].map((c) => col(c));
+  const conMs = ["#2c5a36", "#34663c", "#2a4f3a", "#3d6e40"].map((c) => col(c));
+  const blob = (seed: number) => { const g0 = mergeVertices(new THREE.IcosahedronGeometry(1, 1).deleteAttribute("normal").deleteAttribute("uv"), 1e-4), p0 = g0.attributes.position as THREE.BufferAttribute;
+    for (let k = 0; k < p0.count; k++) { const x = p0.getX(k), y = p0.getY(k), z = p0.getZ(k), n = 0.82 + 0.3 * hsh2(x * 3.1 + seed, y * 2.7 + z * 1.3 + seed); p0.setXYZ(k, x * n, y * n, z * n); }
+    g0.computeVertexNormals(); return g0; };
+  const crowns = [0, 1, 2, 3, 4, 5].map((v) => { const parts: THREE.BufferGeometry[] = []; const nL = 3 + (v % 3);
+    for (let k = 0; k < nL; k++) { const a = k * 2.3 + v, rr = k === 0 ? 0 : 1.1 + 0.4 * hsh2(v, k), sc = k === 0 ? 2.4 : 1.5 + 0.6 * hsh2(k, v); parts.push(blob(v * 10 + k).scale(sc, sc * 0.85, sc).translate(Math.cos(a) * rr, 4.6 + (k === 0 ? 0.4 : 0.9 * hsh2(v + 3, k)), Math.sin(a) * rr)); }
+    const m = mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q), false)!; return m; });
+  const firs = [0, 1, 2, 3].map((v) => { const parts: THREE.BufferGeometry[] = []; for (let k = 0; k < 4; k++) { const rr = 2.3 - k * 0.5, h = 3.2 - k * 0.4; parts.push(new THREE.ConeGeometry(rr, h, 9).translate(0, 2.2 + k * 1.75 + h / 2, 0).rotateY(v + k)); } return mergeGeometries(parts.map((q) => q.toNonIndexed()), false)!; });
   const tree = (x: number, z: number, s: number) => {
-    if (r() < 0.55) { nb.add(new THREE.ConeGeometry(2.2 * s, 7 * s, 7).translate(0, 4.8 * s, 0), r() < 0.5 ? conM : conM2, M4(x, 0, z, r() * 3)); nb.add(new THREE.ConeGeometry(1.6 * s, 5 * s, 7).translate(0, 8 * s, 0), conM, M4(x, 0, z, r() * 3)); }
-    else { nb.add(new THREE.CylinderGeometry(0.2 * s, 0.3 * s, 3 * s, 5).translate(0, 1.5 * s, 0), barkM, M4(x, 0, z)); nb.add(new THREE.IcosahedronGeometry(3 * s, 1).scale(1, 0.85, 1).translate(0, 5 * s, 0), leafM, M4(x, 0, z, r() * 3)); }
+    if (r() < 0.45) { tb.add(firs[Math.floor(r() * 4)], conMs[Math.floor(r() * 4)], M4(x, 0, z, r() * 6, 0, 0, [s, s * (0.9 + r() * 0.4), s])); tb.add(new THREE.CylinderGeometry(0.15, 0.25, 2.4, 5).translate(0, 1.2, 0), barkM, M4(x, 0, z, 0, 0, 0, [s, s, s])); }
+    else { tb.add(new THREE.CylinderGeometry(0.16, 0.3, 4.2, 5).translate(0, 2.1, 0), barkM, M4(x, 0, z, 0, 0, 0, [s, s, s])); tb.add(crowns[Math.floor(r() * 6)], leafMs[Math.floor(r() * leafMs.length)], M4(x, 0, z, r() * 6, 0, 0, [s, s * (0.85 + r() * 0.3), s])); }
   };
-  for (let i = 0; i < 2600; i++) { const a = r() * TAU, d = 38 + Math.sqrt(r()) * 420; if (Math.abs(Math.sin(a) * d) < 6 && Math.cos(a) > 0) continue; tree(Math.cos(a) * d, Math.sin(a) * d, 0.8 + r() * 0.6); }
-  for (let i = 0; i < 3800; i++) { const belt = Math.floor(r() * 12), a0 = belt * 0.52, a = a0 + r() * 0.3, d = 500 + r() * 2600; tree(Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 0.7); }
+  for (let i = 0; i < 3200; i++) { const a = r() * TAU, d = 38 + Math.sqrt(r()) * 430; if (Math.abs(Math.sin(a) * d) < 8 && Math.cos(a) > 0) continue; tree(Math.cos(a) * d, Math.sin(a) * d, 0.75 + r() * 0.6); }
+  for (let i = 0; i < 4200; i++) { const belt = Math.floor(r() * 12), a0 = belt * 0.52, a = a0 + r() * 0.3, d = 500 + r() * 2600; tree(Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 0.7); }
+  { const tg = new THREE.Group(); G.add(tg); tb.build(tg, false); tg.traverse((c) => c.layers.set(NOINK)); }
+  // a grassy meadow round the clearing (tufts, dry patches, wildflowers) under the forest ring
+  { const gt = ctex("natoMeadow", 512, 512, (g2, rr) => {
+      const im = g2.createImageData(512, 512), d = im.data;
+      for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) { const m = fbmp(x / 64, y / 64, 8, 4), dry = sst(0.55, 0.75, fbmp(x / 128 + 5, y / 128, 4, 3)), f = 0.9 + 0.2 * vnp(x / 2, y / 2, 256);
+        const i = (y * 512 + x) * 4; d[i] = (78 + 40 * dry + 14 * m) * f; d[i + 1] = (104 + 14 * dry + 16 * m) * f; d[i + 2] = (50 + 8 * dry) * f; d[i + 3] = 255; }
+      g2.putImageData(im, 0, 0);
+      for (let i = 0; i < 5200; i++) { const x = rr() * 512, y = rr() * 512, l = 4 + rr() * 9, a = -Math.PI / 2 + (rr() - 0.5) * 0.9; g2.strokeStyle = rr() < 0.5 ? `rgba(40,62,26,${0.35 + rr() * 0.3})` : `rgba(160,170,90,${0.25 + rr() * 0.3})`; g2.lineWidth = 1 + rr(); g2.beginPath(); g2.moveTo(x, y); g2.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g2.stroke(); }
+      for (let i = 0; i < 160; i++) { g2.fillStyle = ["#e8e2c8", "#d8c050", "#b8a0d0"][Math.floor(rr() * 3)]; g2.beginPath(); g2.arc(rr() * 512, rr() * 512, 1.4, 0, TAU); g2.fill(); }
+    }); gt.anisotropy = 16;
+    const n = 96, pos: number[] = [0, 0.01, 0], uv: number[] = [0, 0], idx: number[] = [];
+    for (let k = 0; k <= n; k++) { const a = (k / n) * TAU, R = 400 + 70 * fbmp((k / n) * 12, 0.5, 12, 3); pos.push(Math.cos(a) * R, 0.01, Math.sin(a) * R); uv.push((Math.cos(a) * R) / 10, (Math.sin(a) * R) / 10); if (k) idx.push(0, k + 1, k); }
+    const mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(idx); mg.computeVertexNormals();
+    const mm = lam("natoMeadowM", () => ({ map: gt, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    const me = new THREE.Mesh(mg, mm); me.receiveShadow = true; me.layers.set(NOINK); G.add(me);
+  }
+  // wooden power poles and sagging wires along the dirt road
+  { const poleM = col("#5a4632"), wire: number[] = [], pts: THREE.Vector3[] = [];
+    for (let k = 0; k < 24; k++) { const x = -150 + k * 40, z = 20 + (x - 300) * -0.1 - 7; pts.push(V(x, 8.6, z)); b.add(new THREE.CylinderGeometry(0.13, 0.18, 9.2, 7).translate(0, 4.6, 0), poleM, M4(x, 0, z, 0.1, 0, (hsh2(k, 1) - 0.5) * 0.05)); b.add(new THREE.BoxGeometry(0.14, 0.14, 2.2).translate(0, 8.6, 0), poleM, M4(x, 0, z, 0.1)); }
+    for (let k = 0; k + 1 < pts.length; k++) for (const off of [-0.9, 0, 0.9]) for (let q = 0; q < 12; q++) { const a0 = q / 12, a1 = (q + 1) / 12, P0 = pts[k].clone().lerp(pts[k + 1], a0), P1 = pts[k].clone().lerp(pts[k + 1], a1); wire.push(P0.x, P0.y - 1.1 * Math.sin(a0 * Math.PI) + 0.05, P0.z + off, P1.x, P1.y - 1.1 * Math.sin(a1 * Math.PI) + 0.05, P1.z + off); }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(wire, 3)); const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: "#1a1c22" })); wl.layers.set(NOINK); G.add(wl);
+  }
   // villages: white walls, red tile roofs, warm lit windows (emissive points)
   const wallM = col("#cfc7b6"), roofM = col("#8a3f2a");
   const winPts: number[] = [];
@@ -352,11 +462,36 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     p.layers.set(NOINK); G.add(p);
   };
   lights(winPts, 3.2, new THREE.Color(2.6, 1.7, 0.7)); lights(lampPts, 9, new THREE.Color(2.4, 1.5, 0.6));
+  // ---- the wider country: hill ranges on the horizon, a river, distant towns and the road lamps between them ----
+  const hillRing = (R0: number, hMax: number, c: string, seed: number) => {
+    const n = 480, pos: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * TAU, q = i / n, h = hMax * (0.2 + 0.8 * fbmp(q * 24 + seed, seed * 1.7, 24, 5) ** 1.4), R1 = R0 + 900 * Math.sin(a * 3 + seed);
+      pos.push(Math.cos(a) * R1, -30, Math.sin(a) * R1, Math.cos(a) * (R1 + 1400), h, Math.sin(a) * (R1 + 1400), Math.cos(a) * (R1 + 2800), h * 0.55, Math.sin(a) * (R1 + 2800));
+      if (i < n) for (let rw = 0; rw < 2; rw++) { const v0 = i * 3 + rw, v1 = v0 + 3; idx.push(v0, v1, v0 + 1, v1, v1 + 1, v0 + 1); }
+    }
+    const gh = new THREE.BufferGeometry(); gh.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gh.setIndex(idx); gh.computeVertexNormals();
+    const m = new THREE.Mesh(gh, new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })); m.layers.set(NOINK); m.frustumCulled = false; G.add(m);
+  };
+  hillRing(6200, 420, "#3c5a3a", 1.3); hillRing(9800, 900, "#40566a", 4.7); hillRing(14500, 1500, "#4a5c7a", 8.1);
+  { // a wide river winding across the plain (the Sava), sky-coloured with a moonlit sheen
+    const pos: number[] = [], idx: number[] = []; const zr = (x: number) => 2300 + 650 * Math.sin(x / 1900) + 280 * Math.sin(x / 730 + 1);
+    for (let i = 0, x = -20000; x <= 20000; x += 60, i++) { const w = 70 + 20 * Math.sin(x / 900), dz = (zr(x + 1) - zr(x - 1)) / 2, nl = Math.hypot(1, dz); pos.push(x + (dz / nl) * w, 0.5, zr(x) - (1 / nl) * w, x - (dz / nl) * w, 0.5, zr(x) + (1 / nl) * w); if (x > -20000) idx.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2, i * 2 + 1, i * 2 - 1); }
+    const gr = new THREE.BufferGeometry(); gr.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gr.setIndex(idx);
+    const rv = new THREE.Mesh(gr, new THREE.MeshBasicMaterial({ color: "#5a74b0", side: THREE.DoubleSide })); rv.layers.set(NOINK); rv.frustumCulled = false; G.add(rv);
+  }
+  { // distant towns (warm window light + white street lights) and the lamp-lined roads between them
+    const town: number[] = [], road: number[] = [], C: [number, number][] = [];
+    for (let i = 0; i < 46; i++) { const a = r() * TAU, d = 2600 + r() * 11000; C.push([Math.cos(a) * d, Math.sin(a) * d]); }
+    C.forEach(([cx, cz], i) => { const n = 30 + Math.floor(r() * (i % 5 === 0 ? 160 : 70)), sp = i % 5 === 0 ? 420 : 180; for (let k = 0; k < n; k++) { const g1 = (r() + r() + r() - 1.5) * sp, g2 = (r() + r() + r() - 1.5) * sp; town.push(cx + g1, 4, cz + g2); } });
+    for (let i = 0; i < C.length; i++) { let jb = -1, db = 1e9; for (let j = 0; j < C.length; j++) { if (j === i) continue; const dd = Math.hypot(C[i][0] - C[j][0], C[i][1] - C[j][1]); if (dd < db && (j > i || r() < 0.3)) { db = dd; jb = j; } } if (jb < 0 || db > 6000) continue; const n = Math.floor(db / 90); for (let k = 1; k < n; k++) { const q = k / n, bend = Math.sin(q * Math.PI) * 300 * Math.sin(i * 1.7); road.push(C[i][0] + (C[jb][0] - C[i][0]) * q + bend, 5, C[i][1] + (C[jb][1] - C[i][1]) * q - bend * 0.5); } }
+    lights(town, 22, new THREE.Color(2.8, 1.9, 0.9)); lights(road, 14, new THREE.Color(2.6, 1.5, 0.55));
+  }
   // dirt road into the clearing
   nb.add(new THREE.PlaneGeometry(5, 900).rotateX(-Math.PI / 2).translate(0, 0.03, 0), col("#6a5a44"), M4(300, 0, 20, Math.PI / 2 + 0.1));
   // ---- the battery in the clearing ----
   { const cg = new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2).translate(0, 0.02, 0); const uv = cg.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4, uv.getY(i) * 4);
-    nb.add(cg, lam("natoMudM", () => ({ map: mudTex() })));
+    nb.add(cg, lam("natoMudM", () => ({ map: mudTex(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })));
     const pud = twoTone(new THREE.MeshPhongMaterial({ color: "#1a2234", specular: "#d8e4ff", shininess: 160 }));
     for (const [x, z, w, d] of [[-6, 9, 4, 2.2], [8, -6, 3, 1.6], [2, 14, 5, 2.5], [-12, -8, 3.5, 1.8], [18, 4, 2.6, 1.4]]) nb.add(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2).scale(w, 1, d).translate(x, 0.035, z), pud);
     const bag = phong("#8a7a58", 10);
@@ -391,9 +526,15 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     st.position.set(-16 + Math.cos(0.4) * 1.22, 2.2, 6 - Math.sin(0.4) * 1.22); st.rotation.y = 0.4 + Math.PI / 2; G.add(st); }
   // camouflage net over the command van
   truck(14, 10, -0.6);
-  const net = new THREE.Mesh(new THREE.PlaneGeometry(14, 10, 14, 10).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: ctex("camoNet", 256, 256, (cg, rr) => { cg.clearRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { cg.fillStyle = ["#3a4a2a", "#4d5a34", "#5a5236", "#2e3a22"][Math.floor(rr() * 4)]; cg.beginPath(); cg.ellipse(rr() * 256, rr() * 256, 6 + rr() * 12, 4 + rr() * 8, rr() * 3, 0, TAU); cg.fill(); } }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(14, 10, 28, 20).rotateX(-Math.PI / 2), twoTone(new THREE.MeshLambertMaterial({ map: ctex("camoNet2", 512, 512, (cg, rr) => {
+    cg.clearRect(0, 0, 512, 512); cg.strokeStyle = "rgba(70,74,52,0.7)"; cg.lineWidth = 1.2; // the mesh of cords
+    for (let k = 0; k <= 512; k += 16) { cg.beginPath(); cg.moveTo(k, 0); cg.lineTo(k + 8, 512); cg.stroke(); cg.beginPath(); cg.moveTo(0, k); cg.lineTo(512, k + 8); cg.stroke(); }
+    for (let i = 0; i < 900; i++) { // garnish: small cut leaf-shaped scrim pieces in four tones
+      cg.fillStyle = ["#6f7f48", "#8a8a56", "#7a6a46", "#5e6c3c"][Math.floor(rr() * 4)]; const x = rr() * 512, y = rr() * 512, a = rr() * TAU, l = 7 + rr() * 9;
+      cg.beginPath(); cg.moveTo(x - Math.cos(a) * l, y - Math.sin(a) * l); cg.quadraticCurveTo(x + Math.sin(a) * l * 0.5, y - Math.cos(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); cg.quadraticCurveTo(x - Math.sin(a) * l * 0.5, y + Math.cos(a) * l * 0.5, x - Math.cos(a) * l, y - Math.sin(a) * l); cg.fill();
+    } }), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, emissive: new THREE.Color(0.10, 0.11, 0.08) })));
   const np = net.geometry.attributes.position as THREE.BufferAttribute; for (let k = 0; k < np.count; k++) { const x = np.getX(k), z = np.getZ(k); np.setY(k, 4.2 - 0.06 * (x * x + z * z) / 4 + 0.2 * Math.sin(x * 2 + z)); } net.geometry.computeVertexNormals();
-  net.position.set(14, 0, 10); net.rotation.y = -0.6; G.add(net);
+  net.position.set(14, 0, 10); net.rotation.y = -0.6; net.layers.set(NOINK); G.add(net);
   // P-18 long-wave radar: a truck with a mast and two rows of big Yagi antennas (the array rotates)
   truck(10, -18, 1.2, 9);
   const p18 = new THREE.Group(); p18.position.set(10, 3.4, -18); G.add(p18);
@@ -418,8 +559,28 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     const p = new THREE.Points(gg, new THREE.PointsMaterial({ map: softDot(), size: 1.4, sizeAttenuation: true, color: new THREE.Color(0.72, 0.72, 0.72), transparent: true, opacity: 0.32, depthWrite: false, fog: true }));
     p.frustumCulled = false; p.visible = false; G.add(p); trails.push(p);
   }
+  // ---- the airburst: flash, fireball, smoke, sparks, debris; then the burning wreck's flames and smoke trail ----
   const fire = new THREE.Group(); G.add(fire); fire.visible = false;
-  for (let k = 0; k < 26; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: new THREE.Color(k % 3 ? 3.0 : 2.4, k % 3 ? 1.5 : 0.9, 0.35), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); s.layers.set(NOINK); fire.add(s); }
+  const fT = [0, 1, 2].map(fireTex), sT = [0, 1, 2].map(smokeTex);
+  const spr = (map: THREE.Texture, add: boolean, order: number) => {
+    const s2 = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, fog: false, transparent: true }));
+    s2.layers.set(NOINK); s2.renderOrder = order; fire.add(s2); return s2;
+  };
+  const rdir = () => { const z = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - z * z); return [Math.cos(a) * q, z * 0.8, Math.sin(a) * q] as [number, number, number]; };
+  const puff = (s2: THREE.Sprite) => { s2.userData = { d: rdir(), sp: 0.5 + r() * 0.7, sz: 0.7 + r() * 0.6, rot: r() * TAU, spin: (r() - 0.5) * 0.8 }; return s2; };
+  const halo = spr(softDot(), true, 3), flash = spr(fT[0], true, 4);
+  const balls = Array.from({ length: 22 }, (_, k) => puff(spr(fT[k % 3], true, 3)));
+  const smoke = Array.from({ length: 26 }, (_, k) => puff(spr(sT[k % 3], false, 1)));
+  const trail = Array.from({ length: 34 }, (_, k) => puff(spr(sT[k % 3], false, 1)));
+  const flames = Array.from({ length: 14 }, (_, k) => puff(spr(fT[k % 3], true, 2)));
+  const nS = 180, sparkP = new Float32Array(nS * 3), sparkV = new Float32Array(nS * 3);
+  for (let k = 0; k < nS; k++) { const dd = rdir(), sp = 25 + r() * 70; sparkV.set([dd[0] * sp, dd[1] * sp + 10, dd[2] * sp], k * 3); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sparkP, 3));
+  const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ map: softDot(), size: 0.9, sizeAttenuation: true, color: new THREE.Color(2.4, 1.4, 0.5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  sparks.frustumCulled = false; sparks.layers.set(NOINK); sparks.renderOrder = 4; fire.add(sparks);
+  const shardM = col("#2a2c33");
+  const debris = Array.from({ length: 16 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.3 + r() * 0.7, 0.06, 0.2 + r() * 0.5), shardM); m.layers.set(NOINK); const dd = rdir(), sp = 15 + r() * 30; m.userData = { v: [dd[0] * sp, dd[1] * sp + 8, dd[2] * sp], w: [r() * 9, r() * 9, r() * 9] }; fire.add(m); return m; });
+  const blast = { halo, flash, balls, smoke, trail, flames, sparks, sparkV, debris };
   const heli = helicopter(); heli.visible = false; G.add(heli);
   const chute = parachute(); chute.visible = false; G.add(chute);
   const waves: THREE.Mesh[] = [];
@@ -472,18 +633,88 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     const gs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.12), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(-2.2, 4.0, -9.9); gs.layers.set(NOINK); B.add(gs);
   }
   // =============== the aviation museum (clinic slot) ===============
-  { const Mu = groups.clinic, sb = new Batch();
-    sb.add(flat(-20, 20, -20, 20, 0, 10, 10), twoTone(new THREE.MeshPhongMaterial({ map: ctex("museumFloor", 256, 256, (g2) => { g2.fillStyle = "#d9d6cf"; g2.fillRect(0, 0, 256, 256); g2.strokeStyle = "rgba(0,0,0,0.12)"; g2.lineWidth = 2; g2.strokeRect(0, 0, 256, 256); }), specular: "#ffffff", shininess: 70 })));
-    sb.add(quad(V(-20, 0, -8), V(20, 0, -8), V(20, 9, -8), V(-20, 9, -8), 8, 2), col("#e9e6df"));
-    for (let k = -3; k <= 3; k++) { const pan = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.6, 1.75) })); pan.position.set(k * 5.4, 4.6, -7.95); pan.layers.set(NOINK); Mu.add(pan); }
-    sb.add(boxGeo(V(-4, 0, -3.5), V(4, 0.25, 3.5)), phong("#3a3f46", 30));
+  { const Mu = groups.clinic, sb = new Batch(), NI = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(NOINK)); return o; };
+    // polished terrazzo floor: big pale tiles, fine stone speckle, a glossy highlight
+    const floorT = ctex("museumTerrazzo", 1024, 1024, (g2, rr) => {
+      const im = g2.createImageData(1024, 1024), d = im.data;
+      for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) { const m = fbmp(x / 256, y / 256, 4, 3); const i = (y * 1024 + x) * 4, c = 206 + 14 * m; d[i] = c; d[i + 1] = c - 3; d[i + 2] = c - 9; d[i + 3] = 255; }
+      g2.putImageData(im, 0, 0);
+      for (let i = 0; i < 26000; i++) { g2.fillStyle = ["rgba(90,90,96,0.5)", "rgba(150,120,90,0.45)", "rgba(250,250,250,0.6)", "rgba(60,70,80,0.4)"][Math.floor(rr() * 4)]; g2.fillRect(rr() * 1024, rr() * 1024, 1 + rr() * 2.5, 1 + rr() * 2.5); }
+      g2.strokeStyle = "rgba(120,116,108,0.55)"; g2.lineWidth = 3; for (let k = 0; k <= 1024; k += 512) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 1024); g2.stroke(); g2.beginPath(); g2.moveTo(0, k); g2.lineTo(1024, k); g2.stroke(); }
+    }); floorT.anisotropy = 16;
+    sb.add(flat(-30, 30, -30, 30, 0, 20, 20), twoTone(new THREE.MeshPhongMaterial({ map: floorT, specular: "#ffffff", shininess: 90 })));
+    // the hall's glass curtain wall (like Belgrade's round aviation museum): daylight, trees and the airfield outside
+    const outT = ctex("museumOutside", 2048, 512, (g2, rr) => {
+      const gr = g2.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#8fc0ec"); gr.addColorStop(0.55, "#cfe4f4"); gr.addColorStop(0.72, "#e8f0ee"); gr.addColorStop(1, "#9fb88a"); g2.fillStyle = gr; g2.fillRect(0, 0, 2048, 512);
+      for (let i = 0; i < 14; i++) { const x = rr() * 2048, y = 40 + rr() * 140; g2.fillStyle = "rgba(255,255,255,0.7)"; for (let k = 0; k < 7; k++) { g2.beginPath(); g2.ellipse(x + k * 22 - 70, y + Math.sin(k) * 8, 30 + rr() * 26, 14 + rr() * 10, 0, 0, TAU); g2.fill(); } }
+      for (let x = 0; x < 2048; x += 6) { const h = 50 + 40 * fbmp(x / 120, 0.3, 2048 / 120, 3); g2.fillStyle = ["#5d7f52", "#6a8a58", "#4f7048"][Math.floor(rr() * 3)]; g2.beginPath(); g2.ellipse(x, 370 - h * 0.5, 14, h * 0.6, 0, 0, TAU); g2.fill(); }
+      g2.fillStyle = "#8fa678"; g2.fillRect(0, 372, 2048, 140); g2.fillStyle = "#a7aaa6"; g2.fillRect(0, 400, 2048, 30);
+      for (const [x, sc] of [[400, 1], [1250, 0.8], [1700, 1.1]] as [number, number][]) { g2.fillStyle = "#c8ccd2"; g2.fillRect(x - 90 * sc, 388 - 12 * sc, 180 * sc, 14 * sc); g2.fillRect(x - 20 * sc, 360 - 12 * sc, 18 * sc, 40 * sc); g2.fillStyle = "#b0b6be"; g2.fillRect(x - 140 * sc, 392 - 10 * sc, 280 * sc, 5 * sc); } // aircraft parked outside
+    });
+    const outside = new THREE.Mesh(new THREE.PlaneGeometry(64, 16), new THREE.MeshBasicMaterial({ map: outT, color: new THREE.Color(1.15, 1.15, 1.15) })); outside.position.set(0, 6.5, -12); NI(outside); Mu.add(outside);
+    const steel = phong("#3a3f48", 60, "#9aa0aa");
+    sb.add(boxGeo(V(-30, 0, -8.6), V(30, 1.1, -8)), phong("#cfcac0", 20)); // low wall under the glazing
+    for (let k = -10; k <= 10; k++) sb.add(boxGeo(V(k * 2.8 - 0.07, 1.1, -8.4), V(k * 2.8 + 0.07, 10, -8.2)), steel); // mullions
+    for (const y of [1.1, 4.2, 7.3, 10]) sb.add(boxGeo(V(-30, y - 0.07, -8.4), V(30, y + 0.07, -8.2)), steel); // transoms
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(60, 9), new THREE.MeshBasicMaterial({ color: "#bcd4ee", transparent: true, opacity: 0.16, depthWrite: false })); glass.position.set(0, 5.5, -8.3); NI(glass); Mu.add(glass);
+    // side walls (white plaster) and the ceiling: steel trusses and track spotlights aimed at the exhibits
+    for (const sx of [-16, 16]) sb.add(quad(V(sx, 0, 14), V(sx, 0, -8.6), V(sx, 11, -8.6), V(sx, 11, 14), 4, 2), col("#ece8e0"));
+    sb.add(quad(V(-30, 11, 14), V(30, 11, 14), V(30, 11, -12), V(-30, 11, -12), 6, 3), col("#d8d6d2"));
+    for (let k = -2; k <= 3; k++) { const z = k * 4 - 2; sb.add(boxGeo(V(-16, 9.9, z - 0.12), V(16, 10.3, z + 0.12)), steel); sb.add(boxGeo(V(-16, 10.6, z - 0.12), V(16, 10.9, z + 0.12)), steel); for (let x = -15; x <= 15; x += 1.5) sb.add(new THREE.BoxGeometry(0.06, 0.8, 0.06).rotateZ(((x / 1.5) % 2 ? 1 : -1) * 0.6).translate(x, 10.45, z), steel); }
+    const beamT = ctex("museumBeam", 64, 256, (g2) => { const gr = g2.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,246,220,0.55)"); gr.addColorStop(1, "rgba(255,246,220,0)"); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 256); });
+    const spot = (x: number, z: number, tx: number, tz: number) => {
+      const from = V(x, 9.85, z), to = V(tx, 0.6, tz), dir = to.clone().sub(from), L = dir.length();
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.45, 12), phong("#1f2228", 60, "#888888")); can.position.copy(from); can.lookAt(to); can.rotateX(Math.PI / 2); Mu.add(can);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.8, 2.4) })); lens.position.copy(from).addScaledVector(dir.clone().normalize(), 0.24); lens.lookAt(to); NI(lens); Mu.add(lens);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, L, 24, 1, true).translate(0, -L / 2, 0), new THREE.MeshBasicMaterial({ map: beamT, color: new THREE.Color(1, 0.97, 0.9), transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      cone.position.copy(from); cone.quaternion.setFromUnitVectors(V(0, -1, 0), dir.clone().normalize()); NI(cone); Mu.add(cone);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: softDot(), color: new THREE.Color(0.35, 0.32, 0.26), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); pool.position.set(tx, 0.02, tz); NI(pool); Mu.add(pool);
+    };
+    spot(-3, 2, 0, -1.6); spot(3, 2, 0.8, -1.2); spot(-9, 2, -10.5, -4.5); spot(9, 2, 10.5, -4.5);
+    // the exhibit: a low dark plinth with a brushed-steel edge, the wreck (canopy, wing) on it, chrome stanchions + red ropes
+    sb.add(boxGeo(V(-4, 0, -3.5), V(4, 0.25, 3.5)), phong("#2e3238", 30)); sb.add(boxGeo(V(-4.05, 0.25, -3.55), V(4.05, 0.3, 3.55)), phong("#a8adb5", 80, "#ffffff"));
+    const chrome = phong("#c9ced6", 120, "#ffffff"), rope = phong("#9a1424", 40, "#ff8080");
+    const posts: THREE.Vector3[] = []; for (let k = 0; k < 14; k++) { const a = (k / 14) * TAU, px = Math.cos(a) * 5.0, pz = -0.4 + Math.sin(a) * 3.9; posts.push(V(px, 0.95, pz)); sb.add(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 10).translate(px, 0.475, pz), chrome); sb.add(new THREE.CylinderGeometry(0.17, 0.2, 0.05, 16).translate(px, 0.025, pz), chrome); sb.add(new THREE.SphereGeometry(0.06, 10, 8).translate(px, 0.97, pz), chrome); }
+    for (let k = 0; k < posts.length; k++) { const A = posts[k], Bq = posts[(k + 1) % posts.length], mid = A.clone().lerp(Bq, 0.5); mid.y -= 0.22; sb.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, mid, Bq), 12, 0.025, 6), rope); }
     sb.build(Mu);
     const w = f117(); w.traverse((c) => c.layers.set(NOINK)); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
-    const gs = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(0, 3.2, -7.9); gs.layers.set(NOINK); Mu.add(gs);
+    // other aircraft on show: a silver jet on stands to the left, a missile on a launch rail to the right
+    const mig = NI(f16()) as THREE.Group; mig.scale.setScalar(0.62); mig.position.set(-10.5, 1.6, -4.5); mig.rotation.set(-0.08, 0.7, 0.05); mig.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.material as THREE.MeshPhongMaterial).color) { const mm = (m.material as THREE.MeshPhongMaterial).clone(); mm.color.set("#b8bec6"); m.material = mm; } }); Mu.add(mig);
+    for (const [x, z] of [[-10.5, -4.5], [-11.6, -3.4], [-9.4, -5.6]] as [number, number][]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.4, 8).translate(0, 0.7, 0), steel); st.position.set(x, 0, z); Mu.add(st); }
+    const ms = NI(missile()) as THREE.Group; ms.scale.setScalar(0.9); ms.position.set(10.5, 2.0, -4.5); ms.rotation.set(-0.95, -0.4, 0); ["flame", "glow"].forEach((n) => { const o = ms.getObjectByName(n); if (o) o.visible = false; }); Mu.add(ms);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 5).translate(0, 0, 0), phong("#5a6448", 20)); rail.position.set(10.5, 1.5, -4.2); rail.rotation.set(-0.95 + Math.PI / 2 - Math.PI / 2, -0.4, 0); Mu.add(rail);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 2.4).translate(0, 0.3, 0), phong("#5a6448", 20)); base.position.set(10.5, 0, -4.5); Mu.add(base);
+    // a glass display case: the pilot's helmet and a piece of the canopy frame
+    const cx = -4.8, cz = 4.6; const caseB = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.9).translate(0, 0.45, 0), phong("#e9e5dc", 20)); caseB.position.set(cx, 0, cz); Mu.add(caseB);
+    const glassC = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.9).translate(0, 1.25, 0), new THREE.MeshPhongMaterial({ color: "#d8ecff", transparent: true, opacity: 0.18, specular: "#ffffff", shininess: 120, depthWrite: false })); glassC.position.set(cx, 0, cz); NI(glassC); Mu.add(glassC);
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14, 0, TAU, 0, Math.PI * 0.62), phong("#5a6270", 70, "#cccccc")); helm.position.set(cx - 0.3, 1.02, cz); Mu.add(helm);
+    const visor = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 10, -0.9, 1.8, 0.9, 0.6), phong("#e0b040", 120, "#ffffff")); visor.position.copy(helm.position); Mu.add(visor);
+    const frag = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 0.35), phong("#2a2d35", 40)); frag.position.set(cx + 0.3, 0.98, cz); frag.rotation.set(0.2, 0.5, 0.1); Mu.add(frag);
+    // freestanding exhibit boards with photos and text
+    const boardT = (k: number) => ctex("museumBoard" + k, 512, 640, (g2, rr) => {
+      g2.fillStyle = "#f4f1ea"; g2.fillRect(0, 0, 512, 640); g2.fillStyle = "#1d2230"; g2.fillRect(0, 0, 512, 70);
+      txt(g2, k ? "27 MARCH 1999" : "OPERATION ALLIED FORCE", 256, 46, 30, "#ffffff", { w: 800 });
+      const gr = g2.createLinearGradient(0, 90, 0, 330); gr.addColorStop(0, k ? "#0c1630" : "#5a6a7a"); gr.addColorStop(1, k ? "#2a3a60" : "#9aa8b4"); g2.fillStyle = gr; g2.fillRect(30, 90, 452, 240);
+      if (k) { g2.fillStyle = "#ffb050"; g2.beginPath(); g2.arc(300, 180, 22, 0, TAU); g2.fill(); g2.strokeStyle = "rgba(255,255,255,0.6)"; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(120, 320); g2.quadraticCurveTo(220, 260, 290, 190); g2.stroke(); }
+      else { g2.fillStyle = "#2a2e36"; g2.beginPath(); g2.moveTo(150, 220); g2.lineTo(360, 200); g2.lineTo(250, 240); g2.closePath(); g2.fill(); }
+      for (let ln = 0; ln < 9; ln++) { g2.fillStyle = "rgba(40,44,52,0.55)"; g2.fillRect(34, 360 + ln * 26, 300 + rr() * 140, 9); }
+      if (k) txt(g2, "subscribe · TheGeocist", 256, 618, 16, "rgba(80,84,92,0.5)", { w: 600 });
+    });
+    for (const [x, z, ry, k] of [[-7.2, 1.0, 0.55, 0], [7.4, 0.6, -0.5, 1]] as [number, number, number, number][]) {
+      const bd = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0), new THREE.MeshBasicMaterial({ map: boardT(k), color: new THREE.Color(0.95, 0.95, 0.95) })); bd.position.set(x, 1.6, z); bd.rotation.y = ry; NI(bd); Mu.add(bd);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.1, 0.06), phong("#2a2e36", 30)); back.position.set(x - Math.sin(ry) * 0.04, 1.6, z - Math.cos(ry) * 0.04); back.rotation.y = ry; Mu.add(back);
+      for (const sx of [-0.7, 0.7]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 8).translate(0, 0.3, 0), steel); leg.position.set(x + Math.cos(ry) * sx, 0, z - Math.sin(ry) * sx); Mu.add(leg); }
+    }
+    // benches, a potted plant, the channel banner hung from the trusses on cables
+    for (const [x, z] of [[-6.5, 8.5], [6.5, 8.8]] as [number, number][]) { const bn = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.6).translate(0, 0.45, 0), phong("#7a5a3a", 40)); bn.position.set(x, 0, z); Mu.add(bn); for (const s2 of [-0.9, 0.9]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.5).translate(0, 0.22, 0), steel); lg.position.set(x + s2, 0, z); Mu.add(lg); } }
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.28, 0.6, 16).translate(0, 0.3, 0), phong("#e8e4dc", 30)); pot.position.set(-13.5, 0, 3); Mu.add(pot);
+    const plant = new THREE.Mesh(crowns[2].clone().scale(0.3, 0.3, 0.3), col("#4f8a3a")); plant.position.set(-13.5, -0.6, 3); Mu.add(plant);
+    const gs = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(0, 6.2, -6.5); NI(gs); Mu.add(gs);
+    for (const sx of [-1.8, 1.8]) { const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 3.4, 4).translate(0, 1.7, 0), steel); cab.position.set(sx, 6.85, -6.5); Mu.add(cab); }
     const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: plaqueTex() })); plaque.position.set(3.4, 1.0, 3.6); plaque.rotation.set(-0.5, -0.3, 0); plaque.layers.set(NOINK); Mu.add(plaque);
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
   }
   void signTex; void canvas;
-  return { jet, wreck, f16s, missiles, trails, trailPos, fire, heli, chute, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
+  return { jet, wreck, f16s, missiles, trails, trailPos, fire, boom: blast, heli, chute, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
 };
 export { signTex };

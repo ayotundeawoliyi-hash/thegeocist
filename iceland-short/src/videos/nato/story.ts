@@ -91,12 +91,19 @@ export const SHOTS: ShotDef[] = [
   { id: 13, a: F(65.5), b: F(71.0), light: "day", place: ST, sunAz: 120, sunEl: 40 },  // "Sorry, we didn't know it was invisible"
   { id: 14, a: F(71.0), b: F(79.6), light: "golden", place: MAP, sunAz: 140, sunEl: 55 },// June: the end, the cost
   { id: 15, a: F(79.6), b: F(82.75), light: "day", place: MU, sunAz: 120, sunEl: 45 },// years later: the museum, friends
-  { id: 16, a: F(82.75), b: TOTAL, light: "night", place: NV, sunAz: 120, sunEl: 35 },// ...and that's how (the launch: loops)
+  { id: 16, a: F(82.75), b: TOTAL, light: "golden", place: NV, sunAz: 10, sunEl: 6 },// ...and that's how: the F-16s come in again (seamless loop into shot 1)
 ];
-export const XFADE: Record<number, number> = {};
+export const XFADE: Record<number, number> = { 2: 10, 3: 12, 4: 12, 5: 12, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10, 13: 12, 14: 12, 15: 12, 16: 12 };
 export const FLASH_AT = -100;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: shotAt(f).id, alpha: 1 }];
+export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  // soft cross-dissolves between shots (never across the loop point, so the last frame still runs into the first)
+  for (const s of SHOTS) {
+    const x = XFADE[s.id];
+    if (x && f >= s.a - x / 2 && f < s.a + x / 2) { const k = (f - (s.a - x / 2) + 1) / (x + 1); return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: k * k * (3 - 2 * k) }]; }
+  }
+  return [{ id: shotAt(f).id, alpha: 1 }];
+};
 export const T_ = (f: number) => f / FPS;
 export const EV = {
   hit2: 4.75, days78: 9.2, f117: 14.3, invisible: 18.2, dani: 20.9, s125: 23.4, shortW: 28.0, longW: 32.7, faint: 36.6, seconds: 39.8,
@@ -220,9 +227,9 @@ const CAMS: Record<number, Key[]> = {
   13: [{ f: F(65.5), s: (f) => dolly(ST, [2.0, 1.9, 8.5], [0, 2.4, -2], pushK(f, F(65.5), 0.0015), { fov: 46 }) }],
   14: [{ f: F(71.0), s: (f) => dolly(MAP, [0.8, 3.0, 1.6], [0.75, 0.95, 0.4], pushK(f, F(71.0), 0.0015), { fov: 42 }) }],
   15: [{ f: F(79.6), s: (f) => dolly(MU, [0.6, 2.2, 13.0], [0.0, 1.3, 3.0], pushK(f, F(79.6), 0.0015), { fov: 46 }) }],
-  16: [{ f: F(82.75), s: (f) => dolly(NV, [3.5, 1.6, 9.5], [-0.6, 6, -10], pushK(f, F(82.75), 0.002), { fov: 52, roll: -0.03 }) }],
+  16: [{ f: F(82.75), s: (f) => { const t = (f - TOTAL) / FPS; return { pos: O(NV, [-318, 27, -48]), look: O(NV, add3(f16At(0, t), [2, 2, 0])), fov: 46, roll: -0.08 + 0.05 * t }; } }],
 };
-const KICKS: [number, number][] = [[EV.hit2, 1.0], [EV.fire1, 0.8], [EV.fire2, 0.8], [EV.hit11, 0.7], [EV.launch16, 0.8], [0.9, 0.8]];
+const KICKS: [number, number][] = [[EV.hit2, 1.0], [EV.fire1, 0.8], [EV.fire2, 0.8], [EV.hit11, 0.7], [0.9, 0.8]];
 export const kickAt = (t: number) => { let a = 0; for (const [t0, g] of KICKS) { const n = Math.floor((t - t0) * FPS + 1e-6); if (n >= 0 && n < 8) a += g * (n % 2 ? -1 : 1) * (1 - n / 8) ** 1.5; } return a; };
 export const camAt = (id: number, f: number): Cam => {
   const c = run(CAMS[id], f), a = kickAt(T_(f));

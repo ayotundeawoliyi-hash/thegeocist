@@ -310,7 +310,6 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       front(out, cam, W(410, { ...ZELKO, jacket: "#6a5a4a", pants: "#2a2d35", hair: "#d9d6cf", scarf: undefined }, "zelkoOld"), S0("clinic", [1.0, 0, 5.4]), { mode: "stand", expr: "laugh", wave: t > 81.0 ? -0.6 : undefined });
       break;
     }
-    case 16: front(out, cam, W(400, DANI, "dani"), V0([3.6, 0, 3.8]), { mode: "stand", expr: "yell" }); break;
     case 6: case 7: break; // (no wave graphics: clean sky)
   }
   return out;
