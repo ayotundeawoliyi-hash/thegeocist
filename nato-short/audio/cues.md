@@ -6,7 +6,7 @@ Music sits ~20 LU under the voice (about 10 %), ducked 4 dB more under speech.
 -   0.00 s  no music: voice + SFX only (music added in the edit)
 
 ## SFX
--  -0.20 s  F-16 formation pass (+0 dB)
+-  -1.00 s  F-16 formation pass (rises over the loop point) (+0 dB)
 -   0.50 s  second pass (-4 dB)
 -   1.55 s  transition whoosh (-16 dB)
 -   2.70 s  missile streak (-6 dB)
@@ -86,11 +86,10 @@ Music sits ~20 LU under the voice (about 10 %), ducked 4 dB more under speech.
 -  79.25 s  transition whoosh (-16 dB)
 -  79.60 s  hud ping (-14 dB)
 -  79.60 s  museum room (-20 dB)
--  82.75 s  night (-12 dB)
--  82.95 s  loop launch (+0 dB)
+-  82.40 s  transition whoosh (-16 dB)
 
 ```
-[in#0 @ 0x56467b996e00] Error opening input: No such file or directory
+[in#0 @ 0x55cf31c0ae00] Error opening input: No such file or directory
 Error opening input file /home/user/thegeocist/iceland-short/audio/../../nato-short/audio/mix.wav.
 Error opening input files: No such file or directory
 
