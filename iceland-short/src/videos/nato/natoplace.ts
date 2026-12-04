@@ -26,7 +26,7 @@ const softDot = () => ctex("natoDot", 128, 128, (g) => { const gr = g.createRadi
 // ---------------- textures ----------------
 const fieldsTex = () => ctex("natoFields", 2048, 2048, (g, r) => {
   // a patchwork of fields (200 m tile): ploughed brown strips, winter wheat, meadow, hedgerows and tracks
-  const cols = ["#3e4a2a", "#4a5530", "#5a4a32", "#4f4330", "#3a4626", "#55603a", "#463a2a"];
+  const cols = ["#4f8a3a", "#6a9a40", "#8a7040", "#7a6a40", "#5a9a44", "#8aa850", "#6a5a38"];
   for (let i = 0; i < 26; i++) {
     const x = r() * 2048, y = r() * 2048, w = 300 + r() * 700, h = 200 + r() * 500, a = (r() - 0.5) * 0.5, c = cols[Math.floor(r() * cols.length)];
     g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.fillRect(-w / 2, -h / 2, w, h);
@@ -314,7 +314,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   const ft = fieldsTex(); ft.anisotropy = 16;
   nb.add(flat(-5000, 5000, -5000, 5000, 0, 10000 / 200, 10000 / 200), lam("natoFieldsM", () => ({ map: ft })));
   // forest: conifers + broadleaf blobs, dense round the clearing, in belts out to the horizon
-  const conM = col("#1f3324"), conM2 = col("#263d2a"), leafM = col("#2f4529"), barkM = col("#3a2c22");
+  const conM = col("#2f6a3a"), conM2 = col("#3a7a44"), leafM = col("#4a8a3a"), barkM = col("#6a4a32");
   const tree = (x: number, z: number, s: number) => {
     if (r() < 0.55) { nb.add(new THREE.ConeGeometry(2.2 * s, 7 * s, 7).translate(0, 4.8 * s, 0), r() < 0.5 ? conM : conM2, M4(x, 0, z, r() * 3)); nb.add(new THREE.ConeGeometry(1.6 * s, 5 * s, 7).translate(0, 8 * s, 0), conM, M4(x, 0, z, r() * 3)); }
     else { nb.add(new THREE.CylinderGeometry(0.2 * s, 0.3 * s, 3 * s, 5).translate(0, 1.5 * s, 0), barkM, M4(x, 0, z)); nb.add(new THREE.IcosahedronGeometry(3 * s, 1).scale(1, 0.85, 1).translate(0, 5 * s, 0), leafM, M4(x, 0, z, r() * 3)); }

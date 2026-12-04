@@ -382,6 +382,20 @@ const helmetOn = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, ow: number
   p.ell(cx + R * 0.55, hc - R * 0.1, R * 0.06, R * 0.2, "rgba(255,255,255,0.5)", 0, 0, 360, 15);
 };
 
+
+/** soft 3D toy look for the round head: a bright highlight up-left, a gentle core shadow and a bounce rim down-right */
+const sphereShade = (p: Pen, hp: P2[], cx: number, hc: number, a: number) => {
+  const g = p.g, [px, py] = p.P(cx, hc), [qx] = p.P(cx + a, hc), R = Math.abs(qx - px) || a;
+  g.save(); p.path(hp, true); g.clip();
+  const hi = g.createRadialGradient(px - R * 0.38, py - R * 0.45, R * 0.05, px - R * 0.2, py - R * 0.25, R * 1.25);
+  hi.addColorStop(0, "rgba(255,255,255,0.95)"); hi.addColorStop(0.35, "rgba(255,255,255,0.15)"); hi.addColorStop(0.7, "rgba(120,125,150,0.18)"); hi.addColorStop(1, "rgba(80,85,115,0.42)");
+  g.fillStyle = hi; g.fillRect(px - R * 1.5, py - R * 1.5, R * 3, R * 3);
+  const rim = g.createRadialGradient(px + R * 0.55, py + R * 0.6, 0, px + R * 0.55, py + R * 0.6, R * 0.6);
+  rim.addColorStop(0, "rgba(255,240,225,0.28)"); rim.addColorStop(1, "rgba(255,240,225,0)");
+  g.fillStyle = rim; g.fillRect(px - R * 1.5, py - R * 1.5, R * 3, R * 3);
+  g.restore();
+};
+
 // ---------------- hats ----------------
 const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 /** parts of a hat that sit behind the head (bonnet) */
@@ -569,7 +583,7 @@ export type ArmPose = { kind: "up" | "clap" | "fists" | "cross" | "shrug"; k: nu
 /** the clean channel style: every character has the same round white head */
 const WHITE_HEAD = "#f7f5f0";
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
-  adult: { a: 158, torso: 0.8, legs: 0.98, tw: 0.72 },
+  adult: { a: 168, torso: 0.76, legs: 0.95, tw: 0.7 },
   stout: { a: 142, torso: 0.92, legs: 0.98, tw: 0.9 },
   kid: { a: 130, torso: 0.68, legs: 0.78, tw: 0.7 },
 };
@@ -902,6 +916,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  sphereShade(p, hp, 300, hc, H.a);
   p.inkRing(hp, ow, thick);
   if (opts.back) {
     // seen from behind: hair over most of the head, no face
@@ -1082,6 +1097,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
   const hp = blobPts(hx, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  sphereShade(p, hp, hx, hc, H.a);
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";

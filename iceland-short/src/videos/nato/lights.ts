@@ -45,10 +45,10 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   // indoor night (stage, press room): a warm key from the stage lights, deep blue-violet shade, dark navy surround
   night: {
     az: 150, el: 35,
-    lit: [0.95, 1.05, 1.35], shade: [0.2, 0.23, 0.36], lift: [0.03, 0.04, 0.08], lambert: 1.0, sideK: 0.7, term: 0.6,
+    lit: [1.25, 1.32, 1.6], shade: [0.36, 0.4, 0.62], lift: [0.05, 0.06, 0.12], lambert: 1.0, sideK: 0.7, term: 0.6,
     charTint: [0.78, 0.84, 1.0], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.24, sideTint: [0.8, 0.84, 0.98],
     blob: [0.4, 0.42, 0.5], actorShadow: false,
-    top: "#03050f", hor: "#18203a", skyCurve: [0.0, 0.5, 0.6], fog: "#24304e", fogNear: 150, fogFar: 3600, sunDisc: "#000000",
+    top: "#03050f", hor: "#18203a", skyCurve: [0.0, 0.5, 0.6], fog: "#3a5288", fogNear: 200, fogFar: 4200, sunDisc: "#000000",
     sunCol: "#c8d6ff", sunI: 1.6, sky: "#5a6a9a", ground: "#1a1e26", hemiI: 0.25,
     bias: -0.00025, normalBias: 0.015,
   },
@@ -70,7 +70,7 @@ export const LOOK: Record<LightName, WorldLook> = {
     water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
     bounce: [0.03, 0.03, 0.02],
-    sat: 0.9,
+    sat: 1.15,
   },
   golden: {
     // sunset, not dusk: #ffd08a horizon, peach/orange through ~10 deg, warm rose at 20, muted warm mauve only near the top
@@ -89,10 +89,10 @@ export const LOOK: Record<LightName, WorldLook> = {
     sat: 1.08,
   },
   night: {
-    sky: { c: ["#34446a", "#243256", "#162142", "#0c142c", "#060a1a"], e: [0, 4, 10, 20, 40] },
+    sky: { c: ["#5a78b8", "#3e5ca0", "#2a4488", "#1c3270", "#122458"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#203f74", far: "#2b3160", crest: "#4a6aa8", trough: "#142a52", glint: "#c8d8ff", shade: [0.5, 0.5, 0.7] },
     cloud: { lit: "#4a4f80", mid: "#3a3f6a", shade: "#2a2e55" },
     bounce: [0, 0, 0],
-    sat: 0.85,
+    sat: 1.15,
   },
 };
