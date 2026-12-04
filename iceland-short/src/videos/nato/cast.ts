@@ -294,7 +294,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 8: if (t < 41.4) { front(out, cam, W(401, CREW(0), "crew0"), V0([16, 0, -12]), { mode: "stand", expr: "nervous", prop: "clipboard" }); front(out, cam, W(400, DANI, "dani"), V0([19, 0, -14]), { mode: "stand", expr: "stern", wave: t > 40.8 ? q(Math.sin(t * 8), 10) : undefined }); } break;
-    case 10: front(out, cam, W(400, DANI, "dani"), V0([12.3, 0, 8.3]), { mode: "stand", expr: t > EV.blip ? "shock" : "stern", headTilt: 6 }); break;
+    case 10: front(out, cam, W(400, DANI, "dani"), V0([11.2, 0, 7.2]), { mode: "stand", expr: t > EV.blip ? "shock" : "stern", headTilt: 6 }); break;
     case 11: if (t < 55.6) { front(out, cam, W(400, DANI, "dani"), V0([3.6, 0, 3.8]), { mode: "stand", expr: "yell", arms: t > EV.fire1 ? { kind: "fists", k: 0.6 } : undefined }); front(out, cam, W(402, CREW(1), "crew1"), V0([-3.0, 0, 5.4]), { mode: "stand", expr: "shock" }); } break;
     case 12: { const c = chuteAt(t); front(out, cam, W(410, ZELKO, "zelko"), V0([c[0], c[1] - 0.1, c[2]]), { mode: "stand", expr: t > 61 ? "relief_open" : "shock", arms: { kind: "up", k: 0.25 } }, { blob: false }); break; }
     case 13: { // Belgrade: people with the famous signs
@@ -306,8 +306,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 15: { // years later: the two men meet at the wreck
-      front(out, cam, W(400, { ...DANI, hat: "hair", hair: "#d9d6cf", moustache: "#d9d6cf", jacket: "#3a3f52", pants: "#2a2d35" }, "daniOld"), S0("clinic", [-1.0, 0, 3.4]), { mode: "stand", expr: "smile", wave: t > 81.0 ? 0.6 : undefined });
-      front(out, cam, W(410, { ...ZELKO, jacket: "#6a5a4a", pants: "#2a2d35", hair: "#d9d6cf", scarf: undefined }, "zelkoOld"), S0("clinic", [1.0, 0, 3.8]), { mode: "stand", expr: "laugh", wave: t > 81.0 ? -0.6 : undefined });
+      front(out, cam, W(400, { ...DANI, hat: "hair", hair: "#d9d6cf", moustache: "#d9d6cf", jacket: "#3a3f52", pants: "#2a2d35" }, "daniOld"), S0("clinic", [-1.0, 0, 5.0]), { mode: "stand", expr: "smile", wave: t > 81.0 ? 0.6 : undefined });
+      front(out, cam, W(410, { ...ZELKO, jacket: "#6a5a4a", pants: "#2a2d35", hair: "#d9d6cf", scarf: undefined }, "zelkoOld"), S0("clinic", [1.0, 0, 5.4]), { mode: "stand", expr: "laugh", wave: t > 81.0 ? -0.6 : undefined });
       break;
     }
     case 16: front(out, cam, W(400, DANI, "dani"), V0([3.6, 0, 3.8]), { mode: "stand", expr: "yell" }); break;

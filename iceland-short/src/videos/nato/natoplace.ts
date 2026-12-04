@@ -464,7 +464,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     for (let k = -3; k <= 3; k++) { const pan = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.6, 1.75) })); pan.position.set(k * 5.4, 4.6, -7.95); pan.layers.set(NOINK); Mu.add(pan); }
     sb.add(boxGeo(V(-4, 0, -3.5), V(4, 0.25, 3.5)), phong("#3a3f46", 30));
     sb.build(Mu);
-    const w = f117(); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, 0); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
+    const w = f117(); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
     const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: plaqueTex() })); plaque.position.set(3.4, 1.0, 3.6); plaque.rotation.set(-0.5, -0.3, 0); plaque.layers.set(NOINK); Mu.add(plaque);
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
   }
