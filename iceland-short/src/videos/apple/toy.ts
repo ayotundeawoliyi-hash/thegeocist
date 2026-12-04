@@ -58,28 +58,49 @@ const faceTex = (expr: Expr, blink: boolean, glasses: boolean, skin: string) => 
   return t;
 };
 const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses: boolean) => {
-  const cx = 256, ey = 226, ex = 50, my = 300;
+  const cx = 256, ey = 222, ex = 56, my = 304, skin = g.fillStyle as string;
   g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = INK;
-  const happy = e === "laugh" || e === "grin" && false;
+  const closed = e === "laugh" || (blink && e !== "shock" && e !== "wow");
   for (const s of [-1, 1]) {
     const x = cx + s * ex;
-    if (happy || (blink && e !== "shock" && e !== "wow")) { g.lineWidth = 8; g.beginPath(); g.arc(x, ey + 12, 20, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
-    else if (e === "cool") { g.fillStyle = "#3a3b42"; g.beginPath(); g.ellipse(x, ey + 2, 20, 12, 0, 0, Math.PI); g.fill(); g.lineWidth = 8; g.beginPath(); g.moveTo(x - 24, ey); g.lineTo(x + 24, ey); g.stroke(); }
-    else {
-      const big = e === "shock" || e === "wow" ? 1.25 : 1;
-      g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(x, ey, 21 * big, 25 * big, 0, 0, TAU); g.fill(); g.lineWidth = 5; g.stroke();
-      g.fillStyle = INK; g.beginPath(); g.arc(x + (e === "nervous" ? s * -4 : 2), ey + 4, 10 * (e === "shock" ? 0.7 : 1), 0, TAU); g.fill();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x + 5, ey - 1, 3.5, 0, TAU); g.fill();
+    if (closed) { // happy / blink: thick upturned arcs with a lash flick
+      g.lineWidth = 11; g.beginPath(); g.arc(x, ey + 14, 24, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+    } else {
+      const big = e === "shock" || e === "wow" ? 1.22 : 1, rx = 27 * big, ry = 33 * big;
+      const lookX = e === "nervous" ? -s * 6 : 2, lookY = e === "sad" ? 8 : 4;
+      // white of the eye, a soft lower shade
+      g.save(); g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, TAU); g.fillStyle = "#ffffff"; g.fill(); g.clip();
+      g.fillStyle = "rgba(150,160,190,0.22)"; g.beginPath(); g.ellipse(x, ey - ry * 0.55, rx * 1.2, ry * 0.55, 0, 0, TAU); g.fill();
+      // iris + pupil + highlights
+      const ir = e === "shock" ? 12 : 17, px = x + lookX, py = ey + lookY;
+      const gr = g.createRadialGradient(px - 4, py - 5, 2, px, py, ir); gr.addColorStop(0, "#6b4a36"); gr.addColorStop(1, "#2a1a14");
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py, ir, 0, TAU); g.fill();
+      g.fillStyle = "#0e0b0d"; g.beginPath(); g.arc(px, py, ir * 0.55, 0, TAU); g.fill();
+      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px - ir * 0.35, py - ir * 0.4, ir * 0.34, 0, TAU); g.fill();
+      g.beginPath(); g.arc(px + ir * 0.38, py + ir * 0.35, ir * 0.15, 0, TAU); g.fill();
+      // eyelids by mood (skin-coloured, drawn inside the eye)
+      g.fillStyle = skin;
+      if (e === "cool") { g.fillRect(x - rx - 2, ey - ry - 2, 2 * rx + 4, ry * 1.05); }
+      else if (e === "stern") { g.beginPath(); g.moveTo(x - rx - 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry * (s > 0 ? 0.65 : 0.05)); g.lineTo(x - rx - 2, ey - ry * (s > 0 ? 0.05 : 0.65)); g.fill(); }
+      else if (e === "sad" || e === "nervous") { g.beginPath(); g.moveTo(x - rx - 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry * (s > 0 ? 0.15 : 0.6)); g.lineTo(x - rx - 2, ey - ry * (s > 0 ? 0.6 : 0.15)); g.fill(); }
+      g.restore();
+      // outline + lid line
+      g.lineWidth = 8; g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, TAU); g.stroke();
+      g.lineWidth = 9;
+      if (e === "cool") { g.beginPath(); g.moveTo(x - rx - 3, ey + 2); g.lineTo(x + rx + 3, ey + 2); g.stroke(); }
+      else if (e === "stern") { g.beginPath(); g.moveTo(x - rx, ey - ry * (s > 0 ? 0.05 : 0.65)); g.lineTo(x + rx, ey - ry * (s > 0 ? 0.65 : 0.05)); g.stroke(); }
+      else if (e === "sad" || e === "nervous") { g.beginPath(); g.moveTo(x - rx, ey - ry * (s > 0 ? 0.6 : 0.15)); g.lineTo(x + rx, ey - ry * (s > 0 ? 0.15 : 0.6)); g.stroke(); }
+      else { g.beginPath(); g.ellipse(x, ey, rx + 1, ry + 1, 0, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } // a heavier top lid
     }
-    // brows
-    const tilt = e === "stern" ? 10 : e === "sad" || e === "nervous" ? -9 : 0, by = ey - (e === "shock" || e === "wow" ? 58 : 46);
-    g.lineWidth = 7; g.beginPath(); g.moveTo(x - s * 20, by + tilt); g.quadraticCurveTo(x, by - 7, x + s * 20, by - tilt * 0.3); g.stroke();
+    // brows: thick, set by mood
+    const tilt = e === "stern" ? 12 : e === "sad" || e === "nervous" ? -11 : 0, by = ey - (e === "shock" || e === "wow" ? 66 : 54);
+    g.lineWidth = 10; g.beginPath(); g.moveTo(x - s * 24, by + tilt); g.quadraticCurveTo(x, by - 9, x + s * 24, by - tilt * 0.3); g.stroke();
   }
   if (glasses) {
     g.strokeStyle = "#5a5c66"; g.lineWidth = 7;
-    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(cx + s * ex - 34, ey - 30, 68, 58, 16); g.stroke(); }
+    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(cx + s * ex - 40, ey - 38, 80, 74, 20); g.stroke(); }
     g.beginPath(); g.moveTo(cx - 16, ey - 8); g.quadraticCurveTo(cx, ey - 16, cx + 16, ey - 8); g.stroke();
-    g.beginPath(); g.moveTo(cx - ex - 34, ey - 10); g.lineTo(cx - ex - 90, ey - 16); g.moveTo(cx + ex + 34, ey - 10); g.lineTo(cx + ex + 90, ey - 16); g.stroke();
+    g.beginPath(); g.moveTo(cx - ex - 40, ey - 10); g.lineTo(cx - ex - 96, ey - 16); g.moveTo(cx + ex + 40, ey - 10); g.lineTo(cx + ex + 96, ey - 16); g.stroke();
     g.strokeStyle = INK;
   }
   // mouths
