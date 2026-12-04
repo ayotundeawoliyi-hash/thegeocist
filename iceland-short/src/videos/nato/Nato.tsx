@@ -92,11 +92,11 @@ const Captions: React.FC = () => {
   if (!c) return null;
   const age = (t - c.s + 0.04) * FPS, sc = age < 5 ? 0.78 + 0.22 * (age / 5) + 0.08 * Math.sin((age / 5) * Math.PI) : 1;
   const base: React.CSSProperties = { position: "absolute", left: 40, right: 40, top: 1130, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
-    fontSize: 108, lineHeight: 1.02, letterSpacing: -1, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%" };
+    fontSize: 76, lineHeight: 1.04, letterSpacing: -0.5, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%" };
   const words = (stroke: boolean) => c.w.map((w, i) => <span key={i} style={{ color: stroke ? "#16161c" : w.k ? "#ffd23a" : "#ffffff" }}>{w.t}{i < c.w.length - 1 ? " " : ""}</span>);
   return (
     <AbsoluteFill>
-      <div style={{ ...base, WebkitTextStroke: "22px #16161c", textShadow: "0 10px 0 rgba(0,0,0,0.35)" }}>{words(true)}</div>
+      <div style={{ ...base, WebkitTextStroke: "15px #16161c", textShadow: "0 7px 0 rgba(0,0,0,0.35)" }}>{words(true)}</div>
       <div style={base}>{words(false)}</div>
     </AbsoluteFill>
   );

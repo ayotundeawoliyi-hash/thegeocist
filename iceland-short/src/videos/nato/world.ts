@@ -246,6 +246,7 @@ export class World {
     if (s.place === "village") {
       // intro F-16s
       const tf = id === 16 ? t - TOTAL / FPS : t; // shot 16 is the lead-in to shot 1: the loop is seamless
+      N.life.update(id, t, tf, s.light === "night", id === 1 || id === 16, cam.position.clone().sub(V(...ORIGIN.village)));
       N.f16s.forEach((j, k) => { j.visible = id === 1 || id === 16; if (j.visible) { j.position.set(...f16At(k, tf)); j.rotation.set(-0.05, Math.PI, 0.05 * Math.sin(tf * 2 + k)); } });
       // the F-117 + the hit (shots 2 and 11 share it)
       const hitT = id === 2 ? EV.hit2 : id === 11 ? EV.hit11 : -1;

@@ -211,8 +211,11 @@ const CAMS: Record<number, Key[]> = {
   2: [{ f: F(1.9), s: (f) => { const t = T(f), j = jetAt(Math.min(t, EV.hit2), jetT0For(EV.hit2)); return { pos: O(NV, [j[0] - 30, j[1] + 5, j[2] + 36]), look: O(NV, [j[0] + 1, j[1] - 3, j[2] - 2]), fov: 50, roll: 0.04 }; } }],
   3: [{ f: F(5.7), s: (f) => dolly(MAP, [0.4, 4.2, 2.6], [0.4, 0.95, -0.2], pushK(f, F(5.7), 0.003), { fov: 42 }) },
     { f: F(9.0), dur: 60, s: (f) => dolly(MAP, [0.9, 2.4, 0.8], [0.75, 0.95, 0.5], pushK(f, F(9.0), 0.002), { fov: 40 }) }],
-  4: [{ f: F(12.6), s: (f) => { const t = T(f), j = jetAt(t, 12.6 - 6), a = 0.6 + (t - 12.6) * 0.18; return { pos: O(NV, [j[0] + Math.sin(a) * 19, j[1] + 4, j[2] + Math.cos(a) * 19]), look: O(NV, [j[0] + 2, j[1] - 1, j[2]]), fov: 46, roll: 0.05 }; } }],
-  5: [{ f: F(19.9), s: (f) => dolly(NV, [7.5, 2.0, 9.0], [0, 2.6, -0.5], pushK(f, F(19.9), 0.0015), { fov: 44 }) }],
+  4: [{ f: F(12.6), s: (f) => { const t = T(f), j = jetAt(t, 12.6 - 6), a = 0.6 + (t - 12.6) * 0.18; return { pos: O(NV, [j[0] + Math.sin(a) * 19, j[1] + 4, j[2] + Math.cos(a) * 19]), look: O(NV, [j[0] + 2, j[1] - 1, j[2]]), fov: 46, roll: 0.05 }; }  },
+    { f: F(17.6), dur: 10, cut: true, s: (f) => { const t = T(f), j = jetAt(t, 12.6 - 6), u = t - 17.6; return { pos: O(NV, [j[0] + 7 - 1.5 * u, j[1] + 3.4, j[2] + 7.5]), look: O(NV, [j[0] - 1, j[1] + 0.3, j[2]]), fov: 46, roll: 0.05 }; } }],
+  5: [{ f: F(19.9), s: (f) => dolly(NV, [7.5, 2.0, 9.0], [0, 2.6, -0.5], pushK(f, F(19.9), 0.0015), { fov: 44 }) },
+    // low close-up: the camera down by the sandbags, looking up the launcher rails at the missiles
+    { f: F(23.3), dur: 10, cut: true, s: (f) => { const u = T(f) - 23.3; return { pos: O(NV, [3.0 - 0.15 * u, 0.6, 4.6 - 0.12 * u]), look: O(NV, [-0.4, 3.0, -1.4]), fov: 50, roll: -0.04 }; } }],
   6: [{ f: F(25.5), s: (f) => { const j = jetAt(T(f), 25.5 - 8); return { pos: O(NV, [j[0] - 40, 470, -150]), look: O(NV, [j[0] - 10, 505, -250]), fov: 50 }; } }],
   7: [{ f: F(30.0), s: (f) => dolly(NV, [24, 6.5, -6], [10, 6.0, -18], pushK(f, F(30.0), 0.0012), { fov: 46 }) },
     { f: F(34.0), dur: 40, s: (f) => { const j = jetAt(T(f), 30 - 6); return { pos: O(NV, [j[0] - 60, 470, -170]), look: O(NV, [j[0], 515, -260]), fov: 48 }; } }],

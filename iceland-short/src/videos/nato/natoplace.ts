@@ -13,6 +13,7 @@ import { ctex, rng } from "./paint";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { txt } from "./art2010";
+import { Life } from "./natolife";
 
 const TAU = Math.PI * 2;
 const col = (c: string) => lam("c" + c, () => ({ color: c }));
@@ -407,7 +408,7 @@ const parachute = (): THREE.Group => {
 export type Boom = { halo: THREE.Sprite; flash: THREE.Sprite; balls: THREE.Sprite[]; smoke: THREE.Sprite[]; trail: THREE.Sprite[]; flames: THREE.Sprite[]; sparks: THREE.Points; sparkV: Float32Array; debris: THREE.Mesh[] };
 export type NatoParts = {
   jet: THREE.Group; wreck: THREE.Group; f16s: THREE.Group[]; missiles: THREE.Group[]; trails: THREE.Points[]; trailPos: Float32Array[];
-  fire: THREE.Group; boom: Boom; heli: THREE.Group; chute: THREE.Group; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
+  fire: THREE.Group; boom: Boom; life: Life; heli: THREE.Group; chute: THREE.Group; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
   waves: THREE.Mesh[]; routes: THREE.Group; launcherYaw: THREE.Group; convoy: THREE.Group;
 };
 
@@ -435,7 +436,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   };
   for (let i = 0; i < 3200; i++) { const a = r() * TAU, d = 38 + Math.sqrt(r()) * 430; if (Math.abs(Math.sin(a) * d) < 8 && Math.cos(a) > 0) continue; tree(Math.cos(a) * d, Math.sin(a) * d, 0.75 + r() * 0.6); }
   for (let i = 0; i < 4200; i++) { const belt = Math.floor(r() * 12), a0 = belt * 0.52, a = a0 + r() * 0.3, d = 500 + r() * 2600; tree(Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 0.7); }
-  { const tg = new THREE.Group(); G.add(tg); tb.build(tg, false); tg.traverse((c) => c.layers.set(NOINK)); }
+  { const tg = new THREE.Group(); G.add(tg); tb.build(tg, false); } // inked like the reference
   // a grassy meadow round the clearing (tufts, dry patches, wildflowers) under the forest ring
   { const gt = ctex("natoMeadow", 512, 512, (g2, rr) => {
       const im = g2.createImageData(512, 512), d = im.data;
@@ -489,7 +490,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
       if (i < n) for (let rw = 0; rw < 2; rw++) { const v0 = i * 3 + rw, v1 = v0 + 3; idx.push(v0, v1, v0 + 1, v1, v1 + 1, v0 + 1); }
     }
     const gh = new THREE.BufferGeometry(); gh.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gh.setIndex(idx); gh.computeVertexNormals();
-    const m = new THREE.Mesh(gh, new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })); m.layers.set(NOINK); m.frustumCulled = false; G.add(m);
+    const m = new THREE.Mesh(gh, twoTone(new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }))); m.frustumCulled = false; G.add(m);
   };
   hillRing(6200, 420, "#3c5a3a", 1.3); hillRing(9800, 900, "#40566a", 4.7); hillRing(14500, 1500, "#4a5c7a", 8.1);
   { // a wide river winding across the plain (the Sava), sky-coloured with a moonlit sheen
@@ -498,11 +499,12 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     const gr = new THREE.BufferGeometry(); gr.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gr.setIndex(idx);
     const rv = new THREE.Mesh(gr, new THREE.MeshBasicMaterial({ color: "#5a74b0", side: THREE.DoubleSide })); rv.layers.set(NOINK); rv.frustumCulled = false; G.add(rv);
   }
+  const roadSegs: [number, number, number, number][] = [];
   { // distant towns (warm window light + white street lights) and the lamp-lined roads between them
     const town: number[] = [], road: number[] = [], C: [number, number][] = [];
     for (let i = 0; i < 46; i++) { const a = r() * TAU, d = 2600 + r() * 11000; C.push([Math.cos(a) * d, Math.sin(a) * d]); }
     C.forEach(([cx, cz], i) => { const n = 30 + Math.floor(r() * (i % 5 === 0 ? 160 : 70)), sp = i % 5 === 0 ? 420 : 180; for (let k = 0; k < n; k++) { const g1 = (r() + r() + r() - 1.5) * sp, g2 = (r() + r() + r() - 1.5) * sp; town.push(cx + g1, 4, cz + g2); } });
-    for (let i = 0; i < C.length; i++) { let jb = -1, db = 1e9; for (let j = 0; j < C.length; j++) { if (j === i) continue; const dd = Math.hypot(C[i][0] - C[j][0], C[i][1] - C[j][1]); if (dd < db && (j > i || r() < 0.3)) { db = dd; jb = j; } } if (jb < 0 || db > 6000) continue; const n = Math.floor(db / 90); for (let k = 1; k < n; k++) { const q = k / n, bend = Math.sin(q * Math.PI) * 300 * Math.sin(i * 1.7); road.push(C[i][0] + (C[jb][0] - C[i][0]) * q + bend, 5, C[i][1] + (C[jb][1] - C[i][1]) * q - bend * 0.5); } }
+    for (let i = 0; i < C.length; i++) { let jb = -1, db = 1e9; for (let j = 0; j < C.length; j++) { if (j === i) continue; const dd = Math.hypot(C[i][0] - C[j][0], C[i][1] - C[j][1]); if (dd < db && (j > i || r() < 0.3)) { db = dd; jb = j; } } if (jb < 0 || db > 6000) continue; roadSegs.push([C[i][0], C[i][1], C[jb][0], C[jb][1]]); const n = Math.floor(db / 90); for (let k = 1; k < n; k++) { const q = k / n, bend = Math.sin(q * Math.PI) * 300 * Math.sin(i * 1.7); road.push(C[i][0] + (C[jb][0] - C[i][0]) * q + bend, 5, C[i][1] + (C[jb][1] - C[i][1]) * q - bend * 0.5); } }
     lights(town, 22, new THREE.Color(2.8, 1.9, 0.9)); lights(road, 14, new THREE.Color(2.6, 1.5, 0.55));
   }
   // dirt road into the clearing
@@ -565,7 +567,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   for (let i = 0; i < 8; i++) b.add(new THREE.BoxGeometry(1.4, 0.8, 0.9).translate(0, 0.4, 0), olive, M4(-6 + (i % 4) * 1.6, 0, -10 - Math.floor(i / 4) * 1.1, 0.2));
   b.add(boxGeo(V(-1.2, 0, -0.8), V(1.2, 1.4, 0.8)), oliveD, M4(6, 0, 16, 0.3));
   // ---- dynamic: jets, missiles, trails, fire, helicopter, parachute, waves, routes, the convoy ----
-  const noInk = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(NOINK)); return o; };
+  const noInk = (o: THREE.Object3D) => { o.traverse((c) => { const m = (c as THREE.Mesh).material as THREE.Material | undefined; if (!m || m.transparent || (c as THREE.Line).isLine) c.layers.set(NOINK); }); return o; };
   const jet = noInk(f117()) as THREE.Group; jet.visible = false; G.add(jet);
   const wreck = noInk(f117()) as THREE.Group; wreck.visible = false; G.add(wreck);
   const f16s = [0, 1, 2, 3].map(() => { const j = noInk(f16()) as THREE.Group; j.visible = false; G.add(j); return j; });
@@ -650,6 +652,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     graf.position.set(10.5, 1.2, -9.95); B.add(graf);
     const gs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.12), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(-2.2, 4.0, -9.9); gs.layers.set(NOINK); B.add(gs);
   }
+  const life = new Life(G, roadSegs);
   // =============== the aviation museum (clinic slot) ===============
   { const Mu = groups.clinic, sb = new Batch(), NI = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(NOINK)); return o; };
     // polished terrazzo floor: big pale tiles, fine stone speckle, a glossy highlight
@@ -695,7 +698,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     const posts: THREE.Vector3[] = []; for (let k = 0; k < 14; k++) { const a = (k / 14) * TAU, px = Math.cos(a) * 5.0, pz = -0.4 + Math.sin(a) * 3.9; posts.push(V(px, 0.95, pz)); sb.add(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 10).translate(px, 0.475, pz), chrome); sb.add(new THREE.CylinderGeometry(0.17, 0.2, 0.05, 16).translate(px, 0.025, pz), chrome); sb.add(new THREE.SphereGeometry(0.06, 10, 8).translate(px, 0.97, pz), chrome); }
     for (let k = 0; k < posts.length; k++) { const A = posts[k], Bq = posts[(k + 1) % posts.length], mid = A.clone().lerp(Bq, 0.5); mid.y -= 0.22; sb.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, mid, Bq), 12, 0.025, 6), rope); }
     sb.build(Mu);
-    const w = f117(); w.traverse((c) => c.layers.set(NOINK)); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
+    const w = f117(); w.traverse((c) => { const m = (c as THREE.Mesh).material as THREE.Material | undefined; if (!m || m.transparent) c.layers.set(NOINK); }); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
     // other aircraft on show: a silver jet on stands to the left, a missile on a launch rail to the right
     const mig = NI(f16()) as THREE.Group; mig.scale.setScalar(0.62); mig.position.set(-10.5, 1.6, -4.5); mig.rotation.set(-0.08, 0.7, 0.05); mig.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.material as THREE.MeshPhongMaterial).color) { const mm = (m.material as THREE.MeshPhongMaterial).clone(); mm.color.set("#b8bec6"); m.material = mm; } }); Mu.add(mig);
     for (const [x, z] of [[-10.5, -4.5], [-11.6, -3.4], [-9.4, -5.6]] as [number, number][]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.4, 8).translate(0, 0.7, 0), steel); st.position.set(x, 0, z); Mu.add(st); }
@@ -733,6 +736,6 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
   }
   void signTex; void canvas;
-  return { jet, wreck, f16s, missiles, trails, trailPos, fire, boom: blast, heli, chute, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
+  return { jet, wreck, f16s, missiles, trails, trailPos, fire, boom: blast, life, heli, chute, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
 };
 export { signTex };
