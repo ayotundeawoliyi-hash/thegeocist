@@ -7,8 +7,10 @@ import { V, TAU, drawApple, ctex, txt, mesh } from "./lib";
 // ---- 2D cartoon look: flat cel shading (3 tones) + thick screen-space ink outlines (inverted hull) ----
 const ramp = (() => { const d = new Uint8Array([165, 165, 165, 255, 225, 225, 225, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const cm = new Map<string, THREE.MeshToonMaterial>();
-const mat = (c: string, _r = 0, _m = 0) => { void _r; void _m; let m = cm.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: ramp }); cm.set(c, m); } return m; };
-const GOLD = () => mat("#f5c33b");
+const cm2 = new Map<string, THREE.MeshStandardMaterial>();
+const mat = (c: string, r = 0.5, _m = 0) => { void _m; const k = c + r; let m = cm2.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, roughness: r || 0.5 }); cm2.set(k, m); } return m; };
+void cm;
+const GOLD = () => { const k = "gold"; let m = cm2.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: "#f5c33b", roughness: 0.25, metalness: 0.7 }); cm2.set(k, m); } return m; };
 export const OUTLINE = (() => {
   const m = new THREE.MeshBasicMaterial({ color: "#15131a", side: THREE.BackSide });
   m.onBeforeCompile = (sh) => {
@@ -58,44 +60,31 @@ const faceTex = (expr: Expr, blink: boolean, glasses: boolean, skin: string) => 
   return t;
 };
 const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses: boolean) => {
-  const cx = 256, ey = 222, ex = 56, my = 304, skin = g.fillStyle as string;
-  g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = INK;
-  const closed = e === "laugh" || (blink && e !== "shock" && e !== "wow");
+  // the reference face: sleepy half-lidded eyes = a thick dark lid line with a small grey half-moon under it,
+  // short thin grey brows set high, a small smirk
+  const cx = 256, ey = 226, ex = 54, my = 300, LID = "#1f1d24", IRIS = "#4f5058", BROW = "#55565e";
+  g.lineCap = "round"; g.lineJoin = "round";
+  const open = e === "shock" || e === "wow", closed = e === "laugh" || (blink && !open);
   for (const s of [-1, 1]) {
     const x = cx + s * ex;
-    if (closed) { // happy / blink: thick upturned arcs with a lash flick
-      g.lineWidth = 11; g.beginPath(); g.arc(x, ey + 14, 24, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+    if (closed) { g.strokeStyle = LID; g.lineWidth = 9; g.beginPath(); g.arc(x, ey + 12, 22, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+    else if (open) {
+      g.fillStyle = "#ffffff"; g.strokeStyle = LID; g.lineWidth = 6; g.beginPath(); g.ellipse(x, ey, 25, 29, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = IRIS; g.beginPath(); g.arc(x + 2, ey + 4, 10, 0, TAU); g.fill();
     } else {
-      const big = e === "shock" || e === "wow" ? 1.22 : 1, rx = 27 * big, ry = 33 * big;
-      const lookX = e === "nervous" ? -s * 6 : 2, lookY = e === "sad" ? 8 : 4;
-      // white of the eye, a soft lower shade
-      g.save(); g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, TAU); g.fillStyle = "#ffffff"; g.fill(); g.clip();
-      g.fillStyle = "rgba(150,160,190,0.22)"; g.beginPath(); g.ellipse(x, ey - ry * 0.55, rx * 1.2, ry * 0.55, 0, 0, TAU); g.fill();
-      // iris + pupil + highlights
-      const ir = e === "shock" ? 12 : 17, px = x + lookX, py = ey + lookY;
-      const gr = g.createRadialGradient(px - 4, py - 5, 2, px, py, ir); gr.addColorStop(0, "#6b4a36"); gr.addColorStop(1, "#2a1a14");
-      g.fillStyle = gr; g.beginPath(); g.arc(px, py, ir, 0, TAU); g.fill();
-      g.fillStyle = "#0e0b0d"; g.beginPath(); g.arc(px, py, ir * 0.55, 0, TAU); g.fill();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px - ir * 0.35, py - ir * 0.4, ir * 0.34, 0, TAU); g.fill();
-      g.beginPath(); g.arc(px + ir * 0.38, py + ir * 0.35, ir * 0.15, 0, TAU); g.fill();
-      // eyelids by mood (skin-coloured, drawn inside the eye)
-      g.fillStyle = skin;
-      if (e === "cool") { g.fillRect(x - rx - 2, ey - ry - 2, 2 * rx + 4, ry * 1.05); }
-      else if (e === "stern") { g.beginPath(); g.moveTo(x - rx - 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry * (s > 0 ? 0.65 : 0.05)); g.lineTo(x - rx - 2, ey - ry * (s > 0 ? 0.05 : 0.65)); g.fill(); }
-      else if (e === "sad" || e === "nervous") { g.beginPath(); g.moveTo(x - rx - 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry - 2); g.lineTo(x + rx + 2, ey - ry * (s > 0 ? 0.15 : 0.6)); g.lineTo(x - rx - 2, ey - ry * (s > 0 ? 0.6 : 0.15)); g.fill(); }
+      // lid angle by mood: + = inner end lower (stern), - = outer end lower (sad / nervous)
+      const ang = e === "stern" ? 0.22 : e === "sad" || e === "nervous" ? -0.2 : e === "cool" ? 0.04 : 0;
+      const k = e === "cool" ? 0.62 : e === "nervous" ? 0.85 : 0.75; // how much of the iris shows
+      g.save(); g.translate(x, ey); g.rotate(s * -ang);
+      g.fillStyle = IRIS; g.beginPath(); g.ellipse(e === "nervous" ? -s * 4 : 2, 0, 21, 24 * k, 0, 0, Math.PI); g.fill();
+      g.strokeStyle = LID; g.lineWidth = 10; g.beginPath(); g.moveTo(-29, 2); g.quadraticCurveTo(0, -5, 29, 2); g.stroke();
       g.restore();
-      // outline + lid line
-      g.lineWidth = 8; g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, TAU); g.stroke();
-      g.lineWidth = 9;
-      if (e === "cool") { g.beginPath(); g.moveTo(x - rx - 3, ey + 2); g.lineTo(x + rx + 3, ey + 2); g.stroke(); }
-      else if (e === "stern") { g.beginPath(); g.moveTo(x - rx, ey - ry * (s > 0 ? 0.05 : 0.65)); g.lineTo(x + rx, ey - ry * (s > 0 ? 0.65 : 0.05)); g.stroke(); }
-      else if (e === "sad" || e === "nervous") { g.beginPath(); g.moveTo(x - rx, ey - ry * (s > 0 ? 0.6 : 0.15)); g.lineTo(x + rx, ey - ry * (s > 0 ? 0.15 : 0.6)); g.stroke(); }
-      else { g.beginPath(); g.ellipse(x, ey, rx + 1, ry + 1, 0, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } // a heavier top lid
     }
-    // brows: thick, set by mood
-    const tilt = e === "stern" ? 12 : e === "sad" || e === "nervous" ? -11 : 0, by = ey - (e === "shock" || e === "wow" ? 66 : 54);
-    g.lineWidth = 10; g.beginPath(); g.moveTo(x - s * 24, by + tilt); g.quadraticCurveTo(x, by - 9, x + s * 24, by - tilt * 0.3); g.stroke();
+    // brows: thin short dashes, high above the eye, tilted by mood
+    const tilt = e === "stern" ? 9 : e === "sad" || e === "nervous" ? -9 : e === "cool" ? 3 : 0, by = ey - (open ? 62 : 52);
+    g.strokeStyle = BROW; g.lineWidth = 7; g.beginPath(); g.moveTo(x - s * 17, by + tilt); g.quadraticCurveTo(x, by - 4, x + s * 17, by - tilt * 0.4); g.stroke();
   }
+  g.strokeStyle = LID;
   if (glasses) {
     g.strokeStyle = "#5a5c66"; g.lineWidth = 7;
     for (const s of [-1, 1]) { g.beginPath(); g.roundRect(cx + s * ex - 40, ey - 38, 80, 74, 20); g.stroke(); }
@@ -112,14 +101,13 @@ const drawFace = (g: CanvasRenderingContext2D, e: Expr, blink: boolean, glasses:
   };
   g.lineWidth = 7;
   if (e === "grin" || e === "laugh") dm(e === "laugh" ? 44 : 36, e === "laugh" ? 40 : 30);
-  else if (e === "smile") { g.beginPath(); g.arc(cx, my - 18, 28, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); }
-  else if (e === "cool") { g.beginPath(); g.moveTo(cx - 22, my); g.quadraticCurveTo(cx + 4, my + 10, cx + 26, my - 10); g.stroke(); }
+  else if (e === "smile") { g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 24, my - 4); g.quadraticCurveTo(cx + 2, my + 14, cx + 26, my - 6); g.stroke(); }
+  else if (e === "cool") { g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 14, my + 2); g.quadraticCurveTo(cx + 8, my + 10, cx + 28, my - 8); g.stroke(); }
   else if (e === "shock" || e === "wow") { g.save(); g.beginPath(); g.ellipse(cx, my + 10, 24, 32, 0, 0, TAU); g.fillStyle = "#4a1a1e"; g.fill(); g.clip(); g.fillStyle = "#ef6f7f"; g.beginPath(); g.ellipse(cx, my + 36, 16, 11, 0, 0, TAU); g.fill(); g.restore(); g.lineWidth = 6; g.beginPath(); g.ellipse(cx, my + 10, 24, 32, 0, 0, TAU); g.stroke(); }
   else if (e === "stern" || e === "sad") { g.beginPath(); g.arc(cx, my + 24, 22, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
   else if (e === "nervous") { g.beginPath(); for (let i = 0; i <= 10; i++) { const x = cx - 26 + i * 5.2, y = my + 5 * Math.sin(i * 1.5); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-  else { g.beginPath(); g.moveTo(cx - 16, my); g.quadraticCurveTo(cx, my + 6, cx + 16, my); g.stroke(); }
+  else { g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 16, my); g.quadraticCurveTo(cx + 2, my + 8, cx + 20, my - 4); g.stroke(); }
   // rosy cheeks
-  for (const s of [-1, 1]) { g.fillStyle = "rgba(255,140,150,0.25)"; g.beginPath(); g.ellipse(cx + s * 88, my - 22, 22, 13, 0, 0, TAU); g.fill(); }
 };
 
 /** chest print: apple logo / EU stars / shamrock */
@@ -144,7 +132,7 @@ const headGeo = new THREE.SphereGeometry(0.3, 48, 32);
 export class Toy {
   g = new THREE.Group();
   private headG = new THREE.Group(); private body = new THREE.Group();
-  private headMat: THREE.MeshToonMaterial;
+  private headMat: THREE.MeshStandardMaterial;
   private arms: { up: THREE.Mesh; lo: THREE.Mesh; hand: THREE.Mesh }[] = [];
   private legs: { leg: THREE.Mesh; shoe: THREE.Group }[] = [];
   private sweat: THREE.Mesh;
@@ -176,12 +164,12 @@ export class Toy {
     mesh(new THREE.TorusGeometry(0.1, 0.032, 10, 24).rotateX(Math.PI / 2), mat(L.robe ? "#ffffff" : shade(top, 0.88)), 0, 0.49, 0, this.body);
     for (const s of [-1, 1]) mesh(BALL, mat(top), s * 0.185, 0.41, 0, this.body).scale.set(0.07, 0.065, 0.065);
     for (let k = 0; k < 2; k++) {
-      const up = mesh(SEG, mat(top), 0, 0, 0, this.g), lo = mesh(SEG, mat(top), 0, 0, 0, this.g), hand = mesh(BALL, mat(limb, 0.5), 0, 0, 0, this.g);
+      const up = mesh(SEG, mat(top), 0, 0, 0, this.g), lo = mesh(SEG, mat(limb, 0.6), 0, 0, 0, this.g), hand = mesh(BALL, mat(limb, 0.5), 0, 0, 0, this.g);
       hand.scale.setScalar(0.058); this.arms.push({ up, lo, hand });
     }
     // head
     this.headG.position.y = 1.36; this.g.add(this.headG);
-    this.headMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: ramp, map: faceTex("neutral", false, !!L.glasses, L.skin ?? "#f7f5f0") });
+    this.headMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.28, map: faceTex("neutral", false, !!L.glasses, L.skin ?? "#f7f5f0") });
     const head = mesh(headGeo, this.headMat, 0, 0, 0, this.headG); head.scale.set(1, 0.97, 0.96); head.rotation.y = 0;
     const hair = L.hair === undefined ? "#7a4a2a" : L.hair;
     if (L.wig) {
@@ -193,7 +181,7 @@ export class Toy {
     }
     if (L.crown) {
       const cr = new THREE.Group(); cr.position.set(0, 0.25, 0); cr.rotation.x = -0.12; this.headG.add(cr);
-      mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.1, 32, 1, true), new THREE.MeshToonMaterial({ color: "#f5c33b", gradientMap: ramp, side: THREE.DoubleSide }), 0, 0.03, 0, cr);
+      mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.1, 32, 1, true), new THREE.MeshStandardMaterial({ color: "#f5c33b", roughness: 0.25, metalness: 0.7, side: THREE.DoubleSide }), 0, 0.03, 0, cr);
       for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; const sp = mesh(new THREE.ConeGeometry(0.045, 0.14, 8), GOLD(), Math.sin(a) * 0.21, 0.14, Math.cos(a) * 0.21, cr); void sp; mesh(BALL, GOLD(), Math.sin(a) * 0.21, 0.22, Math.cos(a) * 0.21, cr).scale.setScalar(0.03); }
       const gem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), new THREE.MeshStandardMaterial({ map: chestTex("apple", "x"), transparent: true, color: "#ffffff" })); gem.position.set(0, 0.035, 0.225); cr.add(gem);
     }
@@ -243,7 +231,7 @@ export class Toy {
       else if (ak === "chin" && s > 0) { E = V(0.24, 0.92 + by, 0.18); H = V(0.07, 1.14 + by, 0.27); }
       else if (ak === "slam" && s > 0) { const up = 1 - k; E = V(0.28, 1.0 + 0.2 * up + by, 0.18); H = V(0.18, 0.9 + 0.62 * up + by, 0.32 + 0.1 * k); }
       const A = this.arms[a];
-      setSeg(A.up, S, E, 0.04); setSeg(A.lo, E, H, 0.037); A.hand.position.copy(H);
+      setSeg(A.up, S, E, 0.045); setSeg(A.lo, E, H, 0.026); A.hand.position.copy(H);
       if (s > 0 && P.prop) { const pr = this.props[P.prop]; pr.position.copy(H).add(V(0, -0.06, 0)); pr.rotation.set(P.prop === "gavel" ? -1.2 * (1 - k) + 0.2 : 0, 0, P.prop === "gavel" ? -0.3 : 0); }
     }
   }
