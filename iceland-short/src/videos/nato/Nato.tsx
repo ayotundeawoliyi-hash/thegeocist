@@ -85,7 +85,7 @@ const ShotView: React.FC<{ id: number; alpha: number }> = ({ id, alpha }) => (
   </AbsoluteFill>
 );
 
-/** word-by-word captions: heavy white type with a thick ink outline, key words in yellow, a small pop on each chunk */
+/** word-by-word captions: heavy white type with a thick ink outline, all white, a small pop on each chunk */
 const Captions: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS;
   const c = CAPS.find((k) => t >= k.s - 0.04 && t < k.e);
@@ -93,7 +93,7 @@ const Captions: React.FC = () => {
   const age = (t - c.s + 0.04) * FPS, sc = age < 5 ? 0.78 + 0.22 * (age / 5) + 0.08 * Math.sin((age / 5) * Math.PI) : 1;
   const base: React.CSSProperties = { position: "absolute", left: 40, right: 40, top: 1130, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
     fontSize: 76, lineHeight: 1.04, letterSpacing: -0.5, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%" };
-  const words = (stroke: boolean) => c.w.map((w, i) => <span key={i} style={{ color: stroke ? "#16161c" : w.k ? "#ffd23a" : "#ffffff" }}>{w.t}{i < c.w.length - 1 ? " " : ""}</span>);
+  const words = (stroke: boolean) => c.w.map((w, i) => <span key={i} style={{ color: stroke ? "#16161c" : "#ffffff" }}>{w.t}{i < c.w.length - 1 ? " " : ""}</span>);
   return (
     <AbsoluteFill>
       <div style={{ ...base, WebkitTextStroke: "15px #16161c", textShadow: "0 7px 0 rgba(0,0,0,0.35)" }}>{words(true)}</div>
