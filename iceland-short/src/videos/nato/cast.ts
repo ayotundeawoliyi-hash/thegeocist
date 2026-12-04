@@ -141,12 +141,15 @@ const lidAt = (t: number, i: number) => {
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
+/** 2D card characters (the channel look); set true for the 3D toy rig in toy3d.ts */
+const USE_3D = false;
 /** front-view character (yaw billboard) */
 const front = (out: Stage, cam: CamInfo, who: Who, p: V3, fo: FrontOpts, ex: { scale?: number; roll?: number; blob?: boolean } = {}) => {
   const sc = ex.scale ?? 1, d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 1.2 * sc, p[2])) / sc;
   const [w, h, k] = tier(d), light = light2D(cam, false), seed = seedOf(who.i);
-  void w; void h; void k; void light; void seed; void bodyFront;
-  out.toys.push({ key: who.okey, i: who.i, o: who.o, x: p[0], y: p[1], z: p[2], scale: sc, fo, lid: lidAt(T, who.i) }); // real 3D toy character
+  const f2: FrontOpts = { blink: lidAt(T, who.i), ...fo, light, seed };
+  out.places.push({ key: `F|${who.okey}|${fkey(f2)}`, x: p[0], y: p[1], z: p[2], scale: sc, roll: ex.roll, size: [w, h, k], draw: (pp) => bodyFront(pp, who.o, f2) });
+  if (USE_3D) out.toys.push({ key: who.okey, i: who.i, o: who.o, x: p[0], y: p[1], z: p[2], scale: sc, fo, lid: lidAt(T, who.i) }); // (3D toy option, off)
   if (ex.blob !== false) blob(out, p[0], groundAt(p), p[2], sc);
 };
 /** side-view character walking / kicking toward (dx, dz) */
