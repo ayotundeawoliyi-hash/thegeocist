@@ -214,7 +214,7 @@ export const NatoShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#03050f" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
-      {(getInputProps() as { hud?: boolean }).hud === false ? null : <HUD />}
+      {(getInputProps() as { hud?: boolean }).hud === true ? <HUD /> : null}
       {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
     </AbsoluteFill>
   );
