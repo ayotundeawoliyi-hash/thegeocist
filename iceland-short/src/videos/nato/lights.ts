@@ -45,10 +45,10 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   // indoor night (stage, press room): a warm key from the stage lights, deep blue-violet shade, dark navy surround
   night: {
     az: 150, el: 35,
-    lit: [1.25, 1.32, 1.6], shade: [0.36, 0.4, 0.62], lift: [0.05, 0.06, 0.12], lambert: 1.0, sideK: 0.7, term: 0.6,
-    charTint: [0.78, 0.84, 1.0], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.24, sideTint: [0.8, 0.84, 0.98],
+    lit: [0.62, 0.7, 1.05], shade: [0.17, 0.2, 0.36], lift: [0.03, 0.04, 0.1], lambert: 1.0, sideK: 0.7, term: 0.6,
+    charTint: [0.92, 0.95, 1.05], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.24, sideTint: [0.8, 0.84, 0.98],
     blob: [0.4, 0.42, 0.5], actorShadow: false,
-    top: "#03050f", hor: "#18203a", skyCurve: [0.0, 0.5, 0.6], fog: "#3a5288", fogNear: 200, fogFar: 4200, sunDisc: "#000000",
+    top: "#03050f", hor: "#18203a", skyCurve: [0.0, 0.5, 0.6], fog: "#1a2446", fogNear: 200, fogFar: 4200, sunDisc: "#000000",
     sunCol: "#c8d6ff", sunI: 1.6, sky: "#5a6a9a", ground: "#1a1e26", hemiI: 0.25,
     bias: -0.00025, normalBias: 0.015,
   },
@@ -89,9 +89,9 @@ export const LOOK: Record<LightName, WorldLook> = {
     sat: 1.08,
   },
   night: {
-    sky: { c: ["#5a78b8", "#3e5ca0", "#2a4488", "#1c3270", "#122458"], e: [0, 4, 10, 20, 40] },
+    sky: { c: ["#2a3a6a", "#1c2a56", "#121d44", "#0b1434", "#050a20"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#203f74", far: "#2b3160", crest: "#4a6aa8", trough: "#142a52", glint: "#c8d8ff", shade: [0.5, 0.5, 0.7] },
-    cloud: { lit: "#4a4f80", mid: "#3a3f6a", shade: "#2a2e55" },
+    cloud: { lit: "#2e3358", mid: "#232848", shade: "#181c36" },
     bounce: [0, 0, 0],
     sat: 1.15,
   },

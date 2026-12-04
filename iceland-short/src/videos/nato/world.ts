@@ -229,7 +229,7 @@ export class World {
       const a = i * 2.39996, d = 2400 + ((i * 977) % 5200), w = 1100 + ((i * 613) % 1300);
       m.position.set(ov[0] + Math.cos(a) * d + (id === 16 ? t - TOTAL / FPS : t) * 2, 1150 + ((i * 331) % 1100), ov[2] + Math.sin(a) * d); m.scale.set(w, w * 0.42, 1); m.lookAt(cam.position);
       const mat = m.material as THREE.MeshBasicMaterial;
-      if (s.light === "golden") mat.color.setRGB(1.25, 0.86, 0.78); else mat.color.setRGB(0.5, 0.56, 0.78); mat.opacity = 0.75;
+      if (s.light === "golden") { mat.color.setRGB(1.25, 0.86, 0.78); mat.opacity = 0.75; } else { mat.color.setRGB(0.16, 0.18, 0.3); mat.opacity = 0.55; }
     });
     const outdoor = s.place === "stadium";
     const o0 = ORIGIN[s.place];
@@ -250,8 +250,8 @@ export class World {
       N.f16s.forEach((j, k) => { j.visible = id === 1 || id === 16; if (j.visible) { j.position.set(...f16At(k, tf)); j.rotation.set(-0.05, Math.PI, 0.05 * Math.sin(tf * 2 + k)); } });
       // the F-117 + the hit (shots 2 and 11 share it)
       const hitT = id === 2 ? EV.hit2 : id === 11 ? EV.hit11 : -1;
-      const jetShot = id === 2 || id === 4 || id === 6 || id === 7 || id === 11;
-      const t0 = id === 4 ? 12.6 - 6 : id === 6 ? 25.5 - 8 : id === 7 ? 30 - 6 : jetT0For(hitT);
+      const jetShot = id === 2 || id === 4 || id === 6 || id === 7 || id === 9 || id === 11;
+      const t0 = id === 4 ? 12.6 - 6 : id === 6 ? 25.5 - 8 : id === 7 ? 30 - 6 : id === 9 ? 44.2 - 9 : jetT0For(hitT);
       N.jet.visible = jetShot && (hitT < 0 || t < hitT);
       if (N.jet.visible) { N.jet.position.set(...jetAt(t, t0)); N.jet.rotation.set(0, -Math.PI / 2, 0.04 * Math.sin(t)); }
       const falling = (hitT > 0 && t >= hitT) || id === 12;

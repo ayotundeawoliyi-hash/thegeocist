@@ -18,6 +18,17 @@ import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 // ---------------- canvas pool ----------------
 type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number };
 export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture };
+// a thick dark rim around each character's silhouette so the cast stands out from the 3D world
+let scratch: HTMLCanvasElement | null = null;
+const rim = (cv: HTMLCanvasElement, k: number) => {
+  if (!scratch) scratch = document.createElement("canvas");
+  if (scratch.width < cv.width || scratch.height < cv.height) { scratch.width = cv.width; scratch.height = cv.height; }
+  const sg = scratch.getContext("2d")!; sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, scratch.width, scratch.height); sg.drawImage(cv, 0, 0);
+  const g = cv.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const R = Math.max(2, 9 * k), w = cv.width, h = cv.height;
+  g.save(); g.filter = "brightness(0)"; for (let a = 0; a < 16; a++) g.drawImage(scratch, 0, 0, w, h, Math.cos((a / 16) * Math.PI * 2) * R, Math.sin((a / 16) * Math.PI * 2) * R, w, h); g.restore();
+  g.drawImage(scratch, 0, 0, w, h, 0, 0, w, h);
+};
 const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
@@ -47,6 +58,7 @@ export class Pool {
         const g = e.cv.getContext("2d")!;
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, 0, 0);
         r.draw(new Pen(g));
+        if (/\|[FS]\|/.test(r.key)) rim(e.cv, r.k);
         e.tex.needsUpdate = true;
         this.live.set(key, e);
       }

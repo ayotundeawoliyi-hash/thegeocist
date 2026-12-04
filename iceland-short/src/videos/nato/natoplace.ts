@@ -606,8 +606,8 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   const waves: THREE.Mesh[] = [];
   for (let k = 0; k < 10; k++) { const w = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 64, Math.PI * 0.7), ADD(new THREE.Color(0.4, 1.6, 2.4), 0.9)); w.visible = false; w.layers.set(NOINK); G.add(w); waves.push(w); }
   const routes = new THREE.Group(); G.add(routes); routes.visible = false;
-  for (let k = 0; k < 4; k++) { const pts: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push(V(-2400 + u * 4800, 400 + k * 8, -300 + 260 * Math.sin(u * 3 + 0.4) + k * 22)); }
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 6, 6, false), ADD(new THREE.Color(1.6, 0.5, 0.4), 0.55 - k * 0.1)); tube.layers.set(NOINK); routes.add(tube); }
+  for (let k = 0; k < 4; k++) { const pts: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push(V(-2400 + u * 4800, 430 + k * 40, -300 + 160 * Math.sin(u * 3 + 0.4 + k * 0.5) + k * 30)); }
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 4, 6, false), ADD(new THREE.Color(2.4, 0.7, 0.5), 0.75 - k * 0.1)); tube.layers.set(NOINK); routes.add(tube); }
   const convoy = new THREE.Group(); G.add(convoy); convoy.visible = false;
   for (let k = 0; k < 3; k++) { const t = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 7).translate(0, 2.1, 0), olive); t.add(body); const cab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.9, 2.0).translate(0, 1.85, -4.4), oliveD); t.add(cab);
     for (const zz of [-4.4, -1.5, 2.0]) for (const s of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 14).rotateZ(Math.PI / 2), black); wh.position.set(s * 1.25, 0.55, zz); t.add(wh); }

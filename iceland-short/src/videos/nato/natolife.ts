@@ -44,7 +44,7 @@ export class Life {
     }
     // searchlights
     const bt = beamTex();
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 0; k++) {
       const a = r() * TAU, d = 1500 + r() * 4500, L = 3200;
       const m = new THREE.Mesh(new THREE.CylinderGeometry(70, 4, L, 20, 1, true).translate(0, L / 2, 0), new THREE.MeshBasicMaterial({ map: bt, color: new THREE.Color(0.75, 0.82, 1.0), transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
       m.position.set(Math.cos(a) * d, 2, Math.sin(a) * d); m.layers.set(NOINK); m.frustumCulled = false; this.night.add(m);
@@ -68,7 +68,7 @@ export class Life {
     }
     // shooting stars (placed round the camera each frame)
     const st = streakTex();
-    for (let k = 0; k < 3; k++) { const s = new THREE.Sprite(add(st, new THREE.Color(2.2, 2.3, 2.6))); s.layers.set(NOINK); s.frustumCulled = false; this.night.add(s); this.stars.push(s); }
+    for (let k = 0; k < 0; k++) { const s = new THREE.Sprite(add(st, new THREE.Color(2.2, 2.3, 2.6))); s.layers.set(NOINK); s.frustumCulled = false; this.night.add(s); this.stars.push(s); }
     // dusk: birds and an airliner with its contrail
     this.birdUp = birdTex(true); this.birdDn = birdTex(false);
     for (let k = 0; k < 13; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.birdUp, transparent: true, depthWrite: false, fog: false })); s.layers.set(NOINK); this.dusk.add(s); this.birds.push(s); }
@@ -105,7 +105,7 @@ export class Life {
       }
       for (const B of this.beams) { const az = B.az + 0.6 * Math.sin(t * 0.28 + B.k * 1.3), el = B.el + 0.15 * Math.sin(t * 0.21 + B.k); B.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el))); }
       this.fires.forEach((f, k) => { const fl = 0.8 + 0.2 * Math.sin(t * 9 + k * 3) * Math.sin(t * 5.3 + k); (f.material as THREE.SpriteMaterial).opacity = fl; });
-      for (const S of this.smoke) { const j = S.k % 7, u = (((t * 0.05 + j / 7) % 1) + 1) % 1; S.s.position.set(S.base.x + u * 500, 80 + u * 1400, S.base.z + u * 120); S.s.scale.setScalar(260 + u * 700); (S.s.material as THREE.SpriteMaterial).opacity = 0.5 * Math.sin(Math.PI * u); }
+      for (const S of this.smoke) { S.s.visible = camL.y < 250; const j = S.k % 7, u = (((t * 0.05 + j / 7) % 1) + 1) % 1; S.s.position.set(S.base.x + u * 500, 80 + u * 1400, S.base.z + u * 120); S.s.scale.setScalar(260 + u * 700); (S.s.material as THREE.SpriteMaterial).opacity = 0.5 * Math.sin(Math.PI * u); }
       for (const P of this.planes) { P.g.position.copy(P.p0).addScaledVector(P.v, t); P.strobe.visible = ((t + P.k * 0.37) % 1.3) < 0.07; P.beacon.visible = ((t + P.k * 0.21) % 1.0) < 0.4; }
       this.stars.forEach((s, k) => {
         const per = 7 + k * 2.3, ph = (((t + k * 3.1) % per) + per) % per, on = ph < 0.55; s.visible = on; if (!on) return;
