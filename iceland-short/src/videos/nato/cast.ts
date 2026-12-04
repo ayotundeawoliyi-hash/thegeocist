@@ -311,18 +311,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 16: front(out, cam, W(400, DANI, "dani"), V0([3.6, 0, 3.8]), { mode: "stand", expr: "yell" }); break;
-    case 6: case 7: { // radar waves as glowing arcs: short ones (cyan) bounce off the facets; long ones (orange) come back as a faint echo
-      const long = id === 7, j = jetAt(t, long ? 30 - 6 : 25.5 - 8), src: V3 = long ? [10, 10, -18] : [j[0] - 320, 80, j[2] + 140];
-      for (let k = 0; k < 7; k++) {
-        const u = (t * (long ? 0.45 : 0.9) + k / 7) % 1, toJet = u < 0.7, v = toJet ? u / 0.7 : (u - 0.7) / 0.3;
-        let p: V3;
-        if (toJet) p = [src[0] + (j[0] - src[0]) * v, src[1] + (j[1] - src[1]) * v, src[2] + (j[2] - src[2]) * v];
-        else p = long ? [j[0] + (src[0] - j[0]) * v, j[1] + (src[1] - j[1]) * v, j[2] + (src[2] - j[2]) * v] : [j[0] + 120 * v, j[1] + 160 * v, j[2] - 60 * v];
-        const size = long ? 70 : 24, colr = long ? "255,160,60" : "120,230,255", al = q((toJet ? 0.95 : long ? 0.35 : 0.8) * (1 - 0.5 * v), 10);
-        out.fx.push({ key: `wave${long ? "L" : "S"}${al}`, cw: 256, ch: 256, draw: (pp) => { const g = pp.g; g.strokeStyle = `rgba(${colr},${al})`; g.lineWidth = long ? 10 : 7; g.lineCap = "round"; for (const rr of long ? [90] : [70, 90, 110]) { g.beginPath(); g.arc(128, 128, rr, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }, x: p[0] + ORIGIN_V[0], y: p[1], z: p[2] + ORIGIN_V[2], w: size, h: size, soft: true, rot: toJet ? 0.6 : -0.9 });
-      }
-      break;
-    }
+    case 6: case 7: break; // (no wave graphics: clean sky)
   }
   return out;
 };
