@@ -274,7 +274,7 @@ const planarUV = (geo: THREE.BufferGeometry, sx: number, sz: number) => {
  *  edge with the flat 'platypus' exhaust, the framed five-pane cockpit, grilled intakes, the canted ruddervators */
 export const f117 = (): THREE.Group => {
   const g = new THREE.Group(), tex = f117Skin();
-  const skin = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#c8ccd6", specular: "#c8d0e0", shininess: 40 }));
+  const skin = twoTone(new THREE.MeshPhongMaterial({ map: tex, color: "#c8ccd6", specular: "#c8d0e0", shininess: 40, side: THREE.DoubleSide }));
   const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const tris: THREE.Vector3[][] = [];
   const T = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => { tris.push([a, b, c]); tris.push([c.clone().setX(-c.x), b.clone().setX(-b.x), a.clone().setX(-a.x)]); };
@@ -292,23 +292,24 @@ export const f117 = (): THREE.Group => {
   const body = new THREE.Mesh(geo, skin); body.castShadow = true; g.add(body);
   // ruddervators: swept, canted ~50 degrees outward
   for (const s of [-1, 1]) {
-    const fg = new THREE.BufferGeometry().setFromPoints([P(0, 0, 0), P(0, 0, 3.3), P(0, 3.3, 4.6), P(0, 0, 0), P(0, 3.3, 4.6), P(0, 3.4, 3.0)]); fg.computeVertexNormals(); planarUV(fg, 4, 6);
-    const fin = new THREE.Mesh(fg, skin); fin.position.set(s * 1.25, 1.25, 4.9); fin.rotation.z = -s * 0.85; (fin.material as THREE.Material).side = THREE.DoubleSide; g.add(fin);
+    const fs = new THREE.Shape([new THREE.Vector2(0, -0.5), new THREE.Vector2(3.0, -0.5), new THREE.Vector2(4.1, 2.5), new THREE.Vector2(2.7, 2.6)]);
+    const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 }).rotateY(-Math.PI / 2).translate(0.045, 0, 0); planarUV(fg, 4, 6); // a thin solid plate: lit on both faces
+    const fin = new THREE.Mesh(fg, skin); fin.position.set(s * 0.62, 1.12, 4.6); /* root sunk into the spine */ fin.rotation.z = -s * 0.85; fin.castShadow = true; g.add(fin);
   }
   // cockpit: five flat panes in a dark frame
-  const glass = new THREE.MeshPhongMaterial({ color: "#3a3220", specular: "#ffe7a0", shininess: 140, flatShading: true, side: THREE.DoubleSide });
+  const glass = new THREE.MeshPhongMaterial({ color: "#3a3220", specular: "#ffe7a0", shininess: 140, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   const pane = (pts: THREE.Vector3[]) => { const pg = new THREE.BufferGeometry().setFromPoints(pts); pg.computeVertexNormals(); const m = new THREE.Mesh(pg, glass); g.add(m); };
-  const lift = (v: THREE.Vector3) => v.clone().add(P(0, 0.02, 0));
+  const lift = (v: THREE.Vector3) => v.clone().add(P(0, 0.07, 0)); // clear of the hull: no flicker
   pane([lift(P(-0.5, 0.66, -5.9)), lift(P(0.5, 0.66, -5.9)), lift(P(0, 1.27, -4.6))]);
   for (const s of [-1, 1]) pane([lift(P(s * 0.52, 0.68, -5.8)), lift(P(s * 0.74, 1.05, -3.1)), lift(P(s * 0.05, 1.27, -4.5))]);
-  const fr = [P(-0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(0, 1.29, -4.6), P(-0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(-0.74, 1.06, -3.1), P(0, 1.29, -4.6), P(0.74, 1.06, -3.1)];
+  const fr = [P(-0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(0, 1.29, -4.6), P(-0.5, 0.68, -5.9), P(0, 1.29, -4.6), P(-0.74, 1.06, -3.1), P(0, 1.29, -4.6), P(0.74, 1.06, -3.1)].map((v) => v.add(P(0, 0.09, 0)));
   const frame = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr), new THREE.LineBasicMaterial({ color: "#111216" }));
   g.add(frame);
   // intakes with grilles, the platypus exhaust slot, IR heat shield tiles
   const grille = new THREE.MeshBasicMaterial({ map: ctex("f117Grille", 128, 64, (gg) => { gg.fillStyle = "#0b0c0f"; gg.fillRect(0, 0, 128, 64); gg.strokeStyle = "#3a3d44"; gg.lineWidth = 2; for (let k = 0; k < 128; k += 6) { gg.beginPath(); gg.moveTo(k, 0); gg.lineTo(k, 64); gg.stroke(); } for (let k = 0; k < 64; k += 6) { gg.beginPath(); gg.moveTo(0, k); gg.lineTo(128, k); gg.stroke(); } }) });
   for (const s of [-1, 1]) { const ig = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.55), grille); ig.position.set(s * 1.25, 1.02, -2.2); ig.rotation.set(-0.35, s * 0.9, 0); g.add(ig); }
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 0.5), new THREE.MeshBasicMaterial({ color: "#07080a" })); slot.position.set(0, 0.6, 8.7); g.add(slot);
-  const shield = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.4).rotateX(-Math.PI / 2 + 0.2), phong("#6a5a48", 30, "#8a7a6a")); shield.position.set(0, 0.62, 8.0); g.add(shield);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 0.5), new THREE.MeshBasicMaterial({ color: "#07080a", polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); slot.position.set(0, 0.6, 8.7); g.add(slot);
+  const shield = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.4).rotateX(-Math.PI / 2 + 0.2), phong("#6a5a48", 30, "#8a7a6a")); shield.position.set(0, 0.68, 8.0); (shield.material as THREE.Material).polygonOffset = true; (shield.material as THREE.Material).polygonOffsetFactor = -2; (shield.material as THREE.Material).polygonOffsetUnits = -4; g.add(shield);
   return g;
 };
 /** F-16C for the intro: area-ruled fuselage with the chin intake, LERX strakes, 40-degree wings with wingtip AIM-9s,
@@ -430,10 +431,13 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
       for (let i = 0; i < 5200; i++) { const x = rr() * 512, y = rr() * 512, l = 4 + rr() * 9, a = -Math.PI / 2 + (rr() - 0.5) * 0.9; g2.strokeStyle = rr() < 0.5 ? `rgba(40,62,26,${0.35 + rr() * 0.3})` : `rgba(160,170,90,${0.25 + rr() * 0.3})`; g2.lineWidth = 1 + rr(); g2.beginPath(); g2.moveTo(x, y); g2.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g2.stroke(); }
       for (let i = 0; i < 160; i++) { g2.fillStyle = ["#e8e2c8", "#d8c050", "#b8a0d0"][Math.floor(rr() * 3)]; g2.beginPath(); g2.arc(rr() * 512, rr() * 512, 1.4, 0, TAU); g2.fill(); }
     }); gt.anisotropy = 16;
-    const n = 96, pos: number[] = [0, 0.01, 0], uv: number[] = [0, 0], idx: number[] = [];
-    for (let k = 0; k <= n; k++) { const a = (k / n) * TAU, R = 400 + 70 * fbmp((k / n) * 12, 0.5, 12, 3); pos.push(Math.cos(a) * R, 0.01, Math.sin(a) * R); uv.push((Math.cos(a) * R) / 10, (Math.sin(a) * R) / 10); if (k) idx.push(0, k + 1, k); }
-    const mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(idx); mg.computeVertexNormals();
-    const mm = lam("natoMeadowM", () => ({ map: gt, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    // a disc that fades out at its rim (vertex alpha), so from the air it melts into the fields: no hard circle
+    const n = 96, pos: number[] = [0, 0.01, 0], uv: number[] = [0, 0], cl: number[] = [1, 1, 1, 1], idx: number[] = [];
+    for (let k = 0; k <= n; k++) { const a = (k / n) * TAU, R = 150 + 60 * fbmp((k / n) * 12, 0.5, 12, 3);
+      for (const [RR, al] of [[R, 1], [R + 180, 0]] as [number, number][]) { pos.push(Math.cos(a) * RR, 0.01, Math.sin(a) * RR); uv.push((Math.cos(a) * RR) / 10, (Math.sin(a) * RR) / 10); cl.push(1, 1, 1, al); }
+      if (k) { const i0 = 1 + (k - 1) * 2, i1 = 1 + k * 2; idx.push(0, i1, i0, i0, i1, i0 + 1, i1, i1 + 1, i0 + 1); } }
+    const mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); mg.setAttribute("color", new THREE.Float32BufferAttribute(cl, 4)); mg.setIndex(idx); mg.computeVertexNormals();
+    const mm = lam("natoMeadowM2", () => ({ map: gt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     const me = new THREE.Mesh(mg, mm); me.receiveShadow = true; me.layers.set(NOINK); G.add(me);
   }
   // wooden power poles and sagging wires along the dirt road

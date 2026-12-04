@@ -1356,3 +1356,7 @@ export const fxTooth = (p: Pen) => {
   p.poly([[80, 70], [220, 70], [240, 130], [214, 260], [182, 270], [166, 200], [134, 200], [118, 270], [86, 260], [60, 130]], "#ffffff", 9);
   p.dot(124, 128, 9); p.dot(176, 128, 9); p.arc(150, 160, 24, 14, 20, 160, 7);
 };
+
+/** the face alone (for the 3D toy heads): drawn flat onto the head texture, eyes on the centre line */
+export const faceDecal = (p: Pen, cx: number, cy: number, W: number, expr: Expr, lid: number, moustache?: string) =>
+  faceFront(p, cx, cy, W, expr, 0, 0, lid, false, WHITE_HEAD, moustache);

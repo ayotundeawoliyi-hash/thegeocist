@@ -12,6 +12,7 @@ import { Places } from "./places";
 import { Crowd10 } from "./art2010";
 import { Smoke } from "./flow";
 import { Pool, Actor, Fx, stage } from "./cast";
+import { Toy } from "./toy3d";
 import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP, moonBallAt, tauMain, tau45, tau211, flightT, K_MAIN, K_45, K_211, CATCH_T, EV, jetAt, jetT0For, wreckAt, missileAt, HIT, chuteAt, f16At, TOTAL } from "./story";
 import { moonTex, softCloudTex } from "./natosky";
 
@@ -60,6 +61,7 @@ export class World {
   root = new THREE.Group();
   private pool = new Pool();
   private actors: Actor[] = [];
+  private toys = new Map<string, Toy>();
   private fxs: Fx[] = [];
   private places: Places;
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight;
@@ -343,6 +345,14 @@ export class World {
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    // 3D toy characters: face the camera with a slight three-quarter turn so they read as round
+    for (const ty of this.toys.values()) ty.g.visible = false;
+    for (const p of st.toys) {
+      let ty = this.toys.get(p.key); if (!ty) { ty = new Toy(this.root, p.o); this.toys.set(p.key, ty); }
+      ty.g.visible = true; ty.g.position.set(p.x, p.y, p.z); ty.g.scale.setScalar(p.scale);
+      ty.g.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z) + (p.i % 2 ? 0.22 : -0.22), 0);
+      ty.pose(p.fo, t, p.i, p.lid);
+    }
     let fi = 0;
     const fused: Fx[] = [];
     for (const p of st.fx) {

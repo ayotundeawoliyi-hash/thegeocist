@@ -104,7 +104,8 @@ export type Place = {
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean };
 export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; sun: THREE.Vector3 };
-export type Stage = { places: Place[]; fx: FxPlace[] };
+export type ToyPlace = { key: string; i: number; o: Outfit; x: number; y: number; z: number; scale: number; fo: FrontOpts; lid: number };
+export type Stage = { places: Place[]; fx: FxPlace[]; toys: ToyPlace[] };
 
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const q = (v: number, n = 120) => Math.round(v * n) / n;
@@ -144,8 +145,8 @@ type Who = { i: number; o: Outfit; okey: string };
 const front = (out: Stage, cam: CamInfo, who: Who, p: V3, fo: FrontOpts, ex: { scale?: number; roll?: number; blob?: boolean } = {}) => {
   const sc = ex.scale ?? 1, d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 1.2 * sc, p[2])) / sc;
   const [w, h, k] = tier(d), light = light2D(cam, false), seed = seedOf(who.i);
-  const f2: FrontOpts = { blink: lidAt(T, who.i), ...fo, light, seed };
-  out.places.push({ key: `F|${who.okey}|${fkey(f2)}`, x: p[0], y: p[1], z: p[2], scale: sc, roll: ex.roll, size: [w, h, k], draw: (pp) => bodyFront(pp, who.o, f2) });
+  void w; void h; void k; void light; void seed; void bodyFront;
+  out.toys.push({ key: who.okey, i: who.i, o: who.o, x: p[0], y: p[1], z: p[2], scale: sc, fo, lid: lidAt(T, who.i) }); // real 3D toy character
   if (ex.blob !== false) blob(out, p[0], groundAt(p), p[2], sc);
 };
 /** side-view character walking / kicking toward (dx, dz) */
@@ -279,7 +280,7 @@ const speechTag = (out: Stage, txt: string, at: V3, w: number) => out.fx.push({ 
 // ---------------- per shot ----------------
 const S0 = (pl: PlaceName, v: V3) => placeOff(pl, v);
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
-  const out: Stage = { places: [], fx: [] };
+  const out: Stage = { places: [], fx: [], toys: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light; T = t; SUN.copy(cam.sun).normalize();
   GROUND = 0;
