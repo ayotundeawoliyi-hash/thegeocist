@@ -13,11 +13,11 @@ export const OUTLINE = (() => {
   const m = new THREE.MeshBasicMaterial({ color: "#15131a", side: THREE.BackSide });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
-      vec3 nv = normalize( normalMatrix * objectNormal );
+      vec3 nv = normalize( normalMatrix * vec3( normal ) );
       mvPosition.xyz += nv * 0.0072 * ( -mvPosition.z );
-      gl_Position = projectionMatrix * mvPosition;`).replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3( normal );");
+      gl_Position = projectionMatrix * mvPosition;`);
   };
-  m.customProgramCacheKey = () => "apOutline1";
+  m.customProgramCacheKey = () => "apOutline2";
   return m;
 })();
 const addOutlines = (root: THREE.Object3D) => {
