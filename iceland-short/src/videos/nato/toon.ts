@@ -82,7 +82,7 @@ export const townsfolk = (v = 0): Outfit => {
 
 export class Pen {
   g: CanvasRenderingContext2D;
-  ol = 12;
+  ol = 8;
   /** [angle, cx, cy] rotation about (cx, cy), optional post-translation [.., dx, dy] */
   rot: number[] | null = null;
   constructor(g: CanvasRenderingContext2D) { this.g = g; }
@@ -148,6 +148,7 @@ export class Pen {
     const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r1 * R);
     gr.addColorStop(0, base); gr.addColorStop(r0 / r1, base); gr.addColorStop(1, shadow);
     this.path(pts, true); g.fillStyle = gr; g.fill();
+    this.volume(pts);
   }
   /** broad gradient across a shape along the light: lit edge = base, far edge = shadow (torsos, coats) */
   gradFill(pts: P2[], base: string, shadow: string, light: number, flat = 0.22) {
@@ -159,6 +160,20 @@ export class Pen {
     const gr = g.createLinearGradient(ax, ay, bx, by);
     gr.addColorStop(0, base); gr.addColorStop(flat, base); gr.addColorStop(1, shadow);
     this.path(pts, true); g.fillStyle = gr; g.fill();
+    this.volume(pts);
+  }
+  /** toy-3D volume on any filled part: a soft specular highlight up-left, a core shadow down-right, a warm bounce rim */
+  volume(pts: P2[]) {
+    const g = this.g; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts) { const [a, b] = this.P(x, y); x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a); y1 = Math.max(y1, b); }
+    const w = x1 - x0, h = y1 - y0, R = Math.max(w, h) * 0.75; if (R < 4) return;
+    g.save(); this.path(pts, true); g.clip();
+    const hi = g.createRadialGradient(x0 + w * 0.3, y0 + h * 0.25, 0, x0 + w * 0.35, y0 + h * 0.3, R);
+    hi.addColorStop(0, "rgba(255,255,255,0.42)"); hi.addColorStop(0.45, "rgba(255,255,255,0.06)"); hi.addColorStop(0.75, "rgba(20,24,40,0.12)"); hi.addColorStop(1, "rgba(20,24,40,0.34)");
+    g.fillStyle = hi; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+    const rim = g.createLinearGradient(x1, y1, x1 - w * 0.25, y1 - h * 0.25); rim.addColorStop(0, "rgba(255,235,215,0.22)"); rim.addColorStop(1, "rgba(255,235,215,0)");
+    g.fillStyle = rim; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+    g.restore();
   }
   /** thick-thin ink ring: w(θ) = w0 (1 + k cos(θ − thick)), θ from the contour centroid (canvas angles) */
   inkRing(pts: P2[], w0: number, thick: number, k = 0.45, col = INK) {
@@ -713,8 +728,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
-  const thick = thickAngle(light), ow = 5 * u;
-  const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
+  const thick = thickAngle(light), ow = 3.4 * u;
+  const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol: string = "#f2f2ee";
   const legW = 4.2 * u, footW = 6.5 * u;
   /** a leg: plain dark stick, or (football kit) skin thigh + coloured sock with a thin ink rim */
   const leg = (pts: P2[]) => {
@@ -974,9 +989,9 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const Bd = BUILD[o.build ?? "adult"], skin = WHITE_HEAD, two = Math.PI * 2, lid = lidOf(blink);
   const H: Blob = { ...headBlob(seed, Bd.a, 1), asym: 0.12, rot: rad(3 + 3 * (rnd(seed, 7) - 0.5)) };
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, ankY = sole - 4 * u;
-  const thick = thickAngle(light), ow = 5 * u;
+  const thick = thickAngle(light), ow = 3.4 * u;
   const legLen = (Bd.legs + 0.12) * HH - 4 * u, l1 = legLen / 2, l2 = legLen / 2;
-  const nearCol = mix(o.pants, INK, 0.55), farCol = mix(o.pants, INK, 0.75), footCol = o.boots;
+  const nearCol = mix(o.pants, INK, 0.55), farCol = mix(o.pants, INK, 0.75), footCol: string = "#f2f2ee";
   type LegS = { ank: P2; pitch: number; near: boolean };
   const legs: LegS[] = [];
   let hipY = ankY - legLen * 0.995, lean = 0, nearFwd = 0;

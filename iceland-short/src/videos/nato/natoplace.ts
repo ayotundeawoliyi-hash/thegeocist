@@ -159,6 +159,15 @@ const oliveTex = () => ctex("olivePanels", 512, 512, (g, r) => {
   g.fillStyle = "rgba(60,40,20,0.35)"; for (let i = 0; i < 30; i++) g.fillRect(r() * 512, 420 + r() * 92, 6 + r() * 20, 40); // mud splashes low down
 });
 
+/** the channel sign (like a creator's in-scene banner): a dark plaque, a red play button, TheGeocist, SUBSCRIBE */
+export const geoSign = () => ctex("geoSign", 1024, 320, (g) => {
+  g.fillStyle = "#1d2030"; g.fillRect(0, 0, 1024, 320); g.strokeStyle = "#4a4f62"; g.lineWidth = 16; g.strokeRect(8, 8, 1008, 304);
+  g.fillStyle = "#e1261c"; g.beginPath(); g.roundRect(60, 80, 190, 140, 40); g.fill();
+  g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(130, 112); g.lineTo(130, 188); g.lineTo(192, 150); g.closePath(); g.fill();
+  txt(g, "TheGeocist", 620, 128, 104, "#ffffff", { w: 900 });
+  g.fillStyle = "#e1261c"; g.beginPath(); g.roundRect(430, 196, 380, 78, 14); g.fill(); txt(g, "SUBSCRIBE", 620, 236, 50, "#ffffff", { w: 900, spacing: 4 });
+});
+
 // ---------------- aircraft + hardware ----------------
 /** skin textures with panel lines (planar-mapped onto the jets) */
 const f117Skin = () => ctex("f117Skin", 1024, 1024, (g, r) => {
@@ -434,6 +443,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     sb.build(S);
     const map = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6).rotateX(-Math.PI / 2), twoTone(new THREE.MeshLambertMaterial({ map: mapTex() })));
     (map.material as THREE.MeshLambertMaterial).map!.anisotropy = 16; map.position.set(0, 0.96, 0); S.add(map);
+    const gs = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.81), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(0.6, 0.975, -1.55); gs.rotation.x = -Math.PI / 2; gs.layers.set(NOINK); S.add(gs);
     const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 24, 1, true), phong("#2f4a3a", 60)); lampShade.position.set(0, 3.0, 0); S.add(lampShade);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.6, 1.8) })); bulb.position.set(0, 2.85, 0); bulb.layers.set(NOINK); S.add(bulb);
     const pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: softDot(), color: new THREE.Color(0.5, 0.42, 0.28), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); pool.position.set(0, 0.965, 0); pool.layers.set(NOINK); S.add(pool);
@@ -456,6 +466,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     sb.build(B);
     const graf = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ map: ctex("graffitiGeo", 512, 144, (gg) => { gg.clearRect(0, 0, 512, 144); gg.save(); gg.translate(256, 76); gg.rotate(-0.06); txt(gg, "SUBSCRIBE TO", 0, -26, 34, "rgba(30,30,40,0.85)", { w: 900, italic: true }); txt(gg, "THEGEOCIST", 0, 22, 60, "rgba(240,240,240,0.9)", { w: 900, italic: true, ol: 4, olc: "rgba(30,30,40,0.7)" }); gg.restore(); }), transparent: true, depthWrite: false }));
     graf.position.set(10.5, 1.2, -9.95); B.add(graf);
+    const gs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.12), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(-2.2, 4.0, -9.9); gs.layers.set(NOINK); B.add(gs);
   }
   // =============== the aviation museum (clinic slot) ===============
   { const Mu = groups.clinic, sb = new Batch();
@@ -465,6 +476,7 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     sb.add(boxGeo(V(-4, 0, -3.5), V(4, 0.25, 3.5)), phong("#3a3f46", 30));
     sb.build(Mu);
     const w = f117(); w.scale.setScalar(0.42); w.position.set(0.2, 0.9, -1.6); w.rotation.set(0.12, -0.6, 0.18); Mu.add(w);
+    const gs = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(0, 3.2, -7.9); gs.layers.set(NOINK); Mu.add(gs);
     const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: plaqueTex() })); plaque.position.set(3.4, 1.0, 3.6); plaque.rotation.set(-0.5, -0.3, 0); plaque.layers.set(NOINK); Mu.add(plaque);
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
   }
