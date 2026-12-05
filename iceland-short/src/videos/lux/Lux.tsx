@@ -19,7 +19,7 @@ const sign = (s: string, bg: string, fg: string) => {
 class Scene0 {
   root = new THREE.Group(); king: Stick; crowd: Stick[] = [];
   constructor(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
-    const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+    const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.25;
     scene.background = new THREE.Color("#141a36"); scene.fog = new THREE.Fog("#1a2040", 18, 60);
     const R = this.root;
     R.add(new THREE.HemisphereLight("#8fa2ff", "#3a2a40", 0.9));
@@ -46,7 +46,7 @@ class Scene0 {
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 5), smat("#9a1a2a", 0.9)); carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.025, 1.4); R.add(carpet);
     // gold piles
     for (let i = 0; i < 80; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 14), smat("#f2c23a", 0.25, 0.85)); const a = i * 2.4, r = 1.2 + (i % 7) * 0.12; c.position.set(Math.cos(a) * r, 0.02 + (i % 3) * 0.02, -0.6 + Math.sin(a) * r * 0.5); c.rotation.set((i % 5) * 0.3, 0, (i % 4) * 0.4); R.add(c); }
-    this.king = new Stick(R, { suit: "#1d2640", tie: "#2a3a6a", hair: "#9c9ca4", hairStyle: "side", hat: { kind: "crown", color: "#f2c23a" } });
+    this.king = new Stick(R, { suit: "#1d2640", tie: "#2a3a6a", hair: "#dcdce0", hairLine: "#3a3a40", hairStyle: "side", hat: { kind: "crown", color: "#f2c23a" } });
     this.king.g.position.set(0, 0.06, -0.55);
     const looks = [{ suit: "#2a3f8a", tie: "#c8b04a", hair: "#3a2a20", hat: { kind: "hard" as const, color: "#f2c23a", label: "GUCCI" } },
       { suit: "#e8e4da", tie: "#c25a2a", hair: "#8a5a3c", hat: { kind: "hard" as const, color: "#f08a2c", label: "HERMÈS" } },
@@ -58,8 +58,8 @@ class Scene0 {
     const t = f / 30;
     this.king.pose({ mode: "sit", expr: "smug", arms: "spread" }, t);
     this.crowd.forEach((s, k) => s.pose({ expr: (["worried", "stern", "shock", "grin"] as const)[k], arms: k === 3 ? "wave" : "down" }, t, k));
-    const close = f >= 150;
-    if (close) { cam.position.set(0.4, 1.55, 1.9); cam.lookAt(0, 1.35, -0.55); cam.fov = 40; }
+    const close = f >= 150; this.crowd.forEach((s) => (s.g.visible = !close));
+    if (close) { cam.position.set(0.45, 1.05, 2.3); cam.lookAt(0, 1.1, -0.55); cam.fov = 40; }
     else { cam.position.set(0, 2.2, 7.5); cam.lookAt(0, 1.3, -0.5); cam.fov = 50; }
     cam.updateProjectionMatrix();
   }

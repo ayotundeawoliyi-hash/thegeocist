@@ -15,58 +15,58 @@ const INK = "#15151a", EYE = "#4a4b52", MOUTH = "#2a1012";
 
 export type Expr = "smug" | "grin" | "neutral" | "shock" | "sad" | "stern" | "laugh" | "worried";
 const faces = new Map<string, THREE.CanvasTexture>();
+// the reference face, in soft greys: thick slanted brow bars, framed rounded-rectangle eyes (grey lens, darker pupil),
+// a wide rounded-rectangle grin with teeth lines. Drawn on a 1024x512 equirect map, face centred at u = 0.25 (+z side).
+const LN = "#36363c", LENS = "#a4a4aa", PUP = "#4c4c54";
 const faceTex = (expr: Expr, blink: boolean, glasses: boolean) => {
   const key = `${expr}|${blink}|${glasses}`;
   let t = faces.get(key);
   if (t) return t;
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
-  const g = cv.getContext("2d")!; g.fillStyle = "#f6f5f2"; g.fillRect(0, 0, 1024, 512);
+  const g = cv.getContext("2d")!; g.fillStyle = "#f3f3f1"; g.fillRect(0, 0, 1024, 512);
   g.lineCap = "round"; g.lineJoin = "round";
-  const cx = 256, ey = 228, ex = 58;
+  g.translate(256, 270); g.scale(0.8, 0.8); g.translate(-256, -270);
+  const cx = 256, ey = 236, ex = 52;
   const rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, r); };
   for (const s of [-1, 1]) {
-    const x = cx + s * ex;
-    // eyes: grey rounded rectangles, dark rim, a small white glint (reference look)
-    if (blink || expr === "laugh") { g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.moveTo(x - 20, ey + 2); g.quadraticCurveTo(x, ey - 10, x + 20, ey + 2); g.stroke(); }
+    const x = cx + s * ex, w = 70, h = expr === "shock" ? 50 : expr === "smug" ? 34 : 42;
+    if (blink || expr === "laugh") { g.strokeStyle = LN; g.lineWidth = 7; g.beginPath(); g.moveTo(x - 24, ey + 4); g.quadraticCurveTo(x, ey - 10, x + 24, ey + 4); g.stroke(); }
     else {
-      const h = expr === "shock" ? 54 : expr === "smug" ? 30 : 38, w = 56;
-      rr(x, ey, w, h, 9); g.fillStyle = EYE; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
-      g.fillStyle = "#1c1c22"; rr(x + s * 2, ey + 2, w * 0.42, h * 0.62, 5); g.fill();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - 8, ey - h * 0.18, 4, 0, Math.PI * 2); g.fill();
-      if (expr === "smug") { g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(x - w / 2 - 2, ey - h / 2 + 1); g.lineTo(x + w / 2 + 2, ey - h / 2 + 1); g.stroke(); }
+      rr(x, ey, w, h, 10); g.fillStyle = LENS; g.fill(); g.strokeStyle = LN; g.lineWidth = 6; g.stroke();
+      const pw = expr === "shock" ? 22 : 30, ph = expr === "shock" ? 22 : h * 0.62;
+      g.fillStyle = PUP; rr(x + s * 4, ey + 2, pw, ph, 6); g.fill();
+      if (expr === "smug") { g.fillStyle = "#f3f3f1"; g.fillRect(x - w / 2 + 4, ey - h / 2 + 3, w - 8, h * 0.28); g.strokeStyle = LN; g.lineWidth = 6; g.beginPath(); g.moveTo(x - w / 2 + 3, ey - h / 2 + 3 + h * 0.28); g.lineTo(x + w / 2 - 3, ey - h / 2 + 3 + h * 0.28); g.stroke(); }
     }
-    if (glasses) { g.strokeStyle = INK; g.lineWidth = 5; rr(x, ey, 64, 46, 10); g.stroke(); if (s > 0) { g.beginPath(); g.moveTo(cx - ex + 32, ey - 4); g.lineTo(cx + ex - 32, ey - 4); g.stroke(); } }
-    // brows: thick dark slanted bars
-    const tilt = expr === "stern" || expr === "smug" ? 10 : expr === "sad" || expr === "worried" ? -12 : expr === "shock" ? -4 : 3;
-    const by = ey - (expr === "shock" ? 52 : 40);
-    g.fillStyle = INK; g.beginPath();
-    const ix = x - s * 30, ox = x + s * 34;
-    g.moveTo(ix, by + tilt); g.lineTo(ox, by - tilt * 0.4); g.lineTo(ox, by - tilt * 0.4 - 15); g.lineTo(ix, by + tilt - 18); g.closePath(); g.fill();
+    // brows: thick slanted bars right above the eyes (inner end lower = confident)
+    const tilt = expr === "stern" || expr === "smug" || expr === "grin" ? 12 : expr === "sad" || expr === "worried" ? -12 : expr === "shock" ? -6 : 4;
+    const by = ey - (expr === "shock" ? 50 : 38), ix = x - s * 34, ox = x + s * 38;
+    g.fillStyle = LN; g.beginPath(); g.moveTo(ix, by + tilt); g.lineTo(ox, by - tilt * 0.5); g.lineTo(ox, by - tilt * 0.5 - 14); g.lineTo(ix, by + tilt - 16); g.closePath(); g.fill();
   }
-  // mouth
-  const my = 300;
-  const teeth = (w: number, h: number, curve: number) => {
-    g.save(); g.beginPath(); g.moveTo(cx - w, my - curve); g.quadraticCurveTo(cx, my + curve * 0.4, cx + w, my - curve); g.quadraticCurveTo(cx, my + h + curve, cx - w, my - curve); g.closePath();
+  if (glasses) { g.strokeStyle = LN; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - ex + 35, ey - 6); g.lineTo(cx + ex - 35, ey - 6); g.stroke(); }
+  const my = 312;
+  const grin = (w: number, h: number) => { // rounded rectangle, a touch wider on top, teeth lines + a middle line
+    g.save(); g.beginPath(); g.moveTo(cx - w, my - h / 2); g.lineTo(cx + w, my - h / 2); g.quadraticCurveTo(cx + w + 4, my + h / 2, cx + w - 12, my + h / 2); g.lineTo(cx - w + 12, my + h / 2); g.quadraticCurveTo(cx - w - 4, my + h / 2, cx - w, my - h / 2); g.closePath();
     g.fillStyle = "#ffffff"; g.fill(); g.clip();
-    g.strokeStyle = "#9a9aa2"; g.lineWidth = 3; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(cx + i * (w / 4.6), my - 30); g.lineTo(cx + i * (w / 4.6), my + h + 20); g.stroke(); }
-    g.beginPath(); g.moveTo(cx - w, my + h * 0.42); g.lineTo(cx + w, my + h * 0.42); g.stroke();
-    g.restore(); g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - w, my - curve); g.quadraticCurveTo(cx, my + curve * 0.4, cx + w, my - curve); g.quadraticCurveTo(cx, my + h + curve, cx - w, my - curve); g.closePath(); g.stroke();
+    g.strokeStyle = "#8e8e96"; g.lineWidth = 3; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(cx + i * (w / 3.6), my - h); g.lineTo(cx + i * (w / 3.6), my + h); g.stroke(); }
+    g.beginPath(); g.moveTo(cx - w, my + 1); g.lineTo(cx + w, my + 1); g.stroke();
+    g.restore(); g.strokeStyle = LN; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - w, my - h / 2); g.lineTo(cx + w, my - h / 2); g.quadraticCurveTo(cx + w + 4, my + h / 2, cx + w - 12, my + h / 2); g.lineTo(cx - w + 12, my + h / 2); g.quadraticCurveTo(cx - w - 4, my + h / 2, cx - w, my - h / 2); g.closePath(); g.stroke();
   };
-  if (expr === "smug" || expr === "grin") teeth(expr === "grin" ? 64 : 58, 32, 10);
-  else if (expr === "laugh") { teeth(56, 40, 10); }
-  else if (expr === "shock") { g.fillStyle = MOUTH; g.beginPath(); g.ellipse(cx, my + 14, 22, 30, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); }
-  else if (expr === "worried") { teeth(40, 16, -6); }
-  else if (expr === "sad" || expr === "stern") { g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(cx, my + 26, 24, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
-  else { g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 20, my + 2); g.quadraticCurveTo(cx, my + 8, cx + 20, my); g.stroke(); }
-  // a soft cheek / ear line on each side like the reference
-  g.strokeStyle = "rgba(20,20,26,0.25)"; g.lineWidth = 4; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * 150, 250, 18, s > 0 ? Math.PI * 0.6 : Math.PI * -0.4, s > 0 ? Math.PI * 1.4 : Math.PI * 0.4); g.stroke(); }
+  if (expr === "smug" || expr === "grin") grin(58, 36);
+  else if (expr === "laugh") grin(62, 48);
+  else if (expr === "worried") grin(44, 22);
+  else if (expr === "shock") { g.fillStyle = "#3a1a1c"; g.beginPath(); g.ellipse(cx, my + 6, 24, 32, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = LN; g.lineWidth = 6; g.stroke(); }
+  else if (expr === "sad" || expr === "stern") { g.strokeStyle = LN; g.lineWidth = 7; g.beginPath(); g.arc(cx, my + 26, 26, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+  else { g.strokeStyle = LN; g.lineWidth = 7; g.beginPath(); g.moveTo(cx - 24, my); g.lineTo(cx + 24, my - 2); g.stroke(); }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  // little ear arcs at the sides
+  g.strokeStyle = "rgba(54,54,60,0.45)"; g.lineWidth = 4; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * 196, 262, 16, s > 0 ? Math.PI * 0.55 : Math.PI * -0.45, s > 0 ? Math.PI * 1.45 : Math.PI * 0.45); g.stroke(); }
   t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; faces.set(key, t);
   return t;
 };
 
 export type Look = {
   suit: string; shirt?: string; tie?: string; hair?: string; hairStyle?: "side" | "bald" | "long" | "none";
-  glasses?: boolean; lapel?: string; hat?: { color: string; label?: string; kind: "hard" | "top" | "crown" }; dress?: boolean; scale?: number;
+  glasses?: boolean; lapel?: string; hairLine?: string; hat?: { color: string; label?: string; kind: "hard" | "top" | "crown" }; dress?: boolean; scale?: number;
 };
 export type Pose = {
   mode?: "stand" | "sit" | "walk"; expr?: Expr; arms?: "down" | "up" | "point" | "wave" | "hips" | "spread" | "hold";
@@ -81,7 +81,7 @@ const setSeg = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3, r: number) =>
 };
 // egg body (lathe), base at y = 0, top at 0.62
 const bodyGeo = (() => {
-  const pts = [[0, 0], [0.2, 0.01], [0.27, 0.08], [0.29, 0.22], [0.27, 0.38], [0.22, 0.52], [0.13, 0.6], [0, 0.625]].map(([r, y]) => new THREE.Vector2(r, y));
+  const pts = [[0, 0], [0.21, 0.0], [0.27, 0.05], [0.29, 0.16], [0.27, 0.32], [0.22, 0.46], [0.15, 0.56], [0, 0.6]].map(([r, y]) => new THREE.Vector2(r, y));
   const g = new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(30), 36); g.scale(1, 1, 0.85); g.computeVertexNormals(); return g;
 })();
 const plateTex = new Map<string, THREE.CanvasTexture>();
@@ -93,6 +93,8 @@ const label = (s: string) => {
   t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; plateTex.set(s, t); return t;
 };
 
+const OUT = new THREE.MeshBasicMaterial({ color: "#1a1a20", side: THREE.BackSide });
+const hull = (m: THREE.Mesh, k: number) => { const o = new THREE.Mesh(m.geometry, OUT); o.scale.setScalar(k); o.castShadow = false; m.add(o); };
 export class Stick {
   g = new THREE.Group();
   private body = new THREE.Group(); private headG = new THREE.Group();
@@ -104,25 +106,25 @@ export class Stick {
     const blk = smat("#141418", 0.45);
     for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), foot = new THREE.Mesh(BALL, smat("#141418", 0.35)); foot.scale.set(0.085, 0.06, 0.14); this.g.add(up, lo, foot); this.legs.push({ up, lo, foot }); }
     this.body.position.y = 0.4; this.g.add(this.body);
-    const torso = new THREE.Mesh(bodyGeo, smat(L.suit, 0.55)); this.body.add(torso);
+    const torso = new THREE.Mesh(bodyGeo, smat(L.suit, 0.85)); this.body.add(torso); hull(torso, 1.025);
     if (!L.dress) {
       // shirt V + tie + lapels on the front of the egg
       const sh = new THREE.Mesh(new THREE.CircleGeometry(0.11, 3), smat(L.shirt ?? "#f2f2f0", 0.7)); sh.rotation.z = -Math.PI / 2; sh.scale.set(1.5, 0.8, 1); sh.position.set(0, 0.47, 0.205); sh.rotation.x = -0.45; this.body.add(sh);
-      if (L.tie) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.02), smat(L.tie, 0.5)); tie.position.set(0, 0.39, 0.235); tie.rotation.x = -0.25; this.body.add(tie); const knot = new THREE.Mesh(BALL, smat(L.tie, 0.5)); knot.scale.set(0.035, 0.03, 0.02); knot.position.set(0, 0.52, 0.2); this.body.add(knot); }
-      for (const s of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.3, 0.01), smat(L.lapel ?? "#0e1424", 0.5)); lap.position.set(s * 0.09, 0.4, 0.232); lap.rotation.set(-0.3, 0, s * 0.42); this.body.add(lap); }
+      if (L.tie) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.2, 0.02), smat(L.tie, 0.5)); tie.position.set(0, 0.41, 0.232); tie.rotation.x = -0.25; this.body.add(tie); const knot = new THREE.Mesh(BALL, smat(L.tie, 0.5)); knot.scale.set(0.025, 0.022, 0.015); knot.position.set(0, 0.52, 0.2); this.body.add(knot); }
+      for (const s of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.01), smat(L.lapel ?? "#c8ccd8", 0.5)); lap.position.set(s * 0.09, 0.4, 0.232); lap.rotation.set(-0.3, 0, s * 0.42); this.body.add(lap); }
       for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(BALL, smat("#d8d8dc", 0.3, 0.4)); b.scale.setScalar(0.014); b.position.set(0, 0.17 + k * 0.08, 0.247); this.body.add(b); }
     }
-    for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), hand = new THREE.Mesh(BALL, smat("#141418", 0.35)); hand.scale.setScalar(0.065); this.g.add(up, lo, hand); this.arms.push({ up, lo, hand }); }
+    for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), hand = new THREE.Mesh(BALL, smat("#141418", 0.35)); hand.scale.setScalar(0.08); this.g.add(up, lo, hand); this.arms.push({ up, lo, hand }); }
     this.g.add(this.hold);
     // head
     this.headG.position.y = 1.36; this.g.add(this.headG);
-    this.headMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.32, map: faceTex("neutral", false, !!L.glasses) });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 56, 36), this.headMat); head.scale.set(1, 0.96, 0.94); this.headG.add(head);
+    this.headMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, envMapIntensity: 0.4, map: faceTex("neutral", false, !!L.glasses) });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 56, 36), this.headMat); head.scale.set(1, 0.94, 0.94); this.headG.add(head); hull(head, 1.02);
     const hc = L.hair ?? "#2a2420";
     if (L.hairStyle !== "bald" && L.hairStyle !== "none") {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.408, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.36), smat(hc, 0.7)); cap.rotation.x = -0.22; cap.position.set(0, -0.005, -0.01); this.headG.add(cap);
-      const sweep = new THREE.Mesh(BALL, smat(hc, 0.7)); sweep.scale.set(0.26, 0.08, 0.16); sweep.position.set(0.07, 0.3, 0.22); sweep.rotation.set(0.75, 0, -0.3); this.headG.add(sweep);
-      if (L.hairStyle === "long") { const back = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20, Math.PI * 0.25, Math.PI * 1.5, 0.3, Math.PI * 0.5), smat(hc, 0.7)); back.scale.set(1, 1.15, 1); back.position.y = -0.06; this.headG.add(back); }
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.404, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.3), smat(hc, 0.85)); cap.rotation.x = -0.3; this.headG.add(cap);
+      const line = new THREE.Mesh(new THREE.SphereGeometry(0.406, 48, 4, 0, Math.PI * 2, Math.PI * 0.3, Math.PI * 0.04), smat(L.hairLine ?? "#26262c", 0.8)); line.rotation.x = -0.3; this.headG.add(line);
+      if (L.hairStyle === "long") { const back = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20, Math.PI * 0.25, Math.PI * 1.5, 0.3, Math.PI * 0.5), smat(hc, 0.8)); back.scale.set(1, 1.15, 1); back.position.y = -0.06; this.headG.add(back); }
     } else if (L.hairStyle === "bald") { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 8, 32, Math.PI * 1.1).rotateX(Math.PI / 2).rotateY(Math.PI * 0.95), smat(hc, 0.7)); ring.position.y = 0.0; this.headG.add(ring); }
     if (L.hat?.kind === "hard") {
       const hm = smat(L.hat.color, 0.35);
@@ -150,7 +152,7 @@ export class Stick {
     const hipY = sit ? 0.5 : 0.42 + bob;
     this.body.position.y = hipY - 0.02; this.body.scale.set(1, 1 + br, 1);
     this.body.rotation.z = walk * 0.04 * Math.sin(ph);
-    this.headG.position.y = hipY + 0.96 + br;
+    this.headG.position.y = hipY + 0.9 + br;
     this.headG.rotation.set(0.04 * Math.sin(t * 1.3 + i) - (sit ? 0.04 : 0), (p.look ?? 0) + 0.07 * Math.sin(t * 0.6 + i * 2), (p.tilt ?? 0) + 0.03 * Math.sin(t * 0.9 + i));
     const blink = p.blink ?? ((t * 0.37 + i * 0.13) % 1 < 0.035);
     this.headMat.map = faceTex(p.expr ?? "neutral", blink, !!this.L.glasses);
