@@ -103,7 +103,7 @@ S({ key: "buses", zone: "A", at: at("and buses roll"), shadowR: 40, cam: mv([5.5
   pose: (t) => { const k = t - 46.32; return [P("guard", 2.4, 0, -2.6, { expr: "shock", arms: "up", k: 0.5 }), P("boss", -2.6, 0, -2.8, { expr: "grin", arms: "wave" }),
     ...[0, 1, 2].map((i) => P(`p${20 + i}`, -4 + i * 1.2, 0, 1.0 - Math.max(0, k - 1.6) * 1.2, { walk: k > 1.6 ? 1 : 0, expr: "nervous" }))]; } });
 // 17 Norway calls: the red phone rings on the desk
-S({ key: "phone", zone: "B", at: at("Then Norway calls"), cam: mv([BX + 1.0, 1.6, -12.6], [BX + 0.8, 1.6, -13.2], [BX + 0.2, 1.1, -15.6], [BX + 0.2, 1.1, -15.6], 46),
+S({ key: "phone", zone: "B", at: at("Then Norway calls"), cam: mv([BX + 1.0, 1.6, -12.6], [BX + 0.62, 1.62, -14.7], [BX + 0.2, 1.1, -15.6], [BX + 0.28, 1.12, -15.5], 46),
   pose: () => [P("guard", BX - 1.1, 0, -14.4, { expr: "shock", arms: "up", k: 0.4 })] });
 // 18 so many criminals they wait in line: the snowy queue
 S({ key: "queue", zone: "D", at: at("They have so"), shadowR: 40, cam: mv([DX + 30, 2.2, 8], [DX + 8, 2.0, 7], [DX + 18, 1.4, 1], [DX + 2, 1.6, -1], 48),

@@ -108,7 +108,8 @@ export class World {
     if (this.snow.visible) { const cp = S.cam(0.5, t).pos; for (let i = 0; i < 500; i++) { const ph = (t * 0.12 + i * 0.6180339) % 1; V.set(cp[0] - 14 + ((i * 53) % 280) / 10 + Math.sin(t + i) * 0.3, 8 - ph * 9, cp[2] - 16 + ((i * 97) % 200) / 10); M.compose(V, Q.identity(), one); this.snow.setMatrixAt(i, M); } this.snow.instanceMatrix.needsUpdate = true; }
     // bulb over the boss, phone ring, the fine ticket
     this.bulb.visible = false; if (this.bulb.visible) { const zb = -8 + 5.6; this.bulb.position.set(-400 + 0.3, 3.05 + 0.05 * Math.sin(t * 6), zb); this.bulb.scale.setScalar(Math.min(1, (t - wt("strange", 37) + 0.1) / 0.2) * 0.9); }
-    const ringing = k === "phone"; W.phone.rotation.z = ringing ? 0.08 * Math.sin(t * 60) : 0; W.phone.position.y = 1.05 + (ringing ? 0.02 * Math.abs(Math.sin(t * 30)) : 0);
+    const ringing = k === "phone", buzz = ringing && (t * 2.5) % 1 < 0.6; const hs = W.phone.userData.handset as THREE.Group; hs.position.y = 0.115 + (buzz ? 0.012 * Math.abs(Math.sin(t * 70)) : 0); hs.rotation.z = buzz ? 0.06 * Math.sin(t * 55) : 0;
+    ((W.phone.userData.led as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(buzz && (t * 8) % 1 < 0.5 ? 2.2 : 0.3, 0.05, 0.05);
     this.ring.visible = ringing && Math.sin(t * 8) > -0.3; this.ring.position.set(-400 + 0.3, 1.75, -15.4);
     this.fine.visible = false; this.fine.position.set(-24.2, 1.6 + 0.04 * Math.sin(t * 3), 1.6);
   }
