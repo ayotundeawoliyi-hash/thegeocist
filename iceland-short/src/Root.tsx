@@ -9,6 +9,7 @@ import { WaterShort, WATER_FRAMES } from "./videos/water/Water";
 import { NatoShort, NATO_FRAMES } from "./videos/nato/Nato";
 import { AppleShort, APPLE_FRAMES } from "./videos/apple/Apple";
 import { BallsShort, BALLS_FRAMES } from "./videos/balls/Balls";
+import { LuxShort, LUX_FRAMES } from "./videos/lux/Lux";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -20,6 +21,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="AppleShort" component={AppleShort} durationInFrames={APPLE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BallsShort" component={BallsShort} durationInFrames={BALLS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="NatoShort" component={NatoShort} durationInFrames={NATO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LuxShort" component={LuxShort} durationInFrames={LUX_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ZimbabweShort" component={ZimbabweShort} durationInFrames={ZIM_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
