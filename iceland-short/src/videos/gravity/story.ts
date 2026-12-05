@@ -57,11 +57,11 @@ const specs: Omit<Shot, "b">[] = [];
 const S = (s: Omit<Shot, "b">) => specs.push(s);
 
 // 1 HOOK: an apple drops from the oak and rolls uphill; a kid on the verge can't believe it
-S({ key: "hook", a: 0, tod: "noon", cam: (u, t) => { const a = applePos(t), g = R(a[2], 0), lift = Math.max(0, a[1] - g - 0.12); return { pos: [a[0] + 1.8, g + 0.45 + lift * 0.55, a[2] + 0.6 - 0.15 * u], look: [a[0] - 0.2, a[1] + 0.08 + lift * 0.12, a[2] - 0.5], fov: 46 }; },
+S({ key: "hook", a: 0, tod: "noon", cam: (u, t) => { const a = applePos(t), g = R(a[2], 0), lift = Math.max(0, a[1] - g - 0.12); return { pos: [a[0] + 1.8, g + 0.45 + lift * 0.55, a[2] + 0.6 - 0.15 * u], look: [a[0] - 0.2, a[1] + 0.3 + lift * 0.12, a[2] - 0.5], fov: 46 }; },
   cast: (t) => [{ k: `kid_${t > 1.3 ? "up" : "rest"}_${t > 1.3 ? "wow" : "oh"}`, x: -6.2, z: -4.4, s: 0.85 }] });
 // 2 the red hatchback in neutral rolls itself up the hill
 S({ key: "car", a: 2.5, tod: "noon", cam: (u, t) => { const z = hatchZ(t), k = bc(u), cz = z - 6.0 + 1.0 * k; return { pos: [3.9 - 0.5 * k, R(cz, 1.25), cz], look: [1.6, R(z, 0.75), z + 0.3], fov: 52 }; },
-  cast: (t) => [{ k: `kid_${t > 4.4 ? "up" : "rest"}_${t > 4.4 ? "wow" : "oh"}`, x: 2.2, z: 10.6, s: 0.85 }] });
+  cast: (t) => [{ k: `kid_${t > 4.4 ? "up" : "rest"}_${t > 4.4 ? "wow" : "oh"}`, x: -0.2, z: 9.8, s: 0.85 }] });
 // 3 "You see, a farmer lives at the bottom"
 S({ key: "farmer", a: 6.45, tod: "noon", cam: mv([-1.5, R(21, 3.0), 21], [-0.2, R(17.5, 2.0), 17.5], [9, R(8, 2.4), 8], [5.8, R(10.6, 1.5), 10.6], 50),
   cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "bored"], [8.0, "unimpressed"]])}`, x: 4.8, z: 10.6 }] });
@@ -108,7 +108,7 @@ S({ key: "called", a: 41.65, tod: "dawn", cam: mv([1.6, R(-13, 1.6), -13], [2.9,
 const hzCam = mv([21, R(-64, 4.8), -64], [20, R(-64, 4.5), -65], [0, R(-58, 1.2), -58], [0, R(-58, 1.5), -58], 50);
 S({ key: "horizon", a: 44.15, tod: "dawn", shadowR: 80, camTilt: 0, pivot: -60, cam: hzCam,
   cast: (t) => { const c = hzCam((t - 44.15) / 5.45), p = c.pos, n = Math.hypot(c.look[0] - p[0], c.look[2] - p[2]), ux = (c.look[0] - p[0]) / n, uz = (c.look[2] - p[2]) / n;
-    return [{ k: `teacher_half_${fz(t, [[0, "suspicious"], [45.7, "smirk"], [47.4, "oh"], [48.5, "wow"]])}`, x: p[0] + ux * 2.9 - uz * 0.85, z: p[2] + uz * 2.9 + ux * 0.85, y: p[1] - 1.95, s: 0.95 }]; } });
+    return [{ k: `teacher_half_${fz(t, [[0, "suspicious"], [45.7, "smirk"], [47.4, "oh"], [48.5, "wow"]])}`, x: p[0] + ux * 2.9 - uz * 0.5, z: p[2] + uz * 2.9 + ux * 0.5, y: p[1] - 1.95, s: 0.95 }]; } });
 // 18 the farmer hears the proof, grabs his paintbrush
 S({ key: "brush", a: 49.6, tod: "gold", cam: mv([7.4, BY + 1.8, -0.6], [8.2, BY + 1.65, 0.4], [11.2, BY + 1.45, 2.0], [11.3, BY + 1.4, 2.2], 46),
   cast: (t) => [{ k: `farmer_${t > 51.45 ? "half" : "front"}_${fz(t, [[0, "unimpressed"], [51.45, "smirk"]])}`, x: 11.0, z: 1.75 }] });

@@ -334,7 +334,7 @@ export const buildSets = (root: THREE.Group) => {
     fitText(q, "roadside sign GRAVITY", "GRAVITY", 512, 420, 250, "#f6f6f2", 1024, { fam: HWY, w: 800, margin: 0.13 }); fitText(q, "roadside sign ROAD", "ROAD", 512, 650, 260, "#f6f6f2", 1024, { fam: HWY, w: 800, margin: 0.2 }); });
   const plaqT = ctex("gv_gravplaque", 1024, 400, (q) => { q.fillStyle = "#f6f6f2"; q.fillRect(0, 0, 1024, 400); q.strokeStyle = "#111"; q.lineWidth = 22; q.strokeRect(26, 26, 972, 348); fitText(q, "roadside plaque 1", "CARS ROLL", 512, 140, 130, "#111", 1024, { fam: HWY, w: 800, margin: 0.1 }); fitText(q, "roadside plaque 2", "UPHILL ↑", 512, 280, 130, "#c4141f", 1024, { fam: HWY, w: 800, margin: 0.1 }); });
   const roadSigns: THREE.Mesh[] = [];
-  for (const [x, z, ry] of [[-5.35, -5.6, Math.PI / 2 - 0.3], [5.4, 13.6, -0.3]] as [number, number, number][]) {
+  for (const [x, z, ry] of [[-7.6, -6.0, Math.PI / 2 - 0.3], [5.4, 13.6, -0.3]] as [number, number, number][]) {
     const rs = new THREE.Group(); rs.name = "GRAVITY ROAD road sign"; rs.position.set(x, fy(x, z), z); rs.rotation.y = ry; world.add(rs); const galv = new THREE.MeshStandardMaterial({ color: "#9aa1a8", metalness: 0.8, roughness: 0.4 });
     mesh(new THREE.CylinderGeometry(0.036, 0.036, 2.8, 10), galv, 0, 1.4, -0.05, rs);
     mesh(new THREE.CylinderGeometry(0.5412, 0.5412, 0.02, 8).rotateX(Math.PI / 2).rotateZ(Math.PI / 8), galv, 0, 2.3, 0, rs);

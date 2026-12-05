@@ -82,7 +82,7 @@ export class World {
     if (busOn && S.key === "climb") list.push({ k: "teacher_front_mad", f: W.bus, x: -0.62, y: 1.0, z: -3.15, s: 0.72, hop: 0.015 * Math.sin(t * 21) });
     if (S.inside) { (W.inside.userData.view as THREE.Texture).offset.x = t * 0.42; list.push({ k: t > 26.62 ? "teacher_up_mad" : "teacher_front_mad", f: W.inside, x: -0.52, y: -0.12, z: -5.0, s: 0.78, hop: 0.015 * Math.sin(t * 23) });
       let n = 0; for (let r = 0; r < 6; r++) for (const s of [-1, 1]) for (const j of [-1, 1]) { const front = r === 0; if (r === 2 && s === 1 && j === 1) { list.push({ k: "kid_up_scream", f: W.inside, x: s * 0.68 + j * 0.23, y: 0.6, z: -3.9 + r * 1.55, s: 0.62, hop: 0.34 * Math.abs(Math.sin(t * 7.5)) }); n++; continue; }
-      list.push({ k: front ? (scream ? `kid_up_${j > 0 ? "scream" : "big_laugh"}` : "kid_rest_wow") : `kids/k${(n * 7) % 23}`, f: W.inside, x: s * 0.68 + j * 0.23, y: 0.42, z: -3.9 + r * 1.55, s: 0.62, hop: scream ? 0.045 * Math.abs(Math.sin(t * 12 + n * 1.3)) : 0.01 * Math.sin(t * 9 + n) }); n++; } }
+      list.push({ k: front ? (scream ? `kid_up_${j > 0 ? "scream" : "big_laugh"}` : "kid_rest_wow") : `kids/k${(n * 7) % 23}`, f: W.inside, x: s * 0.68 + j * 0.23, y: 0.6, z: -3.9 + r * 1.55, s: 0.62, hop: scream ? 0.045 * Math.abs(Math.sin(t * 12 + n * 1.3)) : 0.01 * Math.sin(t * 9 + n) }); n++; } }
     if (W.hatch.visible && S.key === "rolls") { const st = W.hatch.userData.seat as number[]; list.push({ k: t < 4.44 ? "kid_rest_oh" : t > 55 ? "kid_up_scream" : "kid_up_wow", f: W.hatch, x: st[0], y: st[1], z: st[2], s: 0.5 }); }
     const tint = new THREE.Color(...P.tint);
     const hs = this.cast.place(list, cam, W.world, groundY, tint);
