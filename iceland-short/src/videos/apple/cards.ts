@@ -92,7 +92,7 @@ const extrasOn = (p: Pen, who: Who, fo: FrontOpts) => {
 const EXPR: Record<string, TExpr> = { neutral: "neutral", smile: "smile", grin: "grin", laugh: "laugh", shock: "shock", nervous: "nervous", stern: "stern", sad: "sad", cool: "cool", wow: "shock" };
 const q = (v: number, n = 20) => Math.round(v * n) / n;
 export const toFront = (P: Pose, t: number, seed: number): FrontOpts => {
-  const fo: FrontOpts = { expr: EXPR[P.expr ?? "neutral"], mode: P.walk ? "stroll" : "stand", phase: P.walk ? q((t * 1.6 + seed * 0.37) % 1) : 0, seed };
+  const fo: FrontOpts = { expr: (EXPR[P.expr ?? "neutral"] ?? P.expr) as TExpr, mode: P.walk ? "stroll" : "stand", phase: P.walk ? q((t * 1.6 + seed * 0.37) % 1) : 0, seed };
   const ph = (t * 0.37 + seed * 0.173) % 1; fo.blink = ph > 0.955 && P.expr !== "shock" && P.expr !== "wow" && P.expr !== "laugh" ? 1 : 0;
   const k = P.k ?? 1;
   switch (P.arms) {
@@ -104,6 +104,7 @@ export const toFront = (P: Pose, t: number, seed: number): FrontOpts => {
     case "slam": fo.prop = ["hammer", q(k, 10)]; break;
   }
   if (P.prop === "glass") fo.prop = "clipboard";
+  else if (P.prop === "mic" || P.prop === "clipboard" || P.prop === "megaphone" || P.prop === "thumb") fo.prop = P.prop;
   if (P.turn && Math.abs(P.turn) > 0.25) { fo.look = P.turn > 0 ? -1 : 1; }
   return fo;
 };

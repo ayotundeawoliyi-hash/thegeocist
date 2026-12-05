@@ -28,13 +28,13 @@ const addOutlines = (root: THREE.Object3D) => {
   for (const m of list) { const o = new THREE.Mesh(m.geometry, OUTLINE); o.castShadow = false; o.receiveShadow = false; o.userData.outline = true; m.add(o); }
 };
 
-export type Expr = "neutral" | "smile" | "grin" | "laugh" | "shock" | "nervous" | "stern" | "sad" | "cool" | "wow";
+export type Expr = "neutral" | "smile" | "grin" | "laugh" | "shock" | "nervous" | "stern" | "sad" | "cool" | "wow" | "yell" | "relief" | "smile_closed" | "wink" | "dazed" | "bored";
 export type Look = {
   top: string; pants?: string; hair?: string | null; skin?: string;
   glasses?: boolean; crown?: boolean; logo?: "apple" | "eu" | "ie" | null; robe?: boolean; tie?: string; wig?: boolean; badge?: string;
 };
 export type ArmK = "idle" | "up" | "shrug" | "cross" | "point" | "push" | "slam" | "hold" | "wave" | "chin" | "hips";
-export type Pose = { arms?: ArmK; k?: number; expr?: Expr; turn?: number; bounce?: number; sweat?: boolean; walk?: number; prop?: "gavel" | "stamp" | "glass" | null; lean?: number };
+export type Pose = { arms?: ArmK; k?: number; expr?: Expr; turn?: number; bounce?: number; sweat?: boolean; walk?: number; prop?: "gavel" | "stamp" | "glass" | "mic" | "clipboard" | "megaphone" | "thumb" | null; lean?: number };
 
 const SEG = new THREE.CylinderGeometry(1, 1, 1, 12, 1).translate(0, 0.5, 0);
 const BALL = new THREE.SphereGeometry(1, 22, 16);
