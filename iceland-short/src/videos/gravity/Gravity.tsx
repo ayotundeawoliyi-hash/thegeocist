@@ -80,8 +80,9 @@ const LevelLine: React.FC = () => {
   const o = Math.min(1, (t - 46.3) / 0.3) * Math.min(1, (49.6 - t) / 0.2), deg = ((TILT - tiltAt(t)) * 180) / Math.PI;
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <div style={{ position: "absolute", left: -100, width: 1280, top: 820, height: 0, borderTop: "10px dashed #fff", filter: "drop-shadow(0 0 3px #000) drop-shadow(0 0 2px #000)", transform: `rotate(${deg.toFixed(2)}deg)` }} />
-      <div style={{ position: "absolute", left: 60, top: 740, fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900, fontSize: 44, color: "#fff", WebkitTextStroke: "3px #000", transform: `rotate(${deg.toFixed(2)}deg)`, transformOrigin: "0 100%" }}>your brain's "level"</div>
+      <div style={{ position: "absolute", left: -100, width: 1280, top: 813, height: 0, borderTop: "30px solid rgba(0,0,0,0.85)", transform: `rotate(${deg.toFixed(2)}deg)` }} />
+      <div style={{ position: "absolute", left: -100, width: 1280, top: 820, height: 0, borderTop: "16px dashed #fff", filter: "drop-shadow(0 0 3px #000) drop-shadow(0 0 2px #000)", transform: `rotate(${deg.toFixed(2)}deg)` }} />
+      <div style={{ position: "absolute", left: 60, top: 706, fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900, fontSize: 62, color: "#fff", WebkitTextStroke: "6px #000", paintOrder: "stroke fill", transform: `rotate(${deg.toFixed(2)}deg)`, transformOrigin: "0 100%" }}>your brain's "level"</div>
     </AbsoluteFill>
   );
 };

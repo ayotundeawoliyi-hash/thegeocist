@@ -11,6 +11,7 @@ const PLAN: Record<string, [string[], string[]]> = {
 export const SPRITES: string[] = [];
 for (const [id, [poses, faces]] of Object.entries(PLAN)) for (const p of poses) for (const f of faces) SPRITES.push(`${id}_${p}_${f}`);
 for (let i = 0; i < 23; i++) SPRITES.push(`kids/k${i}`);
+SPRITES.push("teacher_front_mad", "teacher_up_mad");
 
 const tex = new Map<string, THREE.Texture>();
 let loading: Promise<void> | null = null;

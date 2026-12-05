@@ -57,10 +57,11 @@ const specs: Omit<Shot, "b">[] = [];
 const S = (s: Omit<Shot, "b">) => specs.push(s);
 
 // 1 HOOK: an apple drops from the oak and rolls uphill; a kid on the verge can't believe it
-S({ key: "hook", a: 0, tod: "noon", cam: (u, t) => { const a = applePos(t), k = bc(u); return { pos: lerp([-1.0, R(2.6, 0.45), 2.6], [-2.2, R(-0.6, 0.34), -0.6], k), look: [a[0] + 0.4, Math.min(a[1], R(a[2], 0.2)) + 0.45 + 0.6 * Math.max(0, 1 - t / 1.2), a[2] - 2.2], fov: 50 }; },
-  cast: (t) => [{ k: `kid_${t > 1.3 ? "up" : "rest"}_${t > 1.3 ? "wow" : "oh"}`, x: -0.6, z: -12.5, s: 0.85 }] });
+S({ key: "hook", a: 0, tod: "noon", cam: (u, t) => { const a = applePos(t), g = R(a[2], 0), lift = Math.max(0, a[1] - g - 0.12); return { pos: [a[0] + 1.8, g + 0.45 + lift * 0.55, a[2] + 0.6 - 0.15 * u], look: [a[0] - 0.2, a[1] + 0.08 + lift * 0.12, a[2] - 0.5], fov: 46 }; },
+  cast: (t) => [{ k: `kid_${t > 1.3 ? "up" : "rest"}_${t > 1.3 ? "wow" : "oh"}`, x: -6.2, z: -4.4, s: 0.85 }] });
 // 2 the red hatchback in neutral rolls itself up the hill
-S({ key: "car", a: 2.5, tod: "noon", cam: mv([5.6, R(18, 1.5), 18], [4.2, R(14.5, 1.45), 14.5], [1.8, R(9, 0.9), 9], [1.8, R(4, 1.0), 4], 48) });
+S({ key: "car", a: 2.5, tod: "noon", cam: (u, t) => { const z = hatchZ(t), k = bc(u), cz = z - 6.0 + 1.0 * k; return { pos: [3.9 - 0.5 * k, R(cz, 1.25), cz], look: [1.6, R(z, 0.75), z + 0.3], fov: 52 }; },
+  cast: (t) => [{ k: `kid_${t > 4.4 ? "up" : "rest"}_${t > 4.4 ? "wow" : "oh"}`, x: 2.2, z: 10.6, s: 0.85 }] });
 // 3 "You see, a farmer lives at the bottom"
 S({ key: "farmer", a: 6.45, tod: "noon", cam: mv([-1.5, R(21, 3.0), 21], [-0.2, R(17.5, 2.0), 17.5], [9, R(8, 2.4), 8], [5.8, R(10.6, 1.5), 10.6], 50),
   cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "bored"], [8.0, "unimpressed"]])}`, x: 4.8, z: 10.6 }] });
@@ -71,8 +72,8 @@ S({ key: "bale", a: 8.9, tod: "noon", shadowR: 30,
   cast: (t) => [{ k: `farmer_${t > 12.1 ? "up" : "rest"}_${fz(t, [[0, "bored"], [11.45, "suspicious"], [12.1, "oh"]])}`, x: 5.7, z: 7.8 }] });
 // 5 he pours his coffee on the road... and it trickles uphill
 S({ key: "coffee", a: 13.05, tod: "noon", dof: 2.4,
-  cam: (u, t) => { if (t < 14.95) return mv([0.6, R(6.8, 1.45), 6.8], [0.9, R(6.0, 1.4), 6.0], [3.2, R(2.9, 1.05), 2.9], [3.3, R(2.9, 0.95), 2.9], 46)((t - 13.05) / 1.9);
-    const k = bc((t - 14.95) / 2.0); return { pos: lerp([4.1, R(-2.6, 0.42), -2.6], [4.05, R(-4.6, 0.34), -4.6], k), look: lerp([3.7, R(2.6, 0.55), 2.6], [3.7, R(2.0, 0.45), 2.0], k), fov: 50 }; },
+  cam: (u, t) => { if (t < 14.95) return mv([1.5, R(5.1, 1.5), 5.1], [1.95, R(4.6, 1.38), 4.6], [3.25, R(3.0, 1.15), 3.0], [3.3, R(2.85, 0.85), 2.85], 44)((t - 13.05) / 1.9);
+    const k = bc((t - 14.95) / 2.0); return { pos: lerp([4.0, R(0.0, 0.5), 0.0], [3.95, R(-1.6, 0.36), -1.6], k), look: lerp([3.5, R(2.8, 0.8), 2.8], [3.55, R(2.0, 0.42), 2.0], k), fov: 50 }; },
   cast: (t) => [{ k: `farmer_half_${fz(t, [[0, "content"], [15.45, "oh"], [16.2, "wow"]])}`, x: 3.25, z: 3.0 }] });
 // 6 by the weekend: the barn, the sign, the ticket booth and a line of cars
 S({ key: "weekend", a: 16.95, tod: "noon", shadowR: 40, cam: mv([1.0, R(-15, 2.7), -15], [2.0, R(-10.5, 2.3), -10.5], [9, R(3, 2.0), 3], [9, R(3.5, 1.7), 3.5], 50),
@@ -84,10 +85,10 @@ S({ key: "sign", a: 19.7, tod: "noon", dof: 2.6, cam: (u, t) => { const k = bc(u
 S({ key: "teacher", a: 22.95, tod: "noon", cam: mv([9.6, R(-12.5, 1.8), -12.5], [8.2, R(-10.5, 1.7), -10.5], [1.9, R(-4.5, 2.1), -4.5], [2.4, R(-5.2, 1.9), -5.2], 46),
   cast: (t) => [{ k: `teacher_front_${fz(t, [[0, "smirk"], [24.9, "suspicious"], [25.3, "smirk"]])}`, x: 4.15, z: -5.7 }] });
 // 9 thirty kids scream (inside the bus)
-S({ key: "inside", a: 25.9, tod: "noon", inside: true, shake: (t) => 0.035, cam: (u) => ({ pos: [0.1, 1.55, -5.4 + u * 0.4], look: [0, 1.2, 4], fov: 60 }) });
+S({ key: "inside", a: 25.9, tod: "noon", inside: true, shake: (t) => 0.035, cam: (u, t) => t < 26.62 ? { pos: [-0.3, 1.62, -6.45 + 0.12 * u], look: [-0.45, 1.3, -4.4], fov: 52 } : { pos: [0.1, 1.55, -5.4 + u * 0.4], look: [0, 1.2, 4], fov: 60 } });
 // 10 ...as the bus climbs the hill
 S({ key: "climb", a: 27.6, tod: "noon", shadowR: 35, cam: (u, t) => { const z = busZ(t); return { pos: lerp([6.4, R(6, 1.2), 6], [6.0, R(2, 1.3), 2], bc(u)), look: [1.8, ry(z - 3) + 2.0, z - 3], fov: 46 }; },
-  cast: (t) => [{ k: `teacher_up_${fz(t, [[0, "oh"], [28.2, "stunned"]])}`, x: 4.4, z: -1.6 }] });
+  cast: () => [] }); // the teacher is driving (purple, furious) - see world.ts
 // 11 that night: the laser level
 S({ key: "night", a: 29.2, tod: "night", tilt: () => 0, cam: mv([3.7, R(12.9, 1.45), 12.9], [2.9, R(11.8, 1.4), 11.8], [0.3, R(6, 1.15), 6], [0.2, R(4, 1.2), 4], 46),
   cast: (t) => [{ k: `teacher_${t > 30.3 ? "half" : "front"}_${fz(t, [[0, "content"], [30.5, "smirk"]])}`, x: 1.2, z: 8.75 }] });
@@ -97,14 +98,17 @@ S({ key: "fly", a: 32.15, tod: "night", tilt: () => 0, shadowR: 30, cam: (u) => 
 S({ key: "stunned", a: 35.85, tod: "night", tilt: () => 0, dof: 2.8, cam: mv([1.95, R(10.8, 1.55), 10.8], [1.75, R(10.25, 1.5), 10.25], [1.2, R(8.75, 1.45), 8.75], [1.2, R(8.75, 1.5), 8.75], 38),
   cast: (t) => [{ k: `teacher_${t > 36.25 ? "up" : "half"}_${fz(t, [[0, "oh"], [36.25, "stunned"]])}`, x: 1.2, z: 8.75 }] });
 // 13b it's going DOWN: the world tips into its true level (camera stays in the illusion frame)
-S({ key: "reveal", a: 37.8, tod: "night", camTilt: TILT, pivot: -48, shadowR: 70, cam: mv([20, R(-56, 4.5), -56], [19, R(-56, 4.2), -57], [0, R(-52, 1.5), -52], [0, R(-52, 1.5), -52], 50) });
+S({ key: "reveal", a: 37.8, tod: "dawn", camTilt: TILT, pivot: -48, shadowR: 70, cam: mv([20, R(-56, 4.5), -56], [19, R(-56, 4.2), -57], [0, R(-52, 1.5), -52], [0, R(-52, 1.5), -52], 40) });
 // 14 so why does this keep happening? (dawn, true level)
 S({ key: "why", a: 39.4, tod: "dawn", cam: mv([0.4, R(-5.5, 0.8), -5.5], [0.9, R(-4.2, 0.85), -4.2], [3.6, R(2.8, 1.4), 2.8], [3.6, R(2.8, 1.35), 2.8], 50),
   cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "suspicious"], [40.6, "unimpressed"]])}`, x: 3.0, z: 2.0 }, { k: `teacher_front_${fz(t, [[0, "suspicious"], [40.9, "nervous"]])}`, x: 4.7, z: 2.8 }] });
 // 15 it's called a gravity hill (the green sign)
 S({ key: "called", a: 41.65, tod: "dawn", cam: mv([1.6, R(-13, 1.6), -13], [2.9, R(-19, 2.3), -19], [6.4, gy(6.4, -26) + 3.3, -26], [6.4, gy(6.4, -26) + 3.5, -26], 46) });
 // 16-17 no flat horizon: side view, the brain's level line, then the world tips back into the illusion
-S({ key: "horizon", a: 44.15, tod: "dawn", shadowR: 80, camTilt: 0, pivot: -60, cam: mv([21, R(-64, 4.8), -64], [20, R(-64, 4.5), -65], [0, R(-58, 1.2), -58], [0, R(-58, 1.5), -58], 50) });
+const hzCam = mv([21, R(-64, 4.8), -64], [20, R(-64, 4.5), -65], [0, R(-58, 1.2), -58], [0, R(-58, 1.5), -58], 50);
+S({ key: "horizon", a: 44.15, tod: "dawn", shadowR: 80, camTilt: 0, pivot: -60, cam: hzCam,
+  cast: (t) => { const c = hzCam((t - 44.15) / 5.45), p = c.pos, n = Math.hypot(c.look[0] - p[0], c.look[2] - p[2]), ux = (c.look[0] - p[0]) / n, uz = (c.look[2] - p[2]) / n;
+    return [{ k: `teacher_half_${fz(t, [[0, "suspicious"], [45.7, "smirk"], [47.4, "oh"], [48.5, "wow"]])}`, x: p[0] + ux * 2.9 - uz * 0.85, z: p[2] + uz * 2.9 + ux * 0.85, y: p[1] - 1.95, s: 0.95 }]; } });
 // 18 the farmer hears the proof, grabs his paintbrush
 S({ key: "brush", a: 49.6, tod: "gold", cam: mv([7.4, BY + 1.8, -0.6], [8.2, BY + 1.65, 0.4], [11.2, BY + 1.45, 2.0], [11.3, BY + 1.4, 2.2], 46),
   cast: (t) => [{ k: `farmer_${t > 51.45 ? "half" : "front"}_${fz(t, [[0, "unimpressed"], [51.45, "smirk"]])}`, x: 11.0, z: 1.75 }] });

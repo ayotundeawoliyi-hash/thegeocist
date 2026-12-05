@@ -13,14 +13,14 @@ export const TILT = 0.12; // illusion pitch of the world (rad): makes the fallin
 const cl = (x: number) => Math.min(1, Math.max(0, x));
 const sm = (a: number, b: number, x: number) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** true road height at z (u = -z is the distance "up" the road); past the crest at u = 150 it drops away */
-export const roadY = (z: number) => { const u = -z; return -SL * u - 0.012 * Math.max(0, u - 150) ** 2; };
+export const roadY = (z: number) => { const u = -z; return -SL * u - 0.0025 * Math.max(0, u - 150) ** 2; };
 /** terrain height: ditch, banks, fields falling toward the crest faster than the road (the false level), hills closing every horizon */
 export const groundY = (x: number, z: number) => {
   const d = Math.abs(x), u = -z; let y = roadY(z);
-  if (d < 4.6) return y - 0.04;
+  if (d < 4.6 && u < 168) return y - 0.04;
   y -= 0.22 * sm(4.6, 5.3, d) * (1 - sm(6.2, 8.5, d));
   y += sm(7, 70, d) * 5 - sm(8, 40, d) * Math.min(150, Math.max(0, u + 25)) * 0.07;
-  y += sm(175, 330, u) * 60 + sm(70, 250, -u) * 32 + sm(140, 330, d) * 70;
+  y += sm(165, 300, u) * 95 + sm(70, 250, -u) * 32 + sm(140, 330, d) * 70;
   y += (Math.sin(x * 0.045 + 1.3) * Math.sin(z * 0.038) * 2.4 + Math.sin(x * 0.11 + z * 0.05) * 0.7) * sm(10, 45, d);
   return y;
 };
@@ -328,6 +328,19 @@ export const buildSets = (root: THREE.Group) => {
   const tk = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.36), new THREE.MeshStandardMaterial({ map: ctex("gv_tickets", 1024, 307, (q) => { q.fillStyle = "#efe6cf"; q.fillRect(0, 0, 1024, 307); fitText(q, "TICKETS sign", "TICKETS", 512, 160, 210, "#c22a24", 1024, { fam: SERIF, w: 900 }); }), roughness: 0.9 })); tk.position.set(0, 1.92, 0.58); tk.rotation.y = 0; noInk(tk); booth.add(tk);
   subSticker(booth, 0.3, "#b8925e", "#6a4a2a", "booth", 0.55, 0.3, -0.51, Math.PI);
   { const dv = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 3.6), new THREE.MeshStandardMaterial({ color: "#b9a88a", roughness: 1 })); dv.rotation.x = -Math.PI / 2; dv.position.set(8.4, fy(8.4, -2) + 0.03, -2); dv.receiveShadow = true; noInk(dv); world.add(dv); }
+  // GRAVITY ROAD road signs, stop-sign style: red octagon, white border, galvanized post, plaque underneath
+  const octT = ctex("gv_gravoct", 1024, 1024, (q) => { const oct = (r: number) => { q.beginPath(); for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + (k * Math.PI) / 4; q.lineTo(512 + Math.cos(a) * r, 512 + Math.sin(a) * r); } q.closePath(); };
+    q.clearRect(0, 0, 1024, 1024); oct(553); q.fillStyle = "#f6f6f2"; q.fill(); oct(520); q.fillStyle = "#c4141f"; q.fill(); const gr = q.createLinearGradient(0, 0, 1024, 1024); gr.addColorStop(0, "rgba(255,255,255,0.10)"); gr.addColorStop(0.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,0.10)"); oct(520); q.fillStyle = gr; q.fill();
+    fitText(q, "roadside sign GRAVITY", "GRAVITY", 512, 420, 250, "#f6f6f2", 1024, { fam: HWY, w: 800, margin: 0.13 }); fitText(q, "roadside sign ROAD", "ROAD", 512, 650, 260, "#f6f6f2", 1024, { fam: HWY, w: 800, margin: 0.2 }); });
+  const plaqT = ctex("gv_gravplaque", 1024, 400, (q) => { q.fillStyle = "#f6f6f2"; q.fillRect(0, 0, 1024, 400); q.strokeStyle = "#111"; q.lineWidth = 22; q.strokeRect(26, 26, 972, 348); fitText(q, "roadside plaque 1", "CARS ROLL", 512, 140, 130, "#111", 1024, { fam: HWY, w: 800, margin: 0.1 }); fitText(q, "roadside plaque 2", "UPHILL ↑", 512, 280, 130, "#c4141f", 1024, { fam: HWY, w: 800, margin: 0.1 }); });
+  const roadSigns: THREE.Mesh[] = [];
+  for (const [x, z, ry] of [[-5.35, -5.6, Math.PI / 2 - 0.3], [5.4, 13.6, -0.3]] as [number, number, number][]) {
+    const rs = new THREE.Group(); rs.name = "GRAVITY ROAD road sign"; rs.position.set(x, fy(x, z), z); rs.rotation.y = ry; world.add(rs); const galv = new THREE.MeshStandardMaterial({ color: "#9aa1a8", metalness: 0.8, roughness: 0.4 });
+    mesh(new THREE.CylinderGeometry(0.036, 0.036, 2.8, 10), galv, 0, 1.4, -0.05, rs);
+    mesh(new THREE.CylinderGeometry(0.5412, 0.5412, 0.02, 8).rotateX(Math.PI / 2).rotateZ(Math.PI / 8), galv, 0, 2.3, 0, rs);
+    const fc = mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshPhysicalMaterial({ map: octT, transparent: true, alphaTest: 0.5, roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.3 }), 0, 2.3, 0.012, rs); fc.name = "GRAVITY ROAD stop sign face"; noInk(fc); roadSigns.push(fc);
+    box(rs, 0.84, 0.34, 0.015, galv, 0, 1.6, 0, 0.005); const pq = mesh(new THREE.PlaneGeometry(0.82, 0.32), new THREE.MeshStandardMaterial({ map: plaqT, roughness: 0.45 }), 0, 1.6, 0.009, rs); noInk(pq);
+    for (const y of [2.62, 1.98, 1.69, 1.51]) mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 8).rotateX(Math.PI / 2), galv, 0, y, 0.02, rs); }
   // green highway sign
   const hwy = new THREE.Group(); hwy.name = "highway sign"; hwy.position.set(6.4, fy(6.4, -26), -26); hwy.rotation.y = -0.25; world.add(hwy);
   const HW = 3.6, HH = 1.6, HY = 3.5, rr = 0.12; const shp = new THREE.Shape(); shp.moveTo(-HW / 2 + rr, -HH / 2); shp.lineTo(HW / 2 - rr, -HH / 2); shp.quadraticCurveTo(HW / 2, -HH / 2, HW / 2, -HH / 2 + rr); shp.lineTo(HW / 2, HH / 2 - rr); shp.quadraticCurveTo(HW / 2, HH / 2, HW / 2 - rr, HH / 2); shp.lineTo(-HW / 2 + rr, HH / 2); shp.quadraticCurveTo(-HW / 2, HH / 2, -HW / 2, HH / 2 - rr); shp.lineTo(-HW / 2, -HH / 2 + rr); shp.quadraticCurveTo(-HW / 2, -HH / 2, -HW / 2 + rr, -HH / 2);
@@ -358,13 +371,43 @@ export const buildSets = (root: THREE.Group) => {
   const brush = new THREE.Group(); mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.3, 8), mat("#a8784a", 0.6), 0, 0.12, 0, brush); box(brush, 0.07, 0.07, 0.035, mat("#c9ccd2", 0.4, 0.6), 0, -0.05, 0, 0.01); box(brush, 0.065, 0.08, 0.03, mat("#1f4f9a", 0.6), 0, -0.12, 0, 0.01);
   // bus interior (its own little set far below the map): seats, windows full of bright day, a ceiling, the kids
   const inside = new THREE.Group(); inside.position.set(0, -400, 0); root.add(inside);
-  { const wl = mat("#e8e2d2", 0.8), seatM = mat("#2f5a8a", 0.7), fl = mat("#4a4e58", 0.9);
-    box(inside, 2.5, 0.1, 12, fl, 0, 0, 0, 0.01); box(inside, 2.5, 0.1, 12, wl, 0, 2.2, 0, 0.01); for (const s of [-1, 1]) { box(inside, 0.1, 0.9, 12, mat("#f2b51c", 0.5), s * 1.25, 0.45, 0, 0.01); box(inside, 0.1, 0.35, 12, wl, s * 1.25, 2.0, 0, 0.01); }
-    const view = ctex("gv_busview", 512, 128, (q) => { const gr = q.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "#8cc4f4"); gr.addColorStop(0.55, "#d6ecfb"); gr.addColorStop(0.56, "#79b543"); gr.addColorStop(1, "#5f9e36"); q.fillStyle = gr; q.fillRect(0, 0, 512, 128); q.fillStyle = "rgba(255,255,255,0.8)"; for (let i = 0; i < 6; i++) { q.beginPath(); q.ellipse(40 + i * 90, 30, 30, 10, 0, 0, TAU); q.fill(); } });
-    for (const s of [-1, 1]) { const wv = new THREE.Mesh(new THREE.PlaneGeometry(12, 0.95), new THREE.MeshBasicMaterial({ map: view, color: new THREE.Color(1.15, 1.15, 1.15) })); wv.position.set(s * 1.22, 1.38, 0); wv.rotation.y = -s * Math.PI / 2; noInk(wv); inside.add(wv); for (let k = 0; k < 7; k++) box(inside, 0.12, 0.95, 0.12, mat("#f2b51c", 0.5), s * 1.2, 1.38, -6 + k * 2, 0.02); }
-    for (let r = 0; r < 6; r++) for (const s of [-1, 1]) { box(inside, 0.95, 0.5, 0.5, seatM, s * 0.68, 0.45, -3.8 + r * 1.55, 0.08); box(inside, 0.95, 0.75, 0.16, seatM, s * 0.68, 0.95, -3.55 + r * 1.55, 0.06); }
+  { const wl = mat("#f1f2f0", 0.55), seatM = mat("#3f6e4a", 0.5), fl = mat("#26282c", 0.95), metal = mat("#cdd1d5", 0.35, 0.55), chromeM = mat("#e4e8ec", 0.12, 1.0), rub = mat("#1b1c1f", 0.8);
+    box(inside, 2.5, 0.1, 13, fl, 0, 0, -0.5, 0.01); box(inside, 0.62, 0.014, 13, mat("#3b3e44", 0.85), 0, 0.057, -0.5, 0.001); // ribbed floor + aisle mat
+    for (let z = -6.5; z < 6; z += 0.5) box(inside, 0.62, 0.01, 0.03, mat("#4a4e56", 0.8), 0, 0.066, z, 0.001);
+    // curved white ceiling, chrome ribs, two rows of dome lights
+    { const cg = new THREE.CylinderGeometry(1.3, 1.3, 13, 28, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2); cg.scale(1, 0.34, 1); const ce = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: "#f4f5f2", roughness: 0.6, side: THREE.DoubleSide })); ce.position.set(0, 1.98, -0.5); noInk(ce); inside.add(ce);
+      for (let z = -6; z <= 6; z += 0.9) { const rb = new THREE.Mesh(new THREE.TorusGeometry(1.29, 0.018, 4, 28, Math.PI), metal); rb.scale.set(1, 0.34, 1); rb.position.set(0, 1.98, z); noInk(rb); inside.add(rb); }
+      for (let z = -5; z <= 5; z += 2.2) for (const x of [-0.62, 0.62]) { const dl = mesh(new THREE.BoxGeometry(0.42, 0.03, 0.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 1.66, 1.5) }), x, 2.33, z, inside); noInk(dl); box(inside, 0.48, 0.02, 0.26, metal, x, 2.345, z, 0.005); } }
+    for (const s of [-1, 1]) { box(inside, 0.1, 0.92, 13, metal, s * 1.25, 0.46, -0.5, 0.01); box(inside, 0.12, 0.05, 13, chromeM, s * 1.2, 0.93, -0.5, 0.005); box(inside, 0.1, 0.16, 13, wl, s * 1.25, 1.94, -0.5, 0.01); }
+    // the view out of the windows: the real photographed sky over green hills, fences and trees, sliding past as the bus moves
+    const skyImg = tx("sky_day")?.image as CanvasImageSource | undefined;
+    const view = ctex("gv_busview2", 2048, 320, (q) => { const H = 320, hz = 205; if (skyImg) q.drawImage(skyImg, 0, 0, 2048, hz); else { q.fillStyle = "#9cc4ea"; q.fillRect(0, 0, 2048, hz); }
+      const hill = (y0: number, amp: number, f: number, ph: number, c0: string, c1: string) => { q.beginPath(); q.moveTo(0, H); for (let x = 0; x <= 2048; x += 16) q.lineTo(x, y0 - amp * (0.6 * Math.sin((x / 2048) * TAU * f + ph) + 0.4 * Math.sin((x / 2048) * TAU * f * 2.3 + ph * 1.7))); q.lineTo(2048, H); q.closePath(); const gr = q.createLinearGradient(0, y0 - amp, 0, H); gr.addColorStop(0, c0); gr.addColorStop(1, c1); q.fillStyle = gr; q.fill(); };
+      hill(hz + 4, 14, 3, 0.4, "#9db890", "#7fa56a"); hill(hz + 22, 16, 4, 1.9, "#6f9f45", "#5c8f37");
+      for (let i = 0; i < 26; i++) { const x = (i * 79 + 31 * Math.sin(i * 2.1)) % 2048, y = hz + 18 + 6 * Math.sin(i), r = 9 + (i % 4) * 4; q.fillStyle = "#3d6a2c"; q.beginPath(); q.arc(x, y - r * 0.8, r, 0, TAU); q.arc(x + r * 0.7, y - r * 0.5, r * 0.8, 0, TAU); q.fill(); q.fillStyle = "#4a3324"; q.fillRect(x - 1.5, y - 2, 3, 8); }
+      hill(hz + 52, 6, 6, 0.8, "#5e9a37", "#4c8a2c"); q.strokeStyle = "rgba(90,70,50,0.8)"; q.lineWidth = 2; for (let x = 0; x < 2048; x += 34) { q.beginPath(); q.moveTo(x, hz + 58); q.lineTo(x, hz + 74); q.stroke(); } q.beginPath(); q.moveTo(0, hz + 62); q.lineTo(2048, hz + 62); q.stroke();
+      const gr = q.createLinearGradient(0, hz + 74, 0, H); gr.addColorStop(0, "#5a9634"); gr.addColorStop(1, "#3f7426"); q.fillStyle = gr; q.fillRect(0, hz + 74, 2048, H - hz - 74); });
+    view.wrapS = THREE.RepeatWrapping; inside.userData.view = view;
+    for (const s of [-1, 1]) { const wv = new THREE.Mesh(new THREE.PlaneGeometry(13, 0.95), new THREE.MeshBasicMaterial({ map: view, color: new THREE.Color(1.08, 1.08, 1.08) })); wv.position.set(s * 1.22, 1.4, -0.5); wv.rotation.y = -s * Math.PI / 2; noInk(wv); inside.add(wv);
+      box(inside, 0.1, 0.05, 13, rub, s * 1.2, 0.95, -0.5, 0.005); box(inside, 0.1, 0.05, 13, rub, s * 1.2, 1.86, -0.5, 0.005); box(inside, 0.08, 0.035, 13, rub, s * 1.2, 1.5, -0.5, 0.005);
+      for (let k = 0; k < 10; k++) box(inside, 0.11, 0.95, 0.09, metal, s * 1.2, 1.4, -6.2 + k * 1.42, 0.02); }
+    // green vinyl bench seats with rounded tops and chrome grab rails, a barrier in front of row 1
+    for (let r = 0; r < 6; r++) for (const s of [-1, 1]) { const z = -3.8 + r * 1.55, x = s * 0.68;
+      box(inside, 0.95, 0.16, 0.5, seatM, x, 0.5, z, 0.06); box(inside, 0.95, 0.72, 0.14, seatM, x, 0.94, z + 0.25, 0.05); const top = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.95, 14), seatM, x, 1.3, z + 0.25, inside); top.rotation.z = Math.PI / 2;
+      const gb = mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.84, 8), chromeM, x, 1.42, z + 0.25, inside); gb.rotation.z = Math.PI / 2; for (const e of [-0.4, 0.4]) mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 6), chromeM, x + e, 1.38, z + 0.25, inside);
+      box(inside, 0.06, 0.42, 0.06, metal, x - s * 0.4, 0.21, z, 0.01); }
+    for (const s of [-1, 1]) { box(inside, 0.95, 1.0, 0.06, metal, s * 0.68, 0.55, -4.45, 0.02); const br = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.95, 8), chromeM, s * 0.68, 1.07, -4.45, inside); br.rotation.z = Math.PI / 2; }
+    // driver's corner: dash, a big flat school-bus steering wheel, the stop-arm switch panel
+    box(inside, 1.0, 0.95, 0.5, mat("#2a2c31", 0.6), -0.55, 0.48, -5.75, 0.04); box(inside, 0.5, 0.06, 0.3, mat("#3a3d44", 0.5), -0.55, 0.98, -5.7, 0.01);
+    { const sw = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.028, 10, 36), mat("#141416", 0.45)); sw.position.set(-0.52, 1.1, -5.38); sw.rotation.x = -1.05; inside.add(sw); for (let k = 0; k < 3; k++) { const sp = mesh(new THREE.BoxGeometry(0.24, 0.025, 0.025), mat("#141416", 0.45), 0, 0, 0, sw); sp.position.set(0.12 * Math.cos(k * 2.09), 0.12 * Math.sin(k * 2.09), 0); sp.rotation.z = k * 2.09; }
+      const col = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 8), mat("#1e2024", 0.5), -0.52, 0.92, -5.55, inside); col.rotation.x = 0.5; }
+    // back wall: emergency door with its window, red EMERGENCY DOOR label, the bus-rules poster
+    box(inside, 2.5, 2.4, 0.1, wl, 0, 1.2, 6.05, 0.01); box(inside, 0.95, 1.9, 0.03, metal, -0.35, 1.0, 5.99, 0.005);
+    { const bw2 = mesh(new THREE.PlaneGeometry(0.78, 0.55), new THREE.MeshBasicMaterial({ map: view, color: new THREE.Color(1.08, 1.08, 1.08) }), -0.35, 1.45, 5.97, inside); bw2.rotation.y = Math.PI; noInk(bw2);
+      const el = mesh(new THREE.PlaneGeometry(0.9, 0.13), new THREE.MeshStandardMaterial({ map: ctex("gv_emerg", 1024, 148, (q) => { q.fillStyle = "#f4f2ec"; q.fillRect(0, 0, 1024, 148); fitText(q, "EMERGENCY DOOR label", "EMERGENCY DOOR", 512, 78, 100, "#c4161c", 1024, { w: 900 }); }), roughness: 0.6 }), -0.35, 2.06, 5.97, inside); el.rotation.y = Math.PI; noInk(el); }
     const pst = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.36), new THREE.MeshStandardMaterial({ map: ctex("gv_poster", 256, 180, (q) => { q.fillStyle = "#d8d2c2"; q.fillRect(0, 0, 256, 180); txt(q, "BUS RULES", 128, 30, 30, "#5a5a64"); q.fillStyle = "rgba(80,80,90,0.35)"; for (let l = 0; l < 5; l++) q.fillRect(30, 60 + l * 18, 190 - l * 16, 5); txt(q, "subscribe", 128, 160, 20, "#8a8a92", { w: 600 }); }), roughness: 0.8 }));
-    pst.position.set(0.6, 1.95, 5.94); pst.rotation.y = Math.PI; noInk(pst); inside.add(pst); const il = new THREE.PointLight("#fff4e0", 6, 14, 1.5); il.position.set(0, 1.9, 0); inside.add(il); }
+    pst.position.set(0.65, 1.6, 5.98); pst.rotation.y = Math.PI; noInk(pst); inside.add(pst);
+    const il = new THREE.PointLight("#fff4e0", 7, 14, 1.5); il.position.set(0, 1.95, -1); inside.add(il); const il2 = new THREE.PointLight("#fff4e0", 4, 10, 1.5); il2.position.set(0, 1.95, 4); inside.add(il2); }
   // guard: no NaN normals/positions anywhere (one bad pixel blows up the bloom / lens blur into a white frame)
   let bad = 0;
   root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const ge = m.geometry as THREE.BufferGeometry;
@@ -376,6 +419,8 @@ export const buildSets = (root: THREE.Group) => {
   const bsg = bs.g.userData.signs as { sb: THREE.Mesh; oct: THREE.Mesh; lett: THREE.Mesh };
   const signs: { key: string; face: THREE.Object3D; own?: THREE.Object3D; w: number; h: number; show: number; seen: number[] }[] = [
     { key: "GRAVITY HILL highway sign", face: hp, w: 3.6, h: 1.6, show: 43.0, seen: [42.0, 43.0, 44.0] },
+    { key: "GRAVITY ROAD stop sign (hook)", face: roadSigns[0], w: 1.0, h: 1.0, show: 0.5, seen: [0.3, 0.8] },
+    { key: "GRAVITY ROAD stop sign (farm)", face: roadSigns[1], w: 1.0, h: 1.0, show: 7.5, seen: [7.0, 56.5] },
     { key: "GRAVITY ROAD marquee (barn sign)", face: pn, own: sign, w: 3.6, h: 4.4, show: 21.0, seen: [20.0, 21.5, 50.5, 58.5, 60.0] },
     { key: "price board $10", face: s10, own: sign, w: 1.26, h: 0.56, show: 22.5, seen: [21.5, 22.5, 53.4, 59.5] },
     { key: "price board $20", face: s20, own: sign, w: 1.26, h: 0.56, show: 59.5, seen: [54.6, 59.5] },

@@ -79,9 +79,11 @@ export class World {
     const list: Act[] = [...(S.cast?.(t) ?? [])];
     const busOn = W.bus.visible && !S.inside, scream = t > 26.6;
     if (busOn) W.seats.forEach((st, i) => list.push({ k: `kids/k${(i * 5) % 23}`, f: W.bus, x: st[0], y: st[1], z: st[2], s: 0.66, hop: scream ? 0.06 * Math.abs(Math.sin(t * 11 + i * 1.7)) : 0 }));
-    if (S.inside) { let n = 0; for (let r = 0; r < 6; r++) for (const s of [-1, 1]) for (const j of [-1, 1]) { const front = r === 0;
-      list.push({ k: front ? (scream ? `kid_up_${j > 0 ? "scream" : "big_laugh"}` : "kid_rest_wow") : `kids/k${(n * 7) % 23}`, f: W.inside, x: s * 0.68 + j * 0.23, y: 0.7, z: -3.9 + r * 1.55, s: 0.62, hop: scream ? 0.08 * Math.abs(Math.sin(t * 12 + n * 1.3)) : 0.01 * Math.sin(t * 9 + n) }); n++; } }
-    if (W.hatch.visible && ["hook", "car", "rolls"].includes(S.key)) { const st = W.hatch.userData.seat as number[]; list.push({ k: t < 4.44 ? "kid_rest_oh" : t > 55 ? "kid_up_scream" : "kid_up_wow", f: W.hatch, x: st[0], y: st[1], z: st[2], s: 0.5 }); }
+    if (busOn && S.key === "climb") list.push({ k: "teacher_front_mad", f: W.bus, x: -0.62, y: 1.0, z: -3.15, s: 0.72, hop: 0.015 * Math.sin(t * 21) });
+    if (S.inside) { (W.inside.userData.view as THREE.Texture).offset.x = t * 0.42; list.push({ k: t > 26.62 ? "teacher_up_mad" : "teacher_front_mad", f: W.inside, x: -0.52, y: -0.12, z: -5.0, s: 0.78, hop: 0.015 * Math.sin(t * 23) });
+      let n = 0; for (let r = 0; r < 6; r++) for (const s of [-1, 1]) for (const j of [-1, 1]) { const front = r === 0; if (r === 2 && s === 1 && j === 1) { list.push({ k: "kid_up_scream", f: W.inside, x: s * 0.68 + j * 0.23, y: 0.6, z: -3.9 + r * 1.55, s: 0.62, hop: 0.34 * Math.abs(Math.sin(t * 7.5)) }); n++; continue; }
+      list.push({ k: front ? (scream ? `kid_up_${j > 0 ? "scream" : "big_laugh"}` : "kid_rest_wow") : `kids/k${(n * 7) % 23}`, f: W.inside, x: s * 0.68 + j * 0.23, y: 0.42, z: -3.9 + r * 1.55, s: 0.62, hop: scream ? 0.045 * Math.abs(Math.sin(t * 12 + n * 1.3)) : 0.01 * Math.sin(t * 9 + n) }); n++; } }
+    if (W.hatch.visible && S.key === "rolls") { const st = W.hatch.userData.seat as number[]; list.push({ k: t < 4.44 ? "kid_rest_oh" : t > 55 ? "kid_up_scream" : "kid_up_wow", f: W.hatch, x: st[0], y: st[1], z: st[2], s: 0.5 }); }
     const tint = new THREE.Color(...P.tint);
     const hs = this.cast.place(list, cam, W.world, groundY, tint);
     this.hands(S.key, t, hs[0]);
@@ -98,7 +100,7 @@ export class World {
       if (pk > 0.05) { W.stream.visible = true; W.stream.position.copy(lip); W.stream.scale.set(1.2, Math.max(0.01, lip.y - gy(lip.x, lip.z)), 1.2); }
       if (t > 13.55) { W.puddle.visible = true; const g = Math.min(1, (t - 13.55) / 1.1); W.puddle.position.set(base.x, gy(base.x, base.z) + 0.012, base.z); W.puddle.scale.setScalar(0.35 + 0.75 * g); }
       const L = trickleLen(t); if (L > 0.01) { W.trickle.visible = true; const pa = W.trickle.geometry.getAttribute("position") as THREE.BufferAttribute, N = W.trickleN;
-        for (let i = 0; i < N; i++) { const sN = (i / (N - 1)) * L, z = base.z - 0.15 - sN, x = base.x + 0.12 * Math.sin(sN * 1.3 + 0.5) + 0.05 * Math.sin(sN * 3.7), w = 0.09 * (1 - 0.6 * Math.pow(sN / L, 3)) + 0.012, y = gy(x, z) + 0.016;
+        for (let i = 0; i < N; i++) { const sN = (i / (N - 1)) * L, z = base.z - 0.15 - sN, x = base.x + 0.12 * Math.sin(sN * 1.3 + 0.5) + 0.05 * Math.sin(sN * 3.7), w = 0.13 * (1 - 0.6 * Math.pow(sN / L, 3)) + 0.012, y = gy(x, z) + 0.016;
           pa.setXYZ(i * 2, x - w, y, z); pa.setXYZ(i * 2 + 1, x + w, y, z); } pa.needsUpdate = true; W.trickle.geometry.computeBoundingSphere(); } }
     if ((k === "brush" && t > 51.45) || k === "paint") { W.brush.visible = true; const wp = signWipe(t), act = wp > 0 && wp < 1;
       W.brush.position.copy(hand(act ? -0.2 + wp * 0.42 : 0, 0.18 + (act ? 0.05 * Math.sin(t * 24) : 0), -0.18)); W.brush.rotation.set(Math.PI / 2 - 0.5, h.rotation.y, act ? 0.25 * Math.sin(t * 24) : 0.1, "YXZ"); }
@@ -122,7 +124,7 @@ export class World {
     // marquee bulbs: a chase
     (W.sign.userData.bulbs as THREE.MeshBasicMaterial[]).forEach((m, i) => { const on = Math.floor(t * 6) % 3 === i; m.color.setRGB(on ? 3.0 : 1.5, on ? 2.3 : 1.1, on ? 1.2 : 0.55); });
     // laser level + lantern at night
-    W.laser.visible = night; this.lantern.visible = night && k !== "reveal"; W.laser.position.set(...LASER); this.lantern.position.set(1.85, roadY(9.3) + 0.01, 9.3);
+    W.laser.visible = night || k === "reveal"; this.lantern.visible = night && k !== "reveal"; W.laser.position.set(...LASER); this.lantern.position.set(1.85, roadY(9.3) + 0.01, 9.3);
     const L = beamLen(t); W.beam.visible = L > 0.05; W.beam.scale.set(1, 1, Math.max(0.01, L)); W.dot.position.set(0, 1.3, -0.2); W.dot.scale.setScalar(0.32);
     this.porchL.intensity = night ? 10 : 0; (W.porchLamp.material as THREE.MeshBasicMaterial).color.setRGB(night ? 2.6 : 0.9, night ? 1.9 : 0.85, night ? 0.9 : 0.75);
     // the price repaint
