@@ -134,7 +134,14 @@ export const wreckAt = (t: number, tHit: number): { p: V3; rot: V3 } => {
   const u = Math.max(0, t - tHit);
   return { p: [HIT[0] + 150 * u, HIT[1] + 10 * u - 9.8 * u * u * 0.9, HIT[2] + 6 * u], rot: [0.35 * u, 0.15 * u, 1.6 * u] };
 };
-export const chuteAt = (t: number): V3 => { const u = Math.max(0, t - 57.5); return [HIT[0] + 60, Math.max(4, 420 - 6.5 * u * 6), HIT[2] - 40]; };
+// the ejection + rescue (shot 12): seat fired out of the falling wreck, chute opens, then the ground + helicopter
+export const EJ = 59.3, DEPLOY = 60.0, LAND = 62.4, TW12 = 54.9; // TW12 = wreck time base used in shot 12 (EV.hit11 - 1.3)
+export const ejectP = (): V3 => wreckAt(EJ, TW12).p;
+export const seatAt = (t: number): V3 => { const u = Math.max(0, t - EJ), p = ejectP(); return [p[0] + 26 * u, p[1] + 2 + 46 * u - 9.8 * u * u, p[2] - 8 * u]; };
+export const chuteAt = (t: number): V3 => { const u = Math.max(0, t - DEPLOY), p = seatAt(DEPLOY); return [p[0] + 4 * u + 1.2 * Math.sin(u * 1.3), p[1] - 6 * u, p[2] - 1.5 * u]; };
+export const GROUND: V3 = [760, 0, -120];
+export const CRASH: V3 = [1120, 0, -210];
+export const heliAt = (t: number): V3 => { const u = Math.max(0, t - LAND); return [GROUND[0] + 15 - 2.2 * u, 30 - 5.0 * u, GROUND[2] - 12 + 1.4 * u]; };
 
 // ---------------- compatibility stubs (inherited modules import these) ----------------
 export const tauMain = (_id: number, _t: number) => -1;
@@ -225,14 +232,16 @@ const CAMS: Record<number, Key[]> = {
   10: [{ f: F(48.3), s: (f) => dolly(NV, [7.6, 2.1, 2.6], [12.4, 1.7, 8.4], pushK(f, F(48.3), 0.0015), { fov: 46 }) }],
   11: [{ f: F(53.3), s: (f) => dolly(NV, [3.5, 1.6, 9.5], [-1.2, 9, -14], pushK(f, F(53.3), 0.001), { fov: 54, roll: -0.03 }) },
     { f: F(55.6), dur: 18, s: (f) => ({ pos: O(NV, [HIT[0] - 120, 380, HIT[2] + 260]), look: O(NV, [HIT[0] + 20, HIT[1] - 10, HIT[2]]), fov: 46 }) }],
-  12: [{ f: F(57.5), s: (f) => { const c = chuteAt(T(f)); return { pos: O(NV, [c[0] + 22, c[1] - 4, c[2] + 30]), look: O(NV, [c[0], c[1] + 3, c[2]]), fov: 46 }; } },
-    { f: F(60.6), dur: 30, s: (f) => { const c = chuteAt(T(f)); return { pos: O(NV, [c[0] + 70, Math.max(30, c[1] + 10), c[2] + 90]), look: O(NV, [c[0] + 20, c[1], c[2]]), fov: 50 }; } }],
+  12: [{ f: F(57.5), s: (f) => { const t = T(f), w = wreckAt(Math.min(t, EJ), TW12).p, k = smooth((t - EJ) / 0.45), sp = t > EJ ? seatAt(t) : w, wl = wreckAt(t, TW12).p;
+      const look: V3 = [wl[0] + (sp[0] - wl[0]) * k, wl[1] + (sp[1] - wl[1]) * k + 2, wl[2] + (sp[2] - wl[2]) * k]; return { pos: O(NV, [w[0] - 30, w[1] + 7, w[2] + 38]), look: O(NV, look), fov: t > EJ ? 54 : 46, roll: -0.05 }; } },
+    { f: F(59.9), dur: 6, s: (f) => { const t = T(f), c = chuteAt(t), a = 0.9 + 0.22 * (t - 59.9); return { pos: O(NV, [c[0] + 13 * Math.cos(a), c[1] - 2.4, c[2] + 13 * Math.sin(a)]), look: O(NV, [c[0], c[1] + 3.4, c[2]]), fov: 46, roll: 0.03 }; } },
+    { f: F(62.4), dur: 6, s: (f) => { const u = (T(f) - 62.4) / 3.1; return { pos: O(NV, [GROUND[0] - 9 + 1.5 * u, 1.2 + 0.3 * u, GROUND[2] + 15 - 2 * u]), look: O(NV, [GROUND[0] + 5, 9 - 1.5 * u, GROUND[2] - 6]), fov: 55 }; } }],
   13: [{ f: F(65.5), s: (f) => dolly(ST, [2.0, 1.9, 8.5], [0, 2.4, -2], pushK(f, F(65.5), 0.0015), { fov: 46 }) }],
   14: [{ f: F(71.0), s: (f) => { const u = (T(f) - 71.0) / 8.6; return { pos: O(ST, [2.6 - 3.6 * u, 1.15 + 0.7 * u, 7.6 - 1.2 * u]), look: O(ST, [0.2 - 0.5 * u, 0.9 + 0.6 * u, 1.6]), fov: 44, roll: 0.02 }; } }],
   15: [{ f: F(79.6), s: (f) => dolly(MU, [0.6, 2.2, 13.0], [0.0, 1.3, 3.0], pushK(f, F(79.6), 0.0015), { fov: 46 }) }],
   16: [{ f: F(82.75), s: (f) => { const t = (f - TOTAL) / FPS; return { pos: O(NV, [-318, 27, -48]), look: O(NV, add3(f16At(0, t), [2, 2, 0])), fov: 46, roll: -0.08 + 0.05 * t }; } }],
 };
-const KICKS: [number, number][] = [[EV.hit2, 1.0], [EV.fire1, 0.8], [EV.fire2, 0.8], [EV.hit11, 0.7], [0.9, 0.8]];
+const KICKS: [number, number][] = [[EJ, 0.7], [EV.hit2, 1.0], [EV.fire1, 0.8], [EV.fire2, 0.8], [EV.hit11, 0.7], [0.9, 0.8]];
 export const kickAt = (t: number) => { let a = 0; for (const [t0, g] of KICKS) { const n = Math.floor((t - t0) * FPS + 1e-6); if (n >= 0 && n < 8) a += g * (n % 2 ? -1 : 1) * (1 - n / 8) ** 1.5; } return a; };
 export const camAt = (id: number, f: number): Cam => {
   const c = run(CAMS[id], f), a = kickAt(T_(f));

@@ -13,7 +13,7 @@ import { Crowd10 } from "./art2010";
 import { Smoke } from "./flow";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Toy } from "./toy3d";
-import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP, moonBallAt, tauMain, tau45, tau211, flightT, K_MAIN, K_45, K_211, CATCH_T, EV, jetAt, jetT0For, wreckAt, missileAt, HIT, chuteAt, f16At, TOTAL } from "./story";
+import { FPS, SHOTS, camAt, ShotDef, ORIGIN, ballAt, netHit, boardAt, heroAt, smokeAt, PlaceName, V3, LAB_YC, LAB_A, FLIGHTS, BP, moonBallAt, tauMain, tau45, tau211, flightT, K_MAIN, K_45, K_211, CATCH_T, EV, jetAt, jetT0For, wreckAt, missileAt, HIT, chuteAt, f16At, TOTAL, EJ, DEPLOY, LAND, GROUND, CRASH, seatAt, heliAt, ejectP } from "./story";
 import { moonTex, softCloudTex } from "./natosky";
 import { vigil } from "./natoplace";
 
@@ -311,8 +311,23 @@ export class World {
         if (tr.visible) { for (let i = 0; i < tp.length / 3; i++) { const tt2 = Math.max(sh.tl + 0.5, Math.min(t, sh.ti) - i * 0.006); if (tt2 >= t) { tp[i * 3 + 1] = -500; continue; } const q = missileAt(tt2, sh.tl, sh.ti, HIT, sh.side).p, age = t - tt2; tp[i * 3] = q[0] + Math.sin(i * 1.7) * (0.3 + age * 2.0); tp[i * 3 + 1] = q[1] + age * 1.2; tp[i * 3 + 2] = q[2] + Math.cos(i * 2.3) * (0.3 + age * 2.0); } (tr.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; }
       });
       // the parachute + the rescue helicopter
-      N.chute.visible = id === 12; if (id === 12) N.chute.position.set(...chuteAt(t));
-      N.heli.visible = id === 12 && t > 60.4; if (N.heli.visible) { const u = t - 60.4; const c = chuteAt(t); N.heli.position.set(c[0] + 160 - 26 * u, Math.max(c[1] + 30, 70 - 4 * u), c[2] - 20); N.heli.rotation.set(0.08, Math.PI / 2, 0); }
+      { const on = id === 12, u0 = t - DEPLOY;
+        N.chute.visible = on && t >= DEPLOY;
+        if (N.chute.visible) { if (t < LAND) { N.chute.position.set(...chuteAt(t)); const k = Math.min(1, u0 / 0.45), ob = k < 1 ? 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2) : 1, sc = 0.15 + 0.85 * ob; N.chute.scale.set(sc, sc * (k < 1 ? 1.6 - 0.6 * k : 1), sc); N.chute.rotation.set(0.12 * Math.sin(t * 1.3), 0, 0.1 * Math.sin(t * 1.1)); }
+          else { N.chute.position.set(GROUND[0] - 2, 0.3, GROUND[2] - 9); N.chute.rotation.set(1.35, 0.4, 0.2); N.chute.scale.set(0.45, 0.3, 0.45); } }
+        // the seat + rocket + smoke trail, the canopy
+        N.seat.visible = on && t >= EJ && t < DEPLOY + 0.15; if (N.seat.visible) { const p = seatAt(t); N.seat.position.set(p[0], p[1] - 0.2, p[2]); N.seat.rotation.set(0.2 * Math.sin(t * 6), 0, 0.3 * (t - EJ)); const fl = N.seat.getObjectByName("flame") as THREE.Sprite; fl.visible = t < EJ + 0.45; fl.scale.set(1.6, 3.4 * (0.85 + 0.3 * Math.sin(t * 40)), 1); }
+        N.seatSmoke.forEach((sp, k) => { const tk = t - k * 0.03; sp.visible = on && tk > EJ && tk < EJ + 0.5 && t < LAND; if (!sp.visible) return; const p = seatAt(tk), age = t - tk; sp.position.set(p[0] + age * 2, p[1] - 1 + age * 1.5, p[2]); sp.scale.setScalar(1.4 + age * 7); (sp.material as THREE.SpriteMaterial).opacity = 0.75 * Math.max(0, 1 - age / 1.6); });
+        N.canopy.visible = on && t > EJ - 0.12 && t < LAND; if (N.canopy.visible) { const u = t - EJ + 0.12, p = ejectP(); N.canopy.position.set(p[0] + 18 * u, p[1] + 3 + 22 * u - 9.8 * u * u, p[2] + 12 * u); N.canopy.rotation.set(u * 5, u * 3, u * 4); }
+        // the crash fire on the horizon (the wreck hits the ground at ~63.2 s)
+        N.crash.visible = on && t >= LAND; if (N.crash.visible) { N.crash.position.set(...CRASH); N.crash.children.forEach((c, k) => { if (c.name.startsWith("f")) c.scale.setScalar((14 + (k % 3) * 4) * (0.85 + 0.25 * Math.sin(t * 9 + k))); if (c.name.startsWith("s")) { c.position.y = 18 + (k - 7) * 9 + ((t * 6) % 9); } }); }
+        // the helicopter: hovers in, rotors spin, lights blink, searchlight + dust on the ground
+        N.heli.visible = on && t > LAND - 0.1; if (N.heli.visible) { const h = heliAt(t); N.heli.position.set(...h); N.heli.rotation.set(0.1, Math.atan2(h[0] - GROUND[0], h[2] - GROUND[2]) + 0.25, 0.04 * Math.sin(t * 1.7));
+          N.heli.getObjectByName("rotor")!.rotation.y = t * 31; N.heli.getObjectByName("tail")!.rotation.x = t * 75;
+          (N.heli.getObjectByName("beacon") as THREE.Sprite).visible = Math.sin(t * 9) > 0.3; (N.heli.getObjectByName("strobe") as THREE.Sprite).visible = (t * 1.6) % 1 < 0.12;
+          const lamp = N.heli.getObjectByName("lamp")!; lamp.rotation.x = 0.55 + 0.05 * Math.sin(t * 2); }
+        N.wash.forEach((sp, k) => { sp.visible = on && t > LAND; if (!sp.visible) return; const h = heliAt(t), a = (k / 14) * Math.PI * 2 + t * 0.6, r = 4 + ((t * 3 + k * 0.7) % 7), near = Math.max(0, 1 - (h[1] - 8) / 25); sp.position.set(h[0] + Math.cos(a) * r, 0.8 + 0.3 * (k % 3), h[2] + Math.sin(a) * r); sp.scale.setScalar(3 + r * 0.6); (sp.material as THREE.SpriteMaterial).opacity = 0.35 * near; });
+      }
       // the P-18 array turns; radar waves; the convoy; the routes
       N.p18.rotation.y = t * (id === 7 ? 1.4 : 0.6);
       N.launcherYaw.rotation.y = 0.05; 

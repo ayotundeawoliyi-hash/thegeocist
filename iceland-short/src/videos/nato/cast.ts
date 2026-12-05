@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, sheep, fxNote, fxBurst, fxContact, fxShadow, fxConfetti, fxSparkle, fxMoney, fxShout, fxSheet, fxTooth,
   Outfit, Expr, FrontOpts, SideOpts, ArmPose, KID,
 } from "./toon";
-import { FPS, SHOTS, V3, smooth, clamp01, EV, ballAt, placeOff, STAND, standY, PlaceName, smokeAt, LAB_YC, BP, SPOT, DIR, moonBallAt, parab, flightT, K_MAIN, K_45, K_211, PASS_T0, PASS_DIR, CATCH_T, passAt, chuteAt, jetAt } from "./story";
+import { FPS, SHOTS, V3, smooth, clamp01, EV, ballAt, placeOff, STAND, standY, PlaceName, smokeAt, LAB_YC, BP, SPOT, DIR, moonBallAt, parab, flightT, K_MAIN, K_45, K_211, PASS_T0, PASS_DIR, CATCH_T, passAt, chuteAt, jetAt, seatAt, EJ, DEPLOY, LAND, GROUND as GRD } from "./story";
 import { speedDial, altRuler, tickTex } from "./art2010";
 import { NOINK } from "./ink";
 import { signTex } from "./natoplace";
@@ -312,7 +312,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 8: if (t < 41.4) { front(out, cam, W(401, CREW(0), "crew0"), V0([16, 0, -12]), { mode: "stand", expr: "nervous", prop: "clipboard" }); front(out, cam, W(400, DANI, "dani"), V0([19, 0, -14]), { mode: "stand", expr: "stern", wave: t > 40.8 ? q(Math.sin(t * 8), 10) : undefined }); } break;
     case 10: front(out, cam, W(400, DANI, "dani"), V0([11.2, 0, 7.2]), { mode: "stand", expr: t > EV.blip ? "shock" : "stern", headTilt: 6 }); break;
     case 11: if (t < 55.6) { front(out, cam, W(400, DANI, "dani"), V0([3.6, 0, 3.8]), { mode: "stand", expr: "yell", arms: t > EV.fire1 ? { kind: "fists", k: 0.6 } : undefined }); front(out, cam, W(402, CREW(1), "crew1"), V0([-3.0, 0, 5.4]), { mode: "stand", expr: "shock" }); } break;
-    case 12: { const c = chuteAt(t); front(out, cam, W(410, ZELKO, "zelko"), V0([c[0], c[1] - 0.1, c[2]]), { mode: "stand", expr: t > 61 ? "relief_open" : "shock", arms: { kind: "up", k: 0.25 } }, { blob: false }); break; }
+    case 12: { // in the seat as it rockets out, under the chute, then waving at the helicopter in a dark field
+      if (t < EJ) break;
+      if (t < DEPLOY) { const s2 = seatAt(t); front(out, cam, W(410, ZELKO, "zelko"), V0([s2[0], s2[1] + 0.25, s2[2]]), { mode: "sit", expr: "shock" }, { blob: false }); break; }
+      if (t < LAND) { const c = chuteAt(t); front(out, cam, W(410, ZELKO, "zelko"), V0([c[0], c[1] - 0.1, c[2]]), { mode: "stand", expr: t > 61 ? "relief_open" : "shock", arms: { kind: "up", k: 0.25 } }, { blob: false }); break; }
+      front(out, cam, W(410, ZELKO, "zelko"), V0([GRD[0], 0, GRD[2]]), { mode: "stand", expr: t > 63.4 ? "relief_open" : "shock", arms: { kind: "up", k: 0.6 + 0.4 * Math.abs(Math.sin(t * 5)) } });
+      break; }
     case 13: { // Belgrade: people with the famous signs
       for (let i = 0; i < 5; i++) {
         const x = -4.4 + i * 2.2, z = (i % 2) * 1.2, hasSign = i % 2 === 0;

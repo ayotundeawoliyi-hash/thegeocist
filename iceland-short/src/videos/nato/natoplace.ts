@@ -385,14 +385,36 @@ export const missile = (): THREE.Group => {
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: new THREE.Color(3, 1.8, 0.8), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.scale.setScalar(2.2); glow.position.z = 3.4; glow.layers.set(NOINK); glow.name = "glow"; g.add(glow);
   return g;
 };
+// a rescue helicopter (Pave Hawk style): faired fuselage, glass nose, cabin windows, engine hump, tapered tail boom
+// with a fin and a 4-blade tail rotor, a 4-blade main rotor (+ blur disc), wheels, blinking nav lights, a searchlight
 const helicopter = (): THREE.Group => {
-  const g = new THREE.Group(), m = phong("#3e4636", 25);
-  g.add(new THREE.Mesh(new THREE.CapsuleGeometry(1.4, 7, 8, 16).rotateX(Math.PI / 2), m));
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.7, 7, 10).rotateX(Math.PI / 2).translate(0, 0.7, 7.5), m));
-  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 1.6).translate(0, 1.8, 10.6), m));
-  const rotor = new THREE.Mesh(new THREE.CircleGeometry(11, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#1a1a1a", transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide })); rotor.position.y = 2.0; g.add(rotor);
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.7, 8).translate(0, 1.6, 0), m));
-  const light = new THREE.Mesh(new THREE.ConeGeometry(4, 26, 24, 1, true).translate(0, -13, 0), ADD(new THREE.Color(0.9, 0.95, 1.0), 0.12)); light.position.set(0, -1.2, -2.5); light.rotation.x = 0.35; light.layers.set(NOINK); g.add(light);
+  const g = new THREE.Group(), m = phong("#3a4034", 30, "#888888"), dk = phong("#22261e", 20), gl = phong("#1a2430", 140, "#cfe0ff");
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(1.5, 5.2, 10, 20).rotateX(Math.PI / 2), m); body.scale.set(1, 1.08, 1); g.add(body);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(1.42, 24, 16, 0, TAU, 0, Math.PI / 2).rotateX(-Math.PI / 2), gl); nose.position.set(0, 0.25, -3.2); nose.scale.set(1, 0.9, 0.9); g.add(nose);
+  for (const s2 of [-1, 1]) { for (let k = 0; k < 3; k++) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.9), gl); w.position.set(s2 * 1.48, 0.35, -1.2 + k * 1.15); g.add(w); }
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.6, 1.8), dk); door.position.set(s2 * 1.5, -0.2, 0.8); g.add(door);
+    const sp = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 1.6, 6, 10).rotateX(Math.PI / 2), m); sp.position.set(s2 * 1.75, -0.6, 0.3); g.add(sp);
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.25, 16).rotateZ(Math.PI / 2), dk); wh.position.set(s2 * 1.55, -1.75, -1.6); g.add(wh);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 6), dk); st.position.set(s2 * 1.5, -1.3, -1.6); g.add(st); }
+  const hump = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 2.6, 6, 12).rotateX(Math.PI / 2), m); hump.position.set(0, 1.55, 0.2); hump.scale.set(1.4, 0.8, 1); g.add(hump);
+  for (const s2 of [-1, 1]) { const ex = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.6, 12).rotateX(Math.PI / 2), dk); ex.position.set(s2 * 0.9, 1.5, 1.9); g.add(ex); }
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.75, 7.5, 14).rotateX(Math.PI / 2), m); boom.position.set(0, 0.55, 6.6); g.add(boom);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.6, 1.3), m); fin.position.set(0, 1.7, 10.2); fin.rotation.x = -0.35; g.add(fin);
+  const stab = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 0.8), m); stab.position.set(0, 0.6, 9.6); g.add(stab);
+  const tail = new THREE.Group(); tail.name = "tail"; tail.position.set(0.25, 2.4, 10.5); g.add(tail);
+  for (let k = 0; k < 4; k++) { const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.5, 0.16).translate(0, 0.75, 0), dk); b2.rotation.x = (k / 4) * TAU; tail.add(b2); }
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.8, 10), dk); mast.position.set(0, 2.3, -0.3); g.add(mast);
+  const rotor = new THREE.Group(); rotor.name = "rotor"; rotor.position.set(0, 2.75, -0.3); g.add(rotor);
+  rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 12), dk));
+  for (let k = 0; k < 4; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 8.2).translate(0, 0, 4.2), dk); bl.rotation.y = (k / 4) * TAU; rotor.add(bl); }
+  const blur = new THREE.Mesh(new THREE.CircleGeometry(8.4, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#c8ccd4", transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })); blur.position.y = 2.72; blur.position.z = -0.3; blur.layers.set(NOINK); g.add(blur);
+  const dot = (c: THREE.Color, x: number, y: number, z: number, sc: number, name: string) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: c, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.position.set(x, y, z); sp.scale.setScalar(sc); sp.name = name; sp.layers.set(NOINK); g.add(sp); };
+  dot(new THREE.Color(3, 0.3, 0.2), -1.9, -0.4, 0.3, 0.9, "navL"); dot(new THREE.Color(0.3, 3, 0.6), 1.9, -0.4, 0.3, 0.9, "navR"); dot(new THREE.Color(3, 0.25, 0.15), 0, 2.0, 0.9, 1.4, "beacon"); dot(new THREE.Color(3, 3, 3), 0, 1.0, 11.0, 1.1, "strobe");
+  const lamp = new THREE.Group(); lamp.name = "lamp"; lamp.position.set(0, -1.5, -2.6); lamp.rotation.x = 0.45; g.add(lamp);
+  lamp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.25, 0.4, 12), dk));
+  dot(new THREE.Color(3, 3, 2.6), 0, -1.75, -2.75, 1.6, "lampDot");
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(5.5, 30, 32, 1, true).translate(0, -15, 0), ADD(new THREE.Color(0.95, 0.97, 1.0), 0.05)); cone.layers.set(NOINK); lamp.add(cone);
+  const spot = new THREE.SpotLight("#f2f4ff", 900, 80, 0.22, 0.6, 1.4); spot.name = "spot"; spot.position.set(0, 0, 0); lamp.add(spot); const tg = new THREE.Object3D(); tg.position.set(0, -30, 0); lamp.add(tg); spot.target = tg;
   return g;
 };
 const parachute = (): THREE.Group => {
@@ -409,7 +431,7 @@ const parachute = (): THREE.Group => {
 export type Boom = { halo: THREE.Sprite; flash: THREE.Sprite; balls: THREE.Sprite[]; smoke: THREE.Sprite[]; trail: THREE.Sprite[]; flames: THREE.Sprite[]; sparks: THREE.Points; sparkV: Float32Array; debris: THREE.Mesh[] };
 export type NatoParts = {
   jet: THREE.Group; wreck: THREE.Group; f16s: THREE.Group[]; missiles: THREE.Group[]; trails: THREE.Points[]; trailPos: Float32Array[];
-  fire: THREE.Group; boom: Boom; life: Life; heli: THREE.Group; chute: THREE.Group; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
+  fire: THREE.Group; boom: Boom; life: Life; heli: THREE.Group; chute: THREE.Group; seat: THREE.Group; seatSmoke: THREE.Sprite[]; canopy: THREE.Mesh; crash: THREE.Group; wash: THREE.Sprite[]; p18: THREE.Group; scope: THREE.Mesh; scopeMats: THREE.MeshBasicMaterial[];
   waves: THREE.Mesh[]; routes: THREE.Group; launcherYaw: THREE.Group; convoy: THREE.Group;
 };
 
@@ -624,6 +646,18 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   const blast = { halo, flash, balls, smoke, trail, flames, sparks, sparkV, debris };
   const heli = helicopter(); heli.visible = false; G.add(heli);
   const chute = parachute(); chute.visible = false; G.add(chute);
+  // the ejection: the seat (with a rocket flame + a smoke trail), the canopy that blows off, the crash fire, rotor dust
+  const seat = new THREE.Group(); seat.visible = false; G.add(seat);
+  { const sm = phong("#2a2c30", 30), ym = phong("#d8b13a", 40); seat.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.2, 0.9), sm)); const bk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.2), sm); bk.position.set(0, 0.7, 0.45); seat.add(bk);
+    const hr = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.3), sm); hr.position.set(0, 1.55, 0.45); seat.add(hr); for (const s2 of [-1, 1]) { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.9, 0.12), ym); rl.position.set(s2 * 0.5, 0.6, 0.55); seat.add(rl); }
+    const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT[0], color: new THREE.Color(3, 1.7, 0.6), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); fl.name = "flame"; fl.position.set(0, -1.2, 0.2); fl.scale.set(1.6, 3.4, 1); fl.layers.set(NOINK); seat.add(fl); }
+  const seatSmoke = Array.from({ length: 26 }, (_, k) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sT[k % 3], color: new THREE.Color(0.55, 0.55, 0.58), transparent: true, depthWrite: false })); sp.visible = false; sp.layers.set(NOINK); G.add(sp); return sp; });
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 10, 0, Math.PI, 0, Math.PI / 2), phong("#1a2430", 140, "#cfe0ff")); canopy.scale.set(0.7, 0.6, 1.6); canopy.visible = false; G.add(canopy);
+  const crash = new THREE.Group(); crash.visible = false; G.add(crash);
+  { const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: new THREE.Color(1.6, 0.6, 0.15), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.scale.setScalar(90); glow.position.y = 8; glow.layers.set(NOINK); crash.add(glow);
+    for (let k = 0; k < 6; k++) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT[k % 3], color: new THREE.Color(2.6, 1.2, 0.35), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); f.position.set((k - 2.5) * 4, 6 + (k % 2) * 3, 0); f.scale.setScalar(14 + (k % 3) * 4); f.name = "f" + k; f.layers.set(NOINK); crash.add(f); }
+    for (let k = 0; k < 10; k++) { const sm = new THREE.Sprite(new THREE.SpriteMaterial({ map: sT[k % 3], color: new THREE.Color(0.22, 0.2, 0.2), transparent: true, opacity: 0.8, depthWrite: false })); sm.position.set((k % 3 - 1) * 5 + k * 1.5, 18 + k * 9, -k * 2); sm.scale.setScalar(20 + k * 4); sm.name = "s" + k; sm.layers.set(NOINK); crash.add(sm); } }
+  const wash = Array.from({ length: 14 }, (_, k) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sT[k % 3], color: new THREE.Color(0.5, 0.48, 0.44), transparent: true, opacity: 0, depthWrite: false })); sp.visible = false; sp.layers.set(NOINK); G.add(sp); return sp; });
   const waves: THREE.Mesh[] = [];
   for (let k = 0; k < 10; k++) { const w = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 64, Math.PI * 0.7), ADD(new THREE.Color(0.4, 1.6, 2.4), 0.9)); w.visible = false; w.layers.set(NOINK); G.add(w); waves.push(w); }
   const routes = new THREE.Group(); G.add(routes); routes.visible = false;
@@ -772,6 +806,6 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0, 0.45, 0), phong("#9aa3ad", 60)); stand.position.set(3.4, 0, 3.8); Mu.add(stand);
   }
   void signTex; void canvas;
-  return { jet, wreck, f16s, missiles, trails, trailPos, fire, boom: blast, life, heli, chute, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
+  return { jet, wreck, f16s, missiles, trails, trailPos, fire, boom: blast, life, heli, chute, seat, seatSmoke, canopy, crash, wash, p18, scope, scopeMats, waves, routes, launcherYaw, convoy };
 };
 export { signTex };
