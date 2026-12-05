@@ -164,7 +164,7 @@ export const bus = (p: THREE.Object3D) => { const g = new THREE.Group(); g.name 
   }
   // side lettering
   const lett = ctex("gv_busname", 2048, 128, (q) => { fitText(q, "bus side lettering", "GRAVITY VALLEY SCHOOLS", 1024, 66, 96, "#141414", 2048, { w: 800, margin: 0.03 }); });
-  for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(4.6, 0.29), new THREE.MeshStandardMaterial({ map: lett, transparent: true, roughness: 0.5 }), s * 1.226, 1.52, BC + 0.4, g); n.rotation.y = s * Math.PI / 2; noInk(n); }
+  for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(4.6, 0.29), new THREE.MeshStandardMaterial({ map: lett, transparent: true, roughness: 0.5 }), s * 1.268, 1.5, BC + 0.4, g); n.rotation.y = s * Math.PI / 2; noInk(n); }
   // front: windshield, SCHOOL BUS sign with red + amber warning lights, hood, grille, round headlights, bumper, mirrors
   for (const s of [-1, 1]) { const ws = mesh(new THREE.PlaneGeometry(1.08, 0.66), gl, s * 0.57, 2.33, L0 - 0.012, g); ws.rotation.y = Math.PI; ws.renderOrder = 5; noInk(ws); }
   box(g, 2.3, 0.07, 0.06, blk, 0, 1.99, L0 - 0.01, 0.01); box(g, 2.3, 0.07, 0.06, blk, 0, 2.67, L0 - 0.01, 0.01); box(g, 0.07, 0.7, 0.06, blk, 0, 2.33, L0 - 0.015, 0.01);
@@ -188,7 +188,7 @@ export const bus = (p: THREE.Object3D) => { const g = new THREE.Group(); g.name 
   const stop = new THREE.Group(); stop.position.set(-1.25, 1.55, L0 + 1.35); g.add(stop);
   const stopT = ctex("gv_stoparm", 256, 256, (q) => { q.translate(128, 128); q.rotate(Math.PI / 8); q.beginPath(); for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU; q.lineTo(Math.cos(a) * 124, Math.sin(a) * 124); } q.closePath(); q.fillStyle = "#f4f4f0"; q.fill(); q.beginPath(); for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU; q.lineTo(Math.cos(a) * 110, Math.sin(a) * 110); } q.closePath(); q.fillStyle = "#c8141c"; q.fill(); q.rotate(-Math.PI / 8); fitText(q, "STOP arm", "STOP", 0, 4, 84, "#f4f4f0", 190, { w: 900 }); });
   const arm = new THREE.Group(); stop.add(arm); box(arm, 0.08, 0.1, 0.1, blk, 0, 0, 0, 0.02);
-  const oct = mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ map: stopT, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4 }), 0, 0, 0.38, arm); oct.rotation.y = Math.PI / 2; noInk(oct);
+  const octM = new THREE.MeshStandardMaterial({ map: stopT, transparent: true, alphaTest: 0.5, roughness: 0.4 }); const oct = mesh(new THREE.PlaneGeometry(0.62, 0.62), octM, -0.004, 0, 0.38, arm); oct.rotation.y = -Math.PI / 2; noInk(oct); const octB = mesh(new THREE.PlaneGeometry(0.62, 0.62), octM, 0.004, 0, 0.38, arm); octB.rotation.y = Math.PI / 2; noInk(octB);
   for (const y of [-0.24, 0.24]) { const sl = mesh(new THREE.CircleGeometry(0.045, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.1, 0.08) }), -0.005, y, 0.38, arm); sl.rotation.y = -Math.PI / 2; noInk(sl); }
   // rear: emergency door, tail lights, bumper (hidden sticker)
   const rw = mesh(new THREE.PlaneGeometry(0.9, 0.62), gl, 0, 2.33, L1 + 0.012, g); rw.renderOrder = 5; noInk(rw); box(g, 1.05, 2.05, 0.04, blk, 0, 1.75, L1 + 0.005, 0.01); box(g, 0.96, 1.95, 0.05, Y, 0, 1.75, L1 + 0.01, 0.01);
@@ -198,7 +198,7 @@ export const bus = (p: THREE.Object3D) => { const g = new THREE.Group(); g.name 
   subSticker(g, 0.42, "#2a2a2e", "#55555c", "bus", 0.75, 0.66, L1 + 0.225); // hidden sticker on the rear bumper
   for (const wx of [-1.02, 1.02]) { wheel(g, wx, 0.5, HZ + 0.05, 0.5, 0.3); wheel(g, wx * 0.98, 0.5, 3.0, 0.5, 0.46); }
   const seats: [number, number, number][] = []; for (let r = 0; r < 6; r++) for (const s of [-1, 1]) seats.push([s * 0.6, 1.42, L0 + 1.55 + r * 1.42]);
-  g.userData.stop = arm; g.userData.lights = lights; g.userData.signs = { sb, oct, lett: g.children.find((c) => (c as THREE.Mesh).material && ((c as THREE.Mesh).material as THREE.MeshStandardMaterial).map === lett) };
+  g.userData.stop = arm; g.userData.lights = lights; g.userData.signs = { sb, oct, lett: g.children.filter((c) => (c as THREE.Mesh).material && ((c as THREE.Mesh).material as THREE.MeshStandardMaterial).map === lett)[1] };
   return { g, seats }; };
 const metalStep = () => mat("#8a8e96", 0.4, 0.7);
 
@@ -322,7 +322,7 @@ export const buildSets = (root: THREE.Group) => {
   box(mail, 0.04, 0.24, 0.06, mat("#c8202c", 0.5), 0.22, 1.36, 0.1, 0.01); subSticker(mail, 0.24, "#a8acb4", "#5a5e66", "mail", -0.205, 1.2, 0.05, -Math.PI / 2);
   const booth = new THREE.Group(); booth.name = "ticket booth"; booth.position.set(6.6, fy(6.6, -0.5), -0.5); booth.rotation.y = -Math.PI / 2; world.add(booth); const wd = tm(rep(boardsT("#a8784a", "booth"), 1, 1), 0.85);
   box(booth, 1.6, 1.1, 1.0, wd, 0, 0.55, 0, 0.03); for (const s of [-1, 1]) box(booth, 0.1, 2.2, 0.1, wd, s * 0.75, 1.1, -0.45, 0.02); box(booth, 1.9, 0.12, 1.3, mat("#c8202c", 0.6), 0, 2.25, -0.1, 0.03);
-  const tk = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.36), new THREE.MeshStandardMaterial({ map: ctex("gv_tickets", 1024, 307, (q) => { q.fillStyle = "#efe6cf"; q.fillRect(0, 0, 1024, 307); fitText(q, "TICKETS sign", "TICKETS", 512, 160, 210, "#c22a24", 1024, { fam: SERIF, w: 900 }); }), roughness: 0.9 })); tk.position.set(0, 1.85, -0.5); tk.rotation.y = Math.PI; noInk(tk); booth.add(tk);
+  const tk = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.36), new THREE.MeshStandardMaterial({ map: ctex("gv_tickets", 1024, 307, (q) => { q.fillStyle = "#efe6cf"; q.fillRect(0, 0, 1024, 307); fitText(q, "TICKETS sign", "TICKETS", 512, 160, 210, "#c22a24", 1024, { fam: SERIF, w: 900 }); }), roughness: 0.9 })); tk.position.set(0, 1.92, 0.58); tk.rotation.y = 0; noInk(tk); booth.add(tk);
   subSticker(booth, 0.3, "#b8925e", "#6a4a2a", "booth", 0.55, 0.3, -0.51, Math.PI);
   { const dv = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 3.6), new THREE.MeshStandardMaterial({ color: "#b9a88a", roughness: 1 })); dv.rotation.x = -Math.PI / 2; dv.position.set(8.4, fy(8.4, -2) + 0.03, -2); dv.receiveShadow = true; noInk(dv); world.add(dv); }
   // green highway sign
@@ -371,11 +371,11 @@ export const buildSets = (root: THREE.Group) => {
       at.needsUpdate = true; } });
   if (bad) console.warn("fixed non-finite vertex values:", bad);
   const bsg = bs.g.userData.signs as { sb: THREE.Mesh; oct: THREE.Mesh; lett: THREE.Mesh };
-  const signs: { key: string; face: THREE.Object3D; w: number; h: number; show: number; seen: number[] }[] = [
+  const signs: { key: string; face: THREE.Object3D; own?: THREE.Object3D; w: number; h: number; show: number; seen: number[] }[] = [
     { key: "GRAVITY HILL highway sign", face: hp, w: 3.6, h: 1.6, show: 43.0, seen: [42.0, 43.0, 44.0] },
-    { key: "GRAVITY ROAD marquee (barn sign)", face: pn, w: 3.6, h: 4.4, show: 21.0, seen: [20.0, 21.5, 50.5, 58.5, 60.0] },
-    { key: "price board $10", face: s10, w: 1.26, h: 0.56, show: 22.5, seen: [21.5, 22.5, 53.4, 59.5] },
-    { key: "price board $20", face: s20, w: 1.26, h: 0.56, show: 59.5, seen: [54.6, 59.5] },
+    { key: "GRAVITY ROAD marquee (barn sign)", face: pn, own: sign, w: 3.6, h: 4.4, show: 21.0, seen: [20.0, 21.5, 50.5, 58.5, 60.0] },
+    { key: "price board $10", face: s10, own: sign, w: 1.26, h: 0.56, show: 22.5, seen: [21.5, 22.5, 53.4, 59.5] },
+    { key: "price board $20", face: s20, own: sign, w: 1.26, h: 0.56, show: 59.5, seen: [54.6, 59.5] },
     { key: "SCHOOL BUS sign", face: bsg.sb, w: 1.15, h: 0.216, show: 24.0, seen: [23.5, 25.0] },
     { key: "bus side lettering", face: bsg.lett, w: 4.6, h: 0.29, show: 24.0, seen: [23.5, 25.0, 28.0] },
     { key: "STOP arm", face: bsg.oct, w: 0.62, h: 0.62, show: 24.0, seen: [24.0, 25.0] },

@@ -81,7 +81,7 @@ S({ key: "weekend", a: 16.95, tod: "noon", shadowR: 40, cam: mv([1.0, R(-15, 2.7
 S({ key: "sign", a: 19.7, tod: "noon", dof: 2.6, cam: (u, t) => { const k = bc(u), k2 = ease((t - 21.8) / 0.7); return { pos: lerp([3.6, BY + 2.0, 3.0], [6.2, BY + 1.7, 2.8], k), look: lerp([11.6, BY + 1.75, 2.6], [11.55, BY + 1.35, 2.6], k2 * 0.7 + k * 0.3), fov: 46 }; },
   cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "smirk"], [21.95, "grin"]])}`, x: 11.0, z: 0.95 }] });
 // 8 a physics teacher brings his class to debunk it
-S({ key: "teacher", a: 22.95, tod: "noon", cam: mv([9.6, R(-12.5, 1.8), -12.5], [8.2, R(-10, 1.7), -10], [2.6, R(-3, 2.0), -3], [3.0, R(-4, 1.8), -4], 46),
+S({ key: "teacher", a: 22.95, tod: "noon", cam: mv([9.6, R(-12.5, 1.8), -12.5], [8.2, R(-10.5, 1.7), -10.5], [1.9, R(-4.5, 2.1), -4.5], [2.4, R(-5.2, 1.9), -5.2], 46),
   cast: (t) => [{ k: `teacher_front_${fz(t, [[0, "smirk"], [24.9, "suspicious"], [25.3, "smirk"]])}`, x: 4.15, z: -5.7 }] });
 // 9 thirty kids scream (inside the bus)
 S({ key: "inside", a: 25.9, tod: "noon", inside: true, shake: (t) => 0.035, cam: (u) => ({ pos: [0.1, 1.55, -5.4 + u * 0.4], look: [0, 1.2, 4], fov: 60 }) });
