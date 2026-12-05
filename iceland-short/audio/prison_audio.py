@@ -93,7 +93,7 @@ def main():
     v1 = x[0] if x.shape[0] == 1 else x.mean(0); vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); print(f"voice {vref:.2f} LUFS")
     s, rows = build_sfx(); s *= dbg(vref - 9.0 - lufs(s))
-    m = music_bed(DUR, rng(77)); m *= dbg(vref - 19.0 - lufs(m))
+    m = music_bed(DUR, rng(77)); m *= dbg(vref - 16.0 - lufs(m))
     # duck the music 5 dB while he speaks (200 ms smoothed voice envelope)
     env = np.abs(v.mean(0)); k = ns(0.2); env = np.convolve(env, np.ones(k) / k, mode="same"); on = (env > env.max() * 0.03).astype(float)
     on = np.convolve(on, np.ones(k) / k, mode="same"); m *= dbg(-5.0 * on)
