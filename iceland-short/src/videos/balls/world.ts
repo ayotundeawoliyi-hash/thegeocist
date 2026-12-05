@@ -126,7 +126,7 @@ export class World {
     // the rival's lake: chemistry, poison, steam
     const chem = k === "chem", m = this.mols; this.mol.visible = chem || k === "poison";
     if (this.mol.visible) {
-      const tB = anchor("bromide", S.a - 1), tC = anchor("chlorine", S.a - 1), tS = anchor("sunlight", S.a - 1), tT = anchor("bromate", S.a - 1);
+      const tB = anchor("bromide", 70), tC = anchor("chlorine", 80), tS = anchor("sunlight", 80), tT = anchor("bromate", 80);
       const merge = chem ? ease((t - tT + 0.6) / 0.6) : 1;
       m.br.position.set(0, -3 + 3 * out3((t - tB + 0.3) / 0.8) + 0.15 * Math.sin(t * 2), 0); m.br.scale.setScalar(chem ? Math.max(0.001, out3((t - tB + 0.3) / 0.5)) : 1);
       m.cl.forEach((c, i) => { const s = i ? 1 : -1, kk = chem ? out3((t - tC + 0.2) / 0.8) : 1; c.position.set(s * (5 - 3.4 * kk) * (1 - merge) + s * 6 * merge, 0.4 * i, 0); c.scale.setScalar(Math.max(0.001, kk * (1 - merge))); });
