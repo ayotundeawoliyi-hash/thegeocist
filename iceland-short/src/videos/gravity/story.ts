@@ -110,7 +110,7 @@ S({ key: "horizon", a: 44.15, tod: "dawn", shadowR: 80, camTilt: 0, pivot: -60, 
   cast: (t) => { const c = hzCam((t - 44.15) / 5.45), p = c.pos, n = Math.hypot(c.look[0] - p[0], c.look[2] - p[2]), ux = (c.look[0] - p[0]) / n, uz = (c.look[2] - p[2]) / n;
     return [{ k: `teacher_half_${fz(t, [[0, "suspicious"], [45.7, "smirk"], [47.4, "oh"], [48.5, "wow"]])}`, x: p[0] + ux * 2.9 - uz * 0.5, z: p[2] + uz * 2.9 + ux * 0.5, y: p[1] - 1.95, s: 0.95 }]; } });
 // 18 the farmer hears the proof, grabs his paintbrush
-S({ key: "brush", a: 49.6, tod: "gold", cam: mv([6.1, BY + 1.8, -0.6], [6.9, BY + 1.65, 0.4], [9.9, BY + 1.45, 2.0], [10.0, BY + 1.4, 2.2], 46),
+S({ key: "brush", a: 49.6, tod: "gold", cam: mv([7.6, BY + 1.75, 0.5], [8.0, BY + 1.6, 1.05], [9.9, BY + 1.45, 2.0], [10.0, BY + 1.4, 2.2], 50),
   cast: (t) => [{ k: `farmer_${t > 51.45 ? "half" : "front"}_${fz(t, [[0, "unimpressed"], [51.45, "smirk"]])}`, x: 9.7, z: 1.75 }] });
 // 19 changes the ten to a twenty
 S({ key: "paint", a: 52.85, tod: "gold", dof: 2.8, cam: mv([7.2, BY + 1.55, 3.95], [7.65, BY + 1.5, 3.7], [10.0, BY + 1.3, 2.35], [10.0, BY + 1.3, 2.35], 42),
