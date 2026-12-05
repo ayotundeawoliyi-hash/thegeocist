@@ -2,7 +2,7 @@
 // black balls tipped from dump trucks, the rival's shiny treatment plant + open lake (x = 140), a desert city skyline,
 // dunes, rocks, a site office, the newspaper cartoon board and a hidden TheGeocist sign by the reservoir gate.
 import * as THREE from "three";
-import { ctex, txt, mat, mesh, box, rng, TAU, geoSign } from "../apple/lib";
+import { ctex, txt, mat, mesh, box, rng, TAU, geoSign, glow } from "../apple/lib";
 import { SKY } from "../apple/sets";
 
 // ---------------- textures ----------------
@@ -137,9 +137,34 @@ export const buildWorld = (root: THREE.Object3D): World0 => {
   mesh(new THREE.PlaneGeometry(400, 7).rotateX(-Math.PI / 2), mat("#3a3a40", 0.9), 70, 0.02, RD / 2 + 22, g).castShadow = false;
   for (let x = -120; x < 260; x += 6) mesh(new THREE.PlaneGeometry(2.6, 0.25).rotateX(-Math.PI / 2), mat("#f2e7c2", 0.8), x, 0.03, RD / 2 + 22, g).castShadow = false;
   const car = new THREE.Group(); g.add(car);
-  { const red = mat("#c8201c", 0.25, 0.3); box(car, 4.4, 0.9, 2.0, red, 0, 0.75, 0, 0.3); box(car, 2.4, 0.8, 1.8, red, -0.3, 1.5, 0, 0.3); box(car, 2.42, 0.55, 1.6, mat("#9fd2f0", 0.1, 0.2), -0.3, 1.5, 0, 0.12); for (const sx of [-1.4, 1.4]) for (const sz of [-1, 1]) mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 16).rotateX(Math.PI / 2), mat("#1e1e22", 0.6), sx, 0.42, sz, car); }
+  { // a red sedan: extruded side profile with bevels, glass, chrome trim, rims, lights
+    const sh = new THREE.Shape(); const pts: [number, number][] = [[-2.3, 0.35], [2.3, 0.35], [2.35, 0.72], [2.2, 0.95], [1.1, 1.05], [0.55, 1.55], [-0.95, 1.58], [-1.65, 1.08], [-2.3, 1.0], [-2.38, 0.6]];
+    sh.moveTo(...pts[0]); for (const q of pts.slice(1)) sh.lineTo(...q); sh.closePath();
+    for (const cx of [-1.45, 1.45]) { const h = new THREE.Path(); h.absarc(cx, 0.35, 0.5, 0, Math.PI, false); sh.holes.push(h); }
+    const body = new THREE.ExtrudeGeometry(sh, { depth: 1.7, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 4, curveSegments: 18 }); body.translate(0, 0, -0.85);
+    mesh(body, mat("#c8201c", 0.18, 0.35), 0, 0, 0, car);
+    const glass = mat("#1c2a3a", 0.05, 0.6);
+    const ws = new THREE.Shape(); ws.moveTo(1.0, 1.08); ws.lineTo(0.52, 1.5); ws.lineTo(-0.9, 1.53); ws.lineTo(-1.52, 1.1); ws.closePath();
+    const win = new THREE.ExtrudeGeometry(ws, { depth: 2.04, bevelEnabled: false }); win.scale(1.04, 1.02, 1); win.translate(0, 0.0, -1.02); mesh(win, glass, 0, 0, 0, car);
+    for (const cx of [-1.45, 1.45]) for (const sz of [-0.86, 0.86]) { const w = mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.32, 24).rotateX(Math.PI / 2), mat("#18181c", 0.7), cx, 0.44, sz, car); w.userData.noInk = false; mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.34, 18).rotateX(Math.PI / 2), mat("#d8dde3", 0.15, 0.9), cx, 0.44, sz, car); }
+    for (const sz of [-0.6, 0.6]) { mesh(new THREE.BoxGeometry(0.06, 0.16, 0.42), glow("#fff6d8", 2.0), 2.47, 0.82, sz, car); mesh(new THREE.BoxGeometry(0.06, 0.14, 0.4), glow("#ff2a1a", 1.6), -2.5, 0.85, sz, car); }
+    mesh(new THREE.BoxGeometry(0.1, 0.12, 1.6), mat("#d8dde3", 0.15, 0.9), 2.46, 0.5, 0, car); mesh(new THREE.BoxGeometry(0.1, 0.12, 1.6), mat("#d8dde3", 0.15, 0.9), -2.48, 0.5, 0, car);
+    car.rotation.order = "YXZ";
+  }
+
   const r2 = rng(5);
-  for (let i = 0; i < 34; i++) { const x = -420 + i * 26 + r2() * 10, h = 14 + r2() * 46, w = 10 + r2() * 12; const c = ["#e8d2b0", "#d9b48a", "#c9d6e2", "#f0e4d0", "#b8a08a"][i % 5]; const m = new THREE.MeshStandardMaterial({ map: winTex(c, i % 4), roughness: 0.6 }); box(g, w, h, w, m, x, h / 2, -330 - r2() * 60, 0.5); }
+  // the desert city: glass towers with setbacks + spires, beige mid-rises with balconies, rooftop tanks and antennas
+  const glassTex = (c: string, seed: number) => ctex("bl_glass" + c + seed, 128, 512, (gg, rr) => { gg.fillStyle = c; gg.fillRect(0, 0, 128, 512); for (let y = 0; y < 512; y += 8) { gg.fillStyle = `rgba(255,255,255,${0.05 + rr() * 0.12})`; gg.fillRect(0, y, 128, 6); } for (let x = 0; x < 128; x += 16) { gg.fillStyle = "rgba(20,30,50,0.35)"; gg.fillRect(x, 0, 2, 512); } const gr = gg.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, "rgba(255,255,255,0.25)"); gr.addColorStop(0.5, "rgba(255,255,255,0)"); gg.fillStyle = gr; gg.fillRect(0, 0, 128, 512); });
+  const tower = (x: number, z: number, w: number, h: number, i: number) => {
+    const glassy = i % 3 !== 1, c = glassy ? ["#4f86b8", "#6aa2c8", "#3e6f9a", "#7fb3cf"][i % 4] : ["#e8d2b0", "#d9b48a", "#f0e4d0", "#c9a882"][i % 4];
+    const tex = glassy ? glassTex(c, i % 3) : winTex(c, i % 4); const m = new THREE.MeshStandardMaterial({ map: tex, roughness: glassy ? 0.12 : 0.6, metalness: glassy ? 0.5 : 0 });
+    let y = 0, ww = w, hh = h * 0.6;
+    for (let k = 0; k < (glassy ? 3 : 2); k++) { box(g, ww, hh, ww * (0.8 + (i % 2) * 0.2), m, x, y + hh / 2, z, 0.3); box(g, ww + 0.6, 0.5, ww * (0.8 + (i % 2) * 0.2) + 0.6, mat("#e9e6df", 0.5), x, y + hh, z, 0.1); y += hh; ww *= 0.72; hh = h * (k ? 0.15 : 0.25); }
+    if (glassy && i % 2 === 0) { mesh(new THREE.CylinderGeometry(0.15, 0.6, h * 0.25, 8), mat("#dfe6ee", 0.2, 0.8), x, y + h * 0.125, z, g); }
+    else { mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.2, 14), mat("#a8a2a0", 0.6), x - ww * 0.2, y + 1.1, z, g); mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 6), mat("#606068", 0.4, 0.6), x + ww * 0.25, y + 3, z, g); }
+  };
+  for (let i = 0; i < 44; i++) { const x = -430 + i * 21 + r2() * 8, mid = 1 - Math.min(1, Math.abs(x - 80) / 380), h = 16 + r2() * 30 + mid * mid * 110 * r2(), w = 9 + r2() * 10; tower(x, -320 - r2() * 90, w, h, i); }
+  for (let i = 0; i < 40; i++) { const x = -400 + i * 22 + r2() * 10; box(g, 10 + r2() * 8, 6 + r2() * 8, 10, new THREE.MeshStandardMaterial({ map: winTex(["#f0e4d0", "#e2c9a0", "#d8b88e"][i % 3], i % 4), roughness: 0.7 }), x, 4, -290 - r2() * 20, 0.6); if (i % 3 === 0) palm(g, x + 7, -282, 1.4); }
   for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, d = 140 + r2() * 160; dune(g, 70 + Math.cos(a) * d, Math.sin(a) * d * 0.9 + (Math.sin(a) < 0 ? -40 : 30), 30 + r2() * 40, 5 + r2() * 9, 16 + r2() * 20, r2() * 3); }
   for (let i = 0; i < 10; i++) { const m = mesh(new THREE.ConeGeometry(60 + r2() * 50, 40 + r2() * 40, 6), mat("#c48d62", 0.95, 0, { flatShading: true }, "flat"), -500 + i * 130, 18, -620 - r2() * 80, g); m.userData.noInk = true; }
   for (let i = 0; i < 160; i++) { const a = r2() * TAU, d = 30 + r2() * 120; rock(g, 70 + Math.cos(a) * d * 1.4, Math.sin(a) * d, 0.3 + r2() * 1.2, i); }

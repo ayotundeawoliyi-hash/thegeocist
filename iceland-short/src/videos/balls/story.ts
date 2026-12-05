@@ -46,7 +46,7 @@ const S = (s: Spec) => specs.push(s);
 S({ key: "hook", at: at("He poured"), fill: (t) => 0.42 + t * 0.02, tilt: () => 1, cam: mv([-1.6, 3.2, 8.6], [-2.2, 2.8, 10.2], [-3.4, 2.6, 17], [-3.6, 2.5, 17], 50),
   pose: (t) => [P("eng", ...ENGW, { arms: t > 2.4 ? "cross" : "idle", expr: t > 2.4 ? "cool" : "smile" })] });
 // 2 the city + two reservoirs from the air
-S({ key: "aerial", at: at("You see two"), shadowR: 90, cam: mv([60, 95, 140], [66, 70, 110], [70, 0, -20], [70, 0, -10], 50) });
+S({ key: "aerial", at: at("You see two"), shadowR: 90, cam: mv([-70, 80, 70], [-55, 62, 55], [80, 0, -5], [85, 0, -5], 50) });
 // 3 the prize: face-off on the road
 S({ key: "faceoff", at: at("The prize"), cam: mv([70, 2.2, 47], [70, 2.3, 44.5], [70, 2.4, 38], [70, 2.4, 38], 46),
   pose: (t) => [P("eng", 67.6, 0, 38, { arms: "idle", expr: "neutral", turn: -0.5 }), P("rival", 72.4, 0, 38, { arms: t > 10.6 ? "cross" : "hips", expr: "cool", turn: 0.5 })] });
@@ -66,7 +66,7 @@ S({ key: "ribbon", at: at("a ribbon cutting"), shadowR: 20, cam: mv([141.6, 1.9,
 // 9 the rival drives past the other reservoir and slams the brakes
 S({ key: "drive", at: at("Then the rival drives"), fill: () => 1, shadowR: 40, cam: (u, t) => { const x = carX(t); return { pos: [x + 9, 3.4, 49], look: [x - 3, 1.4, 38], fov: 46 }; } });
 // 10 the whole lake is black (over his shoulder)
-S({ key: "black", at: at("The whole lake"), fill: () => 1, shadowR: 50, cam: mv([15.5, 3.0, 43.5], [16.5, 5.0, 46], [10, 0.6, 8], [6, 0.4, 4], 48),
+S({ key: "black", at: at("The whole lake"), fill: () => 1, shadowR: 50, cam: mv([14, 7, 44], [15, 10, 47], [6, 0.6, 6], [4, 0.4, 2], 48),
   pose: () => [P("rival", 12, 0, 36.2, { arms: "idle", expr: "shock" })] });
 // 11 he grabs the radio
 S({ key: "radio", at: at("He grabs"), fill: () => 1, cam: mv([10.9, 1.9, 41.6], [11.1, 1.9, 40.4], [11.9, 1.8, 36], [11.9, 1.85, 36], 44),
