@@ -73,9 +73,13 @@ Music sits ~20 LU under the voice (about 10 %), ducked 4 dB more under speech.
 -  54.25 s  launch 2 (-2 dB)
 -  56.30 s  distant airburst (-5 dB)
 -  57.15 s  transition whoosh (-16 dB)
--  57.60 s  parachute wind (-12 dB)
--  60.40 s  helicopter (-6 dB)
+-  59.25 s  eject rocket (-4 dB)
+-  59.30 s  eject bang (-10 dB)
+-  60.00 s  canopy snap (-8 dB)
+-  60.00 s  parachute wind (-12 dB)
+-  62.10 s  helicopter (-5 dB)
 -  62.40 s  hud ping (-14 dB)
+-  63.20 s  crash far (-16 dB)
 -  65.15 s  transition whoosh (-16 dB)
 -  65.50 s  street crowd (-14 dB)
 -  70.00 s  laughs (-16 dB)
@@ -89,7 +93,7 @@ Music sits ~20 LU under the voice (about 10 %), ducked 4 dB more under speech.
 -  82.40 s  transition whoosh (-16 dB)
 
 ```
-[in#0 @ 0x55cf31c0ae00] Error opening input: No such file or directory
+[in#0 @ 0x56254fa85e00] Error opening input: No such file or directory
 Error opening input file /home/user/thegeocist/iceland-short/audio/../../nato-short/audio/mix.wav.
 Error opening input files: No such file or directory
 
