@@ -228,7 +228,7 @@ def character(c, ox, oy):
     # forearm can come across the front; round ball hands
     sh_t = 0.15
     for side in (-1, 1):
-        pose = c.get("arms", {}).get("both", ((0.40, 0.50), (0.44, 0.95)))
+        pose = c.get("arms", {}).get("L" if side < 0 else "R", c.get("arms", {}).get("both", ((0.40, 0.50), (0.44, 0.95))))  # per-arm poses (L/R) or both
         (exr, eyr), (hxr, hyr) = pose
         sy = torso_top + sh_t*torso_h
         # x of the torso outline on this side at shoulder height
@@ -241,6 +241,8 @@ def character(c, ox, oy):
         m1x, m1y = (sx+elx)/2 + side*3*s, (sy+ely)/2
         m2x, m2y = (elx+hx)/2, (ely+hy)/2
         g.append(stroke(f"M {sx:.1f} {sy:.1f} L {m1x:.1f} {m1y:.1f} Q {elx:.1f} {ely:.1f} {m2x:.1f} {m2y:.1f} L {hx:.1f} {hy:.1f}", s, 9.5))
+        hold = c.get("hold", {}).get("L" if side < 0 else "R")   # a prop gripped in this hand (drawn under the fist)
+        if hold: g.append(hold(hx, hy, s, side))
         g.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="{11*s:.1f}" fill="{INK}"/>')
 
     # back hair / hat back (drawn behind head)
