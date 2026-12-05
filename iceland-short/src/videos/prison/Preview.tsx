@@ -2,12 +2,13 @@
 import React, { useCallback } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Pen, bodyFront, Outfit, FrontOpts } from "../nato/toon";
+Pen.hand = 2.2;
 
 export const CAST: Record<string, Outfit> = {
-  guard: { jacket: "#2f4f86", pants: "#2a2f3c", boots: "#22242e", hat: "cap", cap: "#22345a", hair: "#c8662a", buttons: "#e8c45a", belt: "#2a2228" },
-  boss: { jacket: "#6a7280", pants: "#3b3f52", boots: "#22242e", hat: "bald", hair: "#d8d2c8", moustache: "#d8d2c8", glasses: "round", tie: "#f08a2c", build: "stout" },
-  prisoner: { jacket: "#f08a2c", pants: "#f08a2c", boots: "#f4f1ea", hat: "hair", hair: "#3a2a20", buttons: "#ffffff" },
-  friend: { jacket: "#3f9a4a", pants: "#3b5b9a", boots: "#f4f1ea", hat: "hair", hair: "#d0702c", collar: "#ffffff" } as Outfit,
+  guard: { jacket: "#2f4f86", pants: "#2a2f3c", boots: "#22242e", hat: "cap", cap: "#22345a", hair: "#c8662a", buttons: "#e8c45a", sash: "#2a2228", badge: "#e8c45a", pocket: true, keys: true, collar: "#dfe6f2" },
+  boss: { jacket: "#6a7280", pants: "#3b3f52", boots: "#22242e", hat: "bald", hair: "#d8d2c8", moustache: "#d8d2c8", glasses: "round", tie: "#f08a2c", build: "stout", pocket: true, collar: "#f4f1ea" },
+  prisoner: { jacket: "#f08a2c", pants: "#f08a2c", boots: "#f4f1ea", hat: "hair", hair: "#3a2a20", buttons: "#ffffff", collar: "#e07020", pocket: true },
+  friend: { jacket: "#3f9a4a", pants: "#3b5b9a", boots: "#f4f1ea", hat: "hair", hair: "#d0702c", collar: "#ffffff", pocket: true },
   norway: { jacket: "#1d3a7a", pants: "#2a2f3c", boots: "#22242e", hat: "hair", hair: "#ead48a", tie: "#c8202c", beard: "#ead48a" },
   guest: { jacket: "#e88aa8", pants: "#f4f1ea", boots: "#c8202c", hat: "hair", hair: "#f0d27a", glasses: "sun", dress: "#e88aa8" },
 };

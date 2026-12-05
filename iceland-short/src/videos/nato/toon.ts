@@ -29,6 +29,8 @@ export type Outfit = {
   patch?: string[]; vuvu?: string; armband?: string;
   /** spacesuit bubble helmet: collar colour (glass bubble over the head + a life-support pack on the back) */
   helmet?: string;
+  /** extra detail: shirt collar colour, chest pocket, police-style badge, key ring on the belt */
+  collar?: string; pocket?: boolean; badge?: string; keys?: boolean;
 };
 type P2 = [number, number];
 
@@ -91,10 +93,24 @@ export class Pen {
     const r = this.rot, a = r[0], cx = r[1], cy = r[2], dx = r.length > 3 ? r[3] : 0, dy = r.length > 4 ? r[4] : 0, c = Math.cos(a), s = Math.sin(a);
     return [cx + (x - cx) * c - (y - cy) * s + dx, cy + (x - cx) * s + (y - cy) * c + dy];
   }
+  /** hand-drawn mode: amplitude (design units) of a smooth position-based wobble on every path, + a second ink pass */
+  static hand = 0; static ph = 0;
+  W(x: number, y: number): P2 {
+    const A = Pen.hand; if (!A) return [x, y]; const q = Pen.ph * 2.1;
+    return [x + A * (Math.sin(x * 0.031 + y * 0.023 + q) + 0.6 * Math.sin(y * 0.071 - x * 0.013 + 1.7 + q)),
+      y + A * (Math.cos(y * 0.029 - x * 0.019 + 0.5 + q) + 0.6 * Math.sin(x * 0.067 + y * 0.011 + 2.3 + q))];
+  }
   path(pts: P2[], close: boolean) {
     const g = this.g;
     g.beginPath();
-    pts.forEach((p, i) => { const [x, y] = this.P(p[0], p[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    let src = pts;
+    if (Pen.hand && pts.length > 1) { // densify long segments so straight edges wobble too
+      src = []; const n = pts.length, m = close ? n : n - 1;
+      for (let i = 0; i < m; i++) { const a = pts[i], b = pts[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 14));
+        for (let j = 0; j < k; j++) src.push([a[0] + ((b[0] - a[0]) * j) / k, a[1] + ((b[1] - a[1]) * j) / k]); }
+      if (!close) src.push(pts[n - 1]);
+    }
+    src.forEach((p, i) => { const [x0, y0] = this.P(p[0], p[1]), [x, y] = this.W(x0, y0); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
     if (close) g.closePath();
   }
   /** filled shape with an ink outline; fill=null draws the outline only */
@@ -102,7 +118,8 @@ export class Pen {
     const g = this.g, w = ol ?? this.ol;
     this.path(pts, true);
     if (fill) { g.fillStyle = fill; g.fill(); }
-    if (w) { g.lineWidth = w; g.strokeStyle = INK; g.lineJoin = "round"; g.stroke(); }
+    if (w) { g.lineWidth = Pen.hand ? w * 0.8 : w; g.strokeStyle = INK; g.lineJoin = "round"; g.stroke();
+      if (Pen.hand && w > 2) { Pen.ph = 1; this.path(pts, true); g.lineWidth = w * 0.55; g.stroke(); Pen.ph = 0; } }
   }
   ell(cx: number, cy: number, rx: number, ry: number, fill: string | null, ol?: number, a0 = 0, a1 = 360, rot = 0) {
     this.poly(ellPts(cx, cy, rx, ry, a0, a1, rot), fill, ol);
@@ -189,7 +206,7 @@ export class Pen {
       out.push([q[0] + nx * h, q[1] + ny * h]); inn.push([q[0] - nx * h, q[1] - ny * h]);
     });
     const g = this.g;
-    const trace = (r: P2[]) => { r.forEach(([x0, y0], i) => { const [x, y] = this.P(x0, y0); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); };
+    const trace = (r: P2[]) => { r.forEach(([x0, y0], i) => { const [x1, y1] = this.P(x0, y0), [x, y] = this.W(x1, y1); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); };
     g.beginPath(); trace(out); trace(inn.reverse());
     g.fillStyle = col; g.fill("evenodd");
   }
@@ -468,8 +485,13 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
     p.poly(arc, null, ow);
     if (o.hat === "hair") {
-      const s = side ? -1 : facing || 1;
+      const s = side ? -1 : facing || 1, dk = mul(col, [0.62, 0.6, 0.66]), lt = mix(col, "#ffffff", 0.35);
       p.stroke([[cx + s * 10 * u, cut - 30 * u], [cx + s * 2 * u, cut - 12 * u]], 1.2 * u);
+      for (let i = 0; i < 9; i++) { // strands sweeping from the crown parting down to the fringe
+        const k = (i / 8) * 2 - 1, x0 = cx + s * 6 * u + k * 10 * u, y0 = crown + 4 * u, x1 = cx + k * 0.42 * W, y1 = cut - 3 * u - 3 * u * Math.abs(Math.sin(i * 2.3));
+        p.stroke([[x0, y0], [(x0 + x1) / 2 + s * 4 * u, (y0 + y1) / 2 - 2 * u], [x1, y1]], (i % 3 ? 1.1 : 1.6) * u, i % 2 ? dk : INK);
+      }
+      for (let i = 0; i < 3; i++) p.stroke([[cx - 0.22 * W + i * 9 * u, crown + 12 * u], [cx - 0.16 * W + i * 9 * u, crown + 22 * u]], 2.4 * u, lt);
     }
     if (o.hat === "cap") {
       const deg = (a * 180) / Math.PI;
@@ -697,6 +719,17 @@ const torsoExtras = (p: Pen, o: Outfit, tcx: number, chin: number, bot: number, 
     if (!o.coat) p.poly([[nx - 13 * u, chin - 2 * u], [nx + 13 * u, chin - 2 * u], [nx, chin + 0.22 * HH]], "#f4f1ea", 1.6 * u);
     p.poly([[nx - 4 * u, chin + 2 * u], [nx + 4 * u, chin + 2 * u], [nx + 6 * u, chin + 0.5 * HH], [nx, chin + 0.58 * HH], [nx - 6 * u, chin + 0.5 * HH]], o.tie, 1.6 * u);
   }
+  if (o.collar) for (const sd of [-1, 1]) p.poly([[nx, chin + 1 * u], [nx + sd * 17 * u, chin - 3 * u], [nx + sd * 15 * u, chin + 0.13 * HH]], o.collar, 1.6 * u);
+  if (o.pocket) { const px = tcx - 0.45 * ta + 2 * u * facing, py = chin + 0.28 * HH; p.poly(rrect(px - 9 * u, py, px + 9 * u, py + 0.15 * HH, 1.5 * u), mul(o.jacket, [0.86, 0.86, 0.9]), 1.4 * u);
+    p.stroke([[px - 9 * u, py + 3 * u], [px + 9 * u, py + 3 * u]], 1 * u, mul(o.jacket, [0.6, 0.6, 0.7])); p.dot(px + 5 * u, py - 2 * u, 1.6 * u, "#e8e4da"); }
+  if (o.badge) { const bx = tcx + 0.45 * ta + 2 * u * facing, by = chin + 0.3 * HH, pts: P2[] = [];
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2, r = (i % 2 ? 5 : 10) * u; pts.push([bx + r * Math.cos(a), by + r * Math.sin(a)]); }
+    p.poly(pts, o.badge, 1.4 * u); p.dot(bx, by, 3 * u, mix(o.badge, "#ffffff", 0.45)); }
+  if (o.keys) { const kx = tcx + 0.62 * ta, ky = bot - 0.2 * HH; p.ell(kx, ky, 6 * u, 6 * u, null, 1.8 * u);
+    [[-0.5, 1], [0.1, 1.2], [0.6, 0.9]].forEach(([a, l], i) => { const x1 = kx + Math.sin(a) * 14 * u * l, y1 = ky + 6 * u + Math.cos(a) * 14 * u * l;
+      p.stroke([[kx + Math.sin(a) * 5 * u, ky + 5 * u], [x1, y1]], 3.4 * u, INK); p.stroke([[kx + Math.sin(a) * 5 * u, ky + 5 * u], [x1, y1]], 1.8 * u, i % 2 ? "#e8c45a" : "#c9ccd2"); }); }
+  // stitching down the front + at the hem (dashed)
+  { const g = p.g; g.save(); g.setLineDash([3 * u, 3 * u]); p.stroke([[tcx + 3 * u * facing, chin + 0.12 * HH], [tcx + 3 * u * facing, bot - 4 * u]], 0.9 * u, mul(o.jacket, [0.55, 0.55, 0.62])); g.restore(); }
   if (o.chain) for (let i = 0; i <= 12; i++) { const a = rad(20 + i * 11.7); p.dot(nx + 22 * u * Math.cos(a), chin + 0.02 * HH + 0.24 * HH * Math.sin(a), 2.6 * u, "#f2c230"); }
 };
 const scarfOn = (p: Pen, col: string, tcx: number, chin: number, ta: number, HH: number, u: number, facing: number) => {
