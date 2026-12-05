@@ -67,6 +67,13 @@ const Captions: React.FC = () => {
 };
 
 /** the brain's (wrong) level line in the side view: tilted with the falling fields, then everything tips to match it */
+// channel mark: small, semi-transparent, jumps to another corner every 4 s (never the caption band or the middle)
+const SPOTS: React.CSSProperties[] = [{ left: 44, top: 150 }, { right: 44, bottom: 440 }, { right: 44, top: 150 }, { left: 44, bottom: 440 }, { right: 44, top: 150 }, { left: 44, top: 150 }, { left: 44, bottom: 440 }, { right: 44, bottom: 440 }];
+const Mark: React.FC = () => {
+  const f = useCurrentFrame(), n = Math.floor(f / 120), u = f - n * 120, o = 0.42 * Math.min(1, u / 8, (120 - u) / 8);
+  return <div style={{ position: "absolute", ...SPOTS[n % SPOTS.length], opacity: Math.max(0, o), fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 800, fontSize: 34, color: "#fff", letterSpacing: 0.5, textShadow: "0 2px 6px rgba(0,0,0,0.55)" }}>TheGeocist</div>;
+};
+
 const LevelLine: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   if (t < 46.3 || t >= 49.6) return null;
@@ -90,6 +97,7 @@ export const GravityShort: React.FC = () => {
       </ThreeCanvas> : null}
       {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
       <LevelLine />
+      <Mark />
     </AbsoluteFill>
   );
 };

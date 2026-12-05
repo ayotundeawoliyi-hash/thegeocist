@@ -128,7 +128,7 @@ export const car = (p: THREE.Object3D, color: string) => { const g = new THREE.G
   box(g, 1.15, 0.17, 0.12, blkG, 0, 0.46, -2.2, 0.06); for (let k = 0; k < 4; k++) box(g, 1.05, 0.012, 0.02, blkM, 0, 0.41 + k * 0.035, -2.26, 0.004);
   box(g, 1.5, 0.05, 0.05, blkG, 0, 0.94, 2.27, 0.02); { const tb = mesh(new THREE.BoxGeometry(1.44, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 0.08, 0.06) }), 0, 0.94, 2.3, g); noInk(tb); }
   for (const sd of [-1, 1]) { const tl = mesh(new THREE.BoxGeometry(0.3, 0.07, 0.03), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.06, 0.05) }), sd * 0.68, 0.9, 2.2, g); tl.rotation.y = sd * -0.4; noInk(tl); }
-  const plate = ctex("gv_plate", 512, 128, (q) => { q.fillStyle = "#f4f4f0"; q.fillRect(0, 0, 512, 128); q.strokeStyle = "#1d3f86"; q.lineWidth = 8; q.strokeRect(6, 6, 500, 116); fitText(q, "licence plate", "GRV 1TY", 256, 70, 84, "#1d3f86", 500, { w: 800 }); });
+  const plate = ctex("gv_plate", 512, 128, (q) => { q.fillStyle = "#f4f4f0"; q.fillRect(0, 0, 512, 128); q.strokeStyle = "#1d3f86"; q.lineWidth = 8; q.strokeRect(6, 6, 500, 116); fitText(q, "licence plate", "GEOCIST", 256, 70, 84, "#1d3f86", 500, { w: 800 }); });
   for (const [z, y, ry] of [[-2.27, 0.56, Math.PI], [2.29, 0.66, 0]] as [number, number, number][]) { const pl = mesh(new THREE.PlaneGeometry(0.5, 0.125), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5 }), 0, y, z, g); pl.rotation.y = ry; noInk(pl); }
   // mirrors, handles, door seams, side skirts, wheel arches
   for (const sd of [-1, 1]) { box(g, 0.05, 0.05, 0.12, blkG, sd * 0.88, 0.97, -0.58, 0.02); box(g, 0.1, 0.13, 0.22, blkG, sd * 0.98, 1.02, -0.6, 0.05);
@@ -163,7 +163,7 @@ export const bus = (p: THREE.Object3D) => { const g = new THREE.Group(); g.name 
     for (let k = 0; k <= zs.length; k++) { const z0 = k === 0 ? (s > 0 ? L0 + 1.05 : L0 + 0.05) : zs[k - 1] + w / 2 + 0.045, z1 = k === zs.length ? L1 - 0.05 : zs[k] - w / 2 - 0.045; if (z1 > z0) box(g, 0.1, 0.62, z1 - z0, Y, s * 1.17, 2.325, (z0 + z1) / 2, 0.01); }
   }
   // side lettering
-  const lett = ctex("gv_busname", 2048, 128, (q) => { fitText(q, "bus side lettering", "GRAVITY VALLEY SCHOOLS", 1024, 66, 96, "#141414", 2048, { w: 800, margin: 0.03 }); });
+  const lett = ctex("gv_busname", 2048, 128, (q) => { fitText(q, "bus side lettering", "GEOCIST SCHOOL DISTRICT", 1024, 66, 96, "#141414", 2048, { w: 800, margin: 0.03 }); });
   for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(4.6, 0.29), new THREE.MeshStandardMaterial({ map: lett, transparent: true, roughness: 0.5 }), s * 1.268, 1.5, BC + 0.4, g); n.rotation.y = s * Math.PI / 2; noInk(n); }
   // front: windshield, SCHOOL BUS sign with red + amber warning lights, hood, grille, round headlights, bumper, mirrors
   for (const s of [-1, 1]) { const ws = mesh(new THREE.PlaneGeometry(1.08, 0.66), gl, s * 0.57, 2.33, L0 - 0.012, g); ws.rotation.y = Math.PI; ws.renderOrder = 5; noInk(ws); }
@@ -270,6 +270,9 @@ export const buildSets = (root: THREE.Group) => {
   box(barn, 0.12, 4.0, 4.2, planks(1.4, 1.4), -5.03, 2.0, 0, 0.02); for (const s of [-1, 1]) { const x1 = box(barn, 0.14, 0.18, 5.6, trim, -5.1, 2.0, 0, 0.02); x1.rotation.x = s * 0.76; } box(barn, 0.14, 4.2, 0.2, trim, -5.1, 2.1, -2.1, 0.02); box(barn, 0.14, 4.2, 0.2, trim, -5.1, 2.1, 2.1, 0.02); box(barn, 0.14, 0.2, 4.4, trim, -5.1, 4.1, 0, 0.02); box(barn, 0.14, 0.2, 4.4, trim, -5.1, 0.1, 0, 0.02);
   box(barn, 0.12, 1.6, 1.6, planks(0.6, 0.6), -5.03, 6.0, 0, 0.02); box(barn, 0.14, 1.8, 0.14, trim, -5.1, 6.0, -0.85, 0.02); box(barn, 0.14, 1.8, 0.14, trim, -5.1, 6.0, 0.85, 0.02); box(barn, 0.14, 0.14, 1.8, trim, -5.1, 6.9, 0, 0.02);
   for (const s of [-1, 1]) box(barn, 0.2, 5.3, 0.2, trim, -5.1, 2.6, s * 6.95, 0.02);
+  // painted on the barn front, above the doors: the channel name (part of the scene, so it can't be cropped out)
+  const farmName = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.6), new THREE.MeshStandardMaterial({ map: ctex("gv_farmname", 2048, 280, (q) => { q.clearRect(0, 0, 2048, 280); fitText(q, "barn name", "TheGeocist Farm", 1024, 150, 230, "#f3ede0", 2048, { fam: SERIF, w: 900, margin: 0.03 }); q.globalCompositeOperation = "destination-out"; for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(0,0,0,${0.25 + Math.random() * 0.5})`; q.fillRect(Math.random() * 2048, Math.random() * 280, 2 + Math.random() * 10, 1 + Math.random() * 3); } }), transparent: true, alphaTest: 0.08, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
+  farmName.position.set(-5.025, 4.72, -0.2); farmName.rotation.y = -Math.PI / 2; farmName.name = "TheGeocist Farm"; noInk(farmName); barn.add(farmName);
   // the marquee sign on the barn front: a light-bulb swoosh arrow that shoots UP, a GRAVITY ROAD panel, and a hand-painted price board
   const sign = new THREE.Group(); sign.name = "marquee"; sign.position.set(-5.42, 0.85, 4.6); sign.rotation.y = -Math.PI / 2; barn.add(sign);
   const bulbM = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 0.9) })); sign.userData.bulbs = bulbM; const bulbG = new THREE.SphereGeometry(0.042, 10, 8);
