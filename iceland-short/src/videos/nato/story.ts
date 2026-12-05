@@ -89,7 +89,7 @@ export const SHOTS: ShotDef[] = [
   { id: 11, a: F(53.3), b: F(57.5), light: "night", place: NV, sunAz: 120, sunEl: 35 },// two missiles; one explodes by the jet
   { id: 12, a: F(57.5), b: F(65.5), light: "night", place: NV, sunAz: 120, sunEl: 35 },// the pilot ejects; the rescue
   { id: 13, a: F(65.5), b: F(71.0), light: "day", place: ST, sunAz: 120, sunEl: 40 },  // "Sorry, we didn't know it was invisible"
-  { id: 14, a: F(71.0), b: F(79.6), light: "golden", place: MAP, sunAz: 140, sunEl: 55 },// June: the end, the cost
+  { id: 14, a: F(71.0), b: F(79.6), light: "golden", place: ST, sunAz: -60, sunEl: 12 },// June: the end, the cost
   { id: 15, a: F(79.6), b: F(82.75), light: "day", place: MU, sunAz: 120, sunEl: 45 },// years later: the museum, friends
   { id: 16, a: F(82.75), b: TOTAL, light: "golden", place: NV, sunAz: 10, sunEl: 6 },// ...and that's how: the F-16s come in again (seamless loop into shot 1)
 ];
@@ -228,7 +228,7 @@ const CAMS: Record<number, Key[]> = {
   12: [{ f: F(57.5), s: (f) => { const c = chuteAt(T(f)); return { pos: O(NV, [c[0] + 22, c[1] - 4, c[2] + 30]), look: O(NV, [c[0], c[1] + 3, c[2]]), fov: 46 }; } },
     { f: F(60.6), dur: 30, s: (f) => { const c = chuteAt(T(f)); return { pos: O(NV, [c[0] + 70, Math.max(30, c[1] + 10), c[2] + 90]), look: O(NV, [c[0] + 20, c[1], c[2]]), fov: 50 }; } }],
   13: [{ f: F(65.5), s: (f) => dolly(ST, [2.0, 1.9, 8.5], [0, 2.4, -2], pushK(f, F(65.5), 0.0015), { fov: 46 }) }],
-  14: [{ f: F(71.0), s: (f) => dolly(MAP, [0.8, 3.0, 1.6], [0.75, 0.95, 0.4], pushK(f, F(71.0), 0.0015), { fov: 42 }) }],
+  14: [{ f: F(71.0), s: (f) => { const u = (T(f) - 71.0) / 8.6; return { pos: O(ST, [2.6 - 3.6 * u, 1.15 + 0.7 * u, 7.6 - 1.2 * u]), look: O(ST, [0.2 - 0.5 * u, 0.9 + 0.6 * u, 1.6]), fov: 44, roll: 0.02 }; } }],
   15: [{ f: F(79.6), s: (f) => dolly(MU, [0.6, 2.2, 13.0], [0.0, 1.3, 3.0], pushK(f, F(79.6), 0.0015), { fov: 46 }) }],
   16: [{ f: F(82.75), s: (f) => { const t = (f - TOTAL) / FPS; return { pos: O(NV, [-318, 27, -48]), look: O(NV, add3(f16At(0, t), [2, 2, 0])), fov: 46, roll: -0.08 + 0.05 * t }; } }],
 };

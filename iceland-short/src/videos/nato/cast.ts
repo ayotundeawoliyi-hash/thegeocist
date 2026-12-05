@@ -319,6 +319,19 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         front(out, cam, W(420 + i, { jacket: ["#b23a3a", "#3a5ea8", "#e8c45a", "#4a8a5a", "#8a5a9a"][i], pants: ["#2a3444", "#3b4a6a", "#1d1d24", "#5a4a3a", "#2a3444"][i], boots: "#22242e", hat: "hair", skin: SK[(i * 2 + 4) % SK.length], hair: HAIRS[i % HAIRS.length] }, "bg" + i), S0("press", [x, 0, z]), hasSign ? { mode: "stand", expr: i === 2 ? "laugh" : "grin", arms: { kind: "up", k: 0.15 } } : { mode: "stand", expr: "laugh" });
         if (hasSign) card(out, "sign" + i, signTex, 1024, 512, S0("press", [x, 2.65, z + 0.05]), 1.9, 0.95, 0.03 * Math.sin(t * 2 + i), false);
       }
+      front(out, cam, W(426, { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#3a5ea8", hair: "#3a2a20", build: "kid", skin: SK[2] } as never, "bgKid"), S0("press", [-3.3, 0, 2.0]), { mode: "stand", expr: "grin", wave: 0.6 });
+      break;
+    }
+    case 14: { // the end of the war: a quiet candle vigil, heads bowed. A mix of people: a mother and her child,
+      // an old man with a grey moustache, a young woman in a dress, a man in a beret
+      const P14: [string, Record<string, unknown>, number, number][] = [
+        ["vgOld", { jacket: "#3a3f52", pants: "#2a2d35", boots: "#22242e", hat: "bald", hair: "#d9d6cf", moustache: "#d9d6cf", skin: SK[1] }, -3.2, -0.6],
+        ["vgMum", { jacket: "#6a3a5a", pants: "#2a2d35", boots: "#22242e", hat: "hair", hair: "#3a2a20", dress: "#6a3a5a", skin: SK[3] }, -1.0, -1.4],
+        ["vgKid", { jacket: "#e8c45a", pants: "#3b4a6a", boots: "#f4f1ea", hat: "beanie", hair: "#3a2a20", cap: "#c0353a", build: "kid", skin: SK[3] }, 0.1, -0.5],
+        ["vgBeret", { jacket: "#2a3444", pants: "#1d1d24", boots: "#22242e", hat: "beret", hair: "#5a3b2a", beard: "#5a3b2a", skin: SK[2] }, 2.0, -1.2],
+        ["vgGirl", { jacket: "#4a8a5a", pants: "#2a2d35", boots: "#5a3b2a", hat: "hair", hair: "#c8803a", scarf: "#f2f2f0", skin: SK[0] }, 3.6, -0.4],
+      ];
+      P14.forEach(([k, o, x, z], i) => front(out, cam, W(430 + i, o as never, k), S0("press", [x, 0, z]), { mode: "stand", expr: k === "vgKid" ? "nervous" : "sad", headTilt: k === "vgKid" ? -4 : 8 }));
       break;
     }
     case 15: { // years later: the two men meet at the wreck

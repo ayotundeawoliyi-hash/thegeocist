@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 // "Why Did America's Invisible Jet Lose to a 1960s Missile?": the sets.
 //   village slot -> the Serbian countryside at night: farm fields, forest, a village with lit windows, a dirt road, the
 //                   S-125 battery in a clearing (launcher with two missiles, the guidance radar van, the P-18 long-wave
@@ -412,6 +413,7 @@ export type NatoParts = {
   waves: THREE.Mesh[]; routes: THREE.Group; launcherYaw: THREE.Group; convoy: THREE.Group;
 };
 
+export let vigil: THREE.Group | null = null;
 export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   const r = rng(1999);
   // =============== the countryside at night (village slot) ===============
@@ -527,18 +529,37 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
   elev.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.5, 1.2).translate(0, -0.2, 1.8), oliveD));
   // guidance radar van (SNR-125): box truck + an antenna cabin with a big rectangular dish and two smaller troughs
   const truck = (x: number, z: number, ry: number, len = 8) => {
-    b.add(boxGeo(V(-1.2, 0.9, -len / 2), V(1.2, 3.4, len / 2 - 2.4)), olive, M4(x, 0, z, ry));
-    b.add(boxGeo(V(-1.2, 0.9, len / 2 - 2.3), V(1.2, 2.8, len / 2)), oliveD, M4(x, 0, z, ry));
-    b.add(boxGeo(V(-1.1, 2.0, len / 2 - 0.05), V(1.1, 2.6, len / 2 + 0.02)), phong("#2a3440", 80, "#9ab0c8"), M4(x, 0, z, ry));
-    for (const zz of [-len / 2 + 1.2, -len / 2 + 2.6, len / 2 - 1.2]) for (const s of [-1, 1]) {
-      const wx = x + Math.cos(ry) * s * 1.25 + Math.sin(ry) * zz, wz = z - Math.sin(ry) * s * 1.25 + Math.cos(ry) * zz;
-      b.add(new THREE.CylinderGeometry(0.55, 0.55, 0.42, 18).rotateZ(Math.PI / 2), black, M4(wx, 0.55, wz, ry));
-      b.add(new THREE.CylinderGeometry(0.26, 0.26, 0.46, 12).rotateZ(Math.PI / 2), oliveD, M4(wx, 0.55, wz, ry));
-      b.add(new THREE.TorusGeometry(0.55, 0.06, 6, 18).rotateY(Math.PI / 2), black, M4(wx + Math.cos(ry) * s * 0.18, 0.55, wz - Math.sin(ry) * s * 0.18, ry));
+    const T = (g: THREE.BufferGeometry, m: THREE.Material) => b.add(g, m, M4(x, 0, z, ry));
+    const zf = len / 2; // front of the truck (+z local)
+    // ribbed box body (K-66 style shelter) with a door, a step ladder, vents and a roof rack
+    T(new RoundedBoxGeometry(2.5, 2.4, len - 2.9, 3, 0.12).translate(0, 2.2, -1.45), olive);
+    for (let k = 0; k <= 6; k++) T(boxGeo(V(-1.29, 1.05, -zf + 0.25 + k * (len - 3.4) / 6), V(1.29, 3.38, -zf + 0.37 + k * (len - 3.4) / 6)), oliveD);
+    T(boxGeo(V(-1.29, 3.4, -zf + 0.1), V(1.29, 3.52, zf - 2.9)), oliveD);
+    T(boxGeo(V(1.255, 1.3, -zf + 1.6), V(1.3, 3.0, -zf + 2.5)), oliveD); T(boxGeo(V(1.29, 2.1, -zf + 2.3), V(1.34, 2.2, -zf + 2.42)), steel);
+    for (let k = 0; k < 4; k++) T(boxGeo(V(1.3, 0.45 + k * 0.28, -zf + 1.75), V(1.75, 0.5 + k * 0.28, -zf + 2.35)), steel);
+    T(boxGeo(V(-1.29, 2.7, -zf + 0.6), V(-1.24, 3.1, -zf + 1.4)), black);
+    // cab: rounded body, sloped bonnet, split windscreen, grille slats, bumper, headlights, mirrors, roof hatch
+    T(new RoundedBoxGeometry(2.4, 1.55, 1.9, 4, 0.22).translate(0, 2.45, zf - 1.95), oliveD);
+    T(new RoundedBoxGeometry(2.0, 0.9, 1.6, 4, 0.18).translate(0, 1.75, zf - 0.55), oliveD);
+    T(new THREE.BoxGeometry(1.9, 0.1, 1.5).rotateX(-0.18).translate(0, 2.25, zf - 0.6), olive);
+    for (const sx of [-0.52, 0.52]) T(new THREE.BoxGeometry(0.92, 0.62, 0.05).rotateX(-0.22).translate(sx, 2.72, zf - 1.0), phong("#2a3440", 90, "#9ab0c8"));
+    for (const sx of [-1.21, 1.21]) T(new THREE.BoxGeometry(0.05, 0.5, 0.9).translate(sx, 2.7, zf - 1.9), phong("#2a3440", 90, "#9ab0c8"));
+    for (let k = 0; k < 7; k++) T(boxGeo(V(-0.75 + k * 0.25, 1.25, zf + 0.24), V(-0.66 + k * 0.25, 2.05, zf + 0.3)), black);
+    T(boxGeo(V(-1.3, 0.85, zf + 0.25), V(1.3, 1.15, zf + 0.5)), black);
+    for (const sx of [-0.95, 0.95]) { T(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 16).rotateX(Math.PI / 2).translate(sx, 1.7, zf + 0.28), phong("#d8d0b0", 120, "#ffffff")); T(new THREE.BoxGeometry(0.06, 0.3, 0.2).translate(sx * 1.32, 2.85, zf - 1.15), black); }
+    T(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 14).translate(0, 3.24, zf - 2.0), oliveD);
+    // rounded wheel arches over each axle, wheels with hubs, a spare wheel, a fuel tank
+    for (const zz of [-zf + 1.2, -zf + 2.6, zf - 1.2]) for (const sv of [-1, 1]) {
+      const wx = x + Math.cos(ry) * sv * 1.25 + Math.sin(ry) * zz, wz = z - Math.sin(ry) * sv * 1.25 + Math.cos(ry) * zz;
+      b.add(new THREE.CylinderGeometry(0.58, 0.58, 0.46, 22).rotateZ(Math.PI / 2), black, M4(wx, 0.58, wz, ry));
+      b.add(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 14).rotateZ(Math.PI / 2), oliveD, M4(wx, 0.58, wz, ry));
+      b.add(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 8).rotateZ(Math.PI / 2), steel, M4(wx, 0.58, wz, ry));
+      for (let tr = 0; tr < 12; tr++) { const a = (tr / 12) * TAU; b.add(new THREE.BoxGeometry(0.48, 0.07, 0.12), black, M4(wx + Math.cos(ry) * 0 + Math.sin(ry) * Math.cos(a) * 0.58, 0.58 + Math.sin(a) * 0.58, wz + Math.cos(ry) * Math.cos(a) * 0.58, ry, a)); }
+      if (zz > 0) b.add(new THREE.TorusGeometry(0.72, 0.1, 6, 20, Math.PI).rotateY(Math.PI / 2), oliveD, M4(wx + Math.cos(ry) * sv * 0.05, 0.62, wz - Math.sin(ry) * sv * 0.05, ry));
     }
-    for (const s of [-1, 1]) { const hx = x + Math.cos(ry) * s * 0.8 + Math.sin(ry) * (len / 2 + 0.03), hz = z - Math.sin(ry) * s * 0.8 + Math.cos(ry) * (len / 2 + 0.03); b.add(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 14).rotateX(Math.PI / 2), phong("#d8d0b0", 120, "#ffffff"), M4(hx, 1.35, hz, ry)); }
-    b.add(boxGeo(V(-1.16, 2.62, len / 2 - 0.02), V(1.16, 2.7, len / 2 + 0.05)), black, M4(x, 0, z, ry)); b.add(boxGeo(V(-1.16, 1.95, len / 2 - 0.02), V(1.16, 2.02, len / 2 + 0.05)), black, M4(x, 0, z, ry));
-    b.add(boxGeo(V(-1.25, 0.9, -len / 2 - 0.05), V(1.25, 1.0, len / 2 + 0.1)), black, M4(x, 0, z, ry)); // chassis rail
+    T(new THREE.CylinderGeometry(0.55, 0.55, 0.3, 18).rotateZ(Math.PI / 2).translate(-1.3, 1.9, -zf + 3.4), black);
+    T(new THREE.CylinderGeometry(0.28, 0.28, 1.0, 14).rotateX(Math.PI / 2).translate(-1.15, 0.95, zf - 3.0), oliveD);
+    T(boxGeo(V(-1.25, 0.9, -zf - 0.05), V(1.25, 1.0, zf + 0.1)), black); // chassis rail
   };
   truck(-16, 6, 0.4); b.add(boxGeo(V(-2.2, 3.4, -1.6), V(2.2, 6.2, 1.6)), steel, M4(-16, 0, 6, 0.4)); b.add(boxGeo(V(-2.0, 3.6, -1.62), V(2.0, 6.0, -1.5)), phong("#7a828c", 60, "#bbbbbb"), M4(-16, 0, 6, 0.4));
   // a stencil on the guidance van's side (a secret)
@@ -650,6 +671,21 @@ export const buildNato = (groups: Record<string, THREE.Group>): NatoParts => {
     sb.build(B);
     const graf = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ map: ctex("graffitiGeo", 512, 144, (gg) => { gg.clearRect(0, 0, 512, 144); gg.save(); gg.translate(256, 76); gg.rotate(-0.06); txt(gg, "SUBSCRIBE TO", 0, -26, 34, "rgba(30,30,40,0.85)", { w: 900, italic: true }); txt(gg, "THEGEOCIST", 0, 22, 60, "rgba(240,240,240,0.9)", { w: 900, italic: true, ol: 4, olc: "rgba(30,30,40,0.7)" }); gg.restore(); }), transparent: true, depthWrite: false }));
     graf.position.set(10.5, 1.2, -9.95); B.add(graf);
+    // a candle vigil on the cobbles (shot 14): candles in a heart, flowers, photo frames; flames glow
+    const V0g = new THREE.Group(); V0g.visible = false; B.add(V0g); vigil = V0g;
+    const vr = rng(14), flames: number[] = [], cw = new THREE.MeshPhongMaterial({ color: "#f4efe2", emissive: new THREE.Color(0.25, 0.18, 0.08) });
+    for (let i = 0; i < 70; i++) { const a = (i / 70) * TAU, hx = 16 * Math.pow(Math.sin(a), 3), hz = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); const x = hx * 0.11 + (vr() - 0.5) * 0.1, z = 3.2 + hz * 0.11, h = 0.18 + vr() * 0.2;
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, h * 0.7, 10), cw); c.position.set(x, h * 0.35, z); V0g.add(c); flames.push(x, h * 0.7 + 0.04, z); }
+    for (let i = 0; i < 26; i++) { const x = (vr() - 0.5) * 2.2, z = 3.0 + (vr() - 0.5) * 1.4, h = 0.14 + vr() * 0.12; const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, h * 0.7, 8), cw); c.position.set(x, h * 0.35, z); V0g.add(c); flames.push(x, h * 0.7 + 0.04, z); }
+    { const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(flames, 3)); const fp = new THREE.Points(gg, new THREE.PointsMaterial({ map: softDot(), size: 0.16, color: new THREE.Color(3.2, 1.9, 0.7), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); fp.layers.set(NOINK); V0g.add(fp);
+      const halo = new THREE.Points(gg, new THREE.PointsMaterial({ map: softDot(), size: 0.55, color: new THREE.Color(0.9, 0.5, 0.15), transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.layers.set(NOINK); V0g.add(halo); }
+    const fl = ["#e2453c", "#f2f2f0", "#f2c230", "#c25a7a"];
+    for (let i = 0; i < 14; i++) { const bq = new THREE.Group(); bq.position.set(-2.4 + (i % 7) * 0.8 + (vr() - 0.5) * 0.3, 0, 1.0 + Math.floor(i / 7) * 0.5 + (vr() - 0.5) * 0.3); bq.rotation.y = vr() * 6; V0g.add(bq);
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.06, 0.6, 6).rotateZ(Math.PI / 2.3), col("#4f8a3e")); st.position.y = 0.06; bq.add(st);
+      for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), col(fl[(i + k) % 4])); f.position.set(0.25 + (vr() - 0.5) * 0.15, 0.12 + vr() * 0.06, (vr() - 0.5) * 0.18); bq.add(f); } }
+    for (let i = 0; i < 3; i++) { const fr = new THREE.Group(); fr.position.set(-1 + i, 0.32, 1.8); fr.rotation.x = -0.35; V0g.add(fr); fr.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.04), col("#2a2420")));
+      const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.46), new THREE.MeshBasicMaterial({ map: ctex("vigilPhoto" + i, 128, 172, (g2) => { g2.fillStyle = ["#c9c2b0", "#b8b0a0", "#d0c8b6"][i]; g2.fillRect(0, 0, 128, 172); g2.fillStyle = "#5a5048"; g2.beginPath(); g2.arc(64, 70, 30, 0, TAU); g2.fill(); g2.fillRect(28, 110, 72, 62); }) })); ph.position.z = 0.025; fr.add(ph); }
+
     const gs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.12), new THREE.MeshBasicMaterial({ map: geoSign() })); gs.position.set(-2.2, 4.0, -9.9); gs.layers.set(NOINK); B.add(gs);
   }
   const life = new Life(G, roadSegs);
