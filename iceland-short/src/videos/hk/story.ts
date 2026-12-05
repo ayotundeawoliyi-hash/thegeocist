@@ -124,7 +124,7 @@ S({ key: "ritual", a: 34.8, tod: "night", cam: sm([M - 0.72, 0.36, -0.9], [M + 0
   cast: (t) => [granny(3, t, { face: "content" })] });
 // 21 "to smack away bad luck and backstabbers." : the whole row smacking
 S({ key: "row2", a: 36.9, tod: "night", cam: sm([0.6, 1.3, 1.4], [-0.6, 1.25, 1.0], [-14, 0.8, -2.3], [-14, 0.8, -2.3], 50),
-  cast: (t) => [...grannies(t, { busy: true }), ...customers(t)] });
+  cast: (t) => [...grannies(t, { busy: true })] });
 // 22 "Hong Kong even lists it as cultural heritage." : the certificate on the pier, the stamp slams
 S({ key: "heritage", a: 39.2, tod: "night", cam: sm([M - 2.9, 1.95, 0.0], [M - 2.95, 2.0, -0.9], [M - 3.0, 2.0, -3.55], [M - 3.0, 2.0, -3.55], 44), dof: 0.8, shake: (t) => (t > 40.9 && t < 41.05 ? 0.02 : 0) });
 // 23 "So in March," : the office calendar flips to March
@@ -134,7 +134,7 @@ S({ key: "busy", a: 43.1, tod: "night", cam: sm([-7.5, 6.5, 12.5], [-6.0, 2.0, 8
   cast: (t) => [{ k: "tony_rest_oh", x: -3.6 + (t - 43.1) * 0.9, z: 3.3, flip: false, hop: walk(t) }, ...walkers(t, 20), ...line(t, 0, 140), ...grannies(t, { busy: true })] });
 // 25 "and the line is 200 people long," : crane up along the line
 S({ key: "line", a: 45.35, tod: "night", cam: sm([3.2, 1.3, 3.6], [-1.5, 5.4, 4.4], [-8, 0.9, 0.0], [-28, 0.4, 0.6], 50),
-  cast: (t) => [...line(t, 0, 220), ...grannies(t, { busy: true })] });
+  cast: (t) => [...line(t, 0, 182), ...grannies(t, { busy: true })] });
 // 26 "and standing right in front of him," : side-on, Tony in line, the man in front
 S({ key: "front", a: 48.45, tod: "night", cam: sm([0.7, 1.5, 1.9], [1.9, 1.5, 1.6], [1.3, 1.3, -0.5], [2.0, 1.3, -0.6], 40), dof: 1.6,
   cast: (t) => [{ k: fz(t, [[48.45, "tony_rest_bored"], [49.5, "tony_rest_oh"]]), x: C0.x - 0.62, z: C0.z + 0.05 }, { k: "gary_rest_bored", x: C0.x, z: C0.z, flip: true }, granny(3, t, { busy: true }), ...line(t, 2, 40)] });

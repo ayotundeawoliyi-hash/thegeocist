@@ -158,8 +158,8 @@ export function buildStreet(root: THREE.Group): Street {
   // ---------- the granny stalls ----------
   const red = toon("#d8262d"), gold = toon("#e2b23a");
   const smoke: THREE.Sprite[] = [], flames: THREE.Mesh[] = [], tips: THREE.Mesh[] = [];
-  const pm = new THREE.SpriteMaterial({ map: puffTex(), color: "#d8d4e0", transparent: true, opacity: 0.45, depthWrite: false });
-  const mat = ttoon(ctex("hk_mat", 512, 320, (g) => { g.fillStyle = "#b8141a"; g.fillRect(0, 0, 512, 320); g.strokeStyle = "#ffd34a"; g.lineWidth = 10; g.strokeRect(14, 14, 484, 292);
+  const pm = new THREE.SpriteMaterial({ map: puffTex(), color: "#9a94a8", transparent: true, opacity: 0.45, depthWrite: false });
+  const mat = ttoon(ctex("hk_mat", 512, 320, (g) => { g.fillStyle = "#6a1018"; g.fillRect(0, 0, 512, 320); g.strokeStyle = "#ffd34a"; g.lineWidth = 10; g.strokeRect(14, 14, 484, 292);
     g.fillStyle = "#ffd34a"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `bold 120px ${CJK}`; g.fillText("打小人", 256, 160); }));
   const tiger = new THREE.MeshToonMaterial({ map: tigerTex(), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
   const joss = ttoon(card("joss", 256, 160, "#e8c45a", [["", 0, "#000", 10]], "#b8862a"));
@@ -174,10 +174,10 @@ export function buildStreet(root: THREE.Group): Street {
     const dl = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.25), dm); dl.rotation.x = -Math.PI / 2; dl.rotation.z = 0.2; dl.position.set(0.05, 0.116, 0.72); dl.userData.noInk = true; g.add(dl);
     for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.14), joss); j.position.set(-0.34 + i * 0.02, 0.03 + i * 0.022, 0.98); j.rotation.y = i * 0.2; g.add(j); }
     const tg = panel(g, 0.38, 0.24, tiger, 0.5, 0.14, 1.0); tg.rotation.y = -0.2;
-    cyl(g, 0.1, 0.085, 0.15, red, -0.5, 0.095, 0.62); cyl(g, 0.095, 0.095, 0.02, "#d8c8a0", -0.5, 0.17, 0.62); for (let i = 0; i < 3; i++) { const ix = -0.53 + i * 0.03, iz = 0.62 + (i - 1) * 0.02;
+    cyl(g, 0.1, 0.085, 0.15, "#d8a83a", -0.5, 0.095, 0.62); cyl(g, 0.105, 0.105, 0.025, "#b8862a", -0.5, 0.17, 0.62); cyl(g, 0.095, 0.095, 0.02, "#d8c8a0", -0.5, 0.18, 0.62); for (let i = 0; i < 3; i++) { const ix = -0.53 + i * 0.03, iz = 0.62 + (i - 1) * 0.02;
       cyl(g, 0.006, 0.006, 0.3, "#b8643a", ix, 0.32, iz, 5).rotation.z = (i - 1) * 0.08; const tp = mesh(new THREE.SphereGeometry(0.011, 6, 4), lit("#ff6a20", 3), ix + (i - 1) * 0.012, 0.47, iz, g); tp.userData.noInk = true; tips.push(tp); }
     for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(pm.clone()); sp.userData = { x: sx - 0.5, z: -2 + 0.62, ph: i / 4 + si2 * 0.13 }; R.add(sp); smoke.push(sp); }
-    for (const [cx, cz] of [[0.52, 0.55], [0.64, 0.62]]) { cyl(g, 0.026, 0.026, 0.18, red, cx, 0.09, cz, 8); const fl = mesh(new THREE.ConeGeometry(0.018, 0.05, 8), lit("#ffb030", 2.6), cx, 0.21, cz, g); fl.userData.noInk = true; flames.push(fl); }
+    for (const [cx, cz] of [[0.52, 0.55], [0.64, 0.62]]) { cyl(g, 0.026, 0.026, 0.18, "#e83a3a", cx, 0.09, cz, 8); cyl(g, 0.045, 0.05, 0.03, "#d8a83a", cx, 0.015, cz, 10); const fl = mesh(new THREE.ConeGeometry(0.018, 0.05, 8), lit("#ffb030", 2.6), cx, 0.21, cz, g); fl.userData.noInk = true; flames.push(fl); }
     for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(0.045, 10, 8), toon("#f28a1e"), -0.12 + i * 0.09, 0.07, 1.08, g);
     // banner on a stand behind, price card, red bucket, bags
     cyl(g, 0.02, 0.02, 1.7, "#5c4a3a", -0.78, 0.85, -0.42); B(g, 0.5, 0.03, 0.03, "#5c4a3a", -0.78, 1.68, -0.42, 0.01);
