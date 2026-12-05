@@ -79,8 +79,8 @@ S({ key: "coffee", a: 13.05, tod: "noon", dof: 2.4,
 S({ key: "weekend", a: 16.95, tod: "noon", shadowR: 40, cam: mv([1.0, R(-15, 2.7), -15], [2.0, R(-10.5, 2.3), -10.5], [9, R(3, 2.0), 3], [9, R(3.5, 1.7), 3.5], 50),
   cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "smirk"], [18.4, "grin"]])}`, x: 5.7, z: -0.3 }, { k: "kids/k8", x: 4.3, z: 11.5 }, { k: "kids/k12", x: 4.1, z: 16.8 }, { k: "kids/k17", x: 4.4, z: 22 }, { k: "kids/k3", x: 4.9, z: 6.2 }] });
 // 7 "Gravity Road. Ten dollars." close on the hand-painted sign
-S({ key: "sign", a: 19.7, tod: "noon", dof: 2.6, cam: (u, t) => { const k = bc(u), k2 = ease((t - 21.8) / 0.7); return { pos: lerp([3.6, BY + 2.0, 3.0], [6.2, BY + 1.7, 2.8], k), look: lerp([11.6, BY + 1.75, 2.6], [11.55, BY + 1.35, 2.6], k2 * 0.7 + k * 0.3), fov: 46 }; },
-  cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "smirk"], [21.95, "grin"]])}`, x: 11.0, z: 0.95 }] });
+S({ key: "sign", a: 19.7, tod: "noon", dof: 2.6, cam: (u, t) => { const k = bc(u), k2 = ease((t - 21.8) / 0.7); return { pos: lerp([2.3, BY + 2.0, 3.0], [4.9, BY + 1.7, 2.8], k), look: lerp([10.3, BY + 1.75, 2.6], [10.25, BY + 1.35, 2.6], k2 * 0.7 + k * 0.3), fov: 46 }; },
+  cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "smirk"], [21.95, "grin"]])}`, x: 9.7, z: 0.95 }] });
 // 8 a physics teacher brings his class to debunk it
 S({ key: "teacher", a: 22.95, tod: "noon", cam: mv([9.6, R(-12.5, 1.8), -12.5], [8.2, R(-10.5, 1.7), -10.5], [1.9, R(-4.5, 2.1), -4.5], [2.4, R(-5.2, 1.9), -5.2], 46),
   cast: (t) => [{ k: `teacher_front_${fz(t, [[0, "smirk"], [24.9, "suspicious"], [25.3, "smirk"]])}`, x: 4.15, z: -5.7 }] });
@@ -110,17 +110,17 @@ S({ key: "horizon", a: 44.15, tod: "dawn", shadowR: 80, camTilt: 0, pivot: -60, 
   cast: (t) => { const c = hzCam((t - 44.15) / 5.45), p = c.pos, n = Math.hypot(c.look[0] - p[0], c.look[2] - p[2]), ux = (c.look[0] - p[0]) / n, uz = (c.look[2] - p[2]) / n;
     return [{ k: `teacher_half_${fz(t, [[0, "suspicious"], [45.7, "smirk"], [47.4, "oh"], [48.5, "wow"]])}`, x: p[0] + ux * 2.9 - uz * 0.5, z: p[2] + uz * 2.9 + ux * 0.5, y: p[1] - 1.95, s: 0.95 }]; } });
 // 18 the farmer hears the proof, grabs his paintbrush
-S({ key: "brush", a: 49.6, tod: "gold", cam: mv([7.4, BY + 1.8, -0.6], [8.2, BY + 1.65, 0.4], [11.2, BY + 1.45, 2.0], [11.3, BY + 1.4, 2.2], 46),
-  cast: (t) => [{ k: `farmer_${t > 51.45 ? "half" : "front"}_${fz(t, [[0, "unimpressed"], [51.45, "smirk"]])}`, x: 11.0, z: 1.75 }] });
+S({ key: "brush", a: 49.6, tod: "gold", cam: mv([6.1, BY + 1.8, -0.6], [6.9, BY + 1.65, 0.4], [9.9, BY + 1.45, 2.0], [10.0, BY + 1.4, 2.2], 46),
+  cast: (t) => [{ k: `farmer_${t > 51.45 ? "half" : "front"}_${fz(t, [[0, "unimpressed"], [51.45, "smirk"]])}`, x: 9.7, z: 1.75 }] });
 // 19 changes the ten to a twenty
-S({ key: "paint", a: 52.85, tod: "gold", dof: 2.8, cam: mv([8.5, BY + 1.55, 3.95], [8.95, BY + 1.5, 3.7], [11.3, BY + 1.3, 2.35], [11.3, BY + 1.3, 2.35], 42),
-  cast: (t) => [{ k: `farmer_half_${fz(t, [[0, "unimpressed"], [54.2, "smirk"]])}`, x: 11.0, z: 2.05, hop: 0.01 * Math.sin(t * 20) }] });
+S({ key: "paint", a: 52.85, tod: "gold", dof: 2.8, cam: mv([7.2, BY + 1.55, 3.95], [7.65, BY + 1.5, 3.7], [10.0, BY + 1.3, 2.35], [10.0, BY + 1.3, 2.35], 42),
+  cast: (t) => [{ k: `farmer_half_${fz(t, [[0, "unimpressed"], [54.2, "smirk"]])}`, x: 9.7, z: 2.05, hop: 0.01 * Math.sin(t * 20) }] });
 // 20 on this road, everything rolls down
 S({ key: "rolls", a: 55.05, tod: "gold", shadowR: 45, cam: mv([1.6, R(25, 2.2), 25], [1.2, R(21, 3.6), 21], [0, R(-22, 2.6), -22], [0, R(-26, 1.8), -26], 50),
   cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "content"]])}`, x: 5.2, z: 8.4 }, { k: "kids/k8", x: 4.4, z: 13 }, { k: "kids/k12", x: 4.8, z: 15 }] });
 // 21 only the ticket price goes up
-S({ key: "price", a: 57.95, tod: "gold", dof: 2.4, cam: mv([4.6, BY + 2.1, 1.4], [6.8, BY + 1.8, 2.1], [11.6, BY + 1.9, 2.6], [11.55, BY + 1.45, 2.6], 44),
-  cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "content"], [59.3, "grin"]])}`, x: 10.9, z: 1.5 }] });
+S({ key: "price", a: 57.95, tod: "gold", dof: 2.4, cam: mv([3.3, BY + 2.1, 1.4], [5.5, BY + 1.8, 2.1], [10.3, BY + 1.9, 2.6], [10.25, BY + 1.45, 2.6], 44),
+  cast: (t) => [{ k: `farmer_front_${fz(t, [[0, "content"], [59.3, "grin"]])}`, x: 9.6, z: 1.5 }] });
 
 export const SHOTS: Shot[] = specs.map((s, i) => ({ ...s, b: i + 1 < specs.length ? specs[i + 1].a : END }));
 export const shotAt = (t: number) => SHOTS.find((s) => t >= s.a && t < s.b) ?? SHOTS[SHOTS.length - 1];

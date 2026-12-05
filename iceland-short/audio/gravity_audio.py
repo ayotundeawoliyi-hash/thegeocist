@@ -47,7 +47,7 @@ def build_sfx():
     put("marquee hum", hp(lp(r.standard_normal(ns(3.2)), 300), 90) * 0.15, 19.75, -24); put("cash register", B.ding(r, 2200), 22.05, -10); put("coins", B.coins(0.5, r, 18), 22.15, -16)
     # 8-10 the bus: air brakes, kids scream, engine climbing
     put("bus idle", B.rumble(3.0, r), 22.95, -14); put("air brake", B.hiss(0.7, r), 23.4, -12); put("stop arm", B.slide(0.4, 600, 420, r) * 0.5, 25.6, -18)
-    put("kids scream", cheer(2.8, r, 16), 26.55, -6); put("bus engine climb", B.rumble(2.2, r), 27.4, -10); put("kids cheer far", cheer(1.6, r, 10) * 0.6, 27.7, -14)
+    put("kids scream", cheer(2.8, r, 16), 26.55, -10); put("bus engine climb", B.rumble(2.2, r), 27.4, -10); put("kids cheer far", cheer(1.6, r, 10) * 0.6, 27.7, -14)
     # 11-13 night: the laser level
     put("tripod clack", B.pop(r, 900), 29.9, -14); put("laser beep", B.ping(r, 1800), 30.44, -12); put("laser hum", hp(lp(r.standard_normal(ns(5.0)), 2400), 1600) * 0.05, 30.5, -26)
     put("fly whoosh", G.whoosh(1.2, r, peak=0.4, f_lo=250, f_hi=1500, tail=0.4), 32.1, -14); put("float shimmer", modal(1.4, [(1568, 1.0, 1.2), (2093, 0.6, 1.0), (2637, 0.4, 0.8)], r) * 0.35, 34.2, -14)
@@ -71,7 +71,7 @@ def main():
     x, sr = read_wav(os.path.join(VOICE, "voice48.wav")); assert sr == SR
     v1 = x[0] if x.shape[0] == 1 else x.mean(0); vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); print(f"voice {vref:.2f} LUFS")
-    s, rows = build_sfx(); s *= dbg(vref - 8.0 - lufs(s))
+    s, rows = build_sfx(); s *= dbg(vref - 14.0 - lufs(s))  # SFX well under the voice
     mix0 = v + s; Gm = -14.0 - lufs(mix0)
     for it in range(5):
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)

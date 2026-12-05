@@ -273,8 +273,14 @@ export const buildSets = (root: THREE.Group) => {
   // painted on the barn front, above the doors: the channel name (part of the scene, so it can't be cropped out)
   const farmName = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.6), new THREE.MeshStandardMaterial({ map: ctex("gv_farmname", 2048, 280, (q) => { q.clearRect(0, 0, 2048, 280); fitText(q, "barn name", "TheGeocist Farm", 1024, 150, 230, "#f3ede0", 2048, { fam: SERIF, w: 900, margin: 0.03 }); q.globalCompositeOperation = "destination-out"; for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(0,0,0,${0.25 + Math.random() * 0.5})`; q.fillRect(Math.random() * 2048, Math.random() * 280, 2 + Math.random() * 10, 1 + Math.random() * 3); } }), transparent: true, alphaTest: 0.08, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
   farmName.position.set(-5.025, 4.72, -0.2); farmName.rotation.y = -Math.PI / 2; farmName.name = "TheGeocist Farm"; noInk(farmName); barn.add(farmName);
-  // the marquee sign on the barn front: a light-bulb swoosh arrow that shoots UP, a GRAVITY ROAD panel, and a hand-painted price board
-  const sign = new THREE.Group(); sign.name = "marquee"; sign.position.set(-5.42, 0.85, 4.6); sign.rotation.y = -Math.PI / 2; barn.add(sign);
+  // the marquee sign stands on its own steel frame in front of the barn: a light-bulb swoosh arrow that shoots UP, a GRAVITY ROAD panel, a hand-painted price board
+  { const gl = fy(17 - 6.5, 2.6) - barnY, galv = mat("#9aa1a8", 0.4, 0.8), conc = mat("#a9a6a0", 0.9), X = -6.5, Z0 = 4.6;
+    for (const s of [-1, 1]) { const z = Z0 + s * 0.95; box(barn, 0.11, 4.25 - gl, 0.11, galv, X, (4.25 + gl) / 2, z, 0.01); box(barn, 0.36, 0.3, 0.36, conc, X, gl + 0.08, z, 0.02);
+      const L = Math.hypot(1.15, 3.0 - gl), st = box(barn, 0.08, L, 0.08, galv, X + 0.575, (3.0 + gl) / 2, z, 0.01); st.rotation.z = Math.atan2(1.15, 3.0 - gl); box(barn, 0.3, 0.26, 0.3, conc, X + 1.15, gl + 0.06, z, 0.02); }
+    for (const y of [0.95, 2.1, 3.25, 4.2]) box(barn, 0.07, 0.07, 2.0, galv, X, y, Z0, 0.01);
+    for (const [y0, y1] of [[0.95, 2.1], [2.1, 3.25], [3.25, 4.2]]) for (const s of [-1, 1]) { const L = Math.hypot(1.9, y1 - y0), d = box(barn, 0.04, 0.04, L, galv, X + 0.02, (y0 + y1) / 2, Z0, 0.005); d.rotation.x = s * Math.atan2(y1 - y0, 1.9); }
+    const jb = box(barn, 0.32, 0.42, 0.2, mat("#7d8287", 0.5, 0.6), X + 0.05, 1.25, Z0 - 0.95 - 0.2, 0.02); jb.name = "sign power box"; }
+  const sign = new THREE.Group(); sign.name = "marquee"; sign.position.set(-6.72, 0.85, 4.6); sign.rotation.y = -Math.PI / 2; barn.add(sign);
   const bulbM = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 0.9) })); sign.userData.bulbs = bulbM; const bulbG = new THREE.SphereGeometry(0.042, 10, 8);
   const C = new THREE.Vector2(0, 1.0), Ro = 1.55, Ri = 1.12, Rm = (Ro + Ri) / 2, a0 = (165 * Math.PI) / 180, a1 = (375 * Math.PI) / 180;
   const band = (r0: number, r1: number) => { const sh = new THREE.Shape(); sh.absarc(C.x, C.y, r1, a0, a1, false); sh.absarc(C.x, C.y, r0, a1, a0, true); sh.closePath(); return sh; };
