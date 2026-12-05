@@ -25,7 +25,7 @@ const faceTex = (expr: Expr, blink: boolean, glasses: boolean) => {
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
   const g = cv.getContext("2d")!; g.fillStyle = "#f3f3f1"; g.fillRect(0, 0, 1024, 512);
   g.lineCap = "round"; g.lineJoin = "round";
-  g.translate(256, 270); g.scale(0.8, 0.8); g.translate(-256, -270);
+  g.translate(256, 282); g.scale(0.8, 0.8); g.translate(-256, -270);
   const cx = 256, ey = 236, ex = 52;
   const rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, r); };
   for (const s of [-1, 1]) {
@@ -109,22 +109,23 @@ export class Stick {
     this.body.position.y = 0.4; this.up.add(this.body);
     const torso = new THREE.Mesh(bodyGeo, smat(L.suit, 0.85)); this.body.add(torso); hull(torso, 1.025);
     if (!L.dress) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.07, 28, 1, true).scale(1, 1, 0.85), smat(L.suit, 0.8)); col.position.y = 0.6; col.material = new THREE.MeshStandardMaterial({ color: L.suit, roughness: 0.8, side: THREE.DoubleSide }); this.body.add(col);
       // shirt V + tie + lapels on the front of the egg
       const sh = new THREE.Mesh(new THREE.CircleGeometry(0.11, 3), smat(L.shirt ?? "#f2f2f0", 0.7)); sh.rotation.z = -Math.PI / 2; sh.scale.set(1.5, 0.8, 1); sh.position.set(0, 0.47, 0.205); sh.rotation.x = -0.45; this.body.add(sh);
       if (L.tie) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.2, 0.02), smat(L.tie, 0.5)); tie.position.set(0, 0.41, 0.232); tie.rotation.x = -0.25; this.body.add(tie); const knot = new THREE.Mesh(BALL, smat(L.tie, 0.5)); knot.scale.set(0.025, 0.022, 0.015); knot.position.set(0, 0.52, 0.2); this.body.add(knot); }
       for (const s of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.01), smat(L.lapel ?? "#c8ccd8", 0.5)); lap.position.set(s * 0.09, 0.4, 0.232); lap.rotation.set(-0.3, 0, s * 0.42); this.body.add(lap); }
       for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(BALL, smat("#d8d8dc", 0.3, 0.4)); b.scale.setScalar(0.014); b.position.set(0, 0.17 + k * 0.08, 0.247); this.body.add(b); }
     }
-    for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), hand = new THREE.Mesh(BALL, smat("#141418", 0.35)); hand.scale.setScalar(0.08); this.up.add(up, lo, hand); this.arms.push({ up, lo, hand }); }
+    for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), hand = new THREE.Mesh(BALL, smat("#141418", 0.35)); hand.scale.setScalar(0.1); this.up.add(up, lo, hand); this.arms.push({ up, lo, hand }); }
     this.up.add(this.hold);
     // head
     this.headG.position.y = 1.36; this.up.add(this.headG);
     this.headMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, envMapIntensity: 0.4, map: faceTex("neutral", false, !!L.glasses) });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 56, 36), this.headMat); head.scale.set(1, 0.94, 0.94); this.headG.add(head); hull(head, 1.02);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 56, 36), this.headMat); head.scale.set(1.04, 0.93, 0.95); this.headG.add(head); hull(head, 1.02);
     const hc = L.hair ?? "#2a2420";
     if (L.hairStyle !== "bald" && L.hairStyle !== "none") {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.404, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.3), smat(hc, 0.85)); cap.rotation.x = -0.3; this.headG.add(cap);
-      const line = new THREE.Mesh(new THREE.SphereGeometry(0.406, 48, 4, 0, Math.PI * 2, Math.PI * 0.3, Math.PI * 0.04), smat(L.hairLine ?? "#26262c", 0.8)); line.rotation.x = -0.3; this.headG.add(line);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.404, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.34), smat(hc, 0.85)); cap.rotation.x = -0.12; this.headG.add(cap);
+      const line = new THREE.Mesh(new THREE.SphereGeometry(0.406, 48, 4, 0, Math.PI * 2, Math.PI * 0.33, Math.PI * 0.06), smat(L.hairLine ?? "#26262c", 0.8)); line.rotation.x = -0.12; this.headG.add(line);
       if (L.hairStyle === "long") { const back = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20, Math.PI * 0.25, Math.PI * 1.5, 0.3, Math.PI * 0.5), smat(hc, 0.8)); back.scale.set(1, 1.15, 1); back.position.y = -0.06; this.headG.add(back); }
     } else if (L.hairStyle === "bald") { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 8, 32, Math.PI * 1.1).rotateX(Math.PI / 2).rotateY(Math.PI * 0.95), smat(hc, 0.7)); ring.position.y = 0.0; this.headG.add(ring); }
     if (L.hat?.kind === "hard") {
