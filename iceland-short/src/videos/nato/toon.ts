@@ -728,8 +728,6 @@ const torsoExtras = (p: Pen, o: Outfit, tcx: number, chin: number, bot: number, 
   if (o.keys) { const kx = tcx + 0.62 * ta, ky = bot - 0.2 * HH; p.ell(kx, ky, 6 * u, 6 * u, null, 1.8 * u);
     [[-0.5, 1], [0.1, 1.2], [0.6, 0.9]].forEach(([a, l], i) => { const x1 = kx + Math.sin(a) * 14 * u * l, y1 = ky + 6 * u + Math.cos(a) * 14 * u * l;
       p.stroke([[kx + Math.sin(a) * 5 * u, ky + 5 * u], [x1, y1]], 3.4 * u, INK); p.stroke([[kx + Math.sin(a) * 5 * u, ky + 5 * u], [x1, y1]], 1.8 * u, i % 2 ? "#e8c45a" : "#c9ccd2"); }); }
-  // stitching down the front + at the hem (dashed)
-  { const g = p.g; g.save(); g.setLineDash([3 * u, 3 * u]); p.stroke([[tcx + 3 * u * facing, chin + 0.12 * HH], [tcx + 3 * u * facing, bot - 4 * u]], 0.9 * u, mul(o.jacket, [0.55, 0.55, 0.62])); g.restore(); }
   if (o.chain) for (let i = 0; i <= 12; i++) { const a = rad(20 + i * 11.7); p.dot(nx + 22 * u * Math.cos(a), chin + 0.02 * HH + 0.24 * HH * Math.sin(a), 2.6 * u, "#f2c230"); }
 };
 const scarfOn = (p: Pen, col: string, tcx: number, chin: number, ta: number, HH: number, u: number, facing: number) => {
