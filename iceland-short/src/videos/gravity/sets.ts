@@ -274,12 +274,15 @@ export const buildSets = (root: THREE.Group) => {
   const farmName = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.6), new THREE.MeshStandardMaterial({ map: ctex("gv_farmname", 2048, 280, (q) => { q.clearRect(0, 0, 2048, 280); fitText(q, "barn name", "TheGeocist Farm", 1024, 150, 230, "#f3ede0", 2048, { fam: SERIF, w: 900, margin: 0.03 }); q.globalCompositeOperation = "destination-out"; for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(0,0,0,${0.25 + Math.random() * 0.5})`; q.fillRect(Math.random() * 2048, Math.random() * 280, 2 + Math.random() * 10, 1 + Math.random() * 3); } }), transparent: true, alphaTest: 0.08, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
   farmName.position.set(-5.025, 4.72, -0.2); farmName.rotation.y = -Math.PI / 2; farmName.name = "TheGeocist Farm"; noInk(farmName); barn.add(farmName);
   // the marquee sign stands on its own steel frame in front of the barn: a light-bulb swoosh arrow that shoots UP, a GRAVITY ROAD panel, a hand-painted price board
-  { const gl = fy(17 - 6.5, 2.6) - barnY, galv = mat("#9aa1a8", 0.4, 0.8), conc = mat("#a9a6a0", 0.9), X = -6.5, Z0 = 4.6;
-    for (const s of [-1, 1]) { const z = Z0 + s * 0.95; box(barn, 0.11, 4.25 - gl, 0.11, galv, X, (4.25 + gl) / 2, z, 0.01); box(barn, 0.36, 0.3, 0.36, conc, X, gl + 0.08, z, 0.02);
-      const L = Math.hypot(1.15, 3.0 - gl), st = box(barn, 0.08, L, 0.08, galv, X + 0.575, (3.0 + gl) / 2, z, 0.01); st.rotation.z = Math.atan2(1.15, 3.0 - gl); box(barn, 0.3, 0.26, 0.3, conc, X + 1.15, gl + 0.06, z, 0.02); }
-    for (const y of [0.95, 2.1, 3.25, 4.2]) box(barn, 0.07, 0.07, 2.0, galv, X, y, Z0, 0.01);
-    for (const [y0, y1] of [[0.95, 2.1], [2.1, 3.25], [3.25, 4.2]]) for (const s of [-1, 1]) { const L = Math.hypot(1.9, y1 - y0), d = box(barn, 0.04, 0.04, L, galv, X + 0.02, (y0 + y1) / 2, Z0, 0.005); d.rotation.x = s * Math.atan2(y1 - y0, 1.9); }
-    const jb = box(barn, 0.32, 0.42, 0.2, mat("#7d8287", 0.5, 0.6), X + 0.05, 1.25, Z0 - 0.95 - 0.2, 0.02); jb.name = "sign power box"; }
+  // ...hung on a big old tree beside it (wooden beams bolted to the trunk, steel straps round it) with one rustic wooden leg
+  { const tx0 = 11.05, tz0 = 4.35, tg = new THREE.Group(); tg.name = "tree (sign)"; tg.position.set(tx0, fy(tx0, tz0) - 0.2, tz0); world.add(tg); const bk = tm(rep(barkT(), 1, 2.5), 0.95);
+    mesh(new THREE.CylinderGeometry(0.3, 0.55, 5.6, 14), bk, 0, 2.8, 0, tg);
+    for (const [y, rz, rx, l] of [[4.6, 0.75, 0.3, 2.6], [4.9, 0.6, -0.45, 2.4], [3.9, 1.05, 0.05, 2.2], [5.3, 0.25, 0.2, 1.8]] as number[][]) { const br = mesh(new THREE.CylinderGeometry(0.08, 0.2, l, 8), bk, -Math.sin(rz) * l * 0.45, y + Math.cos(rz) * l * 0.4, Math.sin(rx) * l * 0.45, tg); br.rotation.set(rx, 0, rz); }
+    const n = 9; for (let k = 0; k < n; k++) { const a = (k / n) * TAU, rr = k === 0 ? 0 : 1.25 + (k % 3) * 0.2; mesh(blob(1.25 + (k % 3) * 0.25, 40 + k), leafMats[k % 4], -1.85 + Math.cos(a) * rr * 0.8, 6.0 + (k % 2) * 0.7 + (k === 0 ? 0.8 : 0), Math.sin(a) * rr, tg); }
+    for (const y of [1.95, 3.15]) { const st = mesh(new THREE.TorusGeometry(0.47 - (y - 1.95) * 0.06, 0.025, 6, 24), mat("#8d9297", 0.45, 0.7), 0, y, 0, tg); st.rotation.x = Math.PI / 2; } }
+  { const gl = fy(17 - 6.6, 1.0) - barnY, wood = tm(rep(boardsT("#9a6a3e", "signwood"), 1, 1), 0.85);
+    for (const y of [1.95, 3.15]) box(barn, 0.09, 0.24, 3.0, wood, -6.55, y, 5.0, 0.01);
+    box(barn, 0.16, 3.4 - gl, 0.16, wood, -6.55, (3.4 + gl) / 2, 3.15, 0.01); box(barn, 0.4, 0.06, 0.4, mat("#a9a6a0", 0.9), -6.55, gl + 0.03, 3.15, 0.01); }
   const sign = new THREE.Group(); sign.name = "marquee"; sign.position.set(-6.72, 0.85, 4.6); sign.rotation.y = -Math.PI / 2; barn.add(sign);
   const bulbM = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 0.9) })); sign.userData.bulbs = bulbM; const bulbG = new THREE.SphereGeometry(0.042, 10, 8);
   const C = new THREE.Vector2(0, 1.0), Ro = 1.55, Ri = 1.12, Rm = (Ro + Ri) / 2, a0 = (165 * Math.PI) / 180, a1 = (375 * Math.PI) / 180;
