@@ -12,6 +12,8 @@ import { BallsShort, BALLS_FRAMES } from "./videos/balls/Balls";
 import { LuxShort, LUX_FRAMES } from "./videos/lux/Lux";
 import { PrisonPreview } from "./videos/prison/Preview";
 import { PrisonShort, PRISON_FRAMES } from "./videos/prison/Prison";
+import { GravityShort, GRAVITY_FRAMES } from "./videos/gravity/Gravity";
+import { GravitySignCheck, SIGN_CHECK_FRAMES } from "./videos/gravity/SignCheck";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -23,6 +25,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="AppleShort" component={AppleShort} durationInFrames={APPLE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BallsShort" component={BallsShort} durationInFrames={BALLS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="NatoShort" component={NatoShort} durationInFrames={NATO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="GravityShort" component={GravityShort} durationInFrames={GRAVITY_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="GravitySignCheck" component={GravitySignCheck} durationInFrames={SIGN_CHECK_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PrisonShort" component={PrisonShort} durationInFrames={PRISON_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PrisonPreview" component={PrisonPreview} durationInFrames={90} fps={30} width={1080} height={1920} />
     <Composition id="LuxShort" component={LuxShort} durationInFrames={LUX_FRAMES} fps={30} width={1080} height={1920} />
