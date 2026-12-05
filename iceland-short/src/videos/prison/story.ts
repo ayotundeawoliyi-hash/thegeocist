@@ -59,7 +59,7 @@ S({ key: "empty", zone: "B", at: at("and theres nobody"), cam: mv([BX + 0.6, 1.7
   pose: (t) => { const k = t - 2.34; return [P("guard", BX - 0.2, 0, 12 - Math.min(5, k * 1.6), { walk: k < 3.1 ? 1 : 0, expr: t > wt("not one", 4) ? "shock" : "neutral", arms: t > wt("not one", 4) ? "shrug" : "idle" })]; } });
 // 3 a guard in the Netherlands: crane over the canal, bikes, crowds, windmill
 S({ key: "nl", zone: "A", at: at("Hes a guard"), shadowR: 60, cam: mv([10, 4, 17.6], [14, 13, 18.6], [2, 1.5, 6], [-4, 2, -10], 50),
-  pose: (t) => [P("guard", 0, 0.35, 12, { expr: "smile", arms: "wave" }), ...street(t, 14, -40, 40, [2.0, 4.0, 6.0], 3), ...group(t, [["t40", -8, 0.35, 11], ["t41", 7, 0.35, 12.6]])] });
+  pose: (t) => [P("guard", 0, 0.35, 12, { expr: "smile", arms: "wave" }), ...street(t, 14, -40, 40, [2.0, 4.0, 6.0], 3), ...group(t, [["t40", -1.8, 0.35, 10.6], ["t41", 1.9, 0.35, 13.2]])] });
 // 4 cells emptier: prisoners walking out with their bags
 S({ key: "emptier", zone: "B", at: at("the cells get"), cam: mv([BX + 1.2, 1.8, -4], [BX + 1.0, 1.8, -2], [BX - 0.4, 1.5, 10], [BX - 0.4, 1.5, 10], 46),
   pose: (t) => { const k = t - 9.6; return [0, 1, 2].map((i) => P(`p${i}`, BX + (i % 2 ? 0.7 : -0.6), 0, 2 + k * 1.4 + i * 2.2, { walk: 1, expr: "grin", arms: i === 1 ? "wave" : "idle" })).concat([P("guard", BX - 1.2, 0, 12, { expr: "neutral", arms: "cross" })]); } });
@@ -68,7 +68,7 @@ S({ key: "crime", zone: "A", at: at("Crime keeps"), cam: mv([-12.5, 1.5, 3.2], [
   pose: (t) => [P("cop", -14, 0, 7.0, { expr: "bored", arms: "cross" }), ...street(t, 6, -30, 10, [2.0, 4.0], 20)] });
 // 6 judges hand out fines instead of jail
 S({ key: "judge", zone: "A", at: at("judges hand out"), cam: mv([-24.9, 1.8, 6.6], [-24.4, 1.8, 6.1], [-24.3, 1.5, 1.4], [-24.3, 1.5, 1.4], 46),
-  pose: (t) => [P("judge", -25.4, 0, 1.6, { expr: "stern", arms: t > wt("fines", 13) ? "point" : "idle", turn: 0.4 }), P("t50", -23.0, 0, 1.4, { expr: t > wt("instead", 13) ? "relief" : "nervous", arms: t > wt("instead", 13) ? "up" : "idle", k: 0.6 }), ...street(t, 5, -40, -10, [5.5], 26)] });
+  pose: (t) => [P("judge", -25.1, 0, 1.6, { expr: "stern", arms: t > wt("fines", 13) - 0.3 ? "slam" : "idle", k: t > wt("fines", 13) - 0.3 ? Math.min(1, (t - wt("fines", 13) + 0.3) / 0.25) : 0, turn: 0.4 }), P("t50", -23.0, 0, 1.4, { expr: t > wt("instead", 13) ? "relief" : "nervous", arms: t > wt("instead", 13) ? "up" : "idle", k: 0.6 }), ...street(t, 5, -40, -10, [5.5], 26)] });
 // 7 the last prisoners go home early: out through the gate, family cheering
 S({ key: "early", zone: "A", at: at("and the few"), cam: mv([2.4, 1.7, 5.0], [2.0, 1.8, 6.0], [0, 1.4, -3], [0, 1.5, -2], 46),
   pose: (t) => { const k = t - 15.7; return [P("p3", -0.5, 0, -4.6 + k * 1.3, { walk: 1, expr: "grin", arms: "wave" }), P("p4", 0.9, 0, -5.6 + k * 1.2, { walk: 1, expr: "laugh" }),
@@ -78,14 +78,14 @@ S({ key: "close", zone: "C", at: at("So his boss"), shadowR: 70, cam: (u, t) => 
   pose: (t) => [P("boss", CX + 2.8, 0, -4.6, { expr: t > wt("one", 18) ? "grin" : "neutral", arms: t > wt("one", 18) ? "point" : "hips" }), P("guard", CX - 2.6, 0, -4.4, { expr: t > wt("another", 18) ? "nervous" : "neutral", arms: "idle" })] });
 // 9 his friends think it's hilarious (café on the quay)
 S({ key: "friends", zone: "A", at: at("His friends"), cam: mv([30.3, 1.7, 9.4], [30.2, 1.7, 8.9], [30, 1.4, 3.4], [30, 1.4, 3.4], 50),
-  pose: (t) => [P("friend1", 28.7, 0, 3.6, { expr: "laugh", arms: t > wt("So what", 25) ? "point" : "up", k: 0.6, bounce: 0.06 }), P("friend2", 31.3, 0, 3.7, { expr: "laugh", arms: "idle", bounce: 0.05 }), P("guard", 30.0, 0, 2.6, { expr: "bored", arms: "cross" }),
+  pose: (t) => [P("friend1", 28.7, 0, 3.6, { expr: "laugh", arms: t > wt("So what", 25) ? "point" : "up", k: 0.6 }), P("friend2", 31.3, 0, 3.7, { expr: "laugh", arms: t > wt("So what", 25) ? "idle" : "up", k: 0.4, turn: -0.4 }), P("guard", 30.0, 0, 2.6, { expr: "bored", arms: "cross" }),
     P("t70", 25.4, 0, 2.6, { expr: "smile" }), P("t71", 34.6, 0, 3.0, { expr: "grin", arms: "wave" }), ...street(t, 5, 10, 50, [6.2], 40)] });
 // 10 "The furniture." deadpan in the empty cell next to one chair
 S({ key: "furniture", zone: "B", at: at("The furniture"), cam: mv([BX + 1.6, 1.6, 2.8], [BX + 1.2, 1.6, 2.3], [BX - 4.2, 1.2, 0.2], [BX - 4.2, 1.2, 0.2], 44),
   pose: () => [P("guard", BX - 3.6, 0, 0.9, { expr: "bored", arms: "cross" })] });
 // 11 an empty prison eats money: coins pour out of the windows
-S({ key: "money", zone: "A", at: at("But an empty"), shadowR: 40, cam: mv([6, 2.2, 10], [4, 5, 16], [0, 4, -6], [0, 5, -6], 50),
-  pose: (t) => [P("guard", 2.0, 0, -3.0, { expr: "nervous", arms: "up", k: 0.5 }), ...street(t, 6, -20, 20, [5.0], 50)] });
+S({ key: "money", zone: "A", at: at("But an empty"), shadowR: 40, cam: mv([3.6, 1.7, 2.6], [3.4, 2.4, 3.6], [2.0, 0.9, -2.2], [2.0, 0.7, -1.6], 50),
+  pose: (t) => [P("guard", 2.0, 0, -3.0, { expr: t > 33.2 ? "shock" : "nervous", prop: "clipboard" }), ...street(t, 6, -20, 20, [5.0], 50)] });
 // 12 heating, lights, guards like him (inside: heaters glow, lamps flick on, the guard points at himself)
 S({ key: "bills", zone: "B", at: at("Heating"), cam: mv([BX + 1.4, 1.8, 8.5], [BX + 0.8, 1.8, 6.5], [BX - 1.2, 1.4, -6], [BX - 1.2, 1.4, -6], 46),
   pose: (t) => [P("guard", BX - 0.4, 0, 2.0, { expr: t > wt("guards like", 34) ? "nervous" : "neutral", arms: t > wt("guards like", 34) ? "point" : "idle" })] });
@@ -94,10 +94,10 @@ S({ key: "idea", zone: "B", at: at("So one day"), cam: mv([BX + 1.5, 1.7, 4.2], 
   pose: (t) => { const k = t - 37.68; return [P("boss", BX + 0.3, 0, -8 + Math.min(1, k / 2.2) * 5.6, { walk: k < 2.2 ? 1 : 0, expr: t > wt("strange", 37) ? "grin" : "smile", arms: t > wt("strange", 37) ? "point" : "idle" }), P("guard", BX - 1.0, 0, -0.6, { expr: "neutral", arms: "idle", turn: 0.5 })]; } });
 // 14 Belgium's jails are packed
 S({ key: "belgium", zone: "B", at: at("Next door"), cam: mv([BX + 0.6, 1.8, -1.0], [BX + 0.3, 1.8, -1.8], [BX - 4.1, 1.4, -4], [BX - 4.1, 1.4, -4], 48),
-  pose: (t) => { const out: Place[] = []; for (let i = 0; i < 9; i++) out.push(P(`p${10 + i}`, BX - 2.8 - (i % 3) * 0.75, 0, -5.4 + Math.floor(i / 3) * 1.1 + (i % 2) * 0.2, { expr: (["nervous", "shock", "dazed"] as const)[i % 3], arms: i % 4 === 0 ? "up" : "idle", k: 0.4, bounce: 0.03 }, 1.3)); return out; } });
+  pose: (t) => { const out: Place[] = []; for (let i = 0; i < 9; i++) out.push(P(`p${10 + i}`, BX - 2.8 - (i % 3) * 0.75, 0, -5.4 + Math.floor(i / 3) * 1.1 + (i % 2) * 0.2, { expr: (["nervous", "shock", "dazed"] as const)[i % 3], arms: i % 4 === 0 ? "up" : i % 4 === 2 ? "shrug" : "idle", k: 0.4, turn: Math.sin(t * 0.8 + i) * 0.5 }, 1.3)); return out; } });
 // 15 the Dutch make a deal: handshake at the gate, flags
 S({ key: "deal", zone: "A", at: at("So the Dutch"), cam: mv([0.4, 1.7, 3.4], [0.2, 1.7, 2.6], [0, 1.5, -3.4], [0, 1.5, -3.4], 46),
-  pose: () => [P("boss", -0.75, 0, -3.0, { expr: "grin", arms: "push" }), P("belg", 0.75, 0, -3.0, { expr: "relief", arms: "push" })] });
+  pose: (t) => [P("boss", -0.75, 0, -3.0, { expr: "grin", arms: "push", turn: 0.5 }), P("belg", 0.75, 0, -3.0, { expr: t > 45.3 ? "grin" : "relief", arms: "push", turn: -0.5 }), P("guard", -2.6, 0, -4.0, { expr: "nervous", arms: "cross" })] });
 // 16 buses roll up full of Belgian prisoners
 S({ key: "buses", zone: "A", at: at("and buses roll"), shadowR: 40, cam: mv([5.5, 2.0, 5.6], [5.0, 2.2, 5.4], [-10, 1.8, 2.4], [-6, 1.8, 2.4], 50),
   pose: (t) => { const k = t - 46.32; return [P("guard", 2.4, 0, -2.6, { expr: "shock", arms: "up", k: 0.5 }), P("boss", -2.6, 0, -2.8, { expr: "grin", arms: "wave" }),
@@ -113,7 +113,7 @@ S({ key: "waiting", zone: "D", at: at("Waiting in line"), cam: mv([DX + 9.4, 1.7
   pose: (t) => queue(t, 20) });
 // 20 Norway pays millions to rent a whole Dutch prison: sacks, the Norwegian flag goes up
 S({ key: "pays", zone: "A", at: at("So Norway pays"), cam: mv([5, 2.2, 9], [3, 3.8, 13], [1.5, 1.8, -3], [0, 4, -5], 48),
-  pose: (t) => [P("norway", 3.2, 0, -2.2, { expr: "smile", arms: "point" }), P("boss", -1.6, 0, -2.6, { expr: t > wt("millions", 57) ? "shock" : "grin", arms: t > wt("millions", 57) ? "up" : "hips", k: 0.8 }), P("guard", -3.6, 0, -3.4, { expr: "nervous" }), ...street(t, 6, -25, 25, [0.6], 70)] });
+  pose: (t) => [P("norway", 2.0, 0, -2.3, { expr: "smile", arms: "point", turn: -0.5 }), P("boss", -0.4, 0, -2.4, { expr: t > wt("millions", 57) ? "shock" : "grin", arms: t > wt("millions", 57) ? "up" : "hips", k: 0.8 }), P("guard", -3.6, 0, -3.4, { expr: "nervous" }), ...street(t, 6, -25, 25, [0.6], 70)] });
 // 21 now he's locking up Norwegians (happy Norwegians, door slides shut)
 S({ key: "lock", zone: "B", at: at("and now hes"), cam: mv([BX - 1.2, 1.7, 9.5], [BX - 1.4, 1.7, 8.8], [BX + 3.4, 1.3, 4], [BX + 3.4, 1.3, 4], 46),
   pose: () => [P("n30", BX + 3.3, 0, 3.4, { expr: "grin", arms: "wave" }), P("n31", BX + 4.4, 0, 4.6, { expr: "smile", arms: "idle" }), P("guard", BX + 1.4, 0, 2.2, { expr: "neutral", arms: "push", turn: -0.6 }), P("n32", BX - 3.6, 0, 0.4, { expr: "smile", arms: "wave" })] });

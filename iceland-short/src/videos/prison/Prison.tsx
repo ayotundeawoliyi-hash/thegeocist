@@ -1,4 +1,4 @@
-// "The Country That Ran Out of Criminals": a 2:04 story short, 2D rimmed cast in a 3D desert world.
+// "The Country That Ran Out of Criminals": a 72 s story short, 2D hand-drawn cast in a 3D Dutch world.
 // One three.js world (world.ts) posed per frame from the story (story.ts); post = bloom + neutral tone map + FXAA.
 import React, { useMemo } from "react";
 import * as THREE from "three";
@@ -10,6 +10,11 @@ import { BlendFunction, BloomEffect, BrightnessContrastEffect, DepthOfFieldEffec
 import { World } from "./world";
 import { TOTAL, FPS } from "./story";
 import { CAPS } from "./captions";
+import { Watermark } from "../common/Watermark";
+
+// key words highlighted in yellow
+const KEY = new Set("nobody prisoner netherlands emptier crime falling fines jail early closing prisons hilarious furniture money heating lights idea belgiums packed deal buses belgian norway criminals line millions rent norwegians south hotel pay locked".split(" "));
+const isKey = (w: string) => KEY.has(w.toLowerCase().replace(/[^a-z]/g, ""));
 
 export const PRISON_FRAMES = TOTAL;
 
@@ -46,19 +51,19 @@ const Inner: React.FC = () => {
   );
 };
 
-/** word captions: heavy white type, thick dark outline, a small pop per chunk (no colour highlights) */
+/** word captions: heavy white type, thick dark outline, a small pop per chunk, key words in yellow */
 const Captions: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS;
   const c = CAPS.find((k) => t >= k.s - 0.04 && t < k.e);
   if (!c) return null;
   const age = (t - c.s + 0.04) * FPS, sc = age < 5 ? 0.8 + 0.2 * (age / 5) + 0.07 * Math.sin((age / 5) * Math.PI) : 1;
   const base: React.CSSProperties = { position: "absolute", left: 40, right: 40, top: 1360, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 800,
-    fontSize: 60, lineHeight: 1.05, letterSpacing: 0, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: "#ffffff" };
-  const s = c.w.join(" ");
+    fontSize: 64, textTransform: "none", lineHeight: 1.05, letterSpacing: 0, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: "#ffffff" };
+  const words = (col: boolean) => c.w.map((w, i) => <span key={i} style={col && isKey(w) ? { color: "#ffd23a" } : undefined}>{(i ? " " : "") + w}</span>);
   return (
     <AbsoluteFill>
-      <div style={{ ...base, color: "#16161c", WebkitTextStroke: "10px #16161c", textShadow: "0 5px 10px rgba(0,0,0,0.4)" }}>{s}</div>
-      <div style={base}>{s}</div>
+      <div style={{ ...base, color: "#16161c", WebkitTextStroke: "10px #16161c", textShadow: "0 5px 10px rgba(0,0,0,0.4)" }}>{words(false)}</div>
+      <div style={{ ...base, fontSize: 64 }}>{words(true)}</div>
     </AbsoluteFill>
   );
 };
@@ -69,5 +74,6 @@ export const PrisonShort: React.FC = () => (
       <Inner />
     </ThreeCanvas>
     {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
+    <Watermark />
   </AbsoluteFill>
 );
