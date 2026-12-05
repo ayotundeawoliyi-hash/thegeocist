@@ -32,7 +32,7 @@
 -  23.40 s  air brake (-12 dB)
 -  25.60 s  stop arm (-18 dB)
 -  25.65 s  transition whoosh (-21 dB)
--  26.55 s  kids scream (-6 dB)
+-  26.55 s  kids scream (-10 dB)
 -  27.35 s  transition whoosh (-21 dB)
 -  27.40 s  bus engine climb (-10 dB)
 -  27.70 s  kids cheer far (-14 dB)
