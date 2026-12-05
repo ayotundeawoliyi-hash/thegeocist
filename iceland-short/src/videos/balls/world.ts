@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildWorld, setFill, setTrucks, World0, RW, RD } from "./sets";
 import { CAST, LAB, CREW } from "./cast";
+import { addDetail } from "./details";
 import { Cast2D, Who } from "../apple/cards";
 import { inkAll, mat, mesh, box, ctex, txt, TAU } from "../apple/lib";
 import { Pen, bodyFront } from "../nato/toon";
@@ -45,7 +46,7 @@ export class World {
   poison: THREE.InstancedMesh; steam: THREE.InstancedMesh; rframe: THREE.Group; alarm: THREE.PointLight; truck0: number[];
   constructor() {
     this.w = buildWorld(this.root);
-    const g = this.w.g;
+    const g = this.w.g; addDetail(g);
     // ducks on the balls
     for (let i = 0; i < 3; i++) {
       const d = new THREE.Group(); d.position.set([1.4, 2.7, 0.6][i], 1.0, [10.2, 10.9, 11.4][i]); d.rotation.y = [0.6, -0.5, 2.4][i]; g.add(d);

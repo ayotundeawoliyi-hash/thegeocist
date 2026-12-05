@@ -53,7 +53,7 @@ S({ key: "faceoff", at: at("The prize"), cam: mv([70, 2.2, 47], [70, 2.3, 44.5],
 // 4 the catch: thirty days of perfect tests (the day board)
 S({ key: "board", at: at("The catch"), cam: mv([-22.6, 3.2, 27.6], [-23.6, 3.3, 25.4], [-27, 3.3, 19], [-27, 3.3, 19], 44) });
 // 5 the rival boss and his sign
-S({ key: "sign", at: at("The rival boss has"), shadowR: 30, cam: mv([178.5, 2.2, -16], [177.2, 2.6, -19], [176, 3.6, -30], [176, 4.0, -30], 50),
+S({ key: "sign", at: at("The rival boss has"), shadowR: 30, cam: mv([176.4, 2.0, -20.6], [176.0, 2.2, -21.8], [175.4, 3.0, -28], [175.4, 3.3, -28], 50),
   pose: (t) => [P("rival", 175, 0, -26.6, { arms: t > wt("more chlorine", 17) ? "point" : "hips", expr: t > wt("more chlorine", 17) ? "grin" : "cool" })] });
 // 6 the biggest treatment plant in the state
 S({ key: "plant", at: at("So he builds"), shadowR: 70, cam: mv([190, 30, 18], [168, 20, 8], [150, 4, -40], [146, 5, -38], 50) });
