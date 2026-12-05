@@ -11,6 +11,7 @@ import { FPS, shotAt, U, ease, out3, wt, Shot } from "./story";
 
 Pen.hand = 2.2; // hand-drawn wobble on every character line
 
+
 const sprite = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, sx: number, sy: number) => {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctex(key, w, h, draw), depthWrite: false })); s.scale.set(sx, sy, 1); return s; };
 
@@ -20,7 +21,7 @@ export class World {
   hemi = new THREE.HemisphereLight("#bcdcff", "#b89ac8", 1.0);
   w: Sets; cast = new Cast2D(this.root); dofScale = 2.0;
   private env?: THREE.Texture;
-  coins: THREE.InstancedMesh; snow: THREE.InstancedMesh; bulb: THREE.Sprite; ring: THREE.Sprite; fine: THREE.Sprite;
+  clouds!: THREE.Group; coins: THREE.InstancedMesh; snow: THREE.InstancedMesh; bulb: THREE.Sprite; ring: THREE.Sprite; fine: THREE.Sprite;
   constructor() {
     this.w = buildSets(this.root);
     const W = this.w;
@@ -32,6 +33,15 @@ export class World {
     this.ring = sprite("pr_ring", 256, 256, (g) => { g.strokeStyle = "#241726"; g.lineCap = "round"; for (let k = 0; k < 3; k++) { g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 50 + k * 30, -0.6, 0.6); g.stroke(); g.beginPath(); g.arc(128, 128, 50 + k * 30, Math.PI - 0.6, Math.PI + 0.6); g.stroke(); } }, 1.3, 1.3);
     this.fine = sprite("pr_fine", 256, 160, (g) => { g.fillStyle = "#fbf6e8"; g.fillRect(8, 8, 240, 144); g.strokeStyle = "#241726"; g.lineWidth = 6; g.strokeRect(8, 8, 240, 144); txt(g, "FINE", 128, 52, 46, "#c8202c"); txt(g, "€ 250", 128, 108, 40, "#241726"); }, 0.7, 0.44);
     this.root.add(this.bulb, this.ring, this.fine);
+    // clouds: soft cumulus sprites in a ring that travels with the camera, so every outdoor shot has a real sky
+    const ct = (v: number) => ctex("pr_cumulus" + v, 512, 256, (g, r) => { const blobs: [number, number, number][] = [];
+      for (let i = 0; i < 16; i++) { const x = 90 + r() * 330, top = 150 - Math.sin(((x - 90) / 330) * Math.PI) * (70 + v * 12) + r() * 20; blobs.push([x, top, 30 + r() * 40]); }
+      for (const [x, y, rr] of blobs) { const gr = g.createRadialGradient(x - rr * 0.3, y - rr * 0.4, rr * 0.1, x, y, rr); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.7, "rgba(246,248,252,0.95)"); gr.addColorStop(1, "rgba(220,228,242,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill(); }
+      const base = g.createLinearGradient(0, 150, 0, 215); base.addColorStop(0, "rgba(200,210,230,0)"); base.addColorStop(1, "rgba(185,198,222,0.85)"); g.globalCompositeOperation = "source-atop"; g.fillStyle = base; g.fillRect(0, 140, 512, 116); g.globalCompositeOperation = "source-over";
+      g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.ellipse(256, 190, 180, 22, 0, 0, TAU); g.fill(); });
+    this.clouds = new THREE.Group(); this.root.add(this.clouds);
+    for (let i = 0; i < 22; i++) { const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct(i % 4), fog: false, depthWrite: false, transparent: true })); const a = (i / 22) * TAU + (i % 3) * 0.2, d = 260 + (i % 5) * 70;
+      c.position.set(Math.cos(a) * d, 70 + (i % 4) * 26 + (i % 2) * 14, Math.sin(a) * d); c.scale.set(130 + (i % 3) * 40, 65 + (i % 3) * 20, 1); c.renderOrder = -5; this.clouds.add(c); }
     inkAll(this.root, 0.0026);
     this.root.add(this.sun, this.sun.target, this.hemi);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
@@ -45,6 +55,7 @@ export class World {
     const dx = 0.03 * Math.sin(t * 0.9), dy = 0.02 * Math.sin(t * 1.3 + 1);
     cam.position.set(c.pos[0] + dx, c.pos[1] + dy, c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0); cam.fov = c.fov; cam.near = 0.1; cam.far = 3000; cam.updateProjectionMatrix();
     this.w.sky.position.copy(cam.position);
+    this.clouds.position.set(cam.position.x, 0, cam.position.z); this.clouds.rotation.y = t * 0.004; this.clouds.visible = S.zone !== "B" && !(globalThis as any).NOCLOUD;
     const L = new THREE.Vector3(...c.look), az = -35 * Math.PI / 180, el = (S.zone === "B" ? 62 : 44) * Math.PI / 180, R = S.shadowR ?? 22;
     this.sun.position.set(L.x + Math.sin(az) * Math.cos(el) * 120, L.y + Math.sin(el) * 120, L.z + Math.cos(az) * Math.cos(el) * 120); this.sun.target.position.copy(L);
     const sc = this.sun.shadow.camera; sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 1; sc.far = 320; sc.updateProjectionMatrix();
@@ -70,7 +81,7 @@ export class World {
     W.hotel.visible = k === "hotel"; W.hotelCell.visible = k === "locked";
     W.tumble.visible = k === "nobody"; if (W.tumble.visible) { const q = t - S.a; W.tumble.position.set(-34 + q * 4.2, 0.6 + Math.abs(Math.sin(q * 4)) * 0.4, -3); W.tumble.rotation.z = -q * 6; }
     // buses: roll up to the gate and stop
-    W.buses.forEach((b, i) => { b.visible = k === "buses"; const q = out3((t - S.a + 0.2 - i * 0.5) / 2.2); b.position.set(-50 + (40 - i * 11) * q - 0, 0, 2.6 + i * 0.0 + (i ? 0 : 0)); b.position.x = -60 + q * (52 - i * 11); b.position.z = 2.7;
+    W.buses.forEach((b, i) => { b.visible = k === "buses" && !(globalThis as any).NOBUS; const q = out3((t - S.a + 0.2 - i * 0.5) / 2.2); b.position.set(-50 + (40 - i * 11) * q - 0, 0, 2.6 + i * 0.0 + (i ? 0 : 0)); b.position.x = -60 + q * (52 - i * 11); b.position.z = 2.7;
       b.children.forEach((ch) => { if ((ch as THREE.Mesh).userData.wheel) ch.rotation.z = -q * 30; }); });
     // cell doors: all open (slid back) except the locking moments
     for (const [key, d] of Object.entries(W.cellDoors)) { let o = 0; if (k === "lock" && key === "1_4") o = 1 - ease((t - wt("locking", 61) + 0.2) / 0.6); if (k === "locked" && key === "1_5") o = 1 - ease((t - wt("locked", 68) + 0.3) / 0.6);

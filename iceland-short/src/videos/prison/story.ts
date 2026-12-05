@@ -77,8 +77,8 @@ S({ key: "early", zone: "A", at: at("and the few"), cam: mv([2.4, 1.7, 5.0], [2.
 S({ key: "close", zone: "C", at: at("So his boss"), shadowR: 70, cam: (u, t) => { const k = ease((t - wt("whole bunch", 18) + 0.4) / 1.6); return { pos: lerp([CX + 3, 2.2, 6], [CX + 6, 22, 30], k), look: lerp([CX, 2.6, -10], [CX, 0, -32], k), fov: 48 }; },
   pose: (t) => [P("boss", CX + 2.8, 0, -4.6, { expr: t > wt("one", 18) ? "grin" : "neutral", arms: t > wt("one", 18) ? "point" : "hips" }), P("guard", CX - 2.6, 0, -4.4, { expr: t > wt("another", 18) ? "nervous" : "neutral", arms: "idle" })] });
 // 9 his friends think it's hilarious (café on the quay)
-S({ key: "friends", zone: "A", at: at("His friends"), cam: mv([30.6, 1.6, 8.4], [30.4, 1.6, 7.8], [30, 1.4, 3.4], [30, 1.4, 3.4], 50),
-  pose: (t) => [P("friend1", 28.9, 0, 4.3, { expr: "laugh", arms: t > wt("So what", 25) ? "point" : "up", k: 0.6, bounce: 0.06 }), P("friend2", 31.1, 0, 4.4, { expr: "laugh", arms: "idle", bounce: 0.05 }), P("guard", 30.0, 0, 2.6, { expr: "bored", arms: "cross" }),
+S({ key: "friends", zone: "A", at: at("His friends"), cam: mv([30.3, 1.7, 9.4], [30.2, 1.7, 8.9], [30, 1.4, 3.4], [30, 1.4, 3.4], 50),
+  pose: (t) => [P("friend1", 28.7, 0, 3.6, { expr: "laugh", arms: t > wt("So what", 25) ? "point" : "up", k: 0.6, bounce: 0.06 }), P("friend2", 31.3, 0, 3.7, { expr: "laugh", arms: "idle", bounce: 0.05 }), P("guard", 30.0, 0, 2.6, { expr: "bored", arms: "cross" }),
     P("t70", 25.4, 0, 2.6, { expr: "smile" }), P("t71", 34.6, 0, 3.0, { expr: "grin", arms: "wave" }), ...street(t, 5, 10, 50, [6.2], 40)] });
 // 10 "The furniture." deadpan in the empty cell next to one chair
 S({ key: "furniture", zone: "B", at: at("The furniture"), cam: mv([BX + 1.6, 1.6, 2.8], [BX + 1.2, 1.6, 2.3], [BX - 4.2, 1.2, 0.2], [BX - 4.2, 1.2, 0.2], 44),
@@ -99,7 +99,7 @@ S({ key: "belgium", zone: "B", at: at("Next door"), cam: mv([BX + 0.6, 1.8, -1.0
 S({ key: "deal", zone: "A", at: at("So the Dutch"), cam: mv([0.4, 1.7, 3.4], [0.2, 1.7, 2.6], [0, 1.5, -3.4], [0, 1.5, -3.4], 46),
   pose: () => [P("boss", -0.75, 0, -3.0, { expr: "grin", arms: "push" }), P("belg", 0.75, 0, -3.0, { expr: "relief", arms: "push" })] });
 // 16 buses roll up full of Belgian prisoners
-S({ key: "buses", zone: "A", at: at("and buses roll"), shadowR: 40, cam: mv([8, 2.4, 6.4], [7, 2.6, 6.2], [-8, 1.6, 2.6], [-4, 1.6, 2.6], 50),
+S({ key: "buses", zone: "A", at: at("and buses roll"), shadowR: 40, cam: mv([5.5, 2.0, 5.6], [5.0, 2.2, 5.4], [-10, 1.8, 2.4], [-6, 1.8, 2.4], 50),
   pose: (t) => { const k = t - 46.32; return [P("guard", 2.4, 0, -2.6, { expr: "shock", arms: "up", k: 0.5 }), P("boss", -2.6, 0, -2.8, { expr: "grin", arms: "wave" }),
     ...[0, 1, 2].map((i) => P(`p${20 + i}`, -4 + i * 1.2, 0, 1.0 - Math.max(0, k - 1.6) * 1.2, { walk: k > 1.6 ? 1 : 0, expr: "nervous" }))]; } });
 // 17 Norway calls: the red phone rings on the desk

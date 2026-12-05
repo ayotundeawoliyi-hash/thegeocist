@@ -33,7 +33,7 @@ const Inner: React.FC = () => {
   return (
     <>
       <primitive object={world.root} dispose={null} />
-      <EffectComposer multisampling={0}>
+      {(globalThis as any).NOPOST ? null : <EffectComposer multisampling={0}>
         <primitive object={fx.dofPass} dispose={null} />
         <primitive object={fx.bloom} dispose={null} />
         <primitive object={fx.tone} dispose={null} />
@@ -41,7 +41,7 @@ const Inner: React.FC = () => {
         <primitive object={fx.con} dispose={null} />
         <primitive object={fx.vig} dispose={null} />
         <primitive object={fx.fxaa} dispose={null} />
-      </EffectComposer>
+      </EffectComposer>}
     </>
   );
 };
