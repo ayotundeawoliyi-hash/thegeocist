@@ -69,8 +69,8 @@ export type Look = {
   glasses?: boolean; lapel?: string; hairLine?: string; hat?: { color: string; label?: string; kind: "hard" | "top" | "crown" }; dress?: boolean; scale?: number;
 };
 export type Pose = {
-  mode?: "stand" | "sit" | "walk"; expr?: Expr; arms?: "down" | "up" | "point" | "wave" | "hips" | "spread" | "hold";
-  look?: number; tilt?: number; blink?: boolean;
+  mode?: "stand" | "sit" | "walk"; expr?: Expr; arms?: "down" | "up" | "point" | "wave" | "hips" | "spread" | "hold" | "shake" | "both" | "cheer";
+  look?: number; tilt?: number; blink?: boolean; lean?: number; crown?: boolean;
 };
 
 const SEG = new THREE.CylinderGeometry(1, 1, 1, 10, 1).translate(0, 0.5, 0);
@@ -98,14 +98,15 @@ const hull = (m: THREE.Mesh, k: number) => { const o = new THREE.Mesh(m.geometry
 export class Stick {
   g = new THREE.Group();
   private body = new THREE.Group(); private headG = new THREE.Group();
-  private headMat: THREE.MeshStandardMaterial;
+  private headMat: THREE.MeshStandardMaterial; crownG: THREE.Group | null = null;
   private arms: { up: THREE.Mesh; lo: THREE.Mesh; hand: THREE.Mesh }[] = [];
   private legs: { up: THREE.Mesh; lo: THREE.Mesh; foot: THREE.Mesh }[] = [];
   hold = new THREE.Group(); // attach props to the right hand
+  up = new THREE.Group(); // upper body (bows about the hip)
   constructor(parent: THREE.Object3D, private L: Look) {
-    const blk = smat("#141418", 0.45);
+    const blk = smat("#141418", 0.45); this.g.add(this.up);
     for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), foot = new THREE.Mesh(BALL, smat("#141418", 0.35)); foot.scale.set(0.085, 0.06, 0.14); this.g.add(up, lo, foot); this.legs.push({ up, lo, foot }); }
-    this.body.position.y = 0.4; this.g.add(this.body);
+    this.body.position.y = 0.4; this.up.add(this.body);
     const torso = new THREE.Mesh(bodyGeo, smat(L.suit, 0.85)); this.body.add(torso); hull(torso, 1.025);
     if (!L.dress) {
       // shirt V + tie + lapels on the front of the egg
@@ -114,10 +115,10 @@ export class Stick {
       for (const s of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.01), smat(L.lapel ?? "#c8ccd8", 0.5)); lap.position.set(s * 0.09, 0.4, 0.232); lap.rotation.set(-0.3, 0, s * 0.42); this.body.add(lap); }
       for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(BALL, smat("#d8d8dc", 0.3, 0.4)); b.scale.setScalar(0.014); b.position.set(0, 0.17 + k * 0.08, 0.247); this.body.add(b); }
     }
-    for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), hand = new THREE.Mesh(BALL, smat("#141418", 0.35)); hand.scale.setScalar(0.08); this.g.add(up, lo, hand); this.arms.push({ up, lo, hand }); }
-    this.g.add(this.hold);
+    for (let k = 0; k < 2; k++) { const up = new THREE.Mesh(SEG, blk), lo = new THREE.Mesh(SEG, blk), hand = new THREE.Mesh(BALL, smat("#141418", 0.35)); hand.scale.setScalar(0.08); this.up.add(up, lo, hand); this.arms.push({ up, lo, hand }); }
+    this.up.add(this.hold);
     // head
-    this.headG.position.y = 1.36; this.g.add(this.headG);
+    this.headG.position.y = 1.36; this.up.add(this.headG);
     this.headMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, envMapIntensity: 0.4, map: faceTex("neutral", false, !!L.glasses) });
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 56, 36), this.headMat); head.scale.set(1, 0.94, 0.94); this.headG.add(head); hull(head, 1.02);
     const hc = L.hair ?? "#2a2420";
@@ -136,10 +137,10 @@ export class Stick {
       const hm = smat(L.hat.color, 0.5); const top = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.42, 28), hm); top.position.y = 0.55; this.headG.add(top);
       const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.03, 28), hm); brim.position.y = 0.34; this.headG.add(brim);
     } else if (L.hat?.kind === "crown") {
-      const gm = smat("#f2c23a", 0.25, 0.85);
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.1, 28, 1, true), gm); band.position.y = 0.4; this.headG.add(band);
-      for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2, sp = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 8), gm); sp.position.set(Math.sin(a) * 0.24, 0.52, Math.cos(a) * 0.24); this.headG.add(sp);
-        const gem = new THREE.Mesh(BALL, smat(k % 2 ? "#d8283a" : "#2a7ad8", 0.2, 0.2)); gem.scale.setScalar(0.024); gem.position.set(Math.sin(a) * 0.255, 0.4, Math.cos(a) * 0.255); this.headG.add(gem); }
+      const gm = smat("#f2c23a", 0.25, 0.85); const cg = new THREE.Group(); this.crownG = cg; this.headG.add(cg); const hg = this.headG; const add = (o: THREE.Object3D) => cg.add(o); void hg;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.1, 28, 1, true), gm); band.position.y = 0.4; add(band);
+      for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2, sp = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 8), gm); sp.position.set(Math.sin(a) * 0.24, 0.52, Math.cos(a) * 0.24); add(sp);
+        const gem = new THREE.Mesh(BALL, smat(k % 2 ? "#d8283a" : "#2a7ad8", 0.2, 0.2)); gem.scale.setScalar(0.024); gem.position.set(Math.sin(a) * 0.255, 0.4, Math.cos(a) * 0.255); add(gem); }
     }
     this.g.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     if (L.scale) this.g.scale.setScalar(L.scale);
@@ -152,6 +153,8 @@ export class Stick {
     const hipY = sit ? 0.5 : 0.42 + bob;
     this.body.position.y = hipY - 0.02; this.body.scale.set(1, 1 + br, 1);
     this.body.rotation.z = walk * 0.04 * Math.sin(ph);
+    { const a = p.lean ?? 0; this.up.rotation.x = a; this.up.position.set(0, hipY - hipY * Math.cos(a), -hipY * Math.sin(a)); }
+    if (this.crownG) this.crownG.visible = p.crown ?? true;
     this.headG.position.y = hipY + 0.9 + br;
     this.headG.rotation.set(0.04 * Math.sin(t * 1.3 + i) - (sit ? 0.04 : 0), (p.look ?? 0) + 0.07 * Math.sin(t * 0.6 + i * 2), (p.tilt ?? 0) + 0.03 * Math.sin(t * 0.9 + i));
     const blink = p.blink ?? ((t * 0.37 + i * 0.13) % 1 < 0.035);
@@ -173,6 +176,9 @@ export class Stick {
       else if (a === "hips") { E = V(s * 0.46, hipY + 0.22, -0.02); Hn = V(s * 0.27, hipY + 0.12, 0.08); }
       else if (a === "point" && s > 0) { E = V(0.42, hipY + 0.44, 0.2); Hn = V(0.55, hipY + 0.5, 0.48); }
       else if (a === "wave" && s > 0) { const w = Math.sin(t * 10 + i) * 0.1; E = V(0.44, hipY + 0.62, 0.04); Hn = V(0.52 + w, hipY + 0.95, 0.06); }
+      else if (a === "shake" && s > 0) { const w = Math.sin(t * 9) * 0.03; E = V(0.32, hipY + 0.22, 0.2); Hn = V(0.2, hipY + 0.3 + w, 0.5); }
+      else if (a === "both") { E = V(s * 0.34, hipY + 0.22, 0.18); Hn = V(s * 0.16, hipY + 0.3, 0.4); }
+      else if (a === "cheer") { const w = Math.sin(t * 8 + k * 2) * 0.06; E = V(s * 0.44, hipY + 0.66, 0.04); Hn = V(s * 0.56 + w, hipY + 1.0, 0.08); }
       else if (a === "hold" && s > 0) { E = V(0.38, hipY + 0.2, 0.12); Hn = V(0.36, hipY + 0.26, 0.36); }
       const A = this.arms[k]; setSeg(A.up, S, E, 0.026); setSeg(A.lo, E, Hn, 0.026); A.hand.position.copy(Hn);
       if (s > 0) this.hold.position.copy(Hn);
