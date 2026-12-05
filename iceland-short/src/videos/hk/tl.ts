@@ -11,7 +11,7 @@ export const LAT = 'Inter, "DejaVu Sans", Arial, sans-serif';
 type G = CanvasRenderingContext2D;
 
 // ---------------- toon materials ----------------
-const grad = (() => { const d = new Uint8Array([105, 105, 105, 255, 178, 178, 178, 255, 255, 255, 255, 255]);
+const grad = (() => { const d = new Uint8Array([140, 140, 140, 255, 205, 205, 205, 255, 255, 255, 255, 255]);
   const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; })();
 const mats = new Map<string, THREE.Material>();
 /** cached cel material */

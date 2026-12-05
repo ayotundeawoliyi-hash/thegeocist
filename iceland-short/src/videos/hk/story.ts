@@ -55,8 +55,8 @@ const line = (t: number, from = 2, n = 220) => { const out: Act[] = []; for (let
 const walkers = (t: number, n = 14) => { const out: Act[] = []; for (let i = 0; i < n; i++) { const dir = i % 2 ? 1 : -1, z = [3.4, 17.6, 18.8, 3.0][i % 4], x = ((i * 9.7 + dir * t * 1.3) % 80 + 80) % 80 - 40;
   out.push({ k: `crowd_${(i * 11 + 3) % 40}`, x, z, flip: dir < 0, hop: walk(t + i) }); } return out; };
 // office
-const desk = (d: { x: number; z: number }) => ({ x: d.x, z: d.z + 0.78 });
-const T0 = desk(TONY_DESK), G0 = desk(GARY_DESK);
+const desk = (d: { x: number; z: number }) => ({ x: d.x + 0.62, z: d.z + 0.95 });
+export const T0 = desk(TONY_DESK), G0 = desk(GARY_DESK);
 const workers = (t: number): Act[] => [{ k: "crowd_01", ...desk({ x: -6.4, z: -3.2 }), hop: 0 }, { k: "crowd_04", ...desk({ x: -2.6, z: -3.2 }) }, { k: "crowd_09", ...desk({ x: -6.4, z: 1.5 }), flip: true }, { k: "crowd_16", ...desk({ x: 1.6, z: 1.5 }) }]
   .map((a, i) => ({ ...a, hop: 0.006 * Math.sin(t * 2 + i) }));
 
@@ -66,52 +66,52 @@ const S = (s: Omit<Shot, "b">) => specs.push(s);
 const M = MAIN.x;
 
 // 1 "In Hong Kong," : the neon street, tram coming, the flyover on the left
-S({ key: "hook", a: 0, tod: "night", cam: sm([16, 5.5, 13.5], [12, 4.2, 12.0], [-20, 5.5, 7.5], [-20, 3.8, 6.5], 50), cast: (t) => walkers(t, 16) });
+S({ key: "hook", a: 0, tod: "night", cam: sm([14, 3.0, 15.6], [11, 3.3, 15.3], [-25, 6.2, 15.0], [-25, 5.4, 14.5], 52), cast: (t) => walkers(t, 16) });
 // 2 "you can pay a grandma to beat up your enemy," : Tony pays, she raises the slipper
-S({ key: "pay", a: 1.2, tod: "night", cam: mv([2.4, 1.15, 2.8], [2.5, 1.05, 2.0], [2.6, 0.95, -1.4], [2.6, 0.9, -1.6], 40), dof: 1.6,
+S({ key: "pay", a: 1.2, tod: "night", cam: mv([3.15, 1.2, 2.9], [3.0, 1.1, 2.3], [2.5, 0.95, -1.3], [2.55, 0.9, -1.5], 42), dof: 1.6,
   cast: (t) => [{ ...granny(3, t, { face: t > 2.7 ? "yell" : "grin" }), k: t < 2.7 ? (t > 2.0 ? "granny_take_grin" : "granny_rest_grin") : "granny_raise_yell" },
     { k: t < 2.0 ? "tony_money_grin" : fz(t, [[2.0, "tony_rest_grin"], [2.9, "tony_rest_smirk"]]).replace("tony_rest_", "tony_rest_"), x: C0.x, z: C0.z }, ...grannies(t, { skip: 3 }), ...customers(t)] });
 // 3 "with her shoe." : macro, the slipper slaps the paper doll on the brick
-S({ key: "shoe", a: 3.9, tod: "night", cam: sm([M + 0.55, 0.28, -0.75], [M + 0.45, 0.24, -0.82], [M + 0.05, 0.12, -1.28], [M + 0.05, 0.12, -1.28], 34), dof: 3.0, shake: (t) => (t > 4.3 && t < 4.5 ? 0.012 : 0),
+S({ key: "shoe", a: 3.9, tod: "night", cam: sm([M + 0.78, 0.52, -0.52], [M + 0.7, 0.46, -0.6], [M + 0.05, 0.16, -1.3], [M + 0.05, 0.15, -1.3], 40), dof: 3.0, shake: (t) => (t > 4.3 && t < 4.5 ? 0.012 : 0),
   cast: (t) => [{ k: "granny_strike_yell", x: M, z: -2.0, flip: true }] });
 // 4 "You see, an office worker's" : the office, Tony at his desk
-S({ key: "office", a: 5.3, tod: "day", office: true, cam: sm([-7.5, 1.75, 6.6], [-5.6, 1.6, 5.4], [-2.6, 1.15, 1.0], [-2.6, 1.1, 1.2], 46),
+S({ key: "office", a: 5.3, tod: "day", office: true, cam: sm([-7.5, 1.75, 6.6], [-5.6, 1.6, 5.4], [T0.x - 0.4, 1.15, T0.z - 0.3], [T0.x - 0.3, 1.1, T0.z - 0.2], 46),
   cast: (t) => [{ k: fz(t, [[5.3, "tony_rest_bored"], [6.4, "tony_rest_content"]]), ...T0 }, { k: "gary_rest_smirk", ...G0 }, ...workers(t)] });
 // 5 "lunch keeps vanishing from the fridge," : from inside the fridge, the door swings open on Tony
-S({ key: "fridge", a: 7.0, tod: "day", office: true, cam: sm([FRIDGE.x + 0.62, 1.1, FRIDGE.z + 0.12], [FRIDGE.x + 0.58, 1.08, FRIDGE.z + 0.1], [FRIDGE.x - 1.6, 1.3, FRIDGE.z - 0.05], [FRIDGE.x - 1.6, 1.25, FRIDGE.z - 0.05], 62), dof: 0.6,
-  cast: (t) => [{ k: fz(t, [[7.0, "tony_front_content"], [7.55, "tony_front_oh"], [8.1, "tony_rest_stunned"]]), x: FRIDGE.x - 1.05, z: FRIDGE.z - 0.05 }] });
+S({ key: "fridge", a: 7.0, tod: "day", office: true, cam: sm([FRIDGE.x + 0.62, 1.12, FRIDGE.z - 0.08], [FRIDGE.x + 0.58, 1.1, FRIDGE.z - 0.1], [FRIDGE.x - 2.0, 0.92, FRIDGE.z - 0.1], [FRIDGE.x - 2.0, 0.9, FRIDGE.z - 0.1], 66), dof: 0.6,
+  cast: (t) => [{ k: fz(t, [[7.0, "tony_front_content"], [7.55, "tony_front_oh"], [8.1, "tony_rest_stunned"]]), x: FRIDGE.x - 1.45, z: FRIDGE.z - 0.15 }] });
 // 6 "and he knows exactly who did it." : over Tony's shoulder, Gary eating his lunch
-S({ key: "suspect", a: 9.0, tod: "day", office: true, cam: sm([-1.25, 1.55, 3.6], [-0.95, 1.5, 3.2], [1.5, 1.2, -2.4], [1.6, 1.2, -2.45], 38), dof: 2.2, focus: [GARY_DESK.x, 1.2, GARY_DESK.z + 0.78],
-  cast: (t) => [{ k: fz(t, [[9.0, "tony_rest_suspicious"], [9.9, "tony_rest_unimpressed"]]), x: -0.55, z: 2.2 }, { k: fz(t, [[9.0, "gary_lunch_blissful"], [10.0, "gary_lunch_content"]]), ...G0 }, ...workers(t)] });
+S({ key: "suspect", a: 9.0, tod: "day", office: true, cam: sm([-0.55, 1.55, 3.7], [-0.45, 1.52, 3.4], [G0.x - 0.1, 1.2, G0.z], [G0.x, 1.2, G0.z], 38), dof: 2.2, focus: [G0.x, 1.2, G0.z],
+  cast: (t) => [{ k: fz(t, [[9.0, "tony_rest_suspicious"], [9.9, "tony_rest_unimpressed"]]), x: -0.21, z: 2.19 }, { k: fz(t, [[9.0, "gary_lunch_blissful"], [10.0, "gary_lunch_content"]]), ...G0 }, ...workers(t)] });
 // 7 "So he walks under a highway bridge," : dusk, Tony walking under the flyover, tram on the road
 S({ key: "walk", a: 10.8, tod: "dusk", cam: sm([-3.6, 1.45, 3.2], [-4.6, 1.4, 3.0], [-12, 1.5, 0.6], [-12, 1.4, 0.8], 44),
   cast: (t) => [{ k: "tony_rest_suspicious", x: -10.8 + (t - 10.8) * 2.0, z: 1.6, hop: walk(t) }, ...grannies(t).slice(0, 3), ...walkers(t, 10)] });
 // 8 "where grannies sit on tiny stools," : dolly along the row of stalls
-S({ key: "row", a: 12.75, tod: "dusk", cam: sm([-15.5, 0.95, 0.9], [-5.8, 0.95, 0.9], [-16.5, 0.8, -2], [-6.8, 0.8, -2], 40), cast: (t) => [...grannies(t, { skip: 3 }), granny(3, t)] });
+S({ key: "row", a: 12.75, tod: "dusk", cam: sm([-1.0, 1.1, 0.9], [-2.6, 1.05, 0.4], [-14, 0.75, -2.2], [-14, 0.7, -2.2], 48), cast: (t) => [...grannies(t, { skip: 3 }), granny(3, t)] });
 // 9 "holding slippers." : low angle, the grannies raise their slippers together
-S({ key: "slippers", a: 14.9, tod: "dusk", cam: mv([-8.6, 0.45, 0.4], [-8.3, 0.42, 0.1], [-9.6, 1.15, -2], [-9.6, 1.2, -2], 46), dof: 1.2,
+S({ key: "slippers", a: 14.9, tod: "dusk", cam: mv([-4.0, 0.5, -0.3], [-4.3, 0.48, -0.45], [-14, 1.0, -2.3], [-14, 1.1, -2.3], 54), dof: 1.2,
   cast: (t) => GRANNY_IDS.map((id, i) => { const x = STALLS[i], up = t > 15.0 + i * 0.05; return { k: i === 3 ? (up ? "granny_raise_grin" : "granny_rest_content") : up ? `${id}_raise_${i % 2 ? "content" : "yell"}` : `${id}_rest_bored`, x, z: -2, flip: i % 2 === 0, hop: up ? 0.03 * Math.max(0, Math.sin((t - 15) * 10)) : 0 }; }) });
 // 10 "He pays 50 Hong Kong dollars," : the $50 note goes from his hand to hers
-S({ key: "pays", a: 16.2, tod: "dusk", cam: mv([2.35, 1.1, 1.5], [2.45, 1.05, 1.05], [2.5, 0.95, -1.2], [2.55, 0.9, -1.4], 36), dof: 1.8,
+S({ key: "pays", a: 16.2, tod: "dusk", cam: mv([2.65, 1.2, 2.7], [2.6, 1.15, 2.3], [2.5, 0.95, -1.3], [2.5, 0.92, -1.4], 44), dof: 1.8,
   cast: (t) => [{ k: t < 17.35 ? "granny_take_grin" : "granny_rest_grin", x: M, z: -2, flip: true }, { k: t < 16.7 ? "tony_money_grin" : "tony_rest_grin", x: C0.x, z: C0.z }] });
 // 11 "writes his coworker's name on a paper doll," : top-down, G-A-R-Y written on the doll
-S({ key: "write", a: 18.35, tod: "dusk", cam: sm([M - 0.2, 0.92, -0.82], [M - 0.2, 0.78, -0.92], [M - 0.2, 0.02, -1.14], [M - 0.2, 0.02, -1.15], 38), dof: 0.5 });
+S({ key: "write", a: 18.35, tod: "dusk", cam: sm([M - 0.2, 1.05, -0.8], [M - 0.2, 0.92, -0.9], [M - 0.2, 0.02, -1.14], [M - 0.2, 0.02, -1.15], 38), dof: 0.5 });
 // 12 "and she smacks it so hard," : low angle, the granny smacks, Tony watches
 S({ key: "smack", a: 20.75, tod: "dusk", cam: mv([2.45, 0.3, -0.15], [2.55, 0.28, -0.35], [3.05, 0.85, -1.9], [3.05, 0.9, -1.95], 48), dof: 1.0, shake: (t) => (HITS.some((h) => t > h && t < h + 0.12) ? 0.01 : 0),
   cast: (t) => [granny(3, t, { face: "yell" }), { k: fz(t, [[20.75, "tony_rest_smirk"], [21.3, "tony_rest_wow"]]), x: C0.x - 0.15, z: C0.z + 0.1 }] });
 // 13 "the bridge echoes." : wide from the kerb, the shock ring runs along the deck, pigeons scatter
-S({ key: "echo", a: 22.75, tod: "dusk", cam: sm([7.0, 0.9, 4.6], [6.4, 1.0, 4.2], [1.0, 6.0, -4.5], [1.0, 6.2, -4.5], 58), shake: (t) => (t > 22.95 && t < 23.9 ? 0.03 * (1 - (t - 22.95) / 0.95) : 0),
+S({ key: "echo", a: 22.75, tod: "dusk", cam: sm([8.2, 1.15, 5.4], [7.4, 1.3, 4.9], [0.5, 3.0, -3.0], [0.5, 3.4, -3.0], 56), shake: (t) => (t > 22.95 && t < 23.9 ? 0.03 * (1 - (t - 22.95) / 0.95) : 0),
   cast: (t) => [granny(3, t, { face: "big_laugh" }), { k: "tony_rest_wow", x: C0.x, z: C0.z }, ...grannies(t, { skip: 3 }), ...customers(t)] });
 // 14 "The next morning," : the office clock sweeps to 9
 S({ key: "morning", a: 24.25, tod: "morning", office: true, cam: sm([8.75, 2.35, -1.85], [9.05, 2.4, -1.95], [9.9, 2.45, -2.0], [9.9, 2.45, -2.0], 38) });
 // 15 "the coworker spills coffee on himself," : Gary's cup tips, coffee everywhere
-S({ key: "spill", a: 25.3, tod: "morning", office: true, cam: mv([1.35, 1.45, 0.5], [1.45, 1.4, 0.1], [1.6, 1.15, -2.4], [1.6, 1.15, -2.45], 40), dof: 1.6,
+S({ key: "spill", a: 25.3, tod: "morning", office: true, cam: mv([G0.x - 0.25, 1.45, G0.z + 2.75], [G0.x - 0.15, 1.4, G0.z + 2.35], [G0.x, 1.15, G0.z - 0.15], [G0.x, 1.15, G0.z - 0.2], 40), dof: 1.6,
   cast: (t) => [{ k: t < 25.98 ? "gary_cup_content" : fz(t, [[25.98, "gary_spill1_scream"], [26.7, "gary_spill1_stunned"]]), ...G0, hop: t > 25.98 && t < 26.3 ? 0.12 * Math.sin((t - 25.98) / 0.32 * Math.PI) : 0 }, ...workers(t)] });
 // 16 "twice." : closer, again
-S({ key: "twice", a: 27.5, tod: "morning", office: true, cam: mv([1.75, 1.45, -0.6], [1.7, 1.45, -1.0], [1.6, 1.35, -2.45], [1.6, 1.35, -2.45], 38), dof: 2.0,
+S({ key: "twice", a: 27.5, tod: "morning", office: true, cam: mv([G0.x + 0.15, 1.45, G0.z + 1.65], [G0.x + 0.1, 1.45, G0.z + 1.25], [G0.x, 1.35, G0.z], [G0.x, 1.35, G0.z], 38), dof: 2.0,
   cast: (t) => [{ k: t < 27.66 ? "gary_cup_bored" : "gary_spill2_scream", ...G0, hop: t > 27.66 && t < 27.95 ? 0.12 * Math.sin((t - 27.66) / 0.29 * Math.PI) : 0 }] });
 // 17 "So why does this keep happening?" : Tony smug at his desk, Gary dripping behind
-S({ key: "smug", a: 28.6, tod: "day", office: true, cam: sm([-3.4, 1.5, 4.6], [-3.0, 1.45, 4.0], [-0.6, 1.1, -1.5], [-0.8, 1.15, -1.0], 44), dof: 1.4, focus: [T0.x, 1.3, T0.z],
+S({ key: "smug", a: 28.6, tod: "day", office: true, cam: sm([-3.0, 1.5, 4.6], [-2.8, 1.48, 4.3], [-0.4, 1.2, 0.33], [-0.4, 1.2, 0.33], 44), dof: 1.4, focus: [T0.x, 1.3, T0.z],
   cast: (t) => [{ k: fz(t, [[28.6, "tony_rest_smirk"], [29.8, "tony_rest_grin"]]), ...T0 }, { k: "gary_spill2_stunned", ...G0 }, ...workers(t)] });
 // 18 "Well, it's called Da Siu Yan," : night under the bridge, the 打小人 neon flickers on
 S({ key: "title", a: 31.1, tod: "night", cam: (u) => { const k = ease(u); return { pos: [M + 0.6, 1.2 + 0.5 * k, 1.9 - 0.3 * k], look: [M, 1.0 + 3.2 * k, -2 - 1.5 * k], fov: 50 }; },
@@ -120,15 +120,15 @@ S({ key: "title", a: 31.1, tod: "night", cam: (u) => { const k = ease(u); return
 S({ key: "villain", a: 33.45, tod: "night", cam: mv([3.75, 0.95, -0.35], [3.6, 0.92, -0.6], [3.0, 0.85, -1.9], [3.0, 0.85, -1.95], 38), dof: 1.4, shake: (t) => (HITS.some((h) => t > h && t < h + 0.12) ? 0.012 : 0),
   cast: (t) => [granny(3, t, { face: "yell" }), { k: "crowd_02", x: C0.x, z: C0.z }] });
 // 20 "an old Cantonese ritual" : macro along the altar: incense, candles, joss paper, the paper tiger
-S({ key: "ritual", a: 34.8, tod: "night", cam: sm([M - 1.0, 0.34, -0.55], [M + 0.9, 0.3, -0.6], [M - 0.45, 0.14, -1.3], [M + 0.45, 0.14, -1.2], 36), dof: 2.5,
+S({ key: "ritual", a: 34.8, tod: "night", cam: sm([M - 0.72, 0.36, -0.9], [M + 0.95, 0.3, -0.62], [M - 0.5, 0.22, -1.38], [M + 0.55, 0.14, -1.15], 42), dof: 2.5,
   cast: (t) => [granny(3, t, { face: "content" })] });
 // 21 "to smack away bad luck and backstabbers." : the whole row smacking
-S({ key: "row2", a: 36.9, tod: "night", cam: sm([-1.5, 1.3, 2.6], [0.6, 1.25, 2.2], [-4.5, 0.8, -2], [-3.0, 0.8, -2], 52),
+S({ key: "row2", a: 36.9, tod: "night", cam: sm([0.6, 1.3, 1.4], [-0.6, 1.25, 1.0], [-14, 0.8, -2.3], [-14, 0.8, -2.3], 50),
   cast: (t) => [...grannies(t, { busy: true }), ...customers(t)] });
 // 22 "Hong Kong even lists it as cultural heritage." : the certificate on the pier, the stamp slams
-S({ key: "heritage", a: 39.2, tod: "night", cam: sm([M - 2.75, 1.85, -0.9], [M - 2.85, 1.95, -1.85], [M - 3.0, 2.0, -3.55], [M - 3.0, 2.0, -3.55], 44), dof: 0.8, shake: (t) => (t > 40.9 && t < 41.05 ? 0.02 : 0) });
+S({ key: "heritage", a: 39.2, tod: "night", cam: sm([M - 2.9, 1.95, 0.0], [M - 2.95, 2.0, -0.9], [M - 3.0, 2.0, -3.55], [M - 3.0, 2.0, -3.55], 44), dof: 0.8, shake: (t) => (t > 40.9 && t < 41.05 ? 0.02 : 0) });
 // 23 "So in March," : the office calendar flips to March
-S({ key: "march", a: 42.0, tod: "day", office: true, cam: sm([-8.85, 1.45, 2.65], [-9.05, 1.42, 2.62], [-9.93, 1.35, 2.6], [-9.93, 1.35, 2.6], 38) });
+S({ key: "march", a: 42.0, tod: "day", office: true, cam: sm([-8.25, 1.42, 2.62], [-8.45, 1.4, 2.6], [-9.93, 1.38, 2.6], [-9.93, 1.38, 2.6], 40) });
 // 24 "he comes back on the busiest day of the year," : night, the street packed, Tony arrives
 S({ key: "busy", a: 43.1, tod: "night", cam: sm([-7.5, 6.5, 12.5], [-6.0, 2.0, 8.8], [-1, 1.8, -1], [-2.5, 1.6, 1.5], 48),
   cast: (t) => [{ k: "tony_rest_oh", x: -3.6 + (t - 43.1) * 0.9, z: 3.3, flip: false, hop: walk(t) }, ...walkers(t, 20), ...line(t, 0, 140), ...grannies(t, { busy: true })] });
@@ -150,7 +150,7 @@ S({ key: "tony", a: 53.35, tod: "night", cam: mv([1.25, 1.5, 0.8], [1.3, 1.48, 0
 S({ key: "looks", a: 54.6, tod: "night", cam: sm([2.95, 1.0, -0.35], [2.98, 0.98, -0.6], [3.0, 0.85, -2.0], [3.0, 0.85, -2.0], 34), dof: 1.6,
   cast: (t) => [{ k: "granny_rest_suspicious", x: M, z: -2, flip: !(t > 55.12 && t < 55.6) }] });
 // 30 "and charges them both." : both pay; notes fly to her
-S({ key: "charges", a: 56.2, tod: "night", cam: mv([2.4, 1.3, 2.5], [2.45, 1.25, 2.0], [2.4, 0.95, -1.0], [2.45, 0.95, -1.1], 40), dof: 1.4,
+S({ key: "charges", a: 56.2, tod: "night", cam: mv([2.0, 1.35, 3.0], [2.05, 1.3, 2.6], [2.1, 0.95, -1.0], [2.1, 0.95, -1.1], 48), dof: 1.4,
   cast: (t) => [{ k: t < 56.95 ? "granny_take_grin" : "granny_cash_grin", x: M, z: -2, flip: true }, { k: t < 56.6 ? "gary_money_nervous" : "gary_rest_nervous", x: C0.x, z: C0.z, flip: true }, { k: t < 56.6 ? "tony_money_nervous" : "tony_rest_nervous", x: C0.x - 0.62, z: C0.z + 0.05 }] });
 // 31 "Because under this bridge," : wide pull-back, the whole scene
 S({ key: "bridge", a: 57.9, tod: "night", cam: sm([4.2, 1.6, 4.2], [8.0, 3.2, 9.4], [1.0, 2.0, -2.5], [0.0, 3.0, -3.0], 50),
@@ -159,7 +159,7 @@ S({ key: "bridge", a: 57.9, tod: "night", cam: sm([4.2, 1.6, 4.2], [8.0, 3.2, 9.
 S({ key: "nobody", a: 59.4, tod: "night", cam: mv([1.65, 1.45, 1.6], [1.7, 1.42, 1.2], [1.7, 1.3, -0.6], [1.7, 1.3, -0.6], 38), dof: 1.4, focus: [1.7, 1.3, -0.5],
   cast: (t) => [{ k: "tony_rest_unimpressed", x: C0.x - 0.62, z: C0.z + 0.05 }, { k: "gary_rest_bored", x: C0.x, z: C0.z }, ...grannies(t, { busy: true, skip: 3 })] });
 // 33 "except the granny." : she fans her cash, laughing
-S({ key: "end", a: 60.9, tod: "night", cam: mv([3.0, 1.05, 0.2], [3.0, 1.0, -0.5], [3.0, 0.95, -2.0], [3.0, 0.95, -2.0], 38), dof: 1.4,
+S({ key: "end", a: 60.9, tod: "night", cam: mv([3.0, 1.12, 1.0], [3.0, 1.08, 0.3], [3.0, 1.0, -2.0], [3.0, 1.0, -2.0], 44), dof: 1.4,
   cast: (t) => [{ k: fz(t, [[60.9, "granny_cash_grin"], [61.3, "granny_cash_big_laugh"]]), x: M, z: -2, hop: 0.02 * Math.abs(Math.sin(t * 8)) }] });
 
 export const SHOTS: Shot[] = specs.map((s, i) => ({ ...s, b: i + 1 < specs.length ? specs[i + 1].a : END } as Shot));

@@ -107,6 +107,7 @@ export function buildOffice(root: THREE.Group): Office {
   // the empty spot: a clean rectangle + masking-tape label "TONY"
   B(F, 0.24, 0.005, 0.18, "#f8fafc", -0.12, 0.902, -0.36, 0.002);
   const tape = panel(F, 0.2, 0.05, ttoon(card("tape", 256, 64, "#f2e2b0", [["TONY", 32, "#c4161c", 46]], "")), -0.12, 0.92, -0.06); tape.rotation.x = -0.1;
+  { const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.065), ttoon(card("tape2", 256, 84, "#f2e2b0", [["TONY", 42, "#c4161c", 60]], ""))); lab.rotation.set(-Math.PI / 2, 0, Math.PI); lab.position.set(-0.12, 0.906, -0.28); lab.userData.noInk = true; F.add(lab); }
   const door = new THREE.Group(); door.position.set(0.4, 0, 0.0); F.add(door);
   B(door, 0.8, 1.86, 0.06, fw, -0.4, 0.93, 0.03, 0.02); B(door, 0.04, 0.5, 0.05, "#b8bcc4", -0.72, 1.15, 0.09, 0.01);
   for (const y of [0.35, 0.8]) { B(door, 0.66, 0.1, 0.12, toon("#dfe6ec"), -0.4, y, -0.06, 0.02); }

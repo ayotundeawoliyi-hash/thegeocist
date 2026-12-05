@@ -5,15 +5,15 @@ import { buildStreet, Street, MAIN, PIGEON } from "./street";
 import { buildOffice, Office, OFFICE } from "./office";
 import { Cast, Act } from "./cast";
 import { inkAll, drawDoll } from "./tl";
-import { FPS, shotAt, U, ease, cl, Tod, C0, HITS, Shot } from "./story";
+import { FPS, shotAt, U, ease, cl, Tod, C0, HITS, Shot, G0 } from "./story";
 
 type Pal = { top: string; mid: string; bot: string; stars: number; key: string; keyI: number; el: number; side: number; hemiS: string; hemiG: string; hemiI: number; fog: string; fogN: number; fogF: number;
   tint: [number, number, number]; neon: number; win: number; lamp: number; pts: number };
 const PAL: Record<Tod, Pal> = {
-  night: { top: "#070a24", mid: "#1a1840", bot: "#4a2a5a", stars: 1, key: "#9aa8ff", keyI: 0.9, el: 50, side: 0.6, hemiS: "#6a70b8", hemiG: "#2a2030", hemiI: 1.5, fog: "#241c3c", fogN: 45, fogF: 320,
+  night: { top: "#070a24", mid: "#1a1840", bot: "#4a2a5a", stars: 1, key: "#9aa8ff", keyI: 0.9, el: 50, side: 0.6, hemiS: "#7a80c8", hemiG: "#3a3048", hemiI: 1.7, fog: "#241c3c", fogN: 45, fogF: 320,
     tint: [0.9, 0.86, 0.96], neon: 1.55, win: 1.0, lamp: 1.0, pts: 1.0 },
-  dusk: { top: "#2a3a80", mid: "#c86a7a", bot: "#ffb070", stars: 0.15, key: "#ffb880", keyI: 1.7, el: 16, side: 0.9, hemiS: "#ffc8b0", hemiG: "#3a3048", hemiI: 1.25, fog: "#d89090", fogN: 70, fogF: 420,
-    tint: [1.0, 0.92, 0.88], neon: 1.25, win: 0.55, lamp: 0.85, pts: 0.6 },
+  dusk: { top: "#2a3a80", mid: "#c86a7a", bot: "#ffb070", stars: 0.15, key: "#ffc8a0", keyI: 1.9, el: 16, side: 0.9, hemiS: "#ffe0d0", hemiG: "#5a5068", hemiI: 1.75, fog: "#d89090", fogN: 70, fogF: 420,
+    tint: [1.0, 0.92, 0.88], neon: 1.25, win: 0.55, lamp: 0.9, pts: 1.0 },
   day: { top: "#5aa0e8", mid: "#a8d0f0", bot: "#e8f2f8", stars: 0, key: "#fff4e4", keyI: 1.6, el: 48, side: 0.5, hemiS: "#ffffff", hemiG: "#b8c4d8", hemiI: 1.45, fog: "#d8e8f4", fogN: 200, fogF: 900,
     tint: [1, 1, 1], neon: 1.0, win: 0, lamp: 0.6, pts: 0 },
   morning: { top: "#6aa0e0", mid: "#f0c8a0", bot: "#ffe0b0", stars: 0, key: "#ffd2a0", keyI: 2.0, el: 18, side: 0.4, hemiS: "#ffe8d8", hemiG: "#a8a8c0", hemiI: 1.3, fog: "#f0d8c0", fogN: 200, fogF: 900,
@@ -29,7 +29,7 @@ export class World {
   s: Street; o: Office; cast: Cast; dofScale = 2.0; focus = new THREE.Vector3();
   sky: THREE.Mesh; skyU = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, stars: { value: 0 } };
   private lampBase = new Map<THREE.MeshBasicMaterial, THREE.Color>(); private ptBase = new Map<THREE.PointLight, number>();
-  private lastDoll = "";
+  private lastDoll = ""; rings: THREE.Mesh[] = []; camQ = new THREE.Quaternion();
   constructor() {
     this.s = buildStreet(this.root); this.o = buildOffice(this.root);
     this.cast = new Cast(this.root);
@@ -43,6 +43,7 @@ export class World {
     this.sky.userData.noInk = true; this.sky.renderOrder = -10; this.sky.frustumCulled = false; this.root.add(this.sky);
     this.root.add(this.key, this.key.target, this.hemi);
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0005; this.key.shadow.normalBias = 0.03; this.key.shadow.radius = 3;
+    for (let i = 0; i < 3; i++) { const r = this.s.ring.clone(); r.material = (this.s.ring.material as THREE.Material).clone(); this.root.add(r); this.rings.push(r); }
     for (const m of this.s.lamps) this.lampBase.set(m, m.color.clone());
     for (const p of this.s.pts) this.ptBase.set(p, p.intensity);
   }
@@ -69,7 +70,7 @@ export class World {
     W.skyline.material = W.skyMats[S.tod === "night" || S.tod === "dusk" ? 1 : 0];
     // the title neon: off until "Da Siu Yan", flickers on
     { let k = 1; if (S.key === "title") k = t < 32.2 ? 0.06 : t < 32.7 ? ([1, 0, 1, 1, 0, 1, 1, 1][Math.floor((t - 32.2) * 16) % 8] ? 1 : 0.1) : 1; W.titleMats.forEach((m) => m.color.setScalar(Math.max(0.06, k * P.neon * 1.1))); }
-    this.story(S, t);
+    this.camQ.copy(cam.quaternion); this.story(S, t);
     this.root.updateMatrixWorld(true);
     const list: Act[] = [...(S.cast?.(t) ?? [])].map((a) => (S.office && !a.f ? { ...a, f: this.o.root } : a));
     const tint = new THREE.Color(...P.tint);
@@ -89,7 +90,7 @@ export class World {
     const W = this.s, O = this.o, k = S.key, night = S.tod === "night", street = !S.office;
     // vehicles
     const place = (g: THREE.Object3D, x: number, z: number, dir: 1 | -1) => { g.visible = street; g.position.set(x, 0, z); g.rotation.y = dir > 0 ? 0 : Math.PI; g.traverse((o) => { if (o.userData.wheel) o.rotation.y = x / (o.userData.wheel as number); }); };
-    const tr: Record<string, [number, number, 1 | -1, number, number, 1 | -1]> = { hook: [-36 + 8 * t, 14, 1, 10 - 5 * t, 11, -1], walk: [-34 + 7 * (t - 10.8), 11, 1, 30, 14, -1], row: [40, 11, 1, 40, 14, 1], busy: [-14 + 5 * (t - 43.1), 14, 1, 20 - 6 * (t - 43.1), 11, -1],
+    const tr: Record<string, [number, number, 1 | -1, number, number, 1 | -1]> = { hook: [6 - 7 * t, 11, -1, -50 + 8 * t, 14, 1], walk: [-34 + 7 * (t - 10.8), 11, 1, 30, 14, -1], row: [40, 11, 1, 40, 14, 1], busy: [-14 + 5 * (t - 43.1), 14, 1, 20 - 6 * (t - 43.1), 11, -1],
       echo: [-20 + 4 * (t - 22.75), 11, 1, 40, 14, 1], bridge: [60, 11, 1, -26 + 5 * (t - 57.9), 14, 1] };
     const q = tr[k] ?? [80, 11, 1, 80, 14, 1]; place(W.tram, q[0], q[1], q[2]); place(W.tram2, q[3], q[4], q[5]);
     W.taxis.forEach((tx, i) => place(tx, ((i % 2 ? -1 : 1) * (12 * t + i * 23) % 140 + 140) % 140 - 70, i % 2 ? 6.4 : 8.0, i % 2 ? -1 : 1));
@@ -105,7 +106,8 @@ export class World {
       p.position.set(d.x + go * (2 + (i % 3)) * (i % 2 ? 1 : -1), d.y + 0.16 + go * (2.5 + (i % 4) * 0.6) - 0.5 * go * go * 0.2 + (go ? 0 : 0.02 * Math.abs(Math.sin(t * 3 + d.ph))), d.z + go * 3.2); });
     // the echo: a shock ring along the underside of the deck + dust falling; a small ring at each smack
     { const m = W.ring.material as THREE.MeshBasicMaterial; m.opacity = 0; W.ring.visible = false;
-      if (k === "echo" && t > 22.98 && t < 23.95) { const e = (t - 22.98) / 0.97; W.ring.visible = true; W.ring.position.set(MAIN.x, 5.98, -2); W.ring.rotation.set(Math.PI / 2, 0, 0); W.ring.scale.setScalar(0.5 + 26 * Math.pow(e, 0.7)); m.opacity = 0.75 * (1 - e); }
+      this.rings.forEach((r, i) => { r.visible = false; const e = (t - 22.98 - i * 0.16) / 0.9; if (k !== "echo" || e < 0 || e > 1) return; r.visible = true; r.position.set(MAIN.x + 0.05, 0.6 + 2.6 * e, -1.6);
+        r.quaternion.copy(this.camQ); r.scale.setScalar(0.4 + 9 * Math.pow(e, 0.8)); (r.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - e); });
       if (["shoe", "smack", "villain", "pay"].includes(k)) for (const h of HITS) if (t > h && t < h + 0.25) { const e = (t - h) / 0.25; W.ring.visible = true; W.ring.position.set(MAIN.x + 0.05, 0.135, -1.28); W.ring.rotation.set(-Math.PI / 2, 0, 0); W.ring.scale.setScalar(0.1 + 0.45 * e); m.opacity = 0.9 * (1 - e); } }
     W.dust.forEach((d) => { const u = d.userData as { x: number; z: number; ph: number }, g = k === "echo" ? t - 23.05 - u.ph * 0.4 : -1; d.visible = g > 0; if (g > 0) { d.position.set(u.x, 6.0 - 2.2 * g * g, u.z); d.scale.setScalar(0.25 + g * 0.5); (d.material as THREE.SpriteMaterial).opacity = Math.max(0, 0.5 - g * 0.35); } });
     // the slipper (macro) + the paper doll + the pen
@@ -133,8 +135,8 @@ export class World {
     (O.sunPatch.material as THREE.MeshBasicMaterial).opacity = S.tod === "morning" ? 0.28 : 0;
     O.lunch.visible = k === "office";
     const burst = k === "spill" ? 25.98 : k === "twice" ? 27.66 : -9, g0 = t - burst;
-    O.drops.forEach((d, i) => { d.visible = false; if (g0 < 0 || g0 > 1.4) return; const vx = Math.sin(i * 2.3) * 1.1, vy = 1.8 + (i % 5) * 0.35, vz = 0.6 + (i % 3) * 0.4, g = g0;
-      const y = 1.25 + vy * g - 4.9 * g * g; d.visible = true; d.position.set(OFFICE.x + 1.6 + 0.1 + vx * g, Math.max(0.02, y), OFFICE.z - 2.42 + 0.15 + vz * g); d.scale.set(1, y < 0.03 ? 0.25 : 1.2, 1); });
+    O.drops.forEach((d, i) => { d.visible = false; if (g0 < 0 || g0 > 1.4) return; const vx = Math.sin(i * 2.3) * 0.9, vy = 1.2 + (i % 5) * 0.3, vz = 0.5 + (i % 3) * 0.35, g = g0;
+      const y = 0.95 + vy * g - 4.9 * g * g; d.visible = true; d.position.set(OFFICE.x + G0.x + 0.1 + vx * g, Math.max(0.02, y), OFFICE.z + G0.z + 0.15 + vz * g); d.scale.set(0.45, y < 0.03 ? 0.12 : 0.6, 0.45); });
     O.cup.visible = false;
     O.screens.forEach((m) => m.color.setScalar(1.05));
     void C0;

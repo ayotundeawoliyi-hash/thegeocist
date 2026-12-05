@@ -117,7 +117,7 @@ export function buildStreet(root: THREE.Group): Street {
   for (const x of [-45, -22.5, 0, 22.5, 45]) { B(R, 2.0, 5.3, 1.7, pierM, x, 2.65, -4.5, 0.14); B(R, 2.6, 0.9, 13.6, conc, x, 5.65, -4, 0.1); }
   // the flyover's name plates + the under-deck sodium lamps + cable trays + pipes
   const fly = ttoon(streetSign("fly", "堅拿道天橋", "CANAL ROAD FLYOVER")); panel(R, 2.4, 0.94, fly, 0, 5.65, 2.81);
-  for (let x = -60; x <= 60; x += 6) for (const z of [-6.8, -1.2]) { const lm = lit("#ffb25a", 2.4); lamps.push(lm); mesh(rbox(0.55, 0.14, 0.26), lm, x + (z > -3 ? 3 : 0), 6.03, z, R).userData.noInk = true; B(R, 0.62, 0.08, 0.3, "#5c5c66", x + (z > -3 ? 3 : 0), 6.12, z, 0.02); }
+  for (let x = -60; x <= 60; x += 6) for (const z of [-6.8, -1.2]) { const lm = lit(z > -3 ? "#ffb25a" : "#e8f4ff", 2.4); lamps.push(lm); mesh(rbox(0.55, 0.14, 0.26), lm, x + (z > -3 ? 3 : 0), 6.03, z, R).userData.noInk = true; B(R, 0.62, 0.08, 0.3, "#5c5c66", x + (z > -3 ? 3 : 0), 6.12, z, 0.02); }
   B(R, 170, 0.16, 0.5, "#6c7a84", 0, 6.95, -8.2, 0.03); cyl(R, 0.12, 0.12, 170, "#4f7a6a", 0, 6.8, -3, 10).rotation.z = Math.PI / 2;
   // street signs on the kerb + posts
   const ss = ttoon(streetSign("cr", "堅拿道西", "CANAL ROAD WEST")); cyl(R, 0.05, 0.05, 2.9, "#5c6a72", -14, 1.45, 4.2); panel(R, 1.5, 0.58, ss, -14, 2.7, 4.27); panel(R, 1.5, 0.58, ss, -14, 2.7, 4.13, Math.PI);
@@ -183,6 +183,14 @@ export function buildStreet(root: THREE.Group): Street {
     cyl(g, 0.14, 0.11, 0.3, ["#d8262d", "#2f6fd0", "#2fa36a"][si2 % 3], -0.8, 0.15, 0.3); Bs(g, 0.3, 0.25, 0.18, "#e8e4f0", 0.85, 0, 0.35, 0.06);
     if (main) { Bs(g, 0.42, 0.28, 0.42, red, 0.55, 0, 1.55, 0.03); }
   });
+  // strings of little red lanterns under the deck + cardboard / crates at the pier feet
+  { const lm = lit("#ff4a3a", 1.6); lamps.push(lm); const rope = toon("#2a2024");
+    for (const [x0, x1] of [[-17, -1.2], [1.2, 17]] as [number, number][]) { const n = Math.round((x1 - x0) / 0.9);
+      for (let i = 0; i <= n; i++) { const x = x0 + (i / n) * (x1 - x0), sag = 0.45 * Math.sin((i / n) * Math.PI); bt.add(new THREE.SphereGeometry(0.11, 10, 8), lm, x, 5.55 - sag, -3.05);
+        if (i < n) { const g = new THREE.CylinderGeometry(0.008, 0.008, 0.95, 4); g.rotateZ(Math.PI / 2 + 0.45 * Math.cos((i + 0.5) / n * Math.PI) * Math.PI / n * 1.6); bt.add(g, rope, x + 0.45 * (x1 - x0) / n / 0.9 * 0.9, 5.66 - 0.45 * Math.sin(((i + 0.5) / n) * Math.PI), -3.05); } } }
+    bt.flush(R, false);
+    for (const x of [-22.5, 0, 22.5]) { Bs(R, 0.6, 0.45, 0.45, "#c9a46a", x + 1.4, 0, -3.5, 0.03); Bs(R, 0.5, 0.35, 0.4, "#d8b880", x + 1.35, 0.45, -3.55, 0.03); Bs(R, 0.45, 0.3, 0.35, "#2f6fd0", x - 1.4, 0, -3.4, 0.04);
+      for (let i = 0; i < 4; i++) Bs(R, 0.4, 0.05, 0.4, "#d8262d", x - 1.45, 0.3 + i * 0.07, -3.4, 0.01); } }
   // the big neon title under the deck (打小人), flickers on at "Da Siu Yan"
   const title = new THREE.Group(); title.position.set(MAIN.x, 4.2, -3.55); R.add(title); const titleMats: THREE.MeshBasicMaterial[] = [];
   { B(title, 4.4, 1.5, 0.3, "#1a1622", 0, 0, -0.16, 0.06); for (const sx of [-1.6, 1.6]) cyl(title, 0.025, 0.025, 1.3, "#3a3a44", sx, 1.4, -0.16, 6);
@@ -258,7 +266,7 @@ export function buildStreet(root: THREE.Group): Street {
   (skyMats[0].map as THREE.Texture).repeat.set(4, 1); (skyMats[1].map as THREE.Texture).repeat.set(4, 1); R.add(skyline);
 
   // ---------- lights under the deck ----------
-  const pts: THREE.PointLight[] = []; for (const [x, c] of [[-10, "#ffa040"], [-1, "#ffa040"], [MAIN.x + 1.6, "#ff5a3a"], [11, "#ffa040"]] as [number, string][]) { const p = new THREE.PointLight(c, 30, 16, 1.4); p.position.set(x, 5.2, -1.8); R.add(p); pts.push(p); }
+  const pts: THREE.PointLight[] = []; for (const [x, c] of [[-10, "#ffd8a8"], [-1, "#fff0dc"], [MAIN.x + 1.6, "#ff8a5a"], [11, "#ffd8a8"], [-20, "#fff0dc"], [20, "#ffd8a8"]] as [number, string][]) { const p = new THREE.PointLight(c, 30, 16, 1.4); p.position.set(x, 5.2, -1.8); R.add(p); pts.push(p); }
   for (const [x, z, c] of [[-28, 15, "#ff3bd0"], [14, 15, "#3ad8ff"], [-4, 17, "#ff4040"], [34, 15, "#ffd34a"]] as [number, number, string][]) { const p = new THREE.PointLight(c, 40, 22, 1.4); p.position.set(x, 8, z); R.add(p); pts.push(p); }
 
   return { root: R, neon, facades, lamps, tram, tram2, taxis, minibus, smoke, flames, tips, title, titleMats, pigeons, ring, dust, slipper, doll, dollTex, dollG, pen, note, notes, cert, stamp, seal, lantern, pts, skyline, skyMats, coins, cashFan };
