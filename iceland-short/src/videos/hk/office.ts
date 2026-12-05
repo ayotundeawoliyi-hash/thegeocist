@@ -121,5 +121,17 @@ export function buildOffice(root: THREE.Group): Office {
   // plants, coat rack, door, water cooler at the front wall
   for (const [x, z] of [[-9.2, 7.2], [8.8, 7.0], [-9.2, -7.2]]) { cyl(R, 0.25, 0.2, 0.5, "#e8e4da", x, 0.25, z, 14); for (let i = 0; i < 9; i++) { const lf = mesh(new THREE.SphereGeometry(0.22, 8, 6), toon(i % 2 ? "#3f9a4a" : "#2f7a3a"), x + Math.sin(i * 2.1) * 0.22, 0.75 + (i % 4) * 0.22, z + Math.cos(i * 2.1) * 0.22, R); lf.scale.set(0.6, 1.4, 0.6); } }
   B(R, 1.1, 2.2, 0.08, "#8a5a3a", 4, 1.1, 7.95, 0.02); panel(R, 0.5, 0.2, ttoon(card("exit", 256, 100, "#1f8a50", [["出口 EXIT", 50, "#ffffff", 60]], "")), 4, 2.5, 7.92, Math.PI);
+  // bookshelves of colourful binders along the left wall, cork board with notes, printer, boxes, water cooler
+  for (const z of [-6.8, -1.6, 5.6]) { const g = new THREE.Group(); g.position.set(-9.75, 0, z); R.add(g); Bs(g, 0.45, 2.0, 1.6, "#e8e4da", 0, 0, 0, 0.03);
+    for (let sh2 = 0; sh2 < 4; sh2++) { B(g, 0.46, 0.04, 1.56, "#d8d2c4", 0.0, 0.42 + sh2 * 0.46, 0, 0.01);
+      for (let i = 0; i < 9; i++) { const c = ["#e04b4b", "#3f8fd6", "#f2c230", "#43a86b", "#8e5bd0", "#ef8a2e", "#2fb3b0"][(i * 3 + sh2 * 2 + Math.round(z)) % 7]; const h = 0.3 + ((i + sh2) % 3) * 0.04;
+        B(g, 0.3, h, 0.12, c, 0.06, 0.44 + sh2 * 0.46 + h / 2, -0.66 + i * 0.165, 0.01); } } }
+  { const cb = ttoon(ctex("of_cork", 512, 320, (g, r) => { g.fillStyle = "#c8945a"; g.fillRect(0, 0, 512, 320); for (let i = 0; i < 600; i++) { g.fillStyle = r() < 0.5 ? "rgba(90,50,20,0.25)" : "rgba(255,220,170,0.2)"; g.fillRect(r() * 512, r() * 320, 3, 3); }
+      const N = [["DEADLINE FRI", "#fff176"], ["TEAM BBQ?", "#80deea"], ["TheGeocist", "#ffffff"], ["KPI ↑", "#ffcc80"], ["打卡 9:00", "#f8bbd0"], ["NO STEALING", "#fff176"]];
+      N.forEach(([t, c], i) => { g.save(); g.translate(60 + (i % 3) * 160, 70 + Math.floor(i / 3) * 150); g.rotate((r() - 0.5) * 0.2); g.fillStyle = c; g.fillRect(-60, -50, 120, 100); g.fillStyle = "#15121a"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, t, 0, 0, 26, 108, /[\u4e00-\u9fff]/.test(t) ? CJK : LAT, "800"); g.fillStyle = "#d8262d"; g.beginPath(); g.arc(0, -40, 7, 0, 6.3); g.fill(); g.restore(); });
+      g.strokeStyle = "#7a4a22"; g.lineWidth = 14; g.strokeRect(0, 0, 512, 320); }));
+    panel(R, 1.6, 1.0, cb, -4.6, 1.85, 7.96, Math.PI); }
+  { const pr = new THREE.Group(); pr.position.set(6.6, 0, 7.2); R.add(pr); Bs(pr, 0.9, 0.75, 0.6, "#d8d8dc", 0, 0, 0, 0.04); Bs(pr, 0.8, 0.3, 0.55, "#ececee", 0, 0.75, 0, 0.05); B(pr, 0.6, 0.02, 0.3, "#ffffff", 0, 1.06, -0.1, 0.005); panel(pr, 0.12, 0.06, lit("#40ff80", 1.3), 0.3, 0.95, -0.282, Math.PI); }
+  for (const [x, z, n] of [[8.6, 6.4, 3], [-8.8, 3.2, 2], [5.2, -7.3, 2]] as [number, number, number][]) for (let i = 0; i < n; i++) Bs(R, 0.55, 0.4, 0.45, i % 2 ? "#c9a46a" : "#d8b880", x + (i % 2) * 0.1, i * 0.4, z, 0.02);
   return { root: R, door, inLight, hourH, minH, pages, screens, drops, cup, sunPatch, lunch };
 }

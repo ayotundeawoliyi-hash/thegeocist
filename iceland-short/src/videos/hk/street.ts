@@ -89,9 +89,12 @@ export function buildStreet(root: THREE.Group): Street {
     panel(R, w - 0.6, 4.2, sm, x, 2.1, fz + s * 0.02, front ? Math.PI : 0);
     B(R, w - 0.4, 0.18, 1.4, toon(["#2f5fb0", "#c4161c", "#1f8a50", "#e8e2d0"][k % 4]), x, 4.55, fz + s * 0.7, 0.04);
     // vertical neon signs sticking out over the street
-    const nn = w > 11 ? 2 : 1;
-    for (let j = 0; j < nn; j++) { const [txt, col, sub] = NEONS[ni++ % NEONS.length], len = txt.length, sh2 = Math.max(2.2, len * 1.25 + (sub ? 0.6 : 0)), sw = 1.25, y0 = 6.5 + (k * 3 + j * 5) % 7;
-      const sx = x + (nn === 2 ? (j ? w * 0.28 : -w * 0.28) : w * 0.3), sz = fz + s * (0.3 + sw * 0.5 + 0.6), nm = neonMat(neonTex(txt, txt, col, true, sub), 1.0, txt), dark = toon("#1a1622");
+    { const HS: [string, string, string][] = [["金滿樓酒家", "GOLDEN RESTAURANT", "#ffd34a"], ["新興大藥房", "PHARMACY", "#3dff8a"], ["永利找換", "MONEY EXCHANGE", "#4ad8ff"], ["鴻運麻雀", "MAHJONG", "#ff5ad8"], ["大快活", "FAST FOOD", "#ff6a3a"], ["鞋城", "SHOE CITY", "#ff8a2a"], ["金都眼鏡", "OPTICAL", "#3ff0ff"], ["雲吞麵家", "WONTON NOODLES", "#ffe14a"]];
+      const [zh, en, col] = HS[(k * 3 + (front ? 0 : 5)) % HS.length], hm = neonMat(neonTex("h" + zh, zh, col, false, en), 1.0, zh), dk = toon("#1a1622"), fi = front ? 5 : 4;
+      const mats: THREE.Material[] = [dk, dk, dk, dk, dk, dk]; mats[fi] = hm; const hb = mesh(new THREE.BoxGeometry(Math.min(w - 1.2, 8), 1.6, 0.25), mats, x, 5.6, fz + s * 0.2, R); hb.userData.ink = 0.0026; }
+    const nn = w > 11 ? 3 : 2;
+    for (let j = 0; j < nn; j++) { const [txt, col, sub] = NEONS[ni++ % NEONS.length], len = txt.length, sh2 = Math.max(2.2, len * 1.25 + (sub ? 0.6 : 0)), sw = 1.25, y0 = 6.8 + (k * 3 + j * 5) % 8;
+      const sx = x - w * 0.36 + (j + 0.5) * (w * 0.72 / nn), sz = fz + s * (0.3 + sw * 0.5 + 0.6), nm = neonMat(neonTex(txt, txt, col, true, sub), 1.0, txt), dark = toon("#1a1622");
       const sgn = mesh(new THREE.BoxGeometry(0.3, sh2, sw + 1.2), [nm, nm, dark, dark, dark, dark], sx, y0 + sh2 / 2, sz, R); sgn.userData.noInk = false; sgn.userData.ink = 0.0026;
       for (const dy of [0.3, sh2 - 0.3]) B(R, 0.08, 0.08, 1.4, "#3a3a44", sx, y0 + dy, fz + s * 0.7, 0.02); }
     // window AC boxes + cages (3D, lower floors near the street)
