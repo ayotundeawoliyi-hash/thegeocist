@@ -484,15 +484,6 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const col = o.hat === "cap" ? o.cap! : o.hair!;
     p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
     p.poly(arc, null, ow);
-    if (o.hat === "hair") {
-      const s = side ? -1 : facing || 1, dk = mul(col, [0.62, 0.6, 0.66]), lt = mix(col, "#ffffff", 0.35);
-      p.stroke([[cx + s * 10 * u, cut - 30 * u], [cx + s * 2 * u, cut - 12 * u]], 1.2 * u);
-      for (let i = 0; i < 9; i++) { // strands sweeping from the crown parting down to the fringe
-        const k = (i / 8) * 2 - 1, x0 = cx + s * 6 * u + k * 10 * u, y0 = crown + 4 * u, x1 = cx + k * 0.42 * W, y1 = cut - 3 * u - 3 * u * Math.abs(Math.sin(i * 2.3));
-        p.stroke([[x0, y0], [(x0 + x1) / 2 + s * 4 * u, (y0 + y1) / 2 - 2 * u], [x1, y1]], (i % 3 ? 1.1 : 1.6) * u, i % 2 ? dk : INK);
-      }
-      for (let i = 0; i < 3; i++) p.stroke([[cx - 0.22 * W + i * 9 * u, crown + 12 * u], [cx - 0.16 * W + i * 9 * u, crown + 22 * u]], 2.4 * u, lt);
-    }
     if (o.hat === "cap") {
       const deg = (a * 180) / Math.PI;
       if (side) p.poly(R([[cx + 40 * u, cut - 2 * u], [cx + 74 * u, cut + 4 * u], [cx + 40 * u, cut + 6 * u]]), shade(col, 0.8), ow);
