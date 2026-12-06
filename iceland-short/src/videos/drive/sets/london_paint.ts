@@ -180,3 +180,12 @@ export const plainRoad = (base: string) => asphaltTex(base, "ln");
 export const hazardTex = () => ctex("ln_haz", 256, 64, (g) => { for (let i = -2; i < 12; i++) { g.fillStyle = i % 2 ? "#d8262e" : "#ffffff"; g.beginPath(); g.moveTo(i * 32, 64); g.lineTo(i * 32 + 32, 0); g.lineTo(i * 32 + 64, 0); g.lineTo(i * 32 + 32, 64); g.fill(); } });
 export const stripeTex = (a: string, b: string) => ctex("ln_stp" + a + b, 256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 32, 0, 32, 64); } g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(0, 54, 256, 10); });
 export const texAniso = (t: THREE.Texture) => { t.anisotropy = 16; return t; };
+/** distant terrace facade: brick with a grid of sash windows (some lit) for the street ends */
+export const farFacadeTex = (base: string, key: string) => ctex("ln_far" + key, 512, 512, (g, r) => {
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 1400; i++) { g.fillStyle = r() < 0.5 ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)"; g.fillRect(r() * 512, r() * 512, 8, 3); }
+  g.fillStyle = "#f3efe6"; g.fillRect(0, 150, 512, 10); g.fillRect(0, 0, 512, 12);
+  for (let row = 0; row < 3; row++) for (let c = 0; c < 4; c++) { const x = 34 + c * 124, y = 186 + row * 108 - (row ? 0 : 0); const litw = r() < 0.45;
+    g.fillStyle = "#f3efe6"; g.fillRect(x - 6, y - 6, 68, 92); g.fillStyle = litw ? "#ffc879" : "#4a5a8a"; g.fillRect(x, y, 56, 80); g.fillStyle = "#f3efe6"; g.fillRect(x + 26, y, 4, 80); g.fillRect(x, y + 38, 56, 4); }
+  for (let c = 0; c < 4; c++) { const x = 34 + c * 124; g.fillStyle = "#f3efe6"; g.fillRect(x - 6, 40, 68, 92); g.fillStyle = r() < 0.4 ? "#ffc879" : "#4a5a8a"; g.fillRect(x, 46, 56, 80); g.fillStyle = "#f3efe6"; g.fillRect(x + 26, 46, 4, 80); g.fillRect(x, 84, 56, 4); }
+});

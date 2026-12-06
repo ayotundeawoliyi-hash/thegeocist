@@ -216,7 +216,7 @@ function build(root: THREE.Group) {
   const beacons: THREE.Mesh[] = [];
   const band = new THREE.MeshStandardMaterial({ map: rep(LP.bandTex(), 1, 1), roughness: 0.5 });
   for (const s of [-1, 1]) for (const z of [ZC - 2.75, ZC + 2.75]) { const x = s * 5.6; mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.6, 12), band, x, 0.15 + 1.3, z, R); bt.add(cy(0.12, 0.14, 0.25, 12), iron, x, 0.27, z);
-    const gl = mesh(new THREE.SphereGeometry(0.27, 20, 14), beaconOn, x, 3.0, z, R); gl.userData.noInk = true; beacons.push(gl); bt.add(cy(0.09, 0.09, 0.1, 12), iron, x, 2.75, z); }
+    const gl = mesh(new THREE.SphereGeometry(0.32, 20, 14), beaconOn, x, 3.05, z, R); gl.userData.noInk = true; beacons.push(gl); bt.add(cy(0.09, 0.09, 0.1, 12), iron, x, 2.75, z); }
   // red phone box (near the office) and a pillar box
   const phone = new THREE.Group(); phone.position.set(-7.6, 0.15, -12.6); phone.rotation.y = Math.PI / 2; R.add(phone);
   { Bs(phone, 1.08, 0.12, 1.08, red, 0, 0, 0, 0.02); Bs(phone, 0.98, 2.35, 0.98, red, 0, 0.12, 0, 0.04); B(phone, 1.06, 0.3, 1.06, red, 0, 2.62, 0, 0.05);
@@ -266,6 +266,11 @@ function build(root: THREE.Group) {
     for (const s of [-1, 1]) { Bs(R, 26, 18, 30, new THREE.MeshStandardMaterial({ map: rep(LP.stoneTex(), 6, 2), roughness: 0.85 }), s * 26, 0, -168, 0.2); B(R, 26.6, 1.2, 30.6, std("#c9b27a"), s * 26, 18, -168, 0.1); }
     for (const x of [-12, 12]) for (const z of [-152, -184]) tree(R, "oak", x, z, 1.2, x + z);
   }
+  // street ends: a terrace across the +z end (closes the view behind the office) with roofs + chimneys
+  { const fr = rng(21); for (let x = -26; x < 26; x += 6.5) { const h = 11 + fr() * 4, base = pick(fr, ["#b5643f", "#c69a62", "#9a4a34", "#e8d8bc"]), m = new THREE.MeshStandardMaterial({ map: rep(LP.farFacadeTex(base, base), 1, 1), roughness: 0.85 });
+      const g = new THREE.BoxGeometry(6.5, h, 8); mesh(g, [m, m, m, m, m, m], x + 3.25, h / 2, 56, R); bt.add(bx(6.6, 0.4, 8.4), trim, x + 3.25, h + 0.2, 56); 
+      const sh = new THREE.Shape(); sh.moveTo(52, h); sh.lineTo(56, h + 2.6); sh.lineTo(60, h); sh.closePath(); const rg = new THREE.ExtrudeGeometry(sh, { depth: 6.5, bevelEnabled: false }); rg.rotateY(Math.PI / 2); rg.translate(x, 0, 0); bt.add(rg, slate, 0, 0, 0);
+      bt.add(bx(0.8, 2.2, 1.8), WALLS[1], x, h + 1.6, 56); for (const a2 of [-0.5, 0, 0.5]) bt.add(cy(0.11, 0.13, 0.5, 8), potM, x, h + 2.95, 56 + a2); } }
   // city behind the terraces: blocky rooftops, a few towers on the skyline, park trees
   { const br = rng(5), cols = [std("#b98a62", 0.9), std("#a8574a", 0.9), std("#e8dcc6", 0.9), std("#cdb8a0", 0.9), std("#9a6a50", 0.9)], roofs = std("#4a5266", 0.8);
     for (const s of [-1, 1]) for (let z = 60; z > -230; z -= 9 + br() * 6) for (const X of [26, 42, 60, 82]) { const w = 8 + br() * 10, h = 9 + br() * 14 + (X > 50 ? br() * 10 : 0), d = 8 + br() * 8, x = s * (X + br() * 6);
@@ -285,7 +290,7 @@ function build(root: THREE.Group) {
   for (const [t, c, p, x, z, d] of parked) { const car = uk(t, c, p); car.position.set(x, 0, z); car.rotation.y = d > 0 ? Math.PI / 2 : -Math.PI / 2; }
   // moving traffic (both directions on the correct side)
   const traffic: { c: Car; x: number; z0: number; v: number }[] = [];
-  ([["sedan", "#2b2f3a", -1.9, 40, -9], ["suv", "#c9ccd2", 2.0, -120, 8], ["hatch", "#d4141e", 2.0, -160, 9], ["van", "#eef0f2", -1.9, -10, -8.5], ["cab", "#16161a", 2.0, -200, 10]] as [string, string, number, number, number][])
+  ([["sedan", "#2b2f3a", -1.6, 120, -9], ["suv", "#c9ccd2", 1.6, -120, 8], ["hatch", "#d4141e", 1.6, -160, 9], ["van", "#eef0f2", -1.6, -10, -8.5], ["cab", "#16161a", 1.6, -200, 10]] as [string, string, number, number, number][])
     .forEach(([t, c, x, z0, v], i) => { const car = uk(t, c, "TR" + i + " AFF"); car.rotation.y = v < 0 ? Math.PI / 2 : -Math.PI / 2; traffic.push({ c: car, x, z0, v }); });
 
   // ---------------- the day shot: switching sides costs a fortune ----------------
@@ -340,7 +345,7 @@ function build(root: THREE.Group) {
     cyl(F, 0.03, 0.03, boomY - SACK[1] - 1.2, std("#2a2a30"), SACK[0], (boomY + SACK[1] + 1.2) / 2, SACK[2], 6); mesh(new THREE.TorusGeometry(0.22, 0.06, 8, 16, Math.PI * 1.4), metal("#9aa0a8"), SACK[0], SACK[1] + 1.35, SACK[2], F); }
   const falling: THREE.Mesh[] = []; { const cg = new THREE.CylinderGeometry(0.17, 0.17, 0.04, 16), fm2 = new THREE.MeshStandardMaterial({ map: LP.coinTex(), roughness: 0.25, metalness: 0.7, emissive: new THREE.Color("#5a3a00"), emissiveIntensity: 0.35 });
     for (let i = 0; i < 46; i++) { const c = mesh(cg, fm2, 0, 0, 0, F); c.userData.noInk = true; falling.push(c); } }
-  const tag = new THREE.Group(); tag.position.set(PILE[0] - 3.0, 0, PILE[1] + 5.0); F.add(tag);
+  const tag = new THREE.Group(); tag.position.set(PILE[0] - 3.4, 0, PILE[1] + 4.6); F.add(tag);
   { const tm = new THREE.MeshStandardMaterial({ map: LP.tagTex(), transparent: true, alphaTest: 0.4, roughness: 0.55, side: THREE.DoubleSide }); const p = panel(tag, 2.7, 4.05, tm, 0, 2.05, 0); p.castShadow = true;
     const back = new THREE.Shape([new THREE.Vector2(0, 2.0), new THREE.Vector2(1.3, 1.05), new THREE.Vector2(1.3, -1.98), new THREE.Vector2(-1.3, -1.98), new THREE.Vector2(-1.3, 1.05)]);
     const bg = new THREE.ExtrudeGeometry(back, { depth: 0.06, bevelEnabled: false }); mesh(bg, std("#efe0a0", 0.7), 0, 2.05, -0.08, tag);
@@ -427,8 +432,8 @@ export const SETS: SetModule[] = [{
     { key: "opens", a: 5.12, tod: "dusk", dof: 0.9, shadowR: 12,
       focus: (t) => (t < 6.9 ? [-5.35, 1.3, 1.3] : [-4.2, 1.0, -0.3]),
       cam: keys([[5.12, [-8.6, 1.35, 3.9], [-4.6, 1.15, -0.3], 46, 0.03], [6.7, [-8.45, 1.37, 3.5], [-4.6, 1.12, -0.4], 46, 0.03], [7.75, [-6.75, 1.62, 1.65], [-3.6, 0.95, -0.5], 52, 0.0], [9.42, [-6.65, 1.62, 1.5], [-3.5, 0.95, -0.5], 52, 0.0]]),
-      cast: (t) => { const f = fz(t, [[5.12, "content"], [6.1, "grin"], [7.0, "content"]]); const [x, z] = path(t, [[6.45, -5.35, 1.3], [7.3, -5.25, 3.1]]);
-        return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: t < 6.5 }]; } },
+      cast: (t) => { const f = fz(t, [[5.12, "content"], [6.1, "grin"], [7.0, "content"]]); const [x, z] = path(t, [[6.45, -5.45, 1.3], [7.3, -5.4, 3.1]]);
+        return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0.15, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: t < 6.5 }]; } },
     // quick follow: round the bonnet to the RIGHT door, nervous (a cab squeezes past)
     { key: "climbs", a: 9.42, tod: "dusk", dof: 0.6, shadowR: 14,
       focus: (t) => { const [x, z] = path(t, [[9.42, -5.1, -1.7], [9.75, -4.9, -2.8], [10.2, -2.6, -2.95], [10.6, -2.3, -1.4]]); return [x, 1.4, z]; },
@@ -439,7 +444,7 @@ export const SETS: SetModule[] = [{
           ...seatAct(REF?.cab, "crowd_07_drive", 0.7)]; } },
     // ground level at the zebra: LOOK RIGHT in the foreground; his hatch whooshes past the wrong way, the Londoner jumps back
     { key: "crosswalk", a: 16.22, tod: "dusk", dof: 0.7, shadowR: 16, focus: (t) => [t < 16.62 ? 3.25 : 3.9, 1.5, ZC - 0.75],
-      cam: keys([[16.22, [8.75, 1.25, -39.5], [2.5, 0.8, -40.25], 54, -0.035], [16.8, [8.7, 1.23, -39.6], [2.5, 0.82, -40.3], 54, -0.045], [19.0, [8.35, 1.18, -39.8], [2.5, 0.86, -40.35], 52, -0.03]]),
+      cam: keys([[16.22, [8.75, 1.5, -39.85], [2.5, 0.62, -40.3], 54, -0.035], [16.8, [8.7, 1.48, -39.9], [2.5, 0.64, -40.32], 54, -0.045], [19.0, [8.4, 1.42, -40.0], [2.5, 0.68, -40.35], 52, -0.03]]),
       shake: (t) => kick(t, 16.86, 0.05),
       cast: (t) => { const lk = t < 16.62 ? "rest_suspicious" : t < 17.25 ? "jump_stunned" : t < 17.9 ? "rest_stunned" : "point_unimpressed";
         const hop = t >= 16.62 && t < 17.25 ? 0.32 * Math.sin(((t - 16.62) / 0.63) * Math.PI) : 0; const back = t >= 16.62 ? 0.45 * out3((t - 16.62) / 0.4) : 0;
