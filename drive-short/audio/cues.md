@@ -1,4 +1,4 @@
-# Drive-on-the-left short: SFX cues (no music)
+# Drive-on-the-left short: SFX cues (music: Fluffing a Duck, Kevin MacLeod, CC BY 4.0; ducked -3 dB under speech, bed at voice -10 LU, cut with a record scratch at 61.58 s)
 
 -   0.00 s  drone whoosh (-22 dB)
 -   0.00 s  london chatter (-28 dB)
@@ -169,6 +169,7 @@
 -  60.68 s  no wheel sting 2 (-10 dB)
 -  61.30 s  oncoming engine (-9 dB)
 -  61.30 s  rev (-7 dB)
+-  61.52 s  record scratch (-6 dB)
 -  61.55 s  horn tourist (-3 dB)
 -  61.65 s  horn driver2 (-3 dB)
 -  61.68 s  tyre screech L (-4 dB)

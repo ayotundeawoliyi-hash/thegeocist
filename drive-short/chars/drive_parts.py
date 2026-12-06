@@ -102,7 +102,7 @@ def face(kind, extra=None):
             out += _eye_dot(x-ex, y+1*s, s, 7.5, 10) + _eye_dot(x+ex, y+1*s, s, 7.5, 10)
             pts = [(x - 22*s + i*44*s/12, my + 4*s + 3.5*s*math.sin(i*math.pi/2)) for i in range(13)]
             out += stroke(M.poly(pts)[:-2] if False else "M " + " L ".join(f"{px:.1f} {py:.1f}" for px, py in pts), s, 5.5, DARK)
-            out += sweat(x - f*W*0.38, y - 30*s, s)
+            out += sweat(x - f*W*0.40, y - 8*s, s)
         elif kind == "suspicious":
             out += _brows(x, y, s, f, "skeptic_low", ex)
             out += _eye_squint(x-ex, y+2*s, s) + _eye_squint(x+ex, y+2*s, s)
@@ -175,7 +175,7 @@ def combine(*fns):
 # =====================================================================================
 # HATS & HAIR (signature: cx, hcy, W, H, s, f, hp)
 # =====================================================================================
-def brim_hat(col, band, crown="pinch", curl=0.42, rx_k=0.84, ry_k=0.17, lift=0.37, ch=0.46, weave=False, cord=None):
+def brim_hat(col, band, crown="pinch", curl=0.42, rx_k=0.84, ry_k=0.17, lift=0.45, ch=0.46, weave=False, cord=None):
     """Wide-brim hat seen slightly from above: cowboy (pinched crown, curled brim), bush hat, leather hat."""
     D, L = mix(col, INK, 0.30), mix(col, "#fff2d8", 0.25)
     def draw(cx, hcy, W, H, s, f, hp):
@@ -663,7 +663,7 @@ def umbrella_cane(col="#1e1b22", ground=955):
     """closed black umbrella used as a cane: tip on the ground (y = foot line), crook handle above the hand"""
     def draw(hx, hy, s, side, f):
         gy = ground
-        tipx = hx + f*26*s
+        tipx = hx + side*58*s
         out = ""
         body = [(hx - 2*s, hy + 22*s), (hx + 16*s, hy + 30*s), (tipx + 4*s, gy - 40*s), (tipx, gy - 22*s), (tipx - 5*s, gy - 40*s), (hx - 10*s, hy + 34*s)]
         out += stroke(f"M {hx:.1f} {hy:.1f} L {tipx:.1f} {gy:.1f}", s, 10, INK) + stroke(f"M {hx:.1f} {hy:.1f} L {tipx:.1f} {gy:.1f}", s, 5, "#9a9fa8")
@@ -678,7 +678,7 @@ def umbrella_held(col="#1e1b22", ang=-35):
     """closed umbrella held up in a hand (tip pointing up/forward)"""
     def draw(hx, hy, s, side, f):
         a = math.radians(ang*f - 90)
-        L = 230*s
+        L = 175*s
         tx, ty = hx + math.cos(a)*L, hy + math.sin(a)*L
         bx, by = hx + math.cos(a)*40*s, hy + math.sin(a)*40*s
         nx, ny = -math.sin(a), math.cos(a)
@@ -745,7 +745,7 @@ def reins(tx, ty, col="#5a3420"):
                 f'<path d="M {hx:.1f} {hy:.1f} Q {(hx+tx)/2:.1f} {max(hy, ty) + 40*s:.1f} {tx:.1f} {ty:.1f}" stroke="{col}" stroke-width="{4*s:.1f}" fill="none"/>')
     return draw
 
-def sign_board(kind, w=300, h=190):
+def sign_board(kind, w=290, h=160):
     """a road sign / board carried above the head, gripped at the bottom corners by both hands (c['prop'])"""
     def draw(hands, s, f):
         (ax, ay), (bx, by) = hands["near"], hands["far"]
@@ -782,3 +782,75 @@ def sign_board(kind, w=300, h=190):
             out += f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="{15*s:.1f}" fill="{INK}"/>'
         return out
     return draw
+
+
+def shirt_tie(col="#f4f5f8", tie="#1f2f5a", pants="#2f3340", badge=True):
+    D = mix(col, "#2a3a5a", 0.30)
+    tb = trousers_top(pants, "#1e1b22", plain_buckle, 0.86)
+    def draw(cx, t, w, h, s):
+        out = collar(mix(col, "#ffffff", 0.2), cx, t, w, h, s, 0.22, 0.12)
+        out += (f'<path d="M {cx - 7*s:.1f} {t + 5*s:.1f} L {cx + 7*s:.1f} {t + 5*s:.1f} L {cx + 5*s:.1f} {t + 17*s:.1f} L {cx - 5*s:.1f} {t + 17*s:.1f} Z" fill="{mix(tie, INK, 0.25)}" stroke="{INK}" stroke-width="{2.4*s:.1f}"/>')
+        out += (f'<path d="M {cx - 5*s:.1f} {t + 17*s:.1f} L {cx + 5*s:.1f} {t + 17*s:.1f} L {cx + 10*s:.1f} {t + h*0.56:.1f} L {cx:.1f} {t + h*0.64:.1f} L {cx - 10*s:.1f} {t + h*0.56:.1f} Z" '
+                f'fill="{tie}" stroke="{INK}" stroke-width="{2.4*s:.1f}" stroke-linejoin="round"/>')
+        out += f'<path d="M {cx - 6*s:.1f} {t + h*0.30:.1f} L {cx + 7*s:.1f} {t + h*0.24:.1f} M {cx - 7*s:.1f} {t + h*0.44:.1f} L {cx + 8*s:.1f} {t + h*0.38:.1f}" stroke="{mix(tie, "#ffffff", 0.3)}" stroke-width="{3*s:.1f}"/>'
+        out += f'<rect x="{cx + w*0.16:.1f}" y="{t + h*0.24:.1f}" width="{w*0.26:.1f}" height="{h*0.15:.1f}" rx="{3*s:.1f}" fill="none" stroke="{D}" stroke-width="{2.6*s:.1f}"/>'
+        out += f'<path d="M {cx + w*0.22:.1f} {t + h*0.19:.1f} l 0 {h*0.08:.1f}" stroke="#2f6fd0" stroke-width="{4*s:.1f}" stroke-linecap="round"/>'
+        if badge:
+            out += f'<path d="M {cx - w*0.12:.1f} {t + 2:.1f} Q {cx - w*0.24:.1f} {t + h*0.2:.1f} {cx - w*0.30:.1f} {t + h*0.36:.1f}" stroke="#d4262e" stroke-width="{4*s:.1f}" fill="none"/>'
+            bx, by = cx - w*0.40, t + h*0.36
+            out += f'<rect x="{bx:.1f}" y="{by:.1f}" width="{24*s:.1f}" height="{30*s:.1f}" rx="{3*s:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="{2.4*s:.1f}"/><rect x="{bx:.1f}" y="{by:.1f}" width="{24*s:.1f}" height="{8*s:.1f}" fill="#d4262e"/><rect x="{bx + 6*s:.1f}" y="{by + 12*s:.1f}" width="{12*s:.1f}" height="{10*s:.1f}" fill="#9aa6b8"/>'
+        out += tb(cx, t, w, h, s)
+        return out
+    return draw
+
+def skirt(col):
+    """skirt hanging from the torso bottom (tails hook, drawn behind the torso)"""
+    def draw(cx, t, w, h, s, f):
+        top = t + h*0.70; bot = t + h*1.42
+        pts = catmull([(cx - w*0.42, top), (cx, top - 4*s), (cx + w*0.42, top), (cx + w*0.56, (top + bot)/2), (cx + w*0.64, bot),
+                       (cx, bot + 8*s), (cx - w*0.64, bot), (cx - w*0.56, (top + bot)/2)], 8)
+        cid = f"sk{int(cx)}{int(t)}"
+        out = f'<path d="{poly(pts)}" fill="{col}"/><clipPath id="{cid}"><path d="{poly(pts)}"/></clipPath><g clip-path="url(#{cid})">'
+        for k in (-2, -1, 0, 1, 2):
+            out += f'<path d="M {cx + k*w*0.16:.1f} {top + 10*s:.1f} L {cx + k*w*0.24:.1f} {bot + 10*s:.1f}" stroke="{mix(col, INK, 0.3)}" stroke-width="{2.6*s:.1f}" opacity="0.6"/>'
+        out += f'<ellipse cx="{cx + w*0.45:.1f}" cy="{bot:.1f}" rx="{w*0.4:.1f}" ry="{h*0.5:.1f}" fill="#1b1030" opacity="0.16"/></g>'
+        return out + ink_ring(pts, 8*s, 0.5)
+    return draw
+
+def epaulettes(col="#e3b23c"):
+    """gold epaulettes on both shoulders (shoulder_over hook)"""
+    def draw(cx, t, w, h, s, f, tp):
+        out = ""
+        for side in (-1, 1):
+            sy = t + 0.10*h
+            cand = [p for p in tp if (p[0]-cx)*side > 0]
+            sx = min(cand, key=lambda p: abs(p[1]-sy))[0] - side*14*s
+            for k in range(6):
+                fx = sx - side*16*s + side*k*7*s
+                out += stroke(f"M {fx:.1f} {sy + 6*s:.1f} L {fx + side*2*s:.1f} {sy + 30*s:.1f}", s, 7, INK) + stroke(f"M {fx:.1f} {sy + 6*s:.1f} L {fx + side*2*s:.1f} {sy + 29*s:.1f}", s, 3.5, col)
+            pad = [(sx + math.cos(a)*30*s, sy + math.sin(a)*13*s) for a in [i*2*math.pi/24 for i in range(24)]]
+            out += f'<path d="{poly(pad)}" fill="{col}"/>' + ink_ring(pad, 5*s, 0.3)
+            out += f'<ellipse cx="{sx - side*4*s:.1f}" cy="{sy - 3*s:.1f}" rx="{12*s:.1f}" ry="{4*s:.1f}" fill="#fff0b8" opacity="0.8"/>'
+        return out
+    return draw
+
+def tall_boots(col="#1e1b22"):
+    """riding boots from just below the knee (leg_extra hook)"""
+    def draw(hip, knee, ankle, s, f, near, LW):
+        (kx, ky), (ax, ay) = knee, ankle
+        k = 0.12
+        bx, by = kx + (ax - kx)*k, ky + (ay - ky)*k
+        d = f"M {bx:.1f} {by:.1f} L {ax:.1f} {ay:.1f}"
+        c = col if near else mix(col, INK, 0.3)
+        return (stroke(d, 1, LW + 15*s, INK) + stroke(d, 1, LW + 8*s, c)
+                + f'<path d="M {bx - (LW*0.6 + 6*s):.1f} {by:.1f} L {bx + (LW*0.6 + 6*s):.1f} {by - 6*s:.1f}" stroke="{INK}" stroke-width="{12*s:.1f}" stroke-linecap="round"/>'
+                + f'<path d="M {bx - (LW*0.6 + 3*s):.1f} {by:.1f} L {bx + (LW*0.6 + 3*s):.1f} {by - 6*s:.1f}" stroke="{mix(c, "#ffffff", 0.18)}" stroke-width="{5*s:.1f}" stroke-linecap="round"/>')
+    return draw
+
+def wave_marks(hands, s, f):
+    hx, hy = hands["near"]; out = ""
+    for k, r in enumerate((34, 50)):
+        for sd in (-1, 1):
+            a0, a1 = (-0.6, 0.6) if sd > 0 else (math.pi - 0.6, math.pi + 0.6)
+            out += f'<path d="M {hx + math.cos(a0)*r*s:.1f} {hy + math.sin(a0)*r*s:.1f} A {r*s:.1f} {r*s:.1f} 0 0 1 {hx + math.cos(a1)*r*s:.1f} {hy + math.sin(a1)*r*s:.1f}" stroke="{INK}" stroke-width="{4.5*s:.1f}" fill="none" stroke-linecap="round"/>'
+    return out

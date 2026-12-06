@@ -1,6 +1,8 @@
-# Sound for the "why some countries drive on the left" short: Cartesia voice + SFX only (no music; the channel adds its own).
-# SFX sit well under the voice (bed at voice - 15 LU, "not too loud"); the no-voice crash tail is the one loud moment. Mix -14 LUFS.
-import os, time
+# Sound for the "why some countries drive on the left" short: Cartesia voice + the user's music ("Fluffing a Duck",
+# Kevin MacLeod, incompetech.com, CC BY 4.0) + SFX. Music bed at voice - 10 LU with a 3 dB dip under speech; it stops
+# dead with a record scratch as the two purple drivers see each other, so horns, screech and the crash land in silence.
+# SFX sit well under the voice (voice - 15 LU, "not too loud"). Mix -14 LUFS.
+import os, time, json, subprocess
 import numpy as np
 import balls_audio as B
 import sfx_gen as G
@@ -15,6 +17,8 @@ TOTAL = 1938
 DUR = TOTAL / 30
 N = ns(DUR)
 CRASH_T = 62.40
+MUSIC_CUT = 61.58          # record scratch: the music stops as both faces go "oh"
+MUSIC = os.path.join(OUT, "music.mp3")
 CUTS = [2.10, 4.33, 5.12, 8.13, 9.42, 10.82, 13.90, 16.22, 19.00, 20.90, 21.60, 22.58, 23.78, 26.34, 28.16, 34.00, 39.00, 42.04, 44.50,
         48.22, 49.74, 52.46, 55.28, 57.18, 58.72, 60.26, 61.30, 62.75]
 
@@ -177,6 +181,39 @@ def ratchet(r, n=6):
         c = B.pop(r, 3000) * 0.35; i = ns(k * 0.07); ad(y, c, i)
     return y
 
+def scratch(r):
+    """a record scratch: a fast back-and-forth sweep of filtered noise + a squealing tone"""
+    d = 0.32; t = tt(d); f = 900 + 700 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 3)
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25
+    nz = bp(r.standard_normal(len(t)), 700, 4000) * (0.5 + 0.5 * np.sin(2 * np.pi * 18 * t)) * 0.35
+    return fades((tone + nz) * np.exp(-t * 4), 0.003, 0.06)
+
+def load_music():
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", MUSIC, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    m = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)
+    out = np.zeros((2, N)); n = min(N, m.shape[1]); out[:, :n] = m[:, :n]
+    return out
+
+def duck_env(words, depth=-3.0, pre=0.08, post=0.12, att=0.07, rel=0.45, merge=0.3):
+    sp = []
+    for w in words:
+        a, b = float(w["s"]), float(w["e"])
+        if sp and a - sp[-1][1] < merge: sp[-1][1] = max(sp[-1][1], b)
+        else: sp.append([a, b])
+    ctrl = 1000; nc = int(DUR * ctrl) + 2; va = np.zeros(nc)
+    for a, b in sp: va[max(0, int((a - pre) * ctrl)): int((b + post) * ctrl)] = 1.0
+    ka, kr = 1 - np.exp(-1 / (att * ctrl)), 1 - np.exp(-1 / (rel * ctrl)); env = np.zeros(nc); e = 0.0
+    for i in range(nc):
+        e += (va[i] - e) * (ka if va[i] > e else kr); env[i] = e
+    return np.interp(np.arange(N) / SR, np.arange(nc) / ctrl, depth * env)
+
+def build_music(vref):
+    m = load_music(); words = json.load(open(os.path.join(VOICE, "words.json")))
+    m *= dbg(duck_env(words))[None, :]
+    cut = ns(MUSIC_CUT); m[:, cut:] = 0; fo = ns(0.04); m[:, cut - fo:cut] *= np.linspace(1, 0, fo)[None, :]
+    m[:, :ns(0.25)] *= np.linspace(0, 1, ns(0.25))[None, :]
+    seg = m[:, : cut]; g = vref - 10.0 - lufs(seg); return m * dbg(g)
+
 def build_sfx():
     r = rng(91); rows = []
     PAD = ns(8.0); big = np.zeros((2, N + 2 * PAD))
@@ -255,6 +292,7 @@ def build_sfx():
     put("door handle 2", B.pop(r, 2400) * 0.5, 59.0, -16); put("door open 2", door_open(r), 59.3, -12)
     put("no wheel sting 2", sting(r, 1.2), 60.68, -10)
     # ---- 61.3-64.6: THE CRASH (no voice) ----
+    put("record scratch", scratch(r), MUSIC_CUT - 0.06, -6)
     put("rev", rev(r, 1.0), 61.3, -7, -0.3); put("oncoming engine", engine(1.1, r, 55, 90, 1.0), 61.3, -9, 0.3)
     put("horn tourist", horn(r, 0.85, (392, 494)), 61.55, -3, -0.3); put("horn driver2", horn(r, 0.8, (311, 370)), 61.65, -3, 0.3)
     put("tyre screech L", squeal(r, 0.75), 61.68, -4, -0.4); put("tyre screech R", squeal(r, 0.7), 61.72, -4, 0.4)
@@ -275,14 +313,15 @@ def main():
     v1 = x[0] if x.shape[0] == 1 else x.mean(0); vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); print(f"voice {vref:.2f} LUFS")
     s, rows = build_sfx(); s *= dbg(vref - 15.0 - lufs(s))
-    mix0 = v + s; Gm = -14.0 - lufs(mix0)
+    mu = build_music(vref); print(f"music {lufs(mu[:, :ns(MUSIC_CUT)]):.2f} LUFS (to the cut)")
+    mix0 = v + s + mu; Gm = -14.0 - lufs(mix0)
     for it in range(5):
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 14.0) < 0.03: break
         Gm += -14.0 - L
     write_wav(os.path.join(OUT, "mix.wav"), y)
     with open(os.path.join(OUT, "cues.md"), "w") as f:
-        f.write("# Drive-on-the-left short: SFX cues (no music)\n\n" + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows)))
+        f.write("# Drive-on-the-left short: SFX cues (music: Fluffing a Duck, Kevin MacLeod, CC BY 4.0; ducked -3 dB under speech, bed at voice -10 LU, cut with a record scratch at %.2f s)\n\n" % MUSIC_CUT + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows)))
     print(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, done in {time.time() - t0:.0f} s")
 
 if __name__ == "__main__":

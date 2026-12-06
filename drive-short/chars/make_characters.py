@@ -227,7 +227,7 @@ def leg_geom(lp, near, f, side, cx, torso_w, hip_y, oy, legs, span, s):
     elif lp == "jump":
         ax = cx + side*torso_w*0.16 - f*legs*0.05; kx = (hx+ax)/2 + f*9*s; ky = hy + (ay-hy)*0.5
     elif lp == "sit":
-        kx = hx + f*span*0.62 + side*6*s; ky = hy + span*0.16; ax = kx + f*span*0.10; bent = True; ang = 0
+        kx = hx + f*span*0.38 + side*16*s; ky = hy + span*0.12; ax = kx + f*span*0.04 + side*4*s; bent = True; ang = 0
     elif lp == "ride":
         kx = hx + f*legs*0.16; ky = hy + span*0.50; ax = kx - f*legs*0.05; bent = True; ang = f*8
     else:
@@ -238,7 +238,7 @@ def steam_puffs(cx, hcy, W, H, s, f):
     """Little white steam clouds bursting from the sides of an angry head."""
     out = ""
     for side, k in ((-1, 0), (1, 1)):
-        for j, (dx, dy, r) in enumerate(((0.50, -0.34, 17), (0.66, -0.52, 23), (0.80, -0.74, 29))):
+        for j, (dx, dy, r) in enumerate(((0.58, -0.10, 15), (0.73, -0.30, 20), (0.86, -0.54, 25))):
             px, py = cx + side*W*dx, hcy + H*dy
             rnd = random.Random(int(px*3 + py))
             blob = []
@@ -416,7 +416,7 @@ def character(c, ox, oy):
              + (c["head_extra"](cx, head_cy, W, H, s, f) if c.get("head_extra") else "") + '</g>')
     g.append(ink_ring(hp, 9.5*s, 0.5))
 
-    fx = cx + f*W*0.10; ey = head_cy + H*0.06
+    fx = cx + f*W*0.10; ey = head_cy + H*0.09
     if c.get("face_over_hat"):
         if "hat" in c: g.append(c["hat"](cx, head_cy, W, H, s, f, hp))
         g.append(c["face"](fx, ey, W, H, s, f))
