@@ -143,7 +143,122 @@ def weave(x0, y0, w, h, s, col):
         x += step; i += 1
     return "".join(out)
 
-# ---------- character ----------
+# ---------- character (drive-short v2: thick dark legs with a soft knee, forward-turned shoes, thick arms, ball hands) ----------
+SHOE = "#2b2230"
+
+def sample_arm(sx, sy, m1x, m1y, elx, ely, m2x, m2y, hx, hy, n=36):
+    """The arm path (line -> quadratic elbow -> line) as a polyline."""
+    pts = []
+    for i in range(6): t = i/6; pts.append((sx + (m1x-sx)*t, sy + (m1y-sy)*t))
+    for i in range(24):
+        t = i/24
+        pts.append(((1-t)**2*m1x + 2*(1-t)*t*elx + t*t*m2x, (1-t)**2*m1y + 2*(1-t)*t*ely + t*t*m2y))
+    for i in range(7): t = i/6; pts.append((m2x + (hx-m2x)*t, m2y + (hy-m2y)*t))
+    return pts
+
+def sub_poly(pts, a, b):
+    """Part of a polyline between arc-length fractions a..b."""
+    L = [0.0]
+    for i in range(1, len(pts)): L.append(L[-1] + math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]))
+    tot = L[-1] or 1; out = []
+    for i, p in enumerate(pts):
+        u = L[i]/tot
+        if a <= u <= b: out.append(p)
+    def at(u):
+        d = u*tot
+        for i in range(1, len(pts)):
+            if L[i] >= d:
+                k = (d - L[i-1])/((L[i]-L[i-1]) or 1)
+                return (pts[i-1][0] + (pts[i][0]-pts[i-1][0])*k, pts[i-1][1] + (pts[i][1]-pts[i-1][1])*k)
+        return pts[-1]
+    return [at(a)] + out + [at(b)]
+
+def pl(pts):
+    return "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+
+def xform(pts, ox, oy, f, s, ang=0.0):
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+    out = []
+    for x, y in pts:
+        x, y = x*f*s, y*s
+        out.append((ox + x*ca - y*sa, oy + x*sa + y*ca))
+    return out
+
+def shoe(ax, ay, f, s, col, ang=0.0, kind="shoe", shin=None, leg_w=24):
+    """A small dark shoe (or a cowboy boot) at the ankle, toe turned forward (toward f). Sole bottom ~ ay + 11*s."""
+    out = ""
+    if kind == "boot" and shin is not None:          # boot shaft up the shin
+        kx, ky = shin; dx, dy = kx-ax, ky-ay; L = math.hypot(dx, dy) or 1; ux, uy = dx/L, dy/L; nx, ny = -uy, ux
+        hgt = 74*s; w = (leg_w + 12)*s/2
+        top = (ax + ux*hgt, ay + uy*hgt)
+        shaft = [(ax + nx*w, ay + ny*w), (top[0] + nx*w*1.08, top[1] + ny*w*1.08), (top[0] - nx*w*1.08, top[1] - ny*w*1.08), (ax - nx*w, ay - ny*w)]
+        out += f'<path d="{poly(shaft)}" fill="{col}" stroke="{INK}" stroke-width="{5.5*s:.1f}" stroke-linejoin="round"/>'
+        for k in (0.35, 0.65):                                     # stitched scrolls on the shaft
+            px, py = ax + ux*hgt*k, ay + uy*hgt*k
+            out += f'<path d="M {px - nx*w*0.6:.1f} {py - ny*w*0.6:.1f} Q {px + ux*10*s:.1f} {py + uy*10*s:.1f} {px + nx*w*0.6:.1f} {py + ny*w*0.6:.1f}" stroke="{mix(col, INK, 0.45)}" stroke-width="{2.4*s:.1f}" fill="none"/>'
+        out += f'<path d="M {top[0] + nx*w*1.08:.1f} {top[1] + ny*w*1.08:.1f} L {top[0] - nx*w*1.08:.1f} {top[1] - ny*w*1.08:.1f}" stroke="{mix(col, INK, 0.35)}" stroke-width="{6*s:.1f}"/>'
+        foot = [(-16, -12), (2, -14), (22, -9), (44, -1), (52, 5), (46, 10), (-4, 10), (-6, 15), (-19, 15), (-20, 2)]
+    else:
+        foot = [(-14, -12), (0, -15), (14, -12), (28, -7), (40, -1), (43, 6), (37, 11), (-14, 11), (-19, 3)]
+    pts = catmull(xform(foot, ax, ay, f, s, ang), 6)
+    if f < 0: pts = pts[::-1]
+    cid = f"sh{int(ax*7)}{int(ay*3)}"
+    out += f'<path d="{poly(pts)}" fill="{col}"/>'
+    out += (f'<clipPath id="{cid}"><path d="{poly(pts)}"/></clipPath><g clip-path="url(#{cid})">'
+            f'<path d="{poly(xform([(-30, 7), (60, 7), (60, 20), (-30, 20)], ax, ay, f, s, ang))}" fill="{mix(col, INK, 0.5)}"/>'
+            f'<ellipse cx="{xform([(22, -6)], ax, ay, f, s, ang)[0][0]:.1f}" cy="{xform([(22, -6)], ax, ay, f, s, ang)[0][1]:.1f}" rx="{10*s:.1f}" ry="{4*s:.1f}" fill="{mix(col, "#ffffff", 0.22)}" opacity="0.8"/></g>')
+    out += ink_ring(pts, 6*s, 0.35)
+    return out
+
+def leg_geom(lp, near, f, side, cx, torso_w, hip_y, oy, legs, span, s):
+    """hip, knee, ankle points + shoe angle + whether the knee is a real bend (polyline) for a leg pose."""
+    hx = cx + side*torso_w*0.19; hy = hip_y - 14*s
+    ay = oy - 11*s
+    ax = cx + side*torso_w*0.21 + f*3*s
+    bent = False; ang = 0.0
+    if lp in ("walk1", "walk2"):
+        fwd = near == (lp == "walk1")
+        if fwd:
+            ax = hx + f*legs*0.27; kx = hx + f*legs*0.20; ky = hy + (ay-hy)*0.47; ang = -f*6
+        else:
+            ay -= 10*s; ax = hx - f*legs*0.24; kx = hx - f*legs*0.02 + f*4*s; ky = hy + (ay-hy)*0.50; ang = f*24; bent = True
+    elif lp == "jump" and near:
+        ay = oy - legs*0.36; ax = hx + f*legs*0.22; kx = hx + f*legs*0.34; ky = hy + legs*0.26; ang = f*28; bent = True
+    elif lp == "jump":
+        ax = cx + side*torso_w*0.16 - f*legs*0.05; kx = (hx+ax)/2 + f*9*s; ky = hy + (ay-hy)*0.5
+    elif lp == "sit":
+        kx = hx + f*span*0.62 + side*6*s; ky = hy + span*0.16; ax = kx + f*span*0.10; bent = True; ang = 0
+    elif lp == "ride":
+        kx = hx + f*legs*0.16; ky = hy + span*0.50; ax = kx - f*legs*0.05; bent = True; ang = f*8
+    else:
+        kx = (hx+ax)/2 + f*9*s; ky = hy + (ay-hy)*0.5
+    return (hx, hy), (kx, ky), (ax, ay), ang, bent
+
+def steam_puffs(cx, hcy, W, H, s, f):
+    """Little white steam clouds bursting from the sides of an angry head."""
+    out = ""
+    for side, k in ((-1, 0), (1, 1)):
+        for j, (dx, dy, r) in enumerate(((0.50, -0.34, 17), (0.66, -0.52, 23), (0.80, -0.74, 29))):
+            px, py = cx + side*W*dx, hcy + H*dy
+            rnd = random.Random(int(px*3 + py))
+            blob = []
+            for i in range(5):
+                a = i/5*2*math.pi + rnd.uniform(-0.2, 0.2)
+                bx, by = px + math.cos(a)*r*0.55*s, py + math.sin(a)*r*0.45*s
+                blob += [(bx + math.cos(t)*r*0.62*s, by + math.sin(t)*r*0.62*s) for t in [q*math.pi/10 for q in range(20)]]
+            # convex-ish outline of the puff: sort by angle around the centre, keep the farthest per bin
+            bins = {}
+            for x, y in blob:
+                b = int((math.atan2(y-py, x-px) + math.pi)/(2*math.pi)*40) % 40
+                d = math.hypot(x-px, y-py)
+                if b not in bins or d > bins[b][0]: bins[b] = (d, (x, y))
+            ring = [bins[b][1] for b in sorted(bins)]
+            ring = wobble(ring, 1.0*s, int(px))
+            out += f'<path d="{poly(ring)}" fill="#f7f6fb"/>'
+            out += f'<path d="{poly([(x + 3*s, y + 4*s) for x, y in ring])}" fill="#d9d4e6" opacity="0.55" clip-path="url(#st{int(px)}{int(py)})"/>' if False else ""
+            out += ink_ring(ring, 4.2*s, 0.4)
+    return out
+
 def character(c, ox, oy):
     s = c.get("scale", 1.0); f = c.get("face_dir", 1)
     W = 200*s; H = 0.93*W
@@ -152,127 +267,169 @@ def character(c, ox, oy):
     legs = (0.95 if kid else 1.55)*H
     torso_w = (0.80 if kid else 0.82)*W
     base_tw = torso_w
-    # body type: thin (tall, narrow), regular, chubby (wide round belly), plus optional height tweak
     build = BUILDS[c.get("build", "regular")]
     torso_w *= build["w"]; torso_h *= build["h"]; legs *= build["legs"] * c.get("leg_len", 1.0)
     egg = build["egg"]
-    arm_k = torso_w / base_tw              # arm poses stretch with the torso width
+    arm_k = torso_w / base_tw
     seed = c["seed"]
+    lp = c.get("legs_pose", "stand")
+    span = legs*0.40 if lp == "sit" else legs*0.60 if lp == "ride" else legs
     g = []
-    hip_y = oy - legs
+    hip_y = oy - span
     torso_top = hip_y - torso_h + 8*s
     head_cy = torso_top - H*0.5 + 16*s
     cx = ox
+    c["_geo"] = dict(W=W, H=H, s=s, f=f, cx=cx, head_cy=head_cy, torso_top=torso_top, torso_h=torso_h, torso_w=torso_w, hip_y=hip_y)
 
-    g.append(f'<ellipse cx="{cx+10*s}" cy="{oy+4*s}" rx="{80*s}" ry="{12*s}" fill="#2a1d3a" opacity="0.10"/>'
-             f'<ellipse cx="{cx+4*s}" cy="{oy+2*s}" rx="{48*s}" ry="{7*s}" fill="#2a1d3a" opacity="0.22"/>')
+    if c.get("ground_shadow", True) and lp != "ride":
+        g.append(f'<ellipse cx="{cx+8*s}" cy="{oy+2*s}" rx="{86*s}" ry="{12*s}" fill="#2a1d3a" opacity="0.10"/>'
+                 f'<ellipse cx="{cx+4*s}" cy="{oy}" rx="{54*s}" ry="{7*s}" fill="#2a1d3a" opacity="0.20"/>')
 
-    # legs: thin lines in the pants colour, the far leg a little lighter;
-    # the foot is the same line bending forward
+    # ---- legs: THICK dark trouser legs with a soft forward knee, far leg darker, small shoes turned forward ----
     pants = c.get("pants", INK)
-    for side in (-f, f):                      # far leg first, near leg on top
-        dark = mix(pants, INK, 0.65)
-        col = mix(dark, "#ffffff", 0.18) if side == -f else dark
-        hx = cx + side*torso_w*0.20                      # hips sit wide under the torso
-        ax = cx + side*torso_w*0.24
-        ay = oy - 4*s
-        kx = cx + side*torso_w*0.22 + f*7*s              # knee pushed forward -> soft visible bend
-        ky = hip_y + (ay-hip_y)*0.50
-        toe = ax + f*24*s
-        # one smooth curve that passes through the knee (control = 2*knee - midpoint of hip/ankle)
-        h0y = hip_y - 10*s
-        qx, qy = 2*kx - (hx+ax)/2, 2*ky - (h0y+ay)/2
-        g.append(stroke(f"M {hx:.1f} {h0y:.1f} Q {qx:.1f} {qy:.1f} {ax:.1f} {ay:.1f} L {toe:.1f} {ay-3*s:.1f}", s, 9, col))
-        if side == f:
-            g.append(stroke(f"M {hx-2*s:.1f} {h0y+20*s:.1f} Q {qx-2*s:.1f} {qy:.1f} {ax-2*s:.1f} {ay-30*s:.1f}", s, 2, mix(col, "#ffffff", 0.35)))
+    leg_col = c.get("leg_col") or mix(pants, INK, 0.50)
+    LW = c.get("leg_w", 25)*s
+    for side in (-f, f):
+        near = side == f
+        if lp == "ride" and not near: continue
+        col = leg_col if near else mix(leg_col, INK, 0.30)
+        (hx, hy), (kx, ky), (ax, ay), ang, bent = leg_geom(lp, near, f, side, cx, torso_w, hip_y, oy, legs, span, s)
+        if bent:
+            d = f"M {hx:.1f} {hy:.1f} Q {(hx+kx)/2 + (ky-hy)*0.08*f:.1f} {(hy+ky)/2:.1f} {kx:.1f} {ky:.1f} Q {(kx+ax)/2 - f*3*s:.1f} {(ky+ay)/2:.1f} {ax:.1f} {ay:.1f}"
+        else:
+            qx, qy = 2*kx - (hx+ax)/2, 2*ky - (hy+ay)/2
+            d = f"M {hx:.1f} {hy:.1f} Q {qx:.1f} {qy:.1f} {ax:.1f} {ay:.1f}"
+        g.append(stroke(d, 1, LW + 7*s, INK) + stroke(d, 1, LW, col))
+        if near:   # soft lit side down the front of the near leg (a lighter tone, not a white line)
+            g.append(f'<path d="{d}" transform="translate({-LW*0.22:.1f} 0)" stroke="{mix(col, "#ffffff", 0.16)}" stroke-width="{LW*0.30:.1f}" fill="none" stroke-linecap="round" opacity="0.75"/>')
+        if c.get("leg_extra"): g.append(c["leg_extra"]((hx, hy), (kx, ky), (ax, ay), s, f, near, LW))
+        g.append(shoe(ax, ay, f, s, c.get("shoes", SHOE), ang, c.get("shoe_kind", "shoe"), (kx, ky), c.get("leg_w", 25)))
 
-    # shorts (optional)
-    if c.get("shorts"):
-        for sh in shorts_shapes(cx, hip_y, torso_w, legs, f, s, seed+31):
-            g.append(f'<path d="{poly(sh)}" fill="{c["shorts"]}"/>' + ink_ring(sh, 6*s, 0.4))
+    # skirt / coat tails / dress hem (optional, drawn behind the torso)
+    if c.get("tails"): g.append(c["tails"](cx, torso_top, torso_w, torso_h, s, f))
 
-    # skirt / dress hem (optional)
-    if c.get("skirt"):
-        sk = skirt_shape(cx, torso_top + torso_h*0.80, torso_w*0.78, torso_h*0.36, f, seed+21)
-        skc = c["skirt"]
-        g.append(f'<path d="{poly(sk)}" fill="{skc}"/>')
-        g.append(f'<clipPath id="sk{c["id"]}"><path d="{poly(sk)}"/></clipPath><g clip-path="url(#sk{c["id"]})">'
-                 + "".join(f'<path d="M {cx + k*torso_w*0.18:.1f} {torso_top+torso_h*0.8:.1f} L {cx + k*torso_w*0.26:.1f} {torso_top+torso_h*1.2:.1f}" stroke="{mix(skc, INK, 0.3)}" stroke-width="{2.4*s:.1f}" opacity="0.6"/>' for k in (-2, -1, 0, 1, 2))
-                 + f'<ellipse cx="{cx+torso_w*0.5}" cy="{torso_top+torso_h*1.0}" rx="{torso_w*0.35}" ry="{torso_h*0.4}" fill="#1b1030" opacity="0.15"/></g>')
-        g.append(ink_ring(sk, 8*s, 0.5))
-
-    # torso
+    # torso shape (needed by the arms)
     tp = bean_shape(cx, torso_top, torso_w, torso_h, f, seed+1, egg)
-    tpath = poly(tp); cid = f"tc{c['id']}"
+
+    # ---- arms: sleeve (shirt colour, inked) from the shoulder, then a thick dark forearm and a round ball hand ----
+    AW = c.get("arm_w", 17)*s
+    sleeve_col = c.get("sleeve", c["torso"]); slen = c.get("sleeve_len", 0.45)
+    SW = AW + 13*s
+    sh_t = 0.15
+    arms_cfg = c.get("arms", {})
+    after = []         # forearm + hand + held props, drawn after the torso
+    hands = {}
+    for side in sorted((-1, 1), key=lambda sd: sd == f):   # far arm first
+        near = side == f
+        pose = arms_cfg.get("near" if near else "far", arms_cfg.get("both", ((0.40, 0.50), (0.44, 0.95))))
+        (exr, eyr), (hxr, hyr) = pose
+        sy = torso_top + sh_t*torso_h
+        cand = [p for p in tp if (p[0]-cx)*side > 0]
+        sx = min(cand, key=lambda p: abs(p[1]-sy))[0] - side*4*s
+        k_e = max(arm_k, 1.0) if hyr < 0 else arm_k
+        elx, ely = cx + side*exr*W*k_e, torso_top + eyr*torso_h
+        hx, hy = cx + side*hxr*W*(k_e if hxr > 0.3 else 1.0), torso_top + hyr*torso_h
+        m1x, m1y = (sx+elx)/2 + side*3*s, (sy+ely)/2
+        m2x, m2y = (elx+hx)/2, (ely+hy)/2
+        P = sample_arm(sx, sy, m1x, m1y, elx, ely, m2x, m2y, hx, hy)
+        L = sum(math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]) for i in range(1, len(P))) or 1
+        hr = c.get("hand_r", 15)*s
+        sl = min(slen, max(0.0, 1 - (hr + 6*s)/L))
+        if sl > 0.02:
+            sp = sub_poly(P, 0, sl)
+            g.append(stroke(pl(sp), 1, SW + 7*s, INK) + stroke(pl(sp), 1, SW, sleeve_col))
+            g.append(f'<path d="{pl(sp)}" transform="translate({SW*0.16:.1f} {SW*0.08:.1f})" stroke="{mix(sleeve_col, "#1b1030", 0.22)}" stroke-width="{SW*0.35:.1f}" fill="none" stroke-linecap="round" opacity="0.55"/>')
+        fp = sub_poly(P, max(0.0, sl - 0.04), 1.0) if sl > 0.02 else P
+        a = ""
+        if sl > 0.02 and sl < 0.98:         # cuff
+            cxx, cyy = sub_poly(P, sl, sl)[0]
+            a += f'<circle cx="{cxx:.1f}" cy="{cyy:.1f}" r="{(SW+7*s)/2:.1f}" fill="{INK}"/><circle cx="{cxx:.1f}" cy="{cyy:.1f}" r="{SW/2:.1f}" fill="{mix(sleeve_col, "#1b1030", 0.12)}"/>' if False else ""
+        a += stroke(pl(fp), 1, AW, c.get("arm_col", INK))
+        if sl > 0.02 and sl < 0.98:
+            ep = sub_poly(P, max(0.0, sl - 0.035), sl)
+            a += stroke(pl(ep), 1, SW + 7*s, INK) + stroke(pl(ep), 1, SW, mix(sleeve_col, "#1b1030", 0.10))
+        hold = c.get("hold", {}).get("near" if near else "far")
+        if hold: a += hold(hx, hy, s, side, f)
+        if (c.get("no_hand") or {}).get("near" if near else "far"): pass
+        else:
+            fist = c.get("fist") == ("near" if near else "far")
+            r = hr*(1.35 if fist else 1.0)
+            a += f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="{r:.1f}" fill="{c.get("hand_col", INK)}"/>'
+            if fist:     # knuckle creases + shake marks
+                a += f'<path d="M {hx-r*0.55:.1f} {hy-r*0.15:.1f} Q {hx:.1f} {hy-r*0.45:.1f} {hx+r*0.55:.1f} {hy-r*0.15:.1f}" stroke="#4a3a52" stroke-width="{2.6*s:.1f}" fill="none"/>'
+                for k, (dx, dy) in enumerate(((-1.9, -0.6), (1.9, -0.6), (-1.6, 0.6), (1.6, 0.6))):
+                    sgn = 1 if dx > 0 else -1
+                    x0, y0 = hx + dx*r, hy + dy*r - 4*s
+                    a += stroke(f"M {x0:.1f} {y0:.1f} q {sgn*7*s:.1f} {-9*s:.1f} 0 {-18*s:.1f}", s, 4.5, INK)
+            if c.get("point") == ("near" if near else "far"):   # pointing finger
+                ang = math.atan2(hy - P[-6][1], hx - P[-6][0])
+                fx2, fy2 = hx + math.cos(ang)*hr*1.9, hy + math.sin(ang)*hr*1.9
+                a += stroke(f"M {hx:.1f} {hy:.1f} L {fx2:.1f} {fy2:.1f}", 1, hr*0.85, c.get("hand_col", INK))
+            if c.get("palms_up"):        # open palm: a little thumb nub on top
+                a += f'<ellipse cx="{hx - side*hr*0.3:.1f}" cy="{hy - hr*0.85:.1f}" rx="{hr*0.42:.1f}" ry="{hr*0.55:.1f}" fill="{c.get("hand_col", INK)}"/>'
+        if c.get("arms_behind_torso") and not near: g.append(a)
+        else: after.append(a)
+        hands["near" if near else "far"] = (hx, hy)
+    c["_hands"] = hands
+
+    # ---- torso ----
+    tpath = poly(tp); cid = f"tc{c['id']}{seed}"
     g.append(f'<clipPath id="{cid}"><path d="{tpath}"/></clipPath>')
-    tc = c["torso"]; gid = f"tg{c['id']}"
+    tc = c["torso"]; gid = f"tg{c['id']}{seed}"
     g.append(f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1">'
-             f'<stop offset="0" stop-color="{mix(tc, "#fff4dc", 0.16)}"/><stop offset="0.55" stop-color="{tc}"/>'
-             f'<stop offset="1" stop-color="{mix(tc, "#1b1030", 0.28)}"/></linearGradient></defs>')
+             f'<stop offset="0" stop-color="{mix(tc, "#fff4dc", 0.18)}"/><stop offset="0.5" stop-color="{tc}"/>'
+             f'<stop offset="1" stop-color="{mix(tc, "#1b1030", 0.30)}"/></linearGradient></defs>')
     g.append(f'<path d="{tpath}" fill="url(#{gid})"/>')
     g.append(f'<g clip-path="url(#{cid})">'
              + c.get("torso_extra", lambda *a: "")(cx, torso_top, torso_w, torso_h, s) +
-             f'<ellipse cx="{cx+torso_w*0.62}" cy="{torso_top+torso_h*0.6}" rx="{torso_w*0.42}" ry="{torso_h*0.8}" fill="#1b1030" opacity="0.16"/>'
-             f'<path d="M {cx-torso_w*0.6} {torso_top+torso_h*0.86} Q {cx} {torso_top+torso_h*0.90} {cx+torso_w*0.6} {torso_top+torso_h*0.86}" '
-             f'stroke="#1b1030" stroke-width="{2.4*s}" stroke-dasharray="{9*s} {6*s}" fill="none" opacity="0.35"/>'
-             + speckle(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, seed+5, int(260*s), s, [("#000000", 0.10), ("#ffffff", 0.12)])
-             + weave(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, s, mix(tc, "#1b1030", 0.4))
-             # soft shadow the head casts onto the top of the torso
-             + f'<ellipse cx="{cx+4*s}" cy="{torso_top+2*s}" rx="{torso_w*0.50}" ry="{torso_h*0.16}" fill="#1b1030" opacity="0.22"/>'
-             # bottom occlusion (darker hem area)
-             + f'<ellipse cx="{cx}" cy="{torso_top+torso_h*1.02}" rx="{torso_w*0.7}" ry="{torso_h*0.14}" fill="#1b1030" opacity="0.18"/>' +
+             f'<ellipse cx="{cx+torso_w*0.62}" cy="{torso_top+torso_h*0.6}" rx="{torso_w*0.40}" ry="{torso_h*0.8}" fill="#1b1030" opacity="0.16"/>'
+             + (speckle(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, seed+5, int(160*s), s, [("#000000", 0.08), ("#ffffff", 0.10)]) if c.get("grain", True) else "")
+             + f'<ellipse cx="{cx+4*s}" cy="{torso_top+2*s}" rx="{torso_w*0.50}" ry="{torso_h*0.15}" fill="#1b1030" opacity="0.20"/>'
+             + f'<ellipse cx="{cx}" cy="{torso_top+torso_h*1.02}" rx="{torso_w*0.7}" ry="{torso_h*0.13}" fill="#1b1030" opacity="0.16"/>' +
              '</g>')
     g.append(ink_ring(tp, 9*s, 0.5))
-
-    # arms: start ON the torso outline at the shoulder, upper arm runs down the side,
-    # forearm can come across the front; round ball hands
-    sh_t = 0.15
-    for side in (-1, 1):
-        arms = c.get("arms", {})
-        pose = arms.get("near" if side == f else "far", arms.get("both", ((0.40, 0.50), (0.44, 0.95))))
-        (exr, eyr), (hxr, hyr) = pose
-        sy = torso_top + sh_t*torso_h
-        # x of the torso outline on this side at shoulder height
-        cand = [p for p in tp if (p[0]-cx)*side > 0]
-        sx = min(cand, key=lambda p: abs(p[1]-sy))[0] - side*2*s
-        k_e = max(arm_k, 1.0) if hyr < 0 else arm_k            # raised arms keep their reach
-        elx, ely = cx + side*exr*W*k_e, torso_top + eyr*torso_h
-        hx, hy = cx + side*hxr*W*(k_e if hxr > 0.3 else 1.0), torso_top + hyr*torso_h
-        # soft elbow: curve from the shoulder, using the elbow as the bend's control point
-        m1x, m1y = (sx+elx)/2 + side*3*s, (sy+ely)/2
-        m2x, m2y = (elx+hx)/2, (ely+hy)/2
-        g.append(stroke(f"M {sx:.1f} {sy:.1f} L {m1x:.1f} {m1y:.1f} Q {elx:.1f} {ely:.1f} {m2x:.1f} {m2y:.1f} L {hx:.1f} {hy:.1f}", s, 9.5))
-        g.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="{11*s:.1f}" fill="{INK}"/>')
-        c.setdefault("_hands", {})["near" if side == f else "far"] = (hx, hy)
+    if c.get("torso_over"): g.append(c["torso_over"](cx, torso_top, torso_w, torso_h, s, f))
+    g += after
+    if c.get("shoulder_over"): g.append(c["shoulder_over"](cx, torso_top, torso_w, torso_h, s, f, tp))
 
     # back hair / hat back (drawn behind head)
     if "behind" in c: g.append(c["behind"](cx, head_cy, W, H, s, f))
 
-    # head
+    # ---- head ----
     hp = head_shape(cx, head_cy, W, f, seed)
-    hpath = poly(hp); hid = f"hc{c['id']}"
+    hpath = poly(hp); hid = f"hc{c['id']}{seed}"
     g.append(f'<clipPath id="{hid}"><path d="{hpath}"/></clipPath>')
-    rg = f"hg{c['id']}"
-    skin = c.get("skin")                    # optional skin tone for the head only (default: white head)
-    h_lit, h_mid, h_dark = (mix(skin, "#fffaf2", 0.35), skin, mix(skin, "#7a4a44", 0.22)) if skin else ("#fffdf8", HEAD, "#d9d3df")
-    h_shade = mix(skin, "#7a4a5a", 0.28) if skin else HEAD_SHADE
+    rg = f"hg{c['id']}{seed}"
+    skin = c.get("skin")
+    if skin:
+        dark = c.get("skin_dark", mix(skin, "#7a4a44", 0.22))
+        h_lit, h_mid, h_dark = mix(skin, "#fffaf2", 0.30), skin, dark
+        h_shade = c.get("skin_shade", mix(skin, "#7a4a5a", 0.28))
+    else:
+        h_lit, h_mid, h_dark, h_shade = "#fffdf8", HEAD, "#d9d3df", HEAD_SHADE
     g.append(f'<defs><radialGradient id="{rg}" cx="0.40" cy="0.36" r="0.72">'
              f'<stop offset="0" stop-color="{h_lit}"/><stop offset="0.62" stop-color="{h_mid}"/>'
              f'<stop offset="1" stop-color="{h_dark}"/></radialGradient></defs>')
     g.append(f'<path d="{hpath}" fill="url(#{rg})"/>')
     g.append(f'<g clip-path="url(#{hid})"><ellipse cx="{cx+W*0.34}" cy="{head_cy+H*0.46}" rx="{W*0.55}" ry="{H*0.40}" fill="{h_shade}" opacity="0.75"/>'
              f'<ellipse cx="{cx-W*0.04}" cy="{head_cy+H*0.02}" rx="{W*0.52}" ry="{H*0.50}" fill="url(#{rg})"/>'
-
-             + ("" if c.get("clean_face", bool(skin)) else speckle(cx-W*0.55, head_cy-H*0.55, W*1.1, H*1.1, seed+9, int(140*s), s, [("#6a6075", 0.07)])) + '</g>')
+             + (c["head_extra"](cx, head_cy, W, H, s, f) if c.get("head_extra") else "") + '</g>')
     g.append(ink_ring(hp, 9.5*s, 0.5))
 
-    # face: features shifted toward the facing side
-    fx = cx + f*W*0.10; ey = head_cy + H*0.08
-    g.append(c["face"](fx, ey, W, H, s, f))
-    if "hat" in c: g.append(c["hat"](cx, head_cy, W, H, s, f, hp))
-    # props held in the hands (drawn last, over everything)
+    fx = cx + f*W*0.10; ey = head_cy + H*0.06
+    if c.get("face_over_hat"):
+        if "hat" in c: g.append(c["hat"](cx, head_cy, W, H, s, f, hp))
+        g.append(c["face"](fx, ey, W, H, s, f))
+    else:
+        g.append(c["face"](fx, ey, W, H, s, f))
+        if "hat" in c: g.append(c["hat"](cx, head_cy, W, H, s, f, hp))
+    if c.get("steam"): g.append(steam_puffs(cx, head_cy, W, H, s, f))
     if "prop" in c: g.append(c["prop"](c["_hands"], s, f))
-    return "\n".join(g)
+    body = "\n".join(g)
+    lean = c.get("lean", 0)
+    if lean: body = f'<g transform="rotate({lean*f:.1f} {ox:.1f} {oy:.1f})">{body}</g>'
+    return body
+
 
 # ---------- faces ----------
 def lidded_eye(x, y, s, out_dir=1, color="#2a1a20"):
