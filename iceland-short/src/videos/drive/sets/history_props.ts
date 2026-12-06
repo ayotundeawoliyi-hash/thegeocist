@@ -26,19 +26,19 @@ export const canvasTex = () => ctex("hs_canvas", 512, 512, (g, r) => {
 });
 /** golden prairie grass ground */
 export const prairieTex = () => ctex("hs_prairie", 512, 512, (g, r) => {
-  g.fillStyle = "#b8ad48"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 90; i++) { g.fillStyle = pick(r, ["rgba(120,130,40,.3)", "rgba(225,200,110,.3)", "rgba(150,150,50,.3)"]); g.beginPath(); g.ellipse(r() * 512, r() * 512, 20 + r() * 70, 14 + r() * 36, r() * 3, 0, 7); g.fill(); }
+  g.fillStyle = "#b9c04e"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 90; i++) { g.fillStyle = pick(r, ["rgba(216,200,98,.55)", "rgba(216,200,98,.4)", "rgba(150,170,60,.3)"]); g.beginPath(); g.ellipse(r() * 512, r() * 512, 20 + r() * 70, 14 + r() * 36, r() * 3, 0, 7); g.fill(); }
   g.lineCap = "round";
-  for (let i = 0; i < 5200; i++) { const x = r() * 512, y = r() * 512, l = 5 + r() * 10; g.strokeStyle = pick(r, ["#d7c46a", "#9c9a3a", "#e8d68a", "#7f8a2e", "#c9b456", "#a8a447"]); g.lineWidth = 1.5 + r();
+  for (let i = 0; i < 5200; i++) { const x = r() * 512, y = r() * 512, l = 5 + r() * 10; g.strokeStyle = pick(r, ["#dccb6e", "#a3ad44", "#ecdc90", "#8f9e3a", "#cfbf5c", "#b3b84f"]); g.lineWidth = 1.5 + r();
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - l); g.stroke(); }
   for (let i = 0; i < 18; i++) { g.fillStyle = pick(r, ["#ffffff", "#ffe066", "#f08ab0", "#a98cf0"]); g.beginPath(); g.arc(r() * 512, r() * 512, 2.2, 0, 7); g.fill(); }
 });
 /** a dirt track strip (u across, v along): packed dirt, two darker wheel ruts, a grassy crown, hoof prints */
-export const trackTex = (key: string, base: string, crown: string, ruts: number[]) => ctex("hs_track" + key, 256, 1024, (g, r) => {
+export const trackTex = (key: string, base: string, crown: string, ruts: number[], rutA = 0.22) => ctex("hs_track" + key, 256, 1024, (g, r) => {
   g.fillStyle = base; g.fillRect(0, 0, 256, 1024);
   for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "70,45,25" : "255,235,200"},${0.05 + r() * 0.08})`; g.beginPath(); g.ellipse(r() * 256, r() * 1024, 3 + r() * 16, 2 + r() * 9, r() * 3, 0, 7); g.fill(); }
   for (let i = 0; i < 2500; i++) { g.fillStyle = r() < 0.5 ? "rgba(50,30,15,.25)" : "rgba(255,245,225,.22)"; g.fillRect(r() * 256, r() * 1024, 1.5 + r() * 2, 1.5 + r() * 2); }
-  for (const u of ruts) { const x = u * 256; g.fillStyle = "rgba(70,45,25,0.22)"; g.fillRect(x - 9, 0, 18, 1024); g.fillStyle = "rgba(60,38,20,0.25)"; g.fillRect(x - 4, 0, 8, 1024); }
+  for (const u of ruts) { const x = u * 256; g.fillStyle = `rgba(70,45,25,${rutA})`; g.fillRect(x - 9, 0, 18, 1024); g.fillStyle = `rgba(60,38,20,${rutA * 1.1})`; g.fillRect(x - 4, 0, 8, 1024); }
   // grassy crown + ragged grass edges
   g.lineCap = "round";
   for (let i = 0; i < 900; i++) { const x = 128 + (r() - 0.5) * 34, y = r() * 1024; g.strokeStyle = jit(r, crown, 0.15, 6, 0.1); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 4, y - 6 - r() * 6); g.stroke(); }
@@ -134,7 +134,8 @@ export function cottage(p: THREE.Object3D, x: number, z: number, ry: number, s =
   const sh = new THREE.Shape([new THREE.Vector2(-2.7, 0), new THREE.Vector2(0, 2.6), new THREE.Vector2(2.7, 0)]);
   const rg = new THREE.ExtrudeGeometry(sh, { depth: 7, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 3 });
   const rm = new THREE.Mesh(rg, stdMap(rep(thatchTex(), 0.5, 0.5))); rm.rotation.y = Math.PI / 2; rm.position.set(-3.5, 2.75, 0); rm.castShadow = rm.receiveShadow = true; rm.userData.ink = 0.002; g.add(rm);
-  Bs(g, 0.9, 2.6, 0.9, stdMap(rep(stoneTex("#a99c86", "c"), 1, 2)), 2, 3.2, -0.6, 0.06);
+  const chim = Bs(g, 0.9, 2.6, 0.9, stdMap(rep(stoneTex("#a99c86", "c"), 1, 2)), 2, 3.2, -0.6, 0.06); g.userData.chimney = chim;
+  cyl(g, 0.22, 0.26, 0.35, std("#7a5a44"), 2, 5.95, -0.6, 10);
   // door + windows
   Bs(g, 1.0, 1.9, 0.12, std("#6b3f1f"), -1.6, 0, 2.05, 0.04); cyl(g, 0.05, 0.05, 0.06, metal("#222"), -1.25, 1.0, 2.13, 8);
   Bs(g, 1.3, 0.12, 0.6, stdMap(rep(stoneTex("#a99c86", "c"), 1, 1)), -1.6, 0, 2.3, 0.03);
@@ -175,11 +176,19 @@ export function torch(p: THREE.Object3D, x: number, z: number) {
 }
 
 // ---------------- the Conestoga wagon ----------------
-const blueBedTex = (col = "#2f62b0") => ctex("hs_bed" + col, 512, 256, (g, r) => {
-  g.fillStyle = col; g.fillRect(0, 0, 512, 256);
-  for (let y = 0; y < 256; y += 51) { g.fillStyle = "rgba(10,20,50,0.55)"; g.fillRect(0, y, 512, 3); g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(0, y + 4, 512, 3); }
-  for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "10,20,50" : "200,220,255"},${0.05 + r() * 0.08})`; g.fillRect(r() * 512, r() * 256, 4 + r() * 30, 1.5); }
-  for (let x = 30; x < 512; x += 96) { g.fillStyle = "#2a2522"; g.fillRect(x, 0, 10, 256); for (let y = 20; y < 256; y += 50) { g.fillStyle = "#6d6862"; g.beginPath(); g.arc(x + 5, y, 3, 0, 7); g.fill(); } }
+const blueBedTex = (col = "#2f62b0") => ctex("hs_bed2" + col, 512, 256, (g, r) => {
+  // painted planks: wood grain only (no straps: the iron straps are real 3D strips)
+  for (let y = 0, k = 0; y < 256; y += 64, k++) { g.fillStyle = jit(r, col, 0.05, 3, 0.06); g.fillRect(0, y, 512, 64);
+    g.fillStyle = "rgba(10,20,50,0.35)"; g.fillRect(0, y, 512, 2); g.fillStyle = "rgba(255,255,255,0.10)"; g.fillRect(0, y + 3, 512, 2);
+    for (let i = 0; i < 9; i++) { g.strokeStyle = `rgba(${r() < 0.5 ? "10,25,60" : "190,215,255"},${0.06 + r() * 0.07})`; g.lineWidth = 1 + r() * 1.5; g.beginPath(); const yy = y + 6 + r() * 52; g.moveTo(0, yy);
+      g.bezierCurveTo(170, yy + (r() - 0.5) * 7, 340, yy + (r() - 0.5) * 7, 512, yy + (r() - 0.5) * 4); g.stroke(); } }
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "10,20,50" : "200,220,255"},${0.04 + r() * 0.05})`; g.fillRect(r() * 512, r() * 256, 4 + r() * 24, 1.2); }
+});
+/** canvas for the gathered end caps: u around the opening, v from the rim (0) to the drawstring (1): radial folds */
+const foldTex = () => ctex("hs_fold", 512, 128, (g, r) => {
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "#f2ead6"); gr.addColorStop(1, "#d9cdb0"); g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 30; i++) { const x = (i + r() * 0.5) * (512 / 30); g.strokeStyle = `rgba(120,95,60,${0.25 + r() * 0.2})`; g.lineWidth = 2 + r() * 2.5; g.beginPath(); g.moveTo(x + (r() - 0.5) * 6, 10 + r() * 30); g.lineTo(x, 128); g.stroke();
+    g.strokeStyle = "rgba(255,255,250,0.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 5, 20 + r() * 30); g.lineTo(x + 3, 128); g.stroke(); }
 });
 export type Wagon = THREE.Group & { userData: { wheels: { o: THREE.Object3D; r: number }[]; whip: THREE.Vector3 } };
 /** Conestoga freight wagon, front = +x, right = +z; ~5 m long, bonnet top ~3.4 m; rear wheels r 0.8, front r 0.62 */
@@ -194,6 +203,10 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
   for (const sx of [-1, 1]) { const e = B(g, 0.1, 0.85, 1.42, bed, sx * 2.5, 1.75, 0, 0.03); e.rotation.z = sx * 0.22; }
   B(g, 5.3, 0.1, 0.12, std("#1f3f78"), 0, 2.02, 0.7, 0.03).rotation.z = 0; B(g, 5.3, 0.1, 0.12, std("#1f3f78"), 0, 2.02, -0.7, 0.03);
   void flo;
+  const bez = (t: number, a: number, c: number) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * c + t * t * a;
+  for (const xs of [-1.95, -1.45, 1.45, 1.95]) { const tb = (xs / 2.45 + 1) / 2, tt = (xs / 2.62 + 1) / 2, y0 = bez(tb, 1.45, 0.95) + 0.03, y1 = bez(tt, 2.15, 1.85) - 0.02;
+    for (const sz of [-1, 1]) { const st = B(g, 0.08, y1 - y0, 0.035, iron, xs, (y0 + y1) / 2, sz * 0.72, 0.01); st.userData.ink = 0.0016;
+      for (const by of [y0 + 0.12, (y0 + y1) / 2, y1 - 0.12]) mesh(new THREE.SphereGeometry(0.022, 8, 6), iron, xs, by, sz * 0.74, g); } }
   // bonnet: half cylinder along x, ends flared outward at the top, slight sag between hoops
   const R = 0.95, L = 4.6, cg = new THREE.CylinderGeometry(R, R, L, 36, 24, true, 0, Math.PI);
   cg.rotateZ(Math.PI / 2); // axis along x; the half points up
@@ -206,11 +219,21 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
   const cv = mesh(cg, cm, 0, 2.0, 0, g); cv.userData.noInk = true;
   // ink for the canvas: a front-side clone for the hull
   const cvo = mesh(cg, std("#f2ead6", 0.9), 0, 2.0, 0, g); cvo.visible = true; (cvo.material as THREE.Material).colorWrite = false; cvo.castShadow = false; cvo.receiveShadow = false; cvo.userData.ink = 0.0028; (cvo.material as THREE.Material).depthWrite = false;
-  // puckered ends: discs with a dark opening
-  for (const sx of [-1, 1]) { const ex = sx * (L / 2) * 1.12;
-    const cap = new THREE.Mesh(new THREE.CircleGeometry(R * 1.02, 32, 0, Math.PI), cm); cap.position.set(ex, 2.0, 0); cap.rotation.y = Math.PI / 2; cap.rotation.x = 0; cap.rotation.z = 0; cap.rotateX(sx * 0.32); cap.scale.set(1, 1.12, 1); g.add(cap);
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), std("#3a2a1e")); hole.position.set(ex + sx * 0.02 + sx * 0.14, 2.55, 0); hole.rotation.y = Math.PI / 2; hole.rotateX(sx * 0.32); hole.scale.set(0.8, 1, 1); hole.userData.noInk = true; g.add(hole);
-    const rope = mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 20), std("#8a6a3a"), ex + sx * 0.17, 2.55, 0, g); rope.rotation.y = Math.PI / 2; rope.rotateX(sx * 0.32); rope.scale.set(0.8, 1, 1); }
+  // gathered ends: a shallow canvas cone from the bonnet rim to a small oval drawstring opening, radial folds
+  const capM = new THREE.MeshStandardMaterial({ map: foldTex(), roughness: 0.9, side: THREE.DoubleSide });
+  for (const sx of [-1, 1]) {
+    const NA = 40, NS = 6, P: number[] = [], U: number[] = [], I: number[] = [], hy = 2.5, hw = 0.125, hh = 0.175;
+    for (let i = 0; i <= NA; i++) { const a = (i / NA) * Math.PI, ph = -Math.PI / 2 + 2 * a, sa = Math.sin(a);
+      const rim = [sx * (L / 2) * (1 + 0.2 * sa * sa), 2.0 + R * sa * 0.985, R * Math.cos(a) * 0.985], hole = [sx * ((L / 2) * 1.2 + 0.28), hy + hh * Math.sin(ph), hw * Math.cos(ph)];
+      for (let j = 0; j <= NS; j++) { const k = j / NS, bulge = Math.sin(k * Math.PI) * 0.06; P.push(rim[0] + (hole[0] - rim[0]) * k + sx * bulge, rim[1] + (hole[1] - rim[1]) * k, rim[2] + (hole[2] - rim[2]) * k); U.push(i / NA, 1 - k); } }
+    for (let i = 0; i < NA; i++) for (let j = 0; j < NS; j++) { const a = i * (NS + 1) + j, b = a + NS + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
+    const cgeo = new THREE.BufferGeometry(); cgeo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); cgeo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); cgeo.setIndex(I); cgeo.computeVertexNormals();
+    const cap = mesh(cgeo, capM, 0, 0, 0, g); cap.userData.noInk = true;
+    const hx = sx * ((L / 2) * 1.2 + 0.27);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(1, 24), std("#2a1d14")); hole.position.set(hx, hy, 0); hole.rotation.y = sx * Math.PI / 2; hole.scale.set(hw, hh, 1); hole.userData.noInk = true; g.add(hole);
+    const rope = mesh(new THREE.TorusGeometry(1, 0.015 / 0.15, 6, 28), std("#8a6a3a"), hx + sx * 0.01, hy, 0, g); rope.rotation.y = Math.PI / 2; rope.scale.set(hw, hh, hw); rope.userData.noInk = true;
+    // the bed's end board under the cap closes the bottom
+  }
   // hoop bows showing under the canvas edge
   for (let i = 0; i < 7; i++) { const x = -2.2 + i * (4.4 / 6); const tb = mesh(new THREE.TorusGeometry(R * 1.0, 0.03, 6, 24, Math.PI), std("#d9cdb2"), x * (1 + 0.04), 2.0, 0, g); tb.rotation.y = Math.PI / 2; tb.userData.noInk = true; }
   // running gear: axles, bolsters, reach, tongue
@@ -240,11 +263,19 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
   for (const bz of [0.75, 1.25]) { const hp = mesh(new THREE.TorusGeometry(0.265, 0.02, 6, 20), iron, 0.9, 1.65, bz, g); void hp; }
   const lever = B(g, 0.07, 1.3, 0.07, iron, -0.9, 1.9, 0.82, 0.02); lever.rotation.z = -0.3;
   B(g, 0.1, 0.1, 1.6, wood, -1.0, 0.98, 0, 0.02);
-  const lanternG = new THREE.Group(); lanternG.position.set(2.75, 2.35, 0.25); g.add(lanternG); B(lanternG, 0.18, 0.26, 0.18, iron, 0, 0, 0, 0.02); B(lanternG, 0.12, 0.18, 0.19, lit("#ffcf6a", 1.4), 0, 0, 0, 0.01).userData.noInk = true;
+  const lanternG = new THREE.Group(); lanternG.position.set(2.62, 2.18, 0.62); g.add(lanternG);
+  { const hk = mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 12, Math.PI * 1.4), iron, 0, 0.36, 0, lanternG); hk.rotation.y = Math.PI / 2; hk.userData.noInk = true;
+    B(lanternG, 0.03, 0.12, 0.03, iron, 0, 0.47, 0, 0.005).userData.noInk = true;
+    const ring = mesh(new THREE.TorusGeometry(0.06, 0.009, 6, 16), iron, 0, 0.3, 0, lanternG); ring.rotation.y = Math.PI / 2; ring.userData.noInk = true;
+    mesh(new THREE.ConeGeometry(0.11, 0.1, 12), iron, 0, 0.21, 0, lanternG);
+    cyl(lanternG, 0.1, 0.1, 0.025, iron, 0, 0.155, 0, 12); cyl(lanternG, 0.1, 0.11, 0.04, iron, 0, -0.13, 0, 12);
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; cyl(lanternG, 0.011, 0.011, 0.27, iron, Math.cos(a) * 0.085, 0.01, Math.sin(a) * 0.085, 5).userData.noInk = true; }
+    const glass = cyl(lanternG, 0.075, 0.075, 0.25, lit("#ffcf6a", 1.6), 0, 0.01, 0, 14); glass.userData.noInk = true; glass.castShadow = false;
+    const fl = mesh(new THREE.SphereGeometry(0.04, 10, 8), lit("#fff2c0", 2.4), 0, 0.0, 0, lanternG); fl.scale.y = 1.6; fl.userData.noInk = true; }
   // spare wheel spokes? a bucket hanging on the side + a coil of rope + a shovel on the right side
   cyl(g, 0.12, 0.1, 0.22, std("#6b4a2c"), -1.0, 1.55, 0.86, 12);
   const sv = B(g, 1.3, 0.05, 0.05, wood, 1.4, 1.62, 0.78, 0.01); sv.rotation.z = 0.15; B(g, 0.22, 0.26, 0.04, iron, 2.0, 1.72, 0.78, 0.01);
-  g.userData.whip = new THREE.Vector3();
+  g.userData.whip = new THREE.Vector3(); g.userData.lantern = lanternG;
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; } });
   return g;
 }

@@ -40,8 +40,7 @@ function build(root: THREE.Group) {
     const k = t >= 40 ? 1 : 0; crumple(a, k); crumple(b, k);
     // DEBUG slab
     { const f = Math.round(t * 30), sets: Record<number, (o: THREE.Object3D) => boolean> = {
-        100: (o) => o.name === "glass" || o.name === "windshield", 102: (o) => o.name === "seal" || o.name === "pillarB" || o.name === "plastic",
-        104: (o) => ["seat", "trim", "card", "carpet", "dash", "headliner"].includes(o.name) || !!o.userData.outline, 106: (o) => o.name.startsWith("door:"), 108: (o) => o.name === "paint" };
+        100: (o) => o.name === "seal", 102: (o) => o.name === "pillarB", 104: (o) => o.name === "plastic", 106: (o) => o.name.startsWith("door:"), 108: (o) => o.name === "paint" };
       const hide = sets[f]; cars[4].traverse((o) => { if (hide && o !== cars[4] && hide(o)) o.visible = false; }); }
   } };
 }
