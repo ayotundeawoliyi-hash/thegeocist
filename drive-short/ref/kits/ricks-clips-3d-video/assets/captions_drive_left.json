@@ -1,0 +1,857 @@
+[
+{
+"text": "Fly",
+"start": 0.0,
+"end": 0.26
+},
+{
+"text": "to",
+"start": 0.26,
+"end": 0.32
+},
+{
+"text": "London,",
+"start": 0.32,
+"end": 1.12
+},
+{
+"text": "rent",
+"start": 1.12,
+"end": 1.32
+},
+{
+"text": "a",
+"start": 1.32,
+"end": 1.36
+},
+{
+"text": "car\u2026",
+"start": 1.36,
+"end": 2.17
+},
+{
+"text": "and",
+"start": 2.17,
+"end": 2.34
+},
+{
+"text": "you'll",
+"start": 2.34,
+"end": 2.45
+},
+{
+"text": "walk",
+"start": 2.45,
+"end": 2.67
+},
+{
+"text": "straight",
+"start": 2.67,
+"end": 2.99
+},
+{
+"text": "to",
+"start": 2.99,
+"end": 3.08
+},
+{
+"text": "the",
+"start": 3.08,
+"end": 3.16
+},
+{
+"text": "passenger",
+"start": 3.16,
+"end": 3.59
+},
+{
+"text": "seat.",
+"start": 3.59,
+"end": 3.88
+},
+{
+"text": "You",
+"start": 4.36,
+"end": 4.44
+},
+{
+"text": "see,",
+"start": 4.44,
+"end": 4.73
+},
+{
+"text": "a",
+"start": 5.19,
+"end": 5.26
+},
+{
+"text": "tourist",
+"start": 5.26,
+"end": 5.67
+},
+{
+"text": "from",
+"start": 5.67,
+"end": 5.8
+},
+{
+"text": "Texas",
+"start": 5.8,
+"end": 6.31
+},
+{
+"text": "opens",
+"start": 6.31,
+"end": 6.7
+},
+{
+"text": "the",
+"start": 6.7,
+"end": 6.76
+},
+{
+"text": "left",
+"start": 6.76,
+"end": 7.07
+},
+{
+"text": "door",
+"start": 7.07,
+"end": 7.29
+},
+{
+"text": "of",
+"start": 7.29,
+"end": 7.35
+},
+{
+"text": "his",
+"start": 7.35,
+"end": 7.5
+},
+{
+"text": "rental\u2026",
+"start": 7.5,
+"end": 8.21
+},
+{
+"text": "no",
+"start": 8.21,
+"end": 8.36
+},
+{
+"text": "steering",
+"start": 8.36,
+"end": 8.74
+},
+{
+"text": "wheel.",
+"start": 8.74,
+"end": 9.04
+},
+{
+"text": "He",
+"start": 9.54,
+"end": 9.62
+},
+{
+"text": "climbs",
+"start": 9.62,
+"end": 10.0
+},
+{
+"text": "in",
+"start": 10.0,
+"end": 10.11
+},
+{
+"text": "on",
+"start": 10.11,
+"end": 10.22
+},
+{
+"text": "the",
+"start": 10.22,
+"end": 10.28
+},
+{
+"text": "right\u2026",
+"start": 10.28,
+"end": 10.94
+},
+{
+"text": "and",
+"start": 10.94,
+"end": 11.08
+},
+{
+"text": "every",
+"start": 11.08,
+"end": 11.29
+},
+{
+"text": "time",
+"start": 11.29,
+"end": 11.51
+},
+{
+"text": "he",
+"start": 11.51,
+"end": 11.6
+},
+{
+"text": "signals,",
+"start": 11.6,
+"end": 12.32
+},
+{
+"text": "the",
+"start": 12.32,
+"end": 12.45
+},
+{
+"text": "wipers",
+"start": 12.45,
+"end": 12.85
+},
+{
+"text": "turn",
+"start": 12.85,
+"end": 13.08
+},
+{
+"text": "on.",
+"start": 13.08,
+"end": 13.31
+},
+{
+"text": "At",
+"start": 13.95,
+"end": 14.05
+},
+{
+"text": "the",
+"start": 14.05,
+"end": 14.11
+},
+{
+"text": "roundabout,",
+"start": 14.11,
+"end": 14.94
+},
+{
+"text": "he",
+"start": 14.94,
+"end": 15.06
+},
+{
+"text": "goes",
+"start": 15.06,
+"end": 15.29
+},
+{
+"text": "the",
+"start": 15.29,
+"end": 15.35
+},
+{
+"text": "wrong",
+"start": 15.35,
+"end": 15.64
+},
+{
+"text": "way\u2026",
+"start": 15.64,
+"end": 16.32
+},
+{
+"text": "right",
+"start": 16.32,
+"end": 16.53
+},
+{
+"text": "past",
+"start": 16.53,
+"end": 16.85
+},
+{
+"text": "a",
+"start": 16.85,
+"end": 16.88
+},
+{
+"text": "crosswalk",
+"start": 16.88,
+"end": 17.51
+},
+{
+"text": "painted",
+"start": 17.51,
+"end": 17.89
+},
+{
+"text": "LOOK",
+"start": 17.89,
+"end": 18.11
+},
+{
+"text": "RIGHT.",
+"start": 18.11,
+"end": 18.48
+},
+{
+"text": "A",
+"start": 19.08,
+"end": 19.14
+},
+{
+"text": "third",
+"start": 19.14,
+"end": 19.46
+},
+{
+"text": "of",
+"start": 19.46,
+"end": 19.52
+},
+{
+"text": "the",
+"start": 19.52,
+"end": 19.58
+},
+{
+"text": "world",
+"start": 19.58,
+"end": 19.88
+},
+{
+"text": "drives",
+"start": 19.88,
+"end": 20.18
+},
+{
+"text": "like",
+"start": 20.18,
+"end": 20.32
+},
+{
+"text": "this.",
+"start": 20.32,
+"end": 20.98
+},
+{
+"text": "India,",
+"start": 20.98,
+"end": 21.67
+},
+{
+"text": "Japan,",
+"start": 21.67,
+"end": 22.56
+},
+{
+"text": "Australia.",
+"start": 22.56,
+"end": 23.3
+},
+{
+"text": "So,",
+"start": 23.86,
+"end": 24.57
+},
+{
+"text": "why",
+"start": 24.57,
+"end": 24.8
+},
+{
+"text": "does",
+"start": 24.8,
+"end": 24.95
+},
+{
+"text": "this",
+"start": 24.95,
+"end": 25.09
+},
+{
+"text": "keep",
+"start": 25.09,
+"end": 25.3
+},
+{
+"text": "happening?",
+"start": 25.3,
+"end": 25.84
+},
+{
+"text": "Well,",
+"start": 26.44,
+"end": 26.69
+},
+{
+"text": "it's",
+"start": 27.08,
+"end": 27.22
+},
+{
+"text": "called",
+"start": 27.22,
+"end": 27.44
+},
+{
+"text": "path",
+"start": 27.44,
+"end": 27.83
+},
+{
+"text": "dependence.",
+"start": 27.83,
+"end": 28.53
+},
+{
+"text": "A",
+"start": 29.15,
+"end": 29.2
+},
+{
+"text": "thousand",
+"start": 29.2,
+"end": 29.59
+},
+{
+"text": "years",
+"start": 29.59,
+"end": 29.81
+},
+{
+"text": "ago,",
+"start": 29.81,
+"end": 30.37
+},
+{
+"text": "knights",
+"start": 30.37,
+"end": 30.72
+},
+{
+"text": "kept",
+"start": 30.72,
+"end": 30.95
+},
+{
+"text": "left,",
+"start": 30.95,
+"end": 31.57
+},
+{
+"text": "so",
+"start": 31.57,
+"end": 31.75
+},
+{
+"text": "their",
+"start": 31.75,
+"end": 31.88
+},
+{
+"text": "sword",
+"start": 31.88,
+"end": 32.24
+},
+{
+"text": "hand",
+"start": 32.24,
+"end": 32.53
+},
+{
+"text": "faced",
+"start": 32.53,
+"end": 32.83
+},
+{
+"text": "strangers.",
+"start": 32.83,
+"end": 33.52
+},
+{
+"text": "Then",
+"start": 34.02,
+"end": 34.37
+},
+{
+"text": "wagon",
+"start": 34.37,
+"end": 34.76
+},
+{
+"text": "drivers",
+"start": 34.76,
+"end": 35.21
+},
+{
+"text": "rode",
+"start": 35.21,
+"end": 35.46
+},
+{
+"text": "the",
+"start": 35.46,
+"end": 35.52
+},
+{
+"text": "back",
+"start": 35.52,
+"end": 35.83
+},
+{
+"text": "left",
+"start": 35.83,
+"end": 36.07
+},
+{
+"text": "horse\u2026",
+"start": 36.07,
+"end": 36.77
+},
+{
+"text": "and",
+"start": 36.77,
+"end": 36.87
+},
+{
+"text": "kept",
+"start": 36.87,
+"end": 37.13
+},
+{
+"text": "right,",
+"start": 37.13,
+"end": 37.58
+},
+{
+"text": "to",
+"start": 37.58,
+"end": 37.68
+},
+{
+"text": "see",
+"start": 37.68,
+"end": 37.85
+},
+{
+"text": "who",
+"start": 37.85,
+"end": 37.96
+},
+{
+"text": "was",
+"start": 37.96,
+"end": 38.09
+},
+{
+"text": "coming.",
+"start": 38.09,
+"end": 38.48
+},
+{
+"text": "Napoleon",
+"start": 39.1,
+"end": 39.63
+},
+{
+"text": "pushed",
+"start": 39.63,
+"end": 39.94
+},
+{
+"text": "Europe",
+"start": 39.94,
+"end": 40.25
+},
+{
+"text": "right,",
+"start": 40.25,
+"end": 40.56
+},
+{
+"text": "but",
+"start": 40.56,
+"end": 40.88
+},
+{
+"text": "Britain",
+"start": 40.88,
+"end": 41.14
+},
+{
+"text": "never",
+"start": 41.14,
+"end": 41.39
+},
+{
+"text": "fell\u2026",
+"start": 41.39,
+"end": 41.86
+},
+{
+"text": "and",
+"start": 42.21,
+"end": 42.31
+},
+{
+"text": "took",
+"start": 42.31,
+"end": 42.47
+},
+{
+"text": "the",
+"start": 42.47,
+"end": 42.56
+},
+{
+"text": "left",
+"start": 42.56,
+"end": 43.02
+},
+{
+"text": "everywhere",
+"start": 43.02,
+"end": 43.44
+},
+{
+"text": "it",
+"start": 43.44,
+"end": 43.5
+},
+{
+"text": "ruled.",
+"start": 43.5,
+"end": 43.96
+},
+{
+"text": "Once",
+"start": 44.59,
+"end": 44.77
+},
+{
+"text": "a",
+"start": 44.77,
+"end": 44.81
+},
+{
+"text": "country",
+"start": 44.81,
+"end": 45.18
+},
+{
+"text": "picks",
+"start": 45.18,
+"end": 45.44
+},
+{
+"text": "a",
+"start": 45.44,
+"end": 45.48
+},
+{
+"text": "side,",
+"start": 45.48,
+"end": 46.27
+},
+{
+"text": "switching",
+"start": 46.27,
+"end": 46.7
+},
+{
+"text": "costs",
+"start": 46.7,
+"end": 47.05
+},
+{
+"text": "a",
+"start": 47.05,
+"end": 47.09
+},
+{
+"text": "fortune.",
+"start": 47.09,
+"end": 47.72
+},
+{
+"text": "Well\u2026",
+"start": 48.3,
+"end": 48.53
+},
+{
+"text": "almost.",
+"start": 49.03,
+"end": 49.78
+},
+{
+"text": "In",
+"start": 49.78,
+"end": 49.91
+},
+{
+"text": "2009,",
+"start": 49.91,
+"end": 51.0
+},
+{
+"text": "Samoa",
+"start": 51.0,
+"end": 51.39
+},
+{
+"text": "switched",
+"start": 51.39,
+"end": 51.75
+},
+{
+"text": "to",
+"start": 51.75,
+"end": 51.83
+},
+{
+"text": "the",
+"start": 51.83,
+"end": 51.91
+},
+{
+"text": "left\u2026",
+"start": 51.91,
+"end": 52.58
+},
+{
+"text": "just",
+"start": 52.58,
+"end": 52.78
+},
+{
+"text": "to",
+"start": 52.78,
+"end": 52.85
+},
+{
+"text": "get",
+"start": 52.85,
+"end": 53.02
+},
+{
+"text": "cheap",
+"start": 53.02,
+"end": 53.33
+},
+{
+"text": "used",
+"start": 53.33,
+"end": 53.56
+},
+{
+"text": "cars",
+"start": 53.56,
+"end": 54.03
+},
+{
+"text": "from",
+"start": 54.03,
+"end": 54.17
+},
+{
+"text": "Australia",
+"start": 54.17,
+"end": 54.75
+},
+{
+"text": "and",
+"start": 54.75,
+"end": 54.86
+},
+{
+"text": "New",
+"start": 54.86,
+"end": 54.98
+},
+{
+"text": "Zealand.",
+"start": 54.98,
+"end": 55.48
+},
+{
+"text": "And",
+"start": 56.05,
+"end": 56.16
+},
+{
+"text": "the",
+"start": 56.16,
+"end": 56.22
+},
+{
+"text": "tourist?",
+"start": 56.22,
+"end": 56.74
+},
+{
+"text": "He",
+"start": 57.33,
+"end": 57.41
+},
+{
+"text": "flies",
+"start": 57.41,
+"end": 57.69
+},
+{
+"text": "home",
+"start": 57.69,
+"end": 57.83
+},
+{
+"text": "to",
+"start": 57.83,
+"end": 57.91
+},
+{
+"text": "Texas,",
+"start": 57.91,
+"end": 58.82
+},
+{
+"text": "opens",
+"start": 58.82,
+"end": 59.17
+},
+{
+"text": "the",
+"start": 59.17,
+"end": 59.24
+},
+{
+"text": "right",
+"start": 59.24,
+"end": 59.48
+},
+{
+"text": "door\u2026",
+"start": 59.48,
+"end": 60.31
+},
+{
+"text": "no",
+"start": 60.31,
+"end": 60.44
+},
+{
+"text": "steering",
+"start": 60.44,
+"end": 60.82
+},
+{
+"text": "wheel.",
+"start": 60.82,
+"end": 61.12
+}
+]

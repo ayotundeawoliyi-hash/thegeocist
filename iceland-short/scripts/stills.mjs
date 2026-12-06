@@ -6,7 +6,7 @@ const [comp, prefix, frames, scale = "0.5", gl = "swangle"] = process.argv.slice
 const browserExecutable = "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
 const chromiumOptions = { gl };
 const t0 = Date.now();
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), publicDir: path.resolve("public"), enableCaching: !process.env.NOCACHE });
 console.log("bundle", ((Date.now() - t0) / 1000).toFixed(1) + "s");
 const inputProps = process.env.PROPS ? JSON.parse(process.env.PROPS) : {};
 const composition = await selectComposition({ serveUrl, id: comp, inputProps, browserExecutable, chromiumOptions, timeoutInMilliseconds: 600000 });

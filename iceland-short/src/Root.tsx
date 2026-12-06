@@ -15,6 +15,7 @@ import { PrisonShort, PRISON_FRAMES } from "./videos/prison/Prison";
 import { GravityShort, GRAVITY_FRAMES } from "./videos/gravity/Gravity";
 import { GravitySignCheck, SIGN_CHECK_FRAMES } from "./videos/gravity/SignCheck";
 import { HKShort, HK_FRAMES } from "./videos/hk/HK";
+import { DriveShort, DRIVE_FRAMES } from "./videos/drive/Drive";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -28,6 +29,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="NatoShort" component={NatoShort} durationInFrames={NATO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GravityShort" component={GravityShort} durationInFrames={GRAVITY_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="HKShort" component={HKShort} durationInFrames={HK_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="DriveShort" component={DriveShort} durationInFrames={DRIVE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GravitySignCheck" component={GravitySignCheck} durationInFrames={SIGN_CHECK_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PrisonShort" component={PrisonShort} durationInFrames={PRISON_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PrisonPreview" component={PrisonPreview} durationInFrames={90} fps={30} width={1080} height={1920} />
