@@ -43,94 +43,122 @@ const hash = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453
 // =====================================================================================
 const KS = 1.2;                         // knight card scale
 const TP = 32.35;                       // the moment they pass
-/** travelled distance from the pass point: gallop at 8 m/s, easing to ~1.2 m/s while they eye each other */
-const kp = (t: number) => 8 * (t - TP) - 6.8 * 0.7 * Math.tanh((t - TP) / 0.7);
+const KV = 6.0;                         // gallop speed (m/s)
+/** travelled distance from the pass point: gallop at KV, easing to ~1.2 m/s while they eye each other */
+const kp = (t: number) => KV * (t - TP) - (KV - 1.2) * 0.7 * Math.tanh((t - TP) / 0.7);
 const kA = (t: number) => kp(t) + 0.45;  // knight1: rides +x on the z<0 side (his left)
 const kB = (t: number) => -kp(t) - 0.45; // knight2: rides -x on the z>0 side (his left)
-const ZA = -0.95, ZB = 0.95;
+const ZA = -1.3, ZB = 1.3;
 
-const kCam: Key[] = [
-  [28.16, [-50, 8.5, 1.8], [12, 3.0, -1.0], 50, 0],
-  [30.2, [-26, 3.6, 0.9], [6, 2.4, 0], 48, 0.03],
-  [31.4, [-12, 2.2, 0.25], [0, 2.4, 0], 46, 0.035],
-  [31.95, [-8.8, 2.05, 0.0], [0, 2.45, 0], 44, 0.02],
-  [32.8, [-7.3, 2.15, -0.1], [0.3, 2.55, 0], 44, -0.025],
-  [33.35, [-7.8, 3.4, -2.2], [8, 2.6, -0.4], 46, -0.03],
-  [34.0, [-7.4, 4.2, -2.8], [14, 2.8, -0.6], 48, -0.035],
+// bursts land on the words: 30.34 "knights", 31.64 "so", 32.42 clang, 33.28 after "strangers"
+const kCam: CK[] = [
+  { t: 28.16, p: [-50, 8.8, 3.4], l: [12, 3.4, -1.0], fov: 50, roll: 0.0, e: "l" },
+  { t: 30.34, p: [-46, 8.1, 3.8], l: [14, 3.1, -1.0], fov: 49, roll: 0.012, e: "b" },
+  { t: 31.0, p: [-19, 6.5, 15.5], l: [-1, 0.5, 0], fov: 52, roll: 0.03, e: "l" },
+  { t: 31.64, p: [-17.7, 6.15, 14.5], l: [-0.7, 0.55, 0], fov: 51, roll: 0.03, e: "b" },
+  { t: 32.1, p: [-12, 2.7, 0.0], l: [0, 1.3, 0], fov: 50, roll: 0.02, e: "l" },
+  { t: 32.42, p: [-11.5, 2.68, 0.0], l: [0, 1.32, 0], fov: 50, roll: 0.02, e: "b" },
+  { t: 32.76, p: [-10.5, 2.62, -0.05], l: [0, 1.4, 0], fov: 49, roll: -0.02, e: "l" },
+  { t: 33.28, p: [-10.2, 2.62, -0.1], l: [0, 1.45, 0], fov: 49, roll: -0.025, e: "b" },
+  { t: 33.8, p: [-6, 6, 12], l: [0, 2, 0], fov: 52, roll: -0.03, e: "l" },
+  { t: 34.0, p: [-5.6, 6.2, 12.4], l: [0, 2, 0], fov: 52, roll: -0.032 },
 ];
+const kCamF = camKeys(kCam);
+/** cameras' ground footprints (for clearing trees / grass around the lens) */
+const kCamPts: [number, number][] = []; for (let t = 28.16; t <= 34; t += 0.05) { const c = kCamF(0, t); if (c.pos[1] < 9) kCamPts.push([c.pos[0], c.pos[2]]); }
+/** the castle hill (half ellipsoid) and the path that climbs it to the gate */
+const hillY = (x: number, z: number) => -1 + 17 * Math.sqrt(Math.max(0, 1 - ((x - 150) / 58) ** 2 - ((z + 6) / 46) ** 2));
+const pathCurve = new THREE.CatmullRomCurve3([[86, 0, 0], [96, 0, 0.5], [106, 0, 3.5], [114, 0, -1.5], [121, 0, -6.5], [127, 0, -3], [133.4, 0, -6]].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+const pathAt = (k: number) => { const p = pathCurve.getPointAt(cl(k)); return new THREE.Vector3(p.x, Math.max(0, hillY(p.x, p.z)), p.z); };
 
 function buildMedieval(root: THREE.Group) {
   const R = new THREE.Group(); root.add(R); const bt = new Batch();
   // ground
-  flat(R, 3000, 3000, stdMap(rep(grassTex("#5aa832"), 730, 730)), 0, 0, 0);
-  // the road (x from -110 to 112), 4.2 m wide, ruts at the two keep-left lanes
-  const road = stdMap(rep(trackTex("med", "#b98d5c", "#5a9a30", [0.12, 0.42, 0.58, 0.88]), 1, 222 / 14), { roughness: 0.95 });
-  const ro = flat(R, 4.4, 222, road, 1, 0.012, 0); ro.rotation.z = Math.PI / 2;
-  // a path climbing to the castle gate
-  for (let i = 0; i < 6; i++) { const seg = flat(R, 3.6, 14, road, 116 + i * 2.2, 0.05 + i * 1.6, -2 - i * 1.1, 0); seg.rotation.z = Math.PI / 2 - 0.2; seg.rotation.x = -Math.PI / 2 + 0.12; }
+  flat(R, 3000, 3000, stdMap(rep(grassTex("#74bf3e"), 730, 730)), 0, 0, 0);
+  // the road (x from -110 to 96, where the castle hill starts), 4.4 m wide, ruts at the two keep-left lanes
+  const roadTex = trackTex("med2", "#d8ab72", "#6fae3c", [0.12, 0.42, 0.58, 0.88], 0.12);
+  const road = stdMap(rep(roadTex, 1, 206 / 14), { roughness: 0.95 });
+  const ro = decal(flat(R, 4.4, 206, road, -7, 0.012, 0)); ro.rotation.z = Math.PI / 2;
+  // the path: a ribbon laid on the hill surface from the road end up to the castle gate
+  { const N = 120, P: number[] = [], U: number[] = [], I: number[] = []; let len = 0, prev = pathAt(0);
+    for (let i = 0; i <= N; i++) { const k = i / N, c = pathAt(k), tg = pathCurve.getTangentAt(k); len += c.distanceTo(prev); prev = c;
+      const nx = -tg.z, nz = tg.x, nl = Math.hypot(nx, nz), w = 1.7 - 0.25 * k;
+      for (const s of [-1, 1]) { const x = c.x + (nx / nl) * w * s, z = c.z + (nz / nl) * w * s; P.push(x, Math.max(0, hillY(x, z)) + 0.07, z); U.push(s < 0 ? 0 : 1, len / 14); } }
+    for (let i = 0; i < N; i++) { const a = i * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); pg.setIndex(I); pg.computeVertexNormals();
+    const pm = new THREE.Mesh(pg, stdMap(rep(roadTex, 1, 1), { roughness: 0.95, side: THREE.DoubleSide })); pm.receiveShadow = true; pm.userData.noInk = true; R.add(decal(pm, -3)); }
   // castle hill + castle at the far end of the road
   const hillG = new THREE.SphereGeometry(1, 56, 24, 0, Math.PI * 2, 0, Math.PI / 2);
-  const hm = mesh(hillG, stdMap(rep(grassTex("#56a030"), 30, 30)), 150, -1, -6, R); hm.scale.set(58, 17, 46); hm.userData.noInk = true;
-  const hm2 = mesh(hillG, std("#4f9a3a", 0.95), 196, -1, 40, R); hm2.scale.set(60, 26, 50); hm2.userData.noInk = true;
-  const hm3 = mesh(hillG, std("#4b9234", 0.95), 175, -1, -70, R); hm3.scale.set(70, 22, 40); hm3.userData.noInk = true;
+  const hm = mesh(hillG, stdMap(rep(grassTex("#6cb83c"), 30, 30)), 150, -1, -6, R); hm.scale.set(58, 17, 46); hm.userData.noInk = true;
+  const hm2 = mesh(hillG, std("#5aa83e", 0.95), 196, -1, 40, R); hm2.scale.set(60, 26, 50); hm2.userData.noInk = true;
+  const hm3 = mesh(hillG, std("#56a23a", 0.95), 175, -1, -70, R); hm3.scale.set(70, 22, 40); hm3.userData.noInk = true;
   castle(R, 152, 15.2, -6, 1.15);
-  // tree lines along the road, a pine wood behind them
+  // torches up the castle path, trees + rocks on the hill flanks
+  const flames: THREE.Mesh[] = [];
+  for (const [k, s] of [[0.2, 1], [0.38, -1], [0.55, 1], [0.7, -1], [0.84, 1], [0.95, -1]] as const) { const c = pathAt(k), tg = pathCurve.getTangentAt(k), x = c.x - tg.z * 2.1 * s, z = c.z + tg.x * 2.1 * s;
+    const tg2 = new THREE.Group(); tg2.position.y = hillY(x, z); R.add(tg2); flames.push(torch(tg2, x, z)); }
+  for (const [x, z, sc, kind] of [[100, -18, 1.6, "oak"], [108, 16, 1.5, "broad"], [118, -26, 1.7, "broad"], [124, 20, 1.5, "oak"], [104, 9, 1.2, "broad"], [134, 24, 1.4, "broad"], [112, -14, 1.3, "oak"], [140, -30, 1.6, "broad"], [97, -9, 1.1, "broad"], [128, 10, 1.25, "oak"], [116, 12, 1.2, "pine"]] as const)
+    tree(R, kind, x, z, sc, x + z, Math.max(0, hillY(x, z)) - 0.2);
+  const rockM = std("#a39b8e", 0.9);
+  for (let i = 0; i < 14; i++) { const k = hash(i + 50), x = 98 + k * 36, z = (hash(i + 70) - 0.5) * 50; if (Math.abs(z - pathAt((x - 86) / 48).z) < 3) continue; bt.add(lumpy(0.5 + hash(i) * 0.6, i, 1), rockM, x, Math.max(0, hillY(x, z)) - 0.1, z, k * 6, 0.2, 0, 1); }
+  // tree lines along the road, a pine wood behind them (cleared around the camera path)
   let n = 0;
-  for (const s of [1, -1]) for (let x = -95; x < 100; x += 8 + (n % 3) * 2.5) { n++;
+  for (const s of [1, -1]) for (let x = -95; x < 92; x += 8 + (n % 3) * 2.5) { n++;
     const z = s * (9 + (n % 4) * 1.7 + (x > -24 && x < -6 && s > 0 ? 6 : 0));
     if (x > 8 && x < 28 && s < 0) continue; // field with haystacks + sheep
-    tree(R, n % 3 === 0 ? "oak" : "broad", x, z, 1.35 + (n % 5) * 0.16, n);
-    if (n % 2) bush(R, x + 3, s * (5.2 + (n % 3) * 0.6), 0.9 + (n % 3) * 0.2, TREE_COL.broad[n % 3], n);
+    if (!near(kCamPts, x, z, 5.5)) tree(R, n % 3 === 0 ? "oak" : "broad", x, z, 1.35 + (n % 5) * 0.16, n);
+    if (n % 2 && !near(kCamPts, x + 3, s * 5.5, 3)) bush(R, x + 3, s * (5.2 + (n % 3) * 0.6), 0.9 + (n % 3) * 0.2, TREE_COL.broad[n % 3], n);
   }
-  for (const s of [1, -1]) for (let x = -100; x < 110; x += 5.5) { const k = Math.floor(x * 7 + s * 3); const z = s * (24 + ((k % 5) + 5) % 5 * 3.2);
-    tree(R, "pine", x + (k % 3), z, 1.6 + (((k % 4) + 4) % 4) * 0.3, k + 99); }
+  for (const s of [1, -1]) for (let x = -100; x < 92; x += 5.5) { const k = Math.floor(x * 7 + s * 3); const z = s * (24 + ((k % 5) + 5) % 5 * 3.2);
+    if (!near(kCamPts, x, z, 5)) tree(R, "pine", x + (k % 3), z, 1.6 + (((k % 4) + 4) % 4) * 0.3, k + 99); }
   // far forest band (merged blobs)
-  const fm = new THREE.MeshStandardMaterial({ color: "#2f7a2c", roughness: 0.95, vertexColors: true });
+  const fm = new THREE.MeshStandardMaterial({ color: "#3a8a32", roughness: 0.95, vertexColors: true });
   for (const s of [1, -1]) for (let x = -120; x < 140; x += 6) for (let k = 0; k < 2; k++) { const rr = 3.2 + (((x * 7 + k * 13) % 5) + 5) % 5 * 0.5; bt.add(lumpy(rr, x + k, 3), fm, x + k * 3, rr * 1.2 + k, s * (40 + k * 8 + (((x * 3) % 6) + 6) % 6), 0, 0, 0, 1); }
   // fences (post and rail) along both verges, with gaps
   const wood = std("#7a5634", 0.9);
   fence(bt, -80, 3.4, -20, 3.4, wood, 1); fence(bt, -11, 3.4, 60, 3.4, wood, 2);
   fence(bt, -80, -3.4, -4, -3.4, wood, 3); fence(bt, 4, -3.4, 60, -3.4, wood, 4);
   fence(bt, 4, -3.4, 4, -22, wood, 5); fence(bt, 34, -3.4, 34, -22, wood, 6);
-  // verge: grass tufts + wildflowers + stones
-  const tuft = new THREE.ConeGeometry(0.05, 0.45, 3), tm = [std("#4f9a2a", 0.95), std("#6cb83a", 0.95), std("#3d8424", 0.95)];
-  const flw = new THREE.SphereGeometry(0.06, 6, 4), fmats = [std("#ffffff"), std("#ffd23a"), std("#e85a9a"), std("#9a7af0")];
+  // verge: grass clumps (tapered blades, dark base -> light tip), 5-petal wildflowers on stems, stones
+  const gm = grassMat(), clumps = [0, 1, 2, 3, 4, 5].map((i) => grassClump(i + 1, i % 2 ? "#2f7a1c" : "#3d8a22", i % 3 ? "#9ad24e" : "#b6e06a"));
   const rr0 = rng(11);
-  for (let i = 0; i < 2600; i++) { const x = -60 + rr0() * 130, s = rr0() < 0.5 ? -1 : 1, z = s * (2.15 + Math.pow(rr0(), 1.6) * 6), k = Math.floor(rr0() * 3);
-    bt.add(tuft, tm[k], x, 0.2, z, rr0() * 3, (rr0() - 0.5) * 0.5, (rr0() - 0.5) * 0.5, 0.7 + rr0() * 0.8); }
-  for (let i = 0; i < 700; i++) { const x = -60 + rr0() * 130, s = rr0() < 0.5 ? -1 : 1, z = s * (2.4 + rr0() * 7); bt.add(flw, fmats[Math.floor(rr0() * 4)], x, 0.3 + rr0() * 0.15, z, 0, 0, 0, 0.8 + rr0() * 0.6); }
-  const stone = std("#9d968a", 0.9);
+  for (let i = 0; i < 2400; i++) { const x = -60 + rr0() * 130, s = rr0() < 0.5 ? -1 : 1, z = s * (2.15 + Math.pow(rr0(), 1.6) * 6), k = Math.floor(rr0() * 6), h = 0.25 + rr0() * 0.2, ry = rr0() * 6.3;
+    if (near(kCamPts, x, z, 2.5)) continue; bt.add(clumps[k], gm, x, 0, z, ry, 0, 0, h); }
+  const fmats = ["#ffffff", "#ffd23a", "#f06aa8", "#a98af5"].map((c) => std(c, 0.7)), fc = std("#ffc21a", 0.6), stem = std("#3f8a22");
+  for (let i = 0; i < 520; i++) { const x = -60 + rr0() * 130, s = rr0() < 0.5 ? -1 : 1, z = s * (2.4 + rr0() * 7); if (near(kCamPts, x, z, 2.5)) continue;
+    addFlower(bt, x, z, 0.16 + rr0() * 0.18, 0.06 + rr0() * 0.03, fmats[Math.floor(rr0() * 4)], fc, stem, (rr0() - 0.5) * 0.7, rr0() * 6); }
+  const stone = std("#a8a194", 0.9);
   for (let i = 0; i < 40; i++) { const x = -60 + rr0() * 120, s = rr0() < 0.5 ? -1 : 1; bt.add(lumpy(0.22 + rr0() * 0.25, i, 1), stone, x, 0.05, s * (2.3 + rr0() * 1.2), rr0() * 3, 0, 0, 1); }
-  // cottages, haystacks, a hay cart, sheep
-  cottage(R, -15, 13, Math.PI, 1);
-  cottage(R, 24, -12.5, 0.15, 0.95);
-  cottage(R, 48, 12, Math.PI - 0.2, 0.9);
+  // cottages, haystacks, sheep, hens
+  const cot = [cottage(R, -11, 15.5, Math.PI, 1), cottage(R, 24, -12.5, 0.15, 0.95), cottage(R, 48, 12, Math.PI - 0.2, 0.9)];
   for (const [x, z, s] of [[12, -9, 1], [17, -14, 1.15], [27, -10, 0.9], [-30, -12, 1.1], [-36, -15, 0.9], [62, -10, 1]] as const) haystack(R, x, z, s, x);
   const flock: THREE.Group[] = [];
   for (let i = 0; i < 9; i++) flock.push(sheep(R, 8 + hash(i) * 24, -6 - hash(i + 9) * 14, hash(i + 3) * 6, i));
-  // hay cart parked on the verge
-  const cart = new THREE.Group(); cart.position.set(-22, 0, -5.2); cart.rotation.y = 0.15; R.add(cart);
+  const hens: THREE.Object3D[] = [];
+  for (const [x, z, ry, c] of [[-8.4, 4.4, 0.6, "#f3efe6"], [-7.3, 5.3, 2.4, "#b8642a"], [-5.2, 4.7, -0.8, "#f3efe6"], [-9.6, 5.6, 3.6, "#2a2420"], [-4.2, 5.6, 1.5, "#b8642a"], [22, -8.6, 1.0, "#f3efe6"], [25.5, -8.2, 2.6, "#b8642a"]] as const) hens.push(hen(R, x, z, ry, c));
+  // ox cart parked on the verge (the ox swishes its tail)
+  const cart = new THREE.Group(); cart.position.set(-22, 0, -5.4); cart.rotation.y = 0.15; R.add(cart);
   Bs(cart, 2.6, 0.5, 1.5, std("#8a5a2e"), 0, 0.75, 0, 0.04); const hp = mesh(lumpy(1.0, 4, 4), stdMap(rep(thatchTex(), 1, 1)), 0, 1.5, 0, cart); hp.scale.set(1.3, 0.6, 0.75); hp.userData.ink = 0.002;
-  for (const sz of [-1, 1]) { const w = mesh(new THREE.TorusGeometry(0.55, 0.07, 6, 24), std("#5a3b22"), 0, 0.6, sz * 0.85, cart); void w; cyl(cart, 0.1, 0.1, 0.25, std("#5a3b22"), 0, 0.6, sz * 0.85, 10).rotation.x = Math.PI / 2;
+  for (const sz of [-1, 1]) { mesh(new THREE.TorusGeometry(0.55, 0.07, 6, 24), std("#5a3b22"), 0, 0.6, sz * 0.85, cart); cyl(cart, 0.1, 0.1, 0.25, std("#5a3b22"), 0, 0.6, sz * 0.85, 10).rotation.x = Math.PI / 2;
     for (let k = 0; k < 8; k++) { const sp = B(cart, 0.05, 1.0, 0.05, std("#6b4a2c"), 0, 0.6, sz * 0.85, 0.01); sp.rotation.z = (k / 8) * Math.PI; } }
-  const sh = B(cart, 2.2, 0.08, 0.08, std("#6b4a2c"), 2.2, 0.55, 0.35, 0.02); sh.rotation.z = 0.12; B(cart, 2.2, 0.08, 0.08, std("#6b4a2c"), 2.2, 0.55, -0.35, 0.02).rotation.z = 0.12;
+  B(cart, 2.4, 0.08, 0.08, std("#6b4a2c"), 2.3, 0.62, 0.35, 0.02).rotation.z = 0.08; B(cart, 2.4, 0.08, 0.08, std("#6b4a2c"), 2.3, 0.62, -0.35, 0.02).rotation.z = 0.08;
+  const theOx = ox(cart, 4.1, 0, 0);
   // torches along the road near the meeting point
-  const flames: THREE.Mesh[] = [];
-  for (const [x, z] of [[9, -2.7], [9, 2.7], [-14, 2.7], [-14, -2.7], [30, 2.7], [30, -2.7]] as const) flames.push(torch(R, x, z));
-  // "KEEPE LEFTE" road sign (faces travellers riding +x, i.e. the camera) on the left verge
+  for (const [x, z] of [[9, -2.7], [9, 2.7], [-16, 2.7], [-16, -2.7], [30, 2.7], [30, -2.7]] as const) flames.push(torch(R, x, z));
+  // "KEEPE LEFTE" road sign (faces travellers riding +x) on the left verge
   const sg = new THREE.Group(); sg.position.set(-11, 0, -2.9); sg.rotation.y = -Math.PI / 2; R.add(sg);
   for (const px of [-0.7, 0.7]) Bs(sg, 0.14, 2.4, 0.14, std("#5a3b22"), px, 0, 0, 0.03);
   B(sg, 1.95, 0.8, 0.08, std("#6b4325"), 0, 1.9, -0.02, 0.03);
   panel(sg, 1.9, 0.72, new THREE.MeshStandardMaterial({ map: boardTex("keep", "KEEPE LEFTE", "by order of ye King", "#8a5a2e", "#fbe9c4", 1), roughness: 0.8 }), 0, 1.9, 0.03);
   // the inn sign (channel name) hanging from a bracket post on the right verge
   const inn = new THREE.Group(); inn.position.set(-6.5, 0, 3.15); inn.rotation.y = -Math.PI / 2; R.add(inn);
-  Bs(inn, 0.18, 3.4, 0.18, std("#5a3b22"), 0, 0, 0, 0.03); const arm = B(inn, 1.5, 0.12, 0.12, std("#5a3b22"), -0.7, 3.1, 0, 0.02); void arm;
+  Bs(inn, 0.18, 3.4, 0.18, std("#5a3b22"), 0, 0, 0, 0.03); B(inn, 1.5, 0.12, 0.12, std("#5a3b22"), -0.7, 3.1, 0, 0.02);
   const innBoard = new THREE.Group(); innBoard.position.set(-0.9, 3.04, 0); inn.add(innBoard);
   for (const cx of [-0.4, 0.4]) B(innBoard, 0.03, 0.3, 0.03, metal("#333"), cx, -0.15, 0, 0.01);
   B(innBoard, 1.35, 0.62, 0.07, std("#3b2412"), 0, -0.62, 0, 0.03);
   panel(innBoard, 1.28, 0.55, new THREE.MeshStandardMaterial({ map: boardTex("inn", "TheGeocist", "INN · ALE · STABLES", "#2f5fa8", "#ffe9a8"), roughness: 0.8 }), 0, -0.62, 0.04);
-  const innBack = panel(innBoard, 1.28, 0.55, new THREE.MeshStandardMaterial({ map: boardTex("inn", "TheGeocist", "INN · ALE · STABLES", "#2f5fa8", "#ffe9a8"), roughness: 0.8 }), 0, -0.62, -0.04, Math.PI); void innBack;
-  // the village notice board (with the hidden subscribe sticker) on the left verge, where the camera passes
+  panel(innBoard, 1.28, 0.55, new THREE.MeshStandardMaterial({ map: boardTex("inn", "TheGeocist", "INN · ALE · STABLES", "#2f5fa8", "#ffe9a8"), roughness: 0.8 }), 0, -0.62, -0.04, Math.PI);
+  // the village notice board (with the hidden subscribe sticker) on the left verge, facing the establishing camera
   const nb = new THREE.Group(); nb.position.set(-16.5, 0, -3.0); nb.rotation.y = -Math.PI / 2 + 0.25; R.add(nb);
   for (const px of [-0.75, 0.75]) Bs(nb, 0.14, 2.3, 0.14, std("#5a3b22"), px, 0, 0, 0.03);
   B(nb, 1.8, 1.1, 0.08, std("#8a5a2e"), 0, 1.55, 0, 0.03);
@@ -138,9 +166,11 @@ function buildMedieval(root: THREE.Group) {
   const parch = std("#f1e2bd");
   for (const [px, py, rz] of [[-0.5, 1.75, 0.08], [0.15, 1.35, -0.05], [-0.45, 1.25, -0.1]] as const) { const p0 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.52), parch); p0.position.set(px, py, 0.05); p0.rotation.z = rz; p0.userData.noInk = true; nb.add(p0); }
   sticker(nb, 0.5, 0.42, 1.68, 0.05);
-  // chimney smoke puffs (cottages)
-  const smokeM = new THREE.MeshStandardMaterial({ color: "#d8cfe0", roughness: 1, transparent: true, opacity: 0.5, depthWrite: false });
-  const smoke: THREE.Mesh[] = []; for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), smokeM.clone()); m.userData.noInk = true; R.add(m); smoke.push(m); }
+  // chimney smoke puffs (rising from the real chimney tops)
+  const smokeM = new THREE.MeshStandardMaterial({ color: "#e4dcea", roughness: 1, transparent: true, opacity: 0.5, depthWrite: false });
+  const smoke: THREE.Mesh[] = []; for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), smokeM.clone()); m.userData.noInk = true; R.add(m); smoke.push(m); }
+  R.updateMatrixWorld(true);
+  const chimTop = cot.map((c) => { const ch = c.userData.chimney as THREE.Object3D, w = new THREE.Vector3(); ch.updateMatrixWorld(true); ch.getWorldPosition(w); return R.worldToLocal(w).add(new THREE.Vector3(0, 1.55 * c.scale.y, 0)); });
   // birds over the castle (dusk)
   const birds: THREE.Group[] = [];
   for (let i = 0; i < 7; i++) { const b = new THREE.Group(); for (const s of [-1, 1]) { const w = B(b, 0.9, 0.07, 0.25, std("#2a2230"), s * 0.42, 0, 0, 0.02); w.rotation.z = s * 0.35; } b.userData.noInk = true; R.add(b); birds.push(b); }
@@ -149,19 +179,21 @@ function buildMedieval(root: THREE.Group) {
   // sword clang burst
   const clang = burst("#ffe680"); R.add(clang);
   bt.flush(R);
-  hills(R, { r: 420, h: 60, cols: ["#4f9a3a", "#5f9f4a", "#7aa86a"], n: 16, seed: 8 });
+  hills(R, { r: 420, h: 60, cols: ["#5aa83e", "#6fae52", "#8cb878"], n: 16, seed: 8 });
 
   return { root: R, update: ({ t, cam }: { t: number; cam: THREE.PerspectiveCamera }) => {
     flames.forEach((f, i) => { const k = 1 + 0.18 * Math.sin(t * 23 + i * 2) + 0.1 * Math.sin(t * 37 + i); f.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); });
     flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 3.2 + i) * 0.35; });
     innBoard.rotation.x = Math.sin(t * 2.1) * 0.06;
-    flock.forEach((s, i) => { s.position.y = Math.max(0, Math.sin(t * 2 + i * 1.7)) * 0.03; });
-    smoke.forEach((m, i) => { const a = ((t * 0.35 + i / smoke.length) % 1); const base = i % 2 ? new THREE.Vector3(-13, 6.0, 13.6) : new THREE.Vector3(26, 5.7, -12.8);
-      m.position.set(base.x + a * 1.6, base.y + a * 4.5, base.z + a * 0.6); m.scale.setScalar(0.6 + a * 2.2); (m.material as THREE.MeshStandardMaterial).opacity = 0.45 * (1 - a); });
+    flock.forEach((s, i) => { s.position.y = Math.max(0, Math.sin(t * 2 + i * 1.7)) * 0.03; s.rotation.y = hash(i + 3) * 6 + 0.35 * Math.sin(t * 0.45 + i * 1.3); s.children[1].rotation.z = -0.25 * Math.max(0, Math.sin(t * 1.3 + i)); });
+    hens.forEach((h, i) => { const ph = (t * 1.6 + hash(i) * 5) % 2.2; h.rotation.z = ph < 0.5 ? -0.75 * Math.sin((ph / 0.5) * Math.PI) : 0; h.parent!.rotation.y += 0; h.position.x = Math.sin(t * 0.8 + i) * 0.03; });
+    theOx.tail.rotation.x = 0.45 * Math.sin(t * 2.6) + 0.15 * Math.sin(t * 5.1); theOx.tail.rotation.z = 0.15 * Math.sin(t * 1.7); theOx.head.rotation.z = -0.08 + 0.06 * Math.sin(t * 0.9);
+    smoke.forEach((m, i) => { const a = ((t * 0.3 + (i % 4) / 4) % 1), b = chimTop[i % 3];
+      m.position.set(b.x + a * 1.4 + Math.sin(a * 5 + i) * 0.15, b.y + a * 4.2, b.z + a * 0.5); m.scale.setScalar(0.35 + a * 1.8); (m.material as THREE.MeshStandardMaterial).opacity = 0.55 * (1 - a) * Math.min(1, a * 8); });
     birds.forEach((b, i) => { const a = t * 0.12 + i * 0.6; b.position.set(120 + Math.cos(a) * (18 + i * 2), 34 + Math.sin(t * 0.7 + i) * 2 + i * 1.2, -6 + Math.sin(a) * (14 + i)); b.rotation.y = -a; b.children.forEach((w, s) => { w.rotation.z = (s ? 1 : -1) * (0.2 + 0.4 * Math.sin(t * 9 + i)); }); });
     // the clang: a white-gold star where the sword tips cross
     const d = t - 32.42; clang.visible = d > 0 && d < 0.3;
-    if (clang.visible) { clang.position.set((kA(t) + kB(t)) / 2, 2.78, 0); clang.lookAt(cam.position); clang.scale.setScalar(0.25 + 0.5 * Math.sin(Math.min(1, d / 0.3) * Math.PI)); clang.rotation.z += d * 4; }
+    if (clang.visible) { clang.position.set((kA(t) + kB(t)) / 2, 2.85, 0); clang.lookAt(cam.position); clang.scale.setScalar(0.25 + 0.5 * Math.sin(Math.min(1, d / 0.3) * Math.PI)); clang.rotation.z += d * 4; }
   } };
 }
 
@@ -170,9 +202,12 @@ const knightsCast = (t: number): Act[] => {
   const fA = fz(t, [[28, "suspicious"], [31.88, "smirk"]]), fB = fz(t, [[28, "smirk"], [31.88, "suspicious"]]);
   const ga = Math.floor(pa / 1.15) % 2 ? "b" : "a", gb = Math.floor((pb + 0.5) / 1.15) % 2 ? "b" : "a";
   const bobA = 0.07 * Math.abs(Math.sin((pa / 1.15) * Math.PI)), bobB = 0.07 * Math.abs(Math.sin(((pb + 0.5) / 1.15) * Math.PI));
+  // a far rider walking his horse up the castle path
+  const rk = 0.12 + (t - 28) * 0.012, rp = pathAt(rk), rg = Math.floor(t * 2.2) % 2 ? "b" : "a";
   return [
     { k: `knight1_ride_${ga}_${fA}`, x: kA(t), z: ZA, s: KS, hop: bobA },
     { k: `knight2_ride_${gb}_${fB}`, x: kB(t), z: ZB, s: KS, hop: bobB, flip: true },
+    { k: `knight2_ride_${rg}_smirk`, x: rp.x, y: rp.y, z: rp.z, s: 1.1, hop: 0.04 * Math.abs(Math.sin(t * 7)), shadow: false },
   ];
 };
 
