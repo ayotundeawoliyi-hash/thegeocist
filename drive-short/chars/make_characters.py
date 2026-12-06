@@ -299,6 +299,11 @@ def character(c, ox, oy):
         else:
             qx, qy = 2*kx - (hx+ax)/2, 2*ky - (hy+ay)/2
             d = f"M {hx:.1f} {hy:.1f} Q {qx:.1f} {qy:.1f} {ax:.1f} {ay:.1f}"
+        if c.get("stick_feet"):   # Ricks Clips stick legs: one thin dark line, a short toe kink, no shoe
+            g.append(stroke(d, 1, LW, col))
+            tx = ax + f*LW*1.9
+            g.append(stroke(f"M {ax:.1f} {ay:.1f} L {tx:.1f} {ay + 2*s:.1f}", 1, LW*1.25, col) + f'<circle cx="{tx:.1f}" cy="{ay + 1*s:.1f}" r="{LW*0.72:.1f}" fill="{col}"/>')
+            continue
         g.append(stroke(d, 1, LW + 7*s, INK) + stroke(d, 1, LW, col))
         if near:   # soft lit side down the front of the near leg (a lighter tone, not a white line)
             g.append(f'<path d="{d}" transform="translate({-LW*0.22:.1f} 0)" stroke="{mix(col, "#ffffff", 0.16)}" stroke-width="{LW*0.30:.1f}" fill="none" stroke-linecap="round" opacity="0.75"/>')

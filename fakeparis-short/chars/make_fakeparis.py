@@ -72,15 +72,28 @@ def wwi_coat(col, pants, belt="#2a2228", pouch="#3a3036"):
     return draw
 
 HB = "#7f95b8"     # horizon blue
+# Ricks Clips limbs (the user's call: keep this face + body, change only hands and legs): no sleeves, thin dark stick
+# arms with round ball hands, thin dark stick legs with a small toe kink and no shoes
+LIMB = "#2b2028"
+STICK = dict(sleeve_len=0.0, arm_w=10, leg_w=11, hand_r=12.5, leg_col=LIMB, arm_col=LIMB, stick_feet=True)
 POILU1 = dict(id="poilu1", seed=801, face_dir=1, build="regular", scale=S, torso=HB, pants=mix(HB, "#3a4a66", 0.25),
-              torso_extra=wwi_coat(HB, mix(HB, "#3a4a66", 0.25)), sleeve=HB, sleeve_len=0.80, leg_col=mix(HB, INK, 0.45),
-              hat=adrian_helmet(), behind=M.make_behind("cap", "#3a2a20", 801), shoes="#3a2a20")
+              torso_extra=wwi_coat(HB, mix(HB, "#3a4a66", 0.25)), sleeve=HB,
+              hat=adrian_helmet(), behind=M.make_behind("cap", "#3a2a20", 801), shoes="#3a2a20", **STICK)
 POILU2 = dict(id="poilu2", seed=809, face_dir=-1, build="stocky", scale=S, torso=HB, pants=mix(HB, "#3a4a66", 0.25),
-              torso_extra=wwi_coat(HB, mix(HB, "#3a4a66", 0.25)), sleeve=HB, sleeve_len=0.80, leg_col=mix(HB, INK, 0.45),
-              hat=adrian_helmet("#66768f"), behind=M.make_behind("cap", "#2a2224", 809), face_extra=P.moustache("#2a2024", 1.0), shoes="#2a2224")
+              torso_extra=wwi_coat(HB, mix(HB, "#3a4a66", 0.25)), sleeve=HB,
+              hat=adrian_helmet("#66768f"), behind=M.make_behind("cap", "#2a2224", 809), face_extra=P.moustache("#2a2024", 1.0), shoes="#2a2224", **STICK)
+
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location("make_wwi", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_wwi.py")); W2 = _iu.module_from_spec(_sp); _sp.loader.exec_module(W2)
+def dome_helmet(col="#7d8ca3"):
+    def draw(cx, hcy, Wd, Hd, s, f, hp):
+        h = W2.Head(cx, hcy + Hd * 0.04, Wd * 0.5, f); return W2.hat_adrian(h, col)
+    return draw
+POILU1B = dict(POILU1, id="poilu1b", hat=dome_helmet())
+POILU2B = dict(POILU2, id="poilu2b", hat=dome_helmet("#73839b"))
 
 def plan():
-    for c in (POILU1, POILU2):
+    for c in (POILU1, POILU2, POILU1B, POILU2B):
         for pose in ("rest", "point", "shrug", "jump"):
             for fc in ("stunned", "suspicious", "nervous", "oh", "unimpressed", "content", "grin", "wow"):
                 D.person(c, f"{c['id']}_{pose}_{fc}", pose, fc)
