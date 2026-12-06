@@ -217,9 +217,10 @@ export function flowers(bt: Batch, x: number, z: number, n: number, rad: number,
 }
 /** a grass tuft: 3-5 thin blades fanned out from one root */
 export function tuft(bt: Batch, x: number, z: number, s: number, seed: number, mats: THREE.Material[]) {
-  const n = 3 + (Math.floor(seed * 7) % 3);
-  for (let k = 0; k < n; k++) { const a = (k / (n - 1) - 0.5) * 1.1, h = (0.16 + ((seed * 13 + k * 7) % 5) * 0.025) * s;
-    const g = new THREE.ConeGeometry(0.014 * s, h, 3); g.translate(0, h / 2, 0); bt.add(g, mats[(k + Math.floor(seed)) % mats.length], x, 0, z, seed * 3 + k * 0.4, a, 0); }
+  const md = (a: number, b: number) => ((a % b) + b) % b; // seeds can be negative
+  const n = 3 + md(Math.floor(seed * 7), 3);
+  for (let k = 0; k < n; k++) { const a = (k / (n - 1) - 0.5) * 1.1, h = (0.16 + md(seed * 13 + k * 7, 5) * 0.025) * s;
+    const g = new THREE.ConeGeometry(0.014 * s, h, 3); g.translate(0, h / 2, 0); bt.add(g, mats[md(k + Math.floor(seed), mats.length)], x, 0, z, seed * 3 + k * 0.4, a, 0); }
 }
 /** a white roadside delineator post with an amber / white reflector */
 const litC = new Map<string, THREE.Material>();

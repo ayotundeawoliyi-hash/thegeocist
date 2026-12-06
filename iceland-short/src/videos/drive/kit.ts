@@ -59,6 +59,7 @@ export const flat = (p: THREE.Object3D, w: number, d: number, m: THREE.Material,
 export class Batch {
   private parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
   add(g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, ry = 0, rz = 0, rx = 0, s = 1) {
+    if (!m || !g) { console.warn("Batch.add: missing", !m ? "material" : "geometry", new Error().stack?.split("\n")[2]); return; }
     const c = g.clone(); c.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s)));
     for (const k of Object.keys(c.attributes)) if (!["position", "normal", "uv", "color"].includes(k)) c.deleteAttribute(k);
     if (!c.attributes.color) { const n = c.attributes.position.count; c.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3)); }
