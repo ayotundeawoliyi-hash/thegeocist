@@ -444,17 +444,16 @@ const peds = (): Act[] => [
 //      round and flies OUT through the windscreen into a two-seat shot: him on the left holding an invisible wheel, the real wheel on the right
 const NW_POV: [number, V3, V3, number, number][] = [
   [8.13, v3(PEYE, 0, 0, 0.02), v3(PEYE, 1.2, -0.28, 0.14), 68, 0.03], [8.42, v3(PEYE, 0.05, -0.02, 0.05), v3(PEYE, 1.2, -0.3, 0.18), 66, 0.03],
-  [8.56, v3(PEYE, 0.06, -0.02, 0.12), v3(EYE, 0.8, -0.45, 0.0), 64, -0.02], [8.76, v3(PEYE, 0.08, -0.02, 0.14), v3(EYE, 0.8, -0.47, 0.0), 62, -0.03]];
+  [8.9, v3(PEYE, 0.1, -0.03, 0.08), v3(PEYE, 1.2, -0.32, 0.2), 62, 0.03]];
 const NW_OUT = (): Pose4 => ({ p: [3.2, 1.45, -0.1], l: [SEAT.x, 1.02, 0], f: 46, r: 0.04 });
-const nowheelCam = (t: number): Pose4 => t < 8.76 ? K(NW_POV, t) : t < 9.04 ? whip(t, 8.76, 9.04, K(NW_POV, 8.76), NW_OUT(), false)
-  : K([[9.04, NW_OUT().p, NW_OUT().l, 46, 0.04], [9.42, [2.95, 1.43, -0.1], NW_OUT().l, 44, 0.05]], t);
+// hard cuts only: the old whips flew through the seats (junk frames)
+const nowheelCam = (t: number): Pose4 => t < 8.9 ? K(NW_POV, t) : K([[8.9, NW_OUT().p, NW_OUT().l, 46, 0.04], [9.42, [2.95, 1.43, -0.1], NW_OUT().l, 44, 0.05]], t);
 // ---- wipers (car-local): front medium (driver right, empty left seat) -> fly in through the glass into his POV (stalk flick 11.6,
 //      strokes 12.45 / 13.05 / 13.65, arrow from 12.6) -> swing round and fly back out to a close-up: the blades cross his stunned face
 const WP_FRONT: [number, V3, V3, number, number][] = [[10.82, [4.6, 1.55, 0.2], [-0.27, 1.08, 0.2], 40, 0.03], [11.36, [4.2, 1.52, 0.2], [-0.27, 1.08, 0.2], 39, 0.035]];
 const WP_POV = (): [number, V3, V3, number, number][] => [[11.6, v3(EYE, 0.02, 0, 0), v3(EYE, 2.0, -0.12, -0.15), 64, 0.02], [12.9, v3(EYE, 0.07, -0.01, 0), v3(EYE, 2.0, -0.15, -0.18), 62, 0.03]];
 const WP_CU = (): [number, V3, V3, number, number][] => [[13.08, [2.3, 1.42, SEAT.z - 0.1], [SEAT.x, EYE.y - 0.14, SEAT.z], 31, 0.04], [13.9, [2.1, 1.4, SEAT.z - 0.1], [SEAT.x, EYE.y - 0.14, SEAT.z], 29, 0.05]];
-const wipersCam = (t: number): Pose4 => t < 11.36 ? K(WP_FRONT, t) : t < 11.6 ? whip(t, 11.36, 11.6, K(WP_FRONT, 11.36), K(WP_POV(), 11.6), true)
-  : t < 12.9 ? K(WP_POV(), t) : t < 13.08 ? whip(t, 12.9, 13.08, K(WP_POV(), 12.9), K(WP_CU(), 13.08), false) : K(WP_CU(), t);
+const wipersCam = (t: number): Pose4 => t < 11.5 ? K(WP_FRONT, Math.min(t, 11.36)) : t < 12.97 ? K(WP_POV(), Math.max(t, 11.6)) : K(WP_CU(), Math.max(t, 13.08));
 // ---- why (night): a low kerb shot of the hatch rounding the floodlit monument, fly onto his face through the windscreen,
 //      then swing into his POV: the sat-nav and the cluster both say LAP 7 (in the pause after "happening?")
 const kerbPos = (t: number): V3 => { const b = (213 + 2.5 * (t - 23.78)) * D2R, [x, z] = bpos(b, 21.2); return [x, 1.2 + 0.08 * (t - 23.78), z]; };
@@ -465,9 +464,8 @@ const whyCam = (t: number): Cam => {
   const NW = (c: Pose4): Cam => ({ pos: W(nightPose(t), c.p), look: W(nightPose(t), c.l), fov: c.f, roll: c.r });
   if (t < 24.5) return { pos: kerbPos(t), look: kerbLook(t), fov: 56, roll: -0.05 };
   if (t < 24.86) { const k = ease5((t - 24.5) / 0.36), f = NW(K(WY_FACE(), 24.86)); return { pos: lerp3(kerbPos(t), f.pos, k), look: lerp3(kerbLook(t), f.look, k), fov: lerp(56, 34, k), roll: lerp(-0.05, 0.04, k) }; }
-  if (t < 25.6) return NW(K(WY_FACE(), t));
-  if (t < 25.84) return NW(whip(t, 25.6, 25.84, K(WY_FACE(), 25.6), K(WY_POV(), 25.84), true));
-  return NW(K(WY_POV(), t));
+  if (t < 25.72) return NW(K(WY_FACE(), Math.min(t, 25.6)));
+  return NW(K(WY_POV(), Math.max(t, 25.84)));
 };
 
 export const SETS: SetModule[] = [
@@ -476,7 +474,7 @@ export const SETS: SetModule[] = [
       // 8.13 "no steering wheel.": POV from the LEFT seat, whip to the wheel on the right, swing out through the glass to the two-seat reveal ('oh')
       { key: "nowheel", a: 8.13, tod: "dusk", near: 0.02, dof: 0.7, shadowR: 10, sunAz: 2.2, exposure: 1.3,
         cam: (_u, t) => camOf("nowheel", t, nowheelCam(t)),
-        focus: (t) => t < 8.8 ? T("nowheel", t, v3(EYE, 0.8, -0.4, 0)) : T("nowheel", t, [PSEAT.x, EYE.y - 0.1, 0]),
+        focus: (t) => t < 8.9 ? T("nowheel", t, v3(PEYE, 1.2, -0.3, 0.15)) : T("nowheel", t, [PSEAT.x, EYE.y - 0.1, 0]),
         cast: (t) => [...(t < 8.9 ? [] : [tourist("drive", "oh", "passenger")]), { k: "crowd_07", x: -9.4, z: 70, y: YP }] },
       // 10.82 "and every time he signals, the wipers turn on."
       { key: "wipers", a: 10.82, tod: "dusk", near: 0.02, dof: 0.8, shadowR: 10, sunAz: 2.2, exposure: 1.3,
@@ -499,8 +497,8 @@ export const SETS: SetModule[] = [
     name: "roads_mw", build: buildMW, shots: [
       // 26.34 "Well, it's called path dependence.": low on the lane line looking down (dashes + streaks), burst tilt up to the gantry, push in
       { key: "path", a: 26.34, tod: "night", shadowR: 30, exposure: 1.3, dof: 0.4,
-        cam: keys([[26.34, [-8.3, 0.5, 14], [-8.0, -3.5, 4], 50, 0.03], [27.12, [-8.25, 0.62, 4.5], [-8.0, -3.0, -5.5], 50, 0.035], [27.42, [-8.15, 0.95, 0], [-8, 7.6, -46], 46, 0.05], [28.16, [-8.0, 1.5, -18], [-8, 4.2, -46], 40, 0.06]]),
-        focus: (t) => t < 27.15 ? [-8.0, 0.0, 0] : [-8, 8.4, GZ] },
+        cam: keys([[26.34, [-8.3, 0.5, 14], [-8.0, -4.5, -6], 50, 0.03], [27.0, [-8.25, 0.7, 6.5], [-8.0, 1.0, -46], 48, 0.04], [27.42, [-8.15, 0.95, 0], [-8, 7.6, -46], 46, 0.05], [28.16, [-8.0, 1.5, -18], [-8, 4.2, -46], 40, 0.06]]),
+        focus: (t) => t < 26.8 ? [-8.0, 0.0, 0] : [-8, 8.4, GZ] },
     ],
   },
 ];

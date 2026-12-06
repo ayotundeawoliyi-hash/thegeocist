@@ -87,7 +87,7 @@ function build(root: THREE.Group) {
   // mile marker + delineator posts along both shoulders
   const mmTex = ctex("tx_mile", 128, 320, (g) => { g.fillStyle = "#0f6b3c"; g.beginPath(); g.roundRect(0, 0, 128, 320, 14); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.roundRect(8, 8, 112, 304, 10); g.stroke();
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "MILE", 64, 70, 40, 100, LAT, "800"); fit(g, "58", 64, 170, 96, 108, LAT, "900"); fit(g, "TX", 64, 262, 40, 100, LAT, "800"); });
-  roadSign(R, W + 1.15, 8.5, -0.25, mmTex, 0.3, 0.75, 0.9);
+  roadSign(R, W + 1.15, -16, -0.25, mmTex, 0.3, 0.75, 0.9);   // well behind him: it used to cover his face
   for (const s of [1, -1]) for (let z = Z0 - 1; z > -330; z -= 30) delineator(bt, s * (W + 1.0), z, s < 0);
   // ---------------- ranch side (east, x > 0) ----------------
   ranchFence(bt, W + 9, Z0, -300, [2.4, 10.6]); ranchFence(bt, -(W + 9), Z0, -300);
@@ -319,9 +319,9 @@ export const SETS: SetModule[] = [{
   name: "texas", build, shots: [
     { key: "texas", a: 57.18, tod: "day", dof: 0.35, shadowR: 30, sunAz: 2.2,
       cam: (u) => { const k = 0.72 * out3(u * 2.0) + 0.28 * u; return { pos: lerp3([15.0, 0.8, 17.8], [14.95, 0.72, 12.8], k), look: lerp3([17.3, 2.4, -40], [17.0, 1.9, -40], k), fov: 52, roll: lerp(0.026, 0.05, k) }; },
-      focus: (t) => [lerp(18.6, 16.6, cl((t - 57.18) / 1.54)), 1.6, lerp(6.2, 3.6, cl((t - 57.18) / 1.54))],
+      focus: (t) => [lerp(17.9, 16.6, cl((t - 57.18) / 1.54)), 1.6, lerp(5.8, 3.6, cl((t - 57.18) / 1.54))],
       cast: (t) => { const k = cl((t - 57.18) / 1.54), w = Math.floor(t / 0.18) % 2;
-        return [{ k: `tourist_walk${w + 1}_${fx(t, [[57.18, "content"], [57.95, "grin"]])}`, x: lerp(18.6, 16.6, k), z: lerp(6.2, 3.6, k), hop: walk(t), flip: true }]; } },
+        return [{ k: `tourist_walk${w + 1}_${fx(t, [[57.18, "content"], [57.95, "grin"]])}`, x: lerp(17.9, 16.6, k), z: lerp(5.8, 3.6, k), hop: walk(t), flip: true }]; } },
     { key: "door", a: DOOR_A, tod: "day", dof: 0.9, shadowR: 16, sunAz: 2.0,
       cam: (u) => doorCam(u), focus: (t) => { const p = handlePose(t, doorCam(cl((t - DOOR_A) / (DOOR_B - DOOR_A))).pos); return [p.x, 1.4, p.z]; },
       cast: doorCast },

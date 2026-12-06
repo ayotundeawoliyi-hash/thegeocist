@@ -101,12 +101,13 @@ function buildRoad(root: THREE.Group) {
     bn.add(tri, new THREE.MeshStandardMaterial({ color: flagC[k % 5], side: THREE.DoubleSide, roughness: 0.8 }), x, y, lerp(zA, zB, u)); }
   // roadside clock on the sea side, facing the oncoming queue (sticker on its post at eye height)
   const ck = new THREE.Group(); ck.position.set(-RW / 2 - 1.0, 0, -9); ck.rotation.y = 0.35; R.add(ck);
-  cyl(ck, 0.09, 0.11, 4.2, std("#2b3a55", 0.5), 0, 2.1, 0); Bs(ck, 0.5, 0.3, 0.5, std("#cfcac0"), 0, 0, 0);
-  const rim = cyl(ck, 0.72, 0.72, 0.22, std("#d8262f", 0.4), 0, 4.75, 0, 32); rim.rotation.x = Math.PI / 2;
-  const cf = new THREE.Mesh(new THREE.CircleGeometry(0.62, 40), new THREE.MeshStandardMaterial({ map: clockTex(), roughness: 0.5 })); cf.position.set(0, 4.75, 0.115); cf.userData.noInk = true; ck.add(cf);
-  B(ck, 1.7, 0.5, 0.08, std("#1f5fc8", 0.5), 0, 3.75, 0, 0.04);
-  panel(ck, 1.6, 0.42, new THREE.MeshStandardMaterial({ map: signTex("isl_6am", 512, 128, "#1f5fc8", "#ffffff", ["6:00 AM  ·  7 SEPT"], [70]), roughness: 0.6 }), 0, 3.75, 0.045);
-  sticker(ck, 0.5, 0, 1.6, 0.115);
+  // kept LOW (face at 2.6 m) so it never covers the S of the SWITCH DAY banner behind it
+  cyl(ck, 0.09, 0.11, 2.1, std("#2b3a55", 0.5), 0, 1.05, 0); Bs(ck, 0.5, 0.3, 0.5, std("#cfcac0"), 0, 0, 0);
+  const rim = cyl(ck, 0.72, 0.72, 0.22, std("#d8262f", 0.4), 0, 2.6, 0, 32); rim.rotation.x = Math.PI / 2;
+  const cf = new THREE.Mesh(new THREE.CircleGeometry(0.62, 40), new THREE.MeshStandardMaterial({ map: clockTex(), roughness: 0.5 })); cf.position.set(0, 2.6, 0.115); cf.userData.noInk = true; ck.add(cf);
+  B(ck, 1.7, 0.5, 0.08, std("#1f5fc8", 0.5), 0, 1.6, 0, 0.04);
+  panel(ck, 1.6, 0.42, new THREE.MeshStandardMaterial({ map: signTex("isl_6am", 512, 128, "#1f5fc8", "#ffffff", ["6:00 AM  ·  7 SEPT"], [70]), roughness: 0.6 }), 0, 1.6, 0.045);
+  sticker(ck, 0.4, 0, 0.85, 0.115);
   // keep-left road signs (blue circle, white arrow down-left) on the verges
   for (const [x, z] of [[-RW / 2 - 0.9, -40], [-RW / 2 - 0.9, -95], [RW / 2 + 0.6, 12]] as [number, number][]) { cyl(R, 0.04, 0.04, 2.3, metal("#b9bec6"), x, 1.15, z, 8); const s = new THREE.Mesh(new THREE.CircleGeometry(0.38, 32), new THREE.MeshStandardMaterial({ map: keepLeftTex(), roughness: 0.5 })); s.position.set(x, 2.3, z + 0.05); s.userData.noInk = true; R.add(s);
     const bk = cyl(R, 0.39, 0.39, 0.03, std("#c9ced6", 0.4), x, 2.3, z, 24); bk.rotation.x = Math.PI / 2; }
@@ -412,7 +413,7 @@ const camAlmost = (_u: number, t: number): Cam => {
 /** 'samoa': low, behind-left of the queue at the sea side; slow push, quick ease-out push-in on the slide */
 const camSamoa = (_u: number, t: number): Cam => {
   // beat 1: close on the hero driver at his window (he sees 6:00); beat 2: ease-out pull back + up to reveal the whole queue; beat 3: creep while they slide LEFT
-  const d1 = at(t, 49.74, 50.55), b = out3(at(t, 50.55, 51.25)), d3 = at(t, 51.25, 52.46);
+  const d1 = at(t, 49.74, 50.55), b = t < 50.6 ? 0 : 1, d3 = at(t, 50.6, 52.46);   // hard cut: the fast pull-back gave junk frames
   const hc = heroPos(t), hz = hc.z - 0.0;
   const p1: V3 = [-0.75 - 0.25 * d1, 1.55 + 0.05 * d1, hz - 3.9 - 0.3 * d1], l1: V3 = [hc.x - 0.25, 1.02, hz + 0.3];
   const p2 = lerp3([-5.7, 3.1, 12.8], [-5.2, 2.85, 11.7], d3), l2 = lerp3([-0.2, 1.0, -16], [-0.7, 1.0, -16], d3);
