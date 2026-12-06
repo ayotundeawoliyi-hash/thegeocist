@@ -23,7 +23,7 @@ function waterTex() {
   return ctex("isl_water", 1024, 256, (g, r) => {
     const gr = g.createLinearGradient(0, 0, 1024, 0);
     gr.addColorStop(0, "#1857a8"); gr.addColorStop(0.5, "#1c74c2"); gr.addColorStop(0.6, "#2793cf"); gr.addColorStop(0.64, "#41b9d6");
-    gr.addColorStop(0.7, "#3fcfd2"); gr.addColorStop(0.86, "#52e0d2"); gr.addColorStop(0.97, "#8ff0dc"); gr.addColorStop(1, "#c8f6e4");
+    gr.addColorStop(0.7, "#3fcfd2"); gr.addColorStop(0.86, "#4fdcd0"); gr.addColorStop(0.985, "#7eead8"); gr.addColorStop(1, "#a8f2e0");
     g.fillStyle = gr; g.fillRect(0, 0, 1024, 256);
     // sandy patches + coral heads in the lagoon
     for (let i = 0; i < 70; i++) { const x = 680 + r() * 330, y = r() * 256; g.fillStyle = `rgba(${r() < 0.5 ? "150,240,220" : "40,150,170"},${0.12 + r() * 0.12})`; g.beginPath(); g.ellipse(x, y, 6 + r() * 22, 4 + r() * 14, r() * 3, 0, 7); g.fill(); }
@@ -32,7 +32,7 @@ function waterTex() {
     // ripples parallel to the shore
     for (let i = 0; i < 1400; i++) { const x = r() * 1024, y = r() * 256; g.strokeStyle = `rgba(255,255,255,${0.08 + r() * 0.16})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 2, y + 4 + r() * 9); g.stroke(); }
     // shore foam
-    for (let i = 0; i < 160; i++) { const y = r() * 256; g.fillStyle = `rgba(255,255,255,${0.5 + r() * 0.5})`; g.beginPath(); g.ellipse(1018 - r() * 10, y, 2 + r() * 5, 3 + r() * 8, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 160; i++) { const y = r() * 256; g.fillStyle = `rgba(255,255,255,${0.5 + r() * 0.5})`; g.beginPath(); g.ellipse(1021 - r() * 4, y, 1 + r() * 2, 3 + r() * 8, 0, 0, 7); g.fill(); }
   });
 }
 
@@ -42,7 +42,7 @@ function buildRoad(root: THREE.Group) {
   const LEN = 520, Z1 = 60, ZC = Z1 - LEN / 2;
   // ---- ground: road, verges, beach, lagoon, open sea ----
   const rt = roadTex("isl_road", [[0.3 / RW, 0.12 / RW, "#f4f2ea", 0, 0], [(RW - 0.3) / RW, 0.12 / RW, "#f4f2ea", 0, 0], [0.5, 0.11 / RW, "#f4f2ea", 150, 230]], "#9c9690");
-  flat(R, RW, LEN, stdMap(rep(rt, 1, LEN / 48), { roughness: 0.88 }), 0, 0.02, ZC);
+  flat(R, RW, LEN, stdMap(rep(rt, 1, LEN / 48), { roughness: 0.88, emissive: new THREE.Color("#5a4c40"), emissiveMap: rep(rt, 1, LEN / 48), emissiveIntensity: 0.32 }), 0, 0.02, ZC);
   // soft dusty shoulders
   for (const s of [-1, 1]) flat(R, 0.9, LEN, stdMap(rep(dirtTex("#b8a27a", "sh"), 0.4, LEN / 4)), s * (RW / 2 + 0.4), 0.012, ZC);
   flat(R, 420, 1100, stdMap(rep(grassTex("#58ad35"), 105, 275)), RW / 2 + 210, 0, ZC - 150);
@@ -410,7 +410,8 @@ const camAlmost = (_u: number, t: number): Cam => {
 const camSamoa = (_u: number, t: number): Cam => {
   // beat 1: close on the hero driver at his window (he sees 6:00); beat 2: ease-out pull back + up to reveal the whole queue; beat 3: creep while they slide LEFT
   const d1 = at(t, 49.74, 50.55), b = out3(at(t, 50.55, 51.25)), d3 = at(t, 51.25, 52.46);
-  const p1 = lerp3([-1.45, 1.5, 3.7], [-1.75, 1.56, 4.1], d1), l1: V3 = [1.3, 1.22, -0.2];
+  const hc = ROAD?.q[0].g.position ?? new THREE.Vector3(LANE, 0, 0), hz = hc.z + 0.13;
+  const p1: V3 = [-1.55 - 0.35 * d1, 1.42 + 0.06 * d1, hz - 0.55 + 0.25 * d1], l1: V3 = [hc.x - 0.3, 1.2, hz + 0.05];
   const p2 = lerp3([-5.7, 3.1, 12.8], [-5.2, 2.85, 11.7], d3), l2 = lerp3([-0.2, 1.0, -16], [-0.7, 1.0, -16], d3);
   return { pos: lerp3(p1, p2, b), look: lerp3(l1, l2, b), fov: lerp(44, 42, b), roll: lerp(0.05, -0.03, b) };
 };
@@ -423,7 +424,7 @@ const camCars = (_u: number, t: number): Cam => {
 const roadCast = (t: number): Act[] => {
   if (!ROAD) return [];
   const q = ROAD.q, out: Act[] = [];
-  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) out.push({ k, f: c, x: s.x, y: seatY(c), z: s.z, s: DS, shadow: false }); };
+  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) out.push({ k, f: c, x: s.x + 0.12, y: seatY(c), z: s.z, s: DS, shadow: false }); };
   drv(0, "samoan_drive_" + fz(t, [[48.0, "content"], [50.2, "wow"], [52.2, "big_laugh"]]));
   ["crowd_01_drive", "crowd_05_drive", "crowd_08_drive", "crowd_02_drive", "crowd_11_drive", "crowd_06_drive"].forEach((k, i) => drv(i + 1, k));
   // villagers watching at the roadside (land side), a kid
@@ -436,7 +437,7 @@ const portCast = (t: number): Act[] => {
   const out: Act[] = [];
   const f = fz(t, [[52.46, "rest_grin"], [52.98, "rest_big_laugh"], [53.86, "wave_big_laugh"], [54.9, "rest_big_laugh"]]);
   out.push({ k: "samoan_" + f, x: 4.55, z: 17.3, hop: f.includes("laugh") ? 0.03 * Math.abs(Math.sin(t * 14)) : 0 });
-  PORT.rc.forEach((r) => { const s = r.c.userData.driverSeat as THREE.Vector3; if (s) out.push({ k: r.d, f: r.c, x: s.x, y: seatY(r.c), z: s.z, s: DS, shadow: false }); });
+  PORT.rc.forEach((r) => { const s = r.c.userData.driverSeat as THREE.Vector3; if (s) out.push({ k: r.d, f: r.c, x: s.x + 0.12, y: seatY(r.c), z: s.z, s: DS, shadow: false }); });
   // buyers + a dock worker in the back
   for (const [k, x, z] of [["crowd_09", 2.8, 10.6], ["crowd_17", 12.6, 10.4], ["crowd_22", 15.8, 11.2], ["worker3_rest_oh", 6.3, 1.2]] as [string, number, number][]) out.push({ k, x, z });
   return out;
