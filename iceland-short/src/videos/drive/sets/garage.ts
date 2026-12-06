@@ -38,9 +38,11 @@ function build(root: THREE.Group) {
     const sw = (t * 1.7) % 2, ang = sw < 1 ? Math.sin(sw * Math.PI / 2) * 1.7 : Math.sin((2 - sw) * Math.PI / 2) * 1.7; setWipers(pov, t >= 30 && t < 40 ? ang : 0); setWipers(cars[1], 0.6);
     setStalk(pov, t >= 31 ? 1 : 0); setClusterArrow(pov, Math.floor(t * 3) % 2 === 0); setDashText(pov, "LAP 7", "ROUNDABOUT");
     const k = t >= 40 ? 1 : 0; crumple(a, k); crumple(b, k);
-    // DEBUG slab: kei -> hide ink hulls; van -> hide interior roles
-    cars[4].traverse((o) => { if (o.userData.outline) o.visible = false; });
-    cars[7].traverse((o) => { if (["seat", "trim", "card", "carpet", "dash", "headliner"].includes(o.name)) o.visible = false; });
+    // DEBUG slab
+    { const f = Math.round(t * 30), sets: Record<number, (o: THREE.Object3D) => boolean> = {
+        100: (o) => o.name === "glass" || o.name === "windshield", 102: (o) => o.name === "seal" || o.name === "pillarB" || o.name === "plastic",
+        104: (o) => ["seat", "trim", "card", "carpet", "dash", "headliner"].includes(o.name) || !!o.userData.outline, 106: (o) => o.name.startsWith("door:"), 108: (o) => o.name === "paint" };
+      const hide = sets[f]; cars[4].traverse((o) => { if (hide && o !== cars[4] && hide(o)) o.visible = false; }); }
   } };
 }
 const PI2 = Math.PI / 2;

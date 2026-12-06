@@ -413,8 +413,8 @@ const camAlmost = (_u: number, t: number): Cam => {
 const camSamoa = (_u: number, t: number): Cam => {
   // beat 1: close on the hero driver at his window (he sees 6:00); beat 2: ease-out pull back + up to reveal the whole queue; beat 3: creep while they slide LEFT
   const d1 = at(t, 49.74, 50.55), b = out3(at(t, 50.55, 51.25)), d3 = at(t, 51.25, 52.46);
-  const hc = heroPos(t), hz = hc.z - 0.05;
-  const p1: V3 = [-1.55 - 0.35 * d1, 1.5 + 0.06 * d1, hz - 0.5 + 0.25 * d1], l1: V3 = [hc.x - 0.3, 1.2, hz + 0.05];
+  const hc = heroPos(t), hz = hc.z - 0.0;
+  const p1: V3 = [-0.75 - 0.25 * d1, 1.55 + 0.05 * d1, hz - 3.9 - 0.3 * d1], l1: V3 = [hc.x - 0.25, 1.15, hz + 0.3];
   const p2 = lerp3([-5.7, 3.1, 12.8], [-5.2, 2.85, 11.7], d3), l2 = lerp3([-0.2, 1.0, -16], [-0.7, 1.0, -16], d3);
   return { pos: lerp3(p1, p2, b), look: lerp3(l1, l2, b), fov: lerp(44, 42, b), roll: lerp(0.05, -0.03, b) };
 };
@@ -427,8 +427,7 @@ const camCars = (_u: number, t: number): Cam => {
 const roadCast = (t: number): Act[] => {
   if (!ROAD) return [];
   const q = ROAD.q, out: Act[] = [];
-  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) { const y = seatY(c), hf = c.userData.halfW as ((x: number) => number) | undefined, hw = typeof hf === "function" ? hf(s.x) : Math.min(0.95, c.userData.isl_w as number);
-    out.push({ k, f: c, x: s.x + 0.25, y, z: -(hw - 0.2), s: DS, shadow: false }); } };   // leaning to the open driver window (LHD: car-left = -z)
+  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) out.push({ k, f: c, x: s.x + 0.25, y: seatY(c), z: s.z, s: DS, shadow: false }); };   // leaning to the open driver window (LHD: car-left = -z)
   drv(0, "samoan_drive_" + fz(t, [[48.0, "content"], [50.2, "wow"], [52.2, "big_laugh"]]));
   ["crowd_01_drive", "crowd_05_drive", "crowd_08_drive", "crowd_02_drive", "crowd_11_drive", "crowd_06_drive"].forEach((k, i) => drv(i + 1, k));
   // villagers watching at the roadside (land side), a kid
