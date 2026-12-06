@@ -402,7 +402,7 @@ const heroPos = (t: number) => { const d0 = t < T_STOP ? 0.5 * 3.6 * Math.pow(T_
 const DS = 0.62;
 const seatY = (c: THREE.Object3D) => { let h = c.userData.isl_h as number | undefined; if (h == null) { c.updateMatrixWorld(true); const inv = c.matrixWorld.clone().invert(), bb = new THREE.Box3();
   c.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.userData.outline && !m.userData.isl_tag && !(m.geometry instanceof THREE.PlaneGeometry)) { m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld))); } });
-  h = bb.max.y; c.userData.isl_h = h; } return h - 0.05 - 0.855 * 2.6 * DS; };
+  h = bb.max.y; c.userData.isl_h = h; c.userData.isl_w = Math.min(-bb.min.z, bb.max.z); } return h - 0.05 - 0.855 * 2.6 * DS; };
 
 /** 'almost': crane up from among the beach palms, over the fronds, to the coast road with the queue rolling in */
 const camAlmost = (_u: number, t: number): Cam => {
@@ -427,7 +427,7 @@ const camCars = (_u: number, t: number): Cam => {
 const roadCast = (t: number): Act[] => {
   if (!ROAD) return [];
   const q = ROAD.q, out: Act[] = [];
-  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) out.push({ k, f: c, x: s.x + 0.3, y: seatY(c), z: s.z, s: DS, shadow: false }); };
+  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) { const y = seatY(c), hw = c.userData.isl_w as number; out.push({ k, f: c, x: s.x + 0.25, y, z: -(hw - 0.1), s: DS, shadow: false }); } };   // leaning to the open driver window (LHD: car-left = -z)
   drv(0, "samoan_drive_" + fz(t, [[48.0, "content"], [50.2, "wow"], [52.2, "big_laugh"]]));
   ["crowd_01_drive", "crowd_05_drive", "crowd_08_drive", "crowd_02_drive", "crowd_11_drive", "crowd_06_drive"].forEach((k, i) => drv(i + 1, k));
   // villagers watching at the roadside (land side), a kid
