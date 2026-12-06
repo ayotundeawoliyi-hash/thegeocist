@@ -214,42 +214,56 @@ const knightsCast = (t: number): Act[] => {
 // =====================================================================================
 // PRAIRIE (wagon)
 // =====================================================================================
-const TW = 37.3;                         // the two wagons are side by side here
-const VA = 2.6, VB = 3.4;
+const TW = 38.0;                         // the two wagons are side by side here
+const VA = 2.6, VB = 4.4;                // B's lead horse reaches A's wagoner at 36.32 ("and"); hubs pass 37.51 / 38.0 / 38.49
 const LA = -1.25, LB = 1.25;             // keep right: A rides -x on z<0, B rides +x on z>0
 const wA = (t: number) => 6 - VA * (t - TW);
 const wB = (t: number) => 6 + VB * (t - TW);
 const HS = 1.05;                         // horse card scale
+const rel = (dx: number, y: number, z: number) => (t: number): V3 => [wA(t) + dx, y, z];
+const hubMid = (t: number) => (wA(t) + wB(t)) / 2;
+const HUB_T = [37.51, 38.0, 38.49];
 
-const wCam: Key[] = [
-  [34.0, [5.1, 2.6, -8.8], [11.0, 1.7, -1.2], 44, 0.035],
-  [34.8, [3.9, 2.4, -8.0], [8.7, 1.75, -1.2], 44, 0.03],
-  [35.35, [wA(35.35) - 0.4, 4.3, 0.1], [wA(35.35) - 5.4, 1.9, -0.8], 52, -0.03],
-  [36.25, [wA(36.25) - 1.1, 3.9, 0.2], [wA(36.25) - 5.6, 1.9, -0.8], 50, -0.025],
-  [36.9, [wA(36.9) + 6.2, 7.8, 0.9], [wA(36.9) - 3.6, 0.6, 0.1], 50, -0.02],
-  [38.2, [wA(38.2) + 5.6, 6.4, 0.7], [wA(38.2) - 4.2, 0.9, 0.0], 48, -0.03],
-  [39.0, [wA(39.0) + 4.2, 4.6, 1.6], [wA(39.0) - 4.8, 1.8, -0.4], 46, -0.035],
+// bursts land on 35.08 "rode", 36.32 "and", 37.34 "to"
+const wCam: CK[] = [
+  { t: 34.0, p: rel(-13, 2.4, 8.0), l: rel(-2.0, 1.2, -1.0), fov: 46, roll: 0.035, e: "l" },
+  { t: 35.08, p: rel(-12.2, 2.5, 7.5), l: rel(-2.4, 1.28, -1.1), fov: 46, roll: 0.035, e: "b" },
+  { t: 35.5, p: rel(-4.6, 3.0, 4.6), l: rel(-4.3, 1.45, -0.6), fov: 40, roll: 0.025, e: "l" },
+  { t: 36.32, p: rel(-4.85, 2.95, 4.35), l: rel(-4.4, 1.5, -0.6), fov: 40, roll: 0.02, e: "b" },
+  { t: 36.8, p: [6, 10, 17], l: [5, 0.4, 0], fov: 52, roll: 0, e: "l" },
+  { t: 37.34, p: [6.1, 9.8, 16.5], l: [5.1, 0.45, 0], fov: 51, roll: 0, e: "b" },
+  { t: 37.72, p: (t) => [hubMid(t) + 0.2, 7.6, 0.9], l: (t) => [hubMid(t), 0.6, 0], fov: 48, e: "l" },
+  { t: 38.3, p: (t) => [hubMid(t) + 0.15, 7.3, 0.8], l: (t) => [hubMid(t), 0.6, 0], fov: 48, e: "s" },
+  { t: 39.0, p: [5, 5.0, -2.2], l: [-60, 10, 55], fov: 48, roll: 0.02 },
 ];
-const camAt = (t: number) => keys(wCam)(0, t);
+const camAt = camKeys(wCam);
+const wCamPts: [number, number][] = []; for (let t = 34; t <= 39; t += 0.05) { const c = camAt(0, t); if (c.pos[1] < 4) wCamPts.push([c.pos[0], c.pos[2]]); }
 
 function buildPrairie(root: THREE.Group) {
   const R = new THREE.Group(); root.add(R); const bt = new Batch();
   flat(R, 3000, 3000, stdMap(rep(prairieTex(), 660, 660)), 0, 0, 0);
-  const road = stdMap(rep(trackTex("pr", "#c39a63", "#a6a245", [0.05, 0.45, 0.55, 0.95]), 1, 300 / 16), { roughness: 0.95 });
-  const ro = flat(R, 5.2, 300, road, 0, 0.012, 0); ro.rotation.z = Math.PI / 2;
-  // tall prairie grass + flowers (merged)
-  const tuft = new THREE.ConeGeometry(0.03, 0.7, 3), tm = [std("#c9b45a", 0.95), std("#a6a245", 0.95), std("#d9c27a", 0.95), std("#8f9a3a", 0.95)];
-  const flw = new THREE.SphereGeometry(0.06, 6, 4), fmats = [std("#ffd23a"), std("#9a6af0"), std("#ffffff"), std("#f08a3a")];
+  const road = stdMap(rep(trackTex("pr2", "#dcae6e", "#a9b04a", [0.05, 0.45, 0.55, 0.95], 0.12), 1, 300 / 16), { roughness: 0.95 });
+  const ro = decal(flat(R, 5.2, 300, road, 0, 0.012, 0)); ro.rotation.z = Math.PI / 2;
+  // a creek with cottonwoods across the field (z ~ -55)
+  { const N = 80, P: number[] = [], I: number[] = [], cz = (x: number) => -55 + 5 * Math.sin(x * 0.04) + 2 * Math.sin(x * 0.11);
+    for (let i = 0; i <= N; i++) { const x = -160 + (i / N) * 320; for (const s of [-1, 1]) P.push(x, 0.03, cz(x) + s * (1.6 + 0.4 * Math.sin(x * 0.3))); }
+    for (let i = 0; i < N; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); cg.setIndex(I); cg.computeVertexNormals();
+    const cm = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: "#5fa8d8", roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide })); cm.receiveShadow = true; cm.userData.noInk = true; R.add(decal(cm, -3));
+    for (let i = 0; i < 10; i++) { const x = -70 + i * 15 + hash(i) * 8, z = cz(x) + (hash(i + 5) < 0.5 ? -1 : 1) * (3.5 + hash(i + 9) * 3); tree(R, i % 3 ? "broad" : "oak", x, z, 1.9 + hash(i + 2) * 0.7, i + 300); } }
+  // prairie grass clumps (tapered, bent blades) + 5-petal flowers on stems; clear around the low camera path
+  const gm = grassMat(), clumps = [0, 1, 2, 3, 4, 5].map((i) => grassClump(i + 21, i % 2 ? "#6f7d26" : "#86922c", i % 3 ? "#e8d47c" : "#f2e29a"));
   const r0 = rng(21);
-  const clear = (x: number, z: number) => Math.hypot(x - 4.5, z + 8.4) < 2.6;
-  for (let i = 0; i < 4200; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.7 + Math.pow(r0(), 1.4) * 14), k = Math.floor(r0() * 4); if (clear(x, z)) continue;
-    bt.add(tuft, tm[k], x, 0.3, z, r0() * 3, (r0() - 0.5) * 0.6, (r0() - 0.5) * 0.6, 0.6 + r0() * 0.9); }
-  for (let i = 0; i < 900; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.8 + r0() * 14); if (clear(x, z) || (s < 0 && x > -4 && x < 14 && z < -4.5)) continue; bt.add(flw, fmats[Math.floor(r0() * 4)], x, 0.45 + r0() * 0.2, z, 0, 0, 0, 0.8 + r0() * 0.7); }
-  const stone = std("#a49b8c", 0.9);
-  for (let i = 0; i < 30; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1; if (s < 0 && x > -2 && x < 14) continue; bt.add(lumpy(0.25 + r0() * 0.35, i, 1), stone, x, 0.05, s * (2.9 + r0() * 3), r0() * 3, 0, 0, 1); }
+  for (let i = 0; i < 3200; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.75 + Math.pow(r0(), 1.4) * 14), k = Math.floor(r0() * 6), h = 0.3 + r0() * 0.2, ry = r0() * 6.3;
+    if (near(wCamPts, x, z, 2.5)) continue; bt.add(clumps[k], gm, x, 0, z, ry, 0, 0, h); }
+  const fmats = ["#ffd23a", "#a98af5", "#ffffff", "#f08a3a"].map((c) => std(c, 0.7)), fc = std("#ffc21a", 0.6), stem = std("#5f7a22");
+  for (let i = 0; i < 700; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.9 + r0() * 14); if (near(wCamPts, x, z, 2.5)) continue;
+    addFlower(bt, x, z, 0.25 + r0() * 0.15, 0.06 + r0() * 0.035, fmats[Math.floor(r0() * 4)], fc, stem, (r0() - 0.5) * 0.7, r0() * 6); }
+  const stone = std("#b1a796", 0.9);
+  for (let i = 0; i < 30; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.9 + r0() * 3); if (near(wCamPts, x, z, 2.5)) continue; bt.add(lumpy(0.22 + r0() * 0.3, i, 1), stone, x, 0.05, z, r0() * 3, 0, 0, 1); }
   // lone trees + bushes
   for (const [x, z, s, k] of [[-14, -16, 1.7, 1], [22, -22, 2.0, 2], [40, 18, 1.8, 3], [-30, 20, 1.6, 4], [8, 30, 1.5, 5], [60, -30, 2.2, 6], [-55, -28, 1.9, 7]] as const) tree(R, k % 2 ? "oak" : "broad", x, z, s, k + 40);
-  for (let i = 0; i < 14; i++) bush(R, -40 + hash(i) * 90, (hash(i + 4) < 0.5 ? -1 : 1) * (8 + hash(i + 7) * 20), 0.8 + hash(i + 2) * 0.6, pick(rng(i + 3), ["#7f9a3a", "#6b8f32", "#97a548"]), i);
+  for (let i = 0; i < 14; i++) { const x = -40 + hash(i) * 90, z = (hash(i + 4) < 0.5 ? -1 : 1) * (8 + hash(i + 7) * 20); if (!near(wCamPts, x, z, 3)) bush(R, x, z, 0.8 + hash(i + 2) * 0.6, pick(rng(i + 3), ["#7f9a3a", "#6b8f32", "#97a548"]), i); }
   // homestead: log cabin + red barn + windmill + haystacks, worm fence
   const logM = std("#8a6038", 0.9), cab = new THREE.Group(); cab.position.set(-16, 0, -24); cab.rotation.y = 0.2; R.add(cab);
   for (let i = 0; i < 9; i++) { for (const sz of [-1, 1]) { const l = cyl(cab, 0.17, 0.17, 7.2, logM, 0, 0.17 + i * 0.32, sz * 2.3, 10); l.rotation.z = Math.PI / 2; const l2 = cyl(cab, 0.17, 0.17, 5.0, logM, sz * 3.3, 0.33 + i * 0.32, 0, 10); l2.rotation.x = Math.PI / 2; } }
