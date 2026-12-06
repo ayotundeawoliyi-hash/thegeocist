@@ -593,7 +593,7 @@ function contactShadow(g: THREE.Object3D, len: number, w: number) {
 }
 type Lightable = { head: THREE.Mesh[]; tail: THREE.Mesh[]; ind: { l: THREE.Mesh[]; r: THREE.Mesh[] }; beams: THREE.Object3D[] };
 function headBeams(g: THREE.Object3D, x: number, y: number, zs: number[], lights: Lightable) {
-  const bm = cm("beamMat", () => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.92, 0.75), transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.noInk = true; return m; });
+  const bm = cm("beamMat", () => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.92, 0.75), transparent: true, opacity: 0.022, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.noInk = true; return m; });
   const pm = cm("poolMat", () => { const m = new THREE.MeshBasicMaterial({ map: poolTex(), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }); m.userData.noInk = true; return m; });
   const grp = new THREE.Group(); grp.visible = false; grp.name = "beams"; g.add(grp);
   for (const z of zs) { const c = new THREE.ConeGeometry(1.3, 8, 20, 1, true); c.translate(0, -4, 0); c.rotateZ(PI / 2); const o = new THREE.Mesh(c, bm); o.position.set(x + 0.05, y, z); o.rotation.z = -0.06; o.userData.noInk = true; o.castShadow = false; grp.add(o); }
@@ -619,7 +619,7 @@ export function makeCar(type: CarType = "sedan", opts: CarOpts = {}): THREE.Grou
     for (const [role, geo] of D.parts) { const o = meshOf(geo, roleMat(role, c1, c2, interior), role, pv); reg(o, role); if (interior && INKED.has(role)) o.userData.noInk = true; } }
   // wheels
   const W = tp.wheel, wheels: { pivot: THREE.Group; spin: THREE.Group; front: boolean }[] = [], hubcaps: THREE.Object3D[] = [];
-  const capMat = opts.hubcaps ? roleMat("chrome", c1, c2, false) : roleMat(W.capRole, c1, c2, false);
+  const capMat = opts.hubcaps ? phys("hubChrome", { color: "#e4e7ec", roughness: 0.22, metalness: 1, envMapIntensity: 1.3 }) : roleMat(W.capRole, c1, c2, false);
   let capGeo = W.cap; if (opts.hubcaps && T.wheel !== "dish") { const rimR = T.WR * 0.66, pr = [[0, 0.05], [0.05, 0.048], [rimR * 0.55, 0.03], [rimR * 0.62, 0.034], [rimR * 0.9, 0.012], [rimR, 0]].map(([r, y]) => new THREE.Vector2(r, y)); capGeo = new THREE.LatheGeometry(pr.reverse(), 36); capGeo.rotateX(PI / 2); capGeo.translate(0, 0, T.tyreW * 0.27); }
   for (const [key, ax, s] of [["fl", T.axF, -1], ["fr", T.axF, 1], ["rl", T.axR, -1], ["rr", T.axR, 1]] as [string, number, number][]) {
     const pivot = new THREE.Group(); pivot.position.set(ax, T.WR, s * T.TRACK); pivot.name = "wheel:" + key; g.add(pivot);
@@ -695,9 +695,9 @@ export function crumple(car: THREE.Object3D, k: number) {
   const L = ud.len as number, W = ud.width as number, xs = L - 1.25;
   const D = (x: number, y: number, z: number, out: THREE.Vector3) => {
     const d = cl01((x - xs) / (L - xs)); if (d <= 0) return out.set(x, y, z);
-    const zr = Math.max(-1, Math.min(1, z / W)), asym = 1 + 0.35 * zr, push = k * 0.42 * Math.pow(d, 1.4) * asym;
+    const zr = Math.max(-1, Math.min(1, z / W)), asym = 1 + 0.35 * zr, push = k * 0.3 * Math.pow(d, 1.4) * asym;
     const yTop = (ud.steam0 as THREE.Vector3).y - 0.08, top = cl01((y - (yTop - 0.28)) / 0.22), low = cl01((yTop - 0.3 - y) / 0.3);
-    const buckle = k * 0.2 * Math.sin(PI * cl01(((x - xs) / (L - xs)) * 1.1)) * (1 - 0.55 * zr * zr) * top, crease = k * 0.035 * Math.sin(x * 19 + z * 7) * d * top;
+    const buckle = k * 0.13 * Math.sin(PI * cl01(((x - xs) / (L - xs)) * 1.1)) * (1 - 0.55 * zr * zr) * top, crease = k * 0.035 * Math.sin(x * 19 + z * 7) * d * top;
     return out.set(x - push - k * 0.1 * d * d * low, y + buckle + crease, z * (1 + k * 0.06 * d));
   };
   const tv = v3(), tn = v3(), e1 = v3(), e2 = v3();
@@ -799,9 +799,9 @@ export function addDashboard(car: THREE.Group, opts: { rhd?: boolean; mph?: numb
   for (const kz of [-0.09, 0.03, 0.15]) { const kn = mk(new THREE.CylinderGeometry(0.022, 0.024, 0.03, 20), chromeK, dashX0 - 0.05, dashTop - 0.33, kz, d); kn.rotation.z = PI / 2; }
   // headliner, A-pillars, mirror, visors, door cards, seat edge
   const roofTop = S.roofY(eye.x + 0.2);
-  mk(new THREE.BoxGeometry(2.2, 0.03, 2 * IW), head, eye.x - 0.3, roofTop - 0.05, 0, d);
+  mk(new THREE.BoxGeometry(2.2, 0.03, 2 * IW), stdm("dheadL", { color: "#d8d4cc", roughness: 0.95, emissive: new THREE.Color("#4a4740") }), eye.x - 0.3, roofTop - 0.05, 0, d);
   for (const s of [-1, 1]) { const x0 = X1 - 0.08, y0 = beltX(X1) + 0.02, x1 = eye.x + 0.62, y1 = roofTop - 0.06, len = Math.hypot(x1 - x0, y1 - y0); const ap = mk(rbox(len, 0.07, 0.09, 0.02), soft, (x0 + x1) / 2, (y0 + y1) / 2, s * (S.halfW(x0) - 0.2), d); ap.rotation.z = Math.atan2(y1 - y0, x1 - x0);
-    const visor = mk(rbox(0.04, 0.16, 0.5, 0.02), head, eye.x + 0.5, roofTop - 0.12, s * 0.42, d); visor.rotation.z = -0.25; }
+    const visor = mk(rbox(0.3, 0.025, 0.34, 0.012), head, eye.x + 0.38, roofTop - 0.085, s * (IW - 0.22), d); visor.rotation.z = 0.06; }
   mk(rbox(0.03, 0.07, 0.24, 0.02), blackGloss, eye.x + 0.62, roofTop - 0.15, 0.02, d);
   const seatM = stdm("dseat", { color: "#d9d6cf", roughness: 0.9 });
   mk(rbox(0.5, 0.14, 0.52, 0.06), seatM, eye.x + 0.05, eye.y - 0.72, dz, d); mk(rbox(0.12, 0.18, 0.2, 0.04), dark, eye.x + 0.35, eye.y - 0.62, 0.02, d);
