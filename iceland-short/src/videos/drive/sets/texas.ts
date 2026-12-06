@@ -329,7 +329,7 @@ export const SETS: SetModule[] = [{
       // he sits in the RIGHT (passenger) seat of his LHD pickup: an empty dash in front of him, the wheel on the far side
       // head-on through the windscreen: him stunned on one side, the steering wheel in front of the EMPTY seat beside him
       cam: (u, t) => { const k = ease(u), j = t > 60.45 && t < 60.57 ? Math.sin(Math.PI * (t - 60.45) / 0.12) : 0;
-        return { pos: lerp3(inCab(2.7, 0.8), inCab(2.35, 0.74), k), look: lerp3(inCab(0.1, 0.54, 0.1), inCab(0.1, 0.52, 0.1), k), fov: 48 - j * 4, roll: 0.02 }; },
+        return { pos: lerp3(inCab(2.7, 0.8), inCab(2.35, 0.74), k), look: lerp3(inCab(0.1, 0.54, 0.03), inCab(0.1, 0.52, 0.03), k), fov: 53 - j * 4, roll: 0.02 }; },
       focus: () => inTruck(0, 0.6, 0),
       cast: (t) => TRUCK ? [{ ...inSeat(TRUCK, `tourist_drive_${fx(t, [[60.26, "grin"], [60.42, "stunned"]])}`, "passenger"), hop: t > 60.45 && t < 60.57 ? 0.05 * Math.sin(Math.PI * (t - 60.45) / 0.12) : 0 }] : [] },
     { key: "crash", a: 61.3, tod: "day", dof: 0.4, shadowR: 26, sunAz: 2.5, cam: crashCam, shake: (t) => kick(t, CRASH_T, 0.16),
