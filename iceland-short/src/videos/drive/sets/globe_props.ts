@@ -27,8 +27,11 @@ export function makeGlobe(): Globe {
         float ocean = 1.0 - smoothstep(0.2, 0.8, mk.a);
         float wv = texture2D(uWave, vMapUv * vec2(96.0, 48.0)).a;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.98, 1.0), wv * ocean * 0.38);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.72, 1.0), lb * 0.92);
-        vec3 gEm = vec3(0.10, 0.48, 1.25) * (lb * 0.5 + fl * 1.7) * uGlow;`)
+        vec2 px = vec2(1.6 / 2048.0, 1.6 / 1024.0); float nb = 1.0;
+        for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(px.x, 0.0) : i == 1 ? vec2(-px.x, 0.0) : i == 2 ? vec2(0.0, px.y) : vec2(0.0, -px.y); vec4 q = texture2D(uMask, vMapUv + o); nb = min(nb, smoothstep(0.35, 0.75, q.r) * smoothstep(0.3, 0.7, q.a)); }
+        float edge = lb * clamp((isL - nb) * 1.6, 0.0, 1.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.04, 0.36, 1.0), lb * 0.95);
+        vec3 gEm = (vec3(0.0, 0.22, 0.95) * (lb * 0.42 + fl * 1.5) + vec3(0.55, 0.9, 1.0) * edge * 1.4 + vec3(0.6, 0.85, 1.0) * fl * lb * 0.8) * uGlow;`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);
         totalEmissiveRadiance += gEm + vec3(0.35, 0.62, 1.0) * rim * uRim;`);
@@ -140,15 +143,16 @@ for (let x = -7.5; x <= 11.5; x += 1) PROF.push([x, 2.0]);
 PROF.push([12.6, 1.98], [13.6, 1.9], [14.5, 1.74], [15.3, 1.5], [16, 1.16], [16.5, 0.78], [16.85, 0.4], [17.0, 0.0]);
 const vOf = (x: number) => { for (let i = 1; i < PROF.length; i++) if (x <= PROF[i][0]) { const k = (x - PROF[i - 1][0]) / (PROF[i][0] - PROF[i - 1][0]); return (i - 1 + k) / (PROF.length - 1); } return 1; };
 const CW = 1024, CH = 2048;
-const uOfY = (y: number, side = -1) => { const phi = side < 0 ? Math.PI + Math.asin(Math.max(-1, Math.min(1, -y / FR))) : 2 * Math.PI - Math.asin(Math.max(-1, Math.min(1, -y / FR))); return phi / (Math.PI * 2); };
+const uOfY = (y: number, side = -1) => { const a = Math.asin(Math.max(-1, Math.min(1, -y / FR))); const phi = side < 0 ? Math.PI - a : (a + 2 * Math.PI) % (2 * Math.PI); return phi / (Math.PI * 2); };
 const liveryTex = (alpha: boolean) => ctex("geo_livery" + (alpha ? "A" : ""), CW, CH, (g) => {
   const X = (u: number) => u * CW, Y = (x: number) => (1 - vOf(x)) * CH;
   g.fillStyle = alpha ? "#ffffff" : "#f7f8fb"; g.fillRect(0, 0, CW, CH);
   if (alpha) { const wy = uOfY(WINY), x0 = X(wy), half = (0.36 / (2 * Math.PI * FR)) * CW; g.fillStyle = "#000"; g.beginPath(); g.roundRect(x0 - half, Y(WINX + 0.25), half * 2, Y(WINX - 0.25) - Y(WINX + 0.25), 30); g.fill(); return; }
   // belly + cheatlines (both sides)
   g.fillStyle = "#16336f"; g.fillRect(X(0.25 - 0.13), 0, X(0.26), CH);
-  for (const side of [-1, 1]) { const a = X(uOfY(-0.35, side)), b = X(uOfY(-0.05, side)), c = X(uOfY(0.02, side));
-    g.fillStyle = "#16336f"; g.fillRect(Math.min(a, b), 0, Math.abs(b - a), CH); g.fillStyle = "#ff8a1f"; g.fillRect(Math.min(b, c), 0, Math.abs(c - b) + 2, CH); }
+  const band = (y0: number, y1: number, side: number, col: string) => { let a = uOfY(y0, side), b = uOfY(y1, side); if (Math.abs(a - b) > 0.5) { if (a > 0.5) a -= 1; if (b > 0.5) b -= 1; }
+    g.fillStyle = col; for (const k of [0, 1]) g.fillRect(X(Math.min(a, b) + k), 0, X(Math.abs(b - a)) + 2, CH); };
+  for (const side of [-1, 1]) { band(-0.35, -0.05, side, "#16336f"); band(-0.05, 0.03, side, "#ff8a1f"); }
   // windows
   for (const side of [-1, 1]) { const u = X(uOfY(WINY, side)), half = (0.3 / (2 * Math.PI * FR)) * CW;
     for (let x = -9.6; x <= 11.2; x += 1.1) { if (Math.abs(x - WINX) < 0.3) continue; const y0 = Y(x + 0.22), y1 = Y(x - 0.22);
@@ -159,8 +163,8 @@ const liveryTex = (alpha: boolean) => ctex("geo_livery" + (alpha ? "A" : ""), CW
   // doors
   g.strokeStyle = "rgba(60,70,90,0.6)"; g.lineWidth = 4; for (const side of [-1, 1]) for (const x of [12.1, -9.9]) { const u0 = X(uOfY(-0.6, side)), u1 = X(uOfY(1.25, side)); g.beginPath(); g.roundRect(Math.min(u0, u1), Y(x + 0.5), Math.abs(u1 - u0), Y(x - 0.5) - Y(x + 0.5), 20); g.stroke(); }
   // channel name along the crown on the camera side (reads nose -> tail = left -> right on screen)
-  { const u = X(uOfY(1.32, -1)); g.save(); g.translate(u, Y(9.5)); g.rotate(Math.PI / 2); g.fillStyle = "#16336f"; g.textAlign = "left"; g.textBaseline = "middle"; fit(g, "TheGeocist", 0, 0, 120, (Y(-6) - Y(9.5)), LAT, "900"); g.restore(); }
-  { const u = X(uOfY(1.32, 1)); g.save(); g.translate(u, Y(-6)); g.rotate(-Math.PI / 2); g.fillStyle = "#16336f"; g.textAlign = "left"; g.textBaseline = "middle"; fit(g, "TheGeocist", 0, 0, 120, (Y(-6) - Y(9.5)), LAT, "900"); g.restore(); }
+  { const u = X(uOfY(1.34, -1)); g.save(); g.translate(u, Y(-1.5)); g.rotate(Math.PI / 2); g.fillStyle = "#16336f"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "TheGeocist", 0, 0, 58, 520, LAT, "900"); g.restore(); }
+  { const u = X(uOfY(1.34, 1)); g.save(); g.translate(u, Y(-1.5)); g.rotate(-Math.PI / 2); g.fillStyle = "#16336f"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "TheGeocist", 0, 0, 58, 520, LAT, "900"); g.restore(); }
   for (let i = 0; i < 1500; i++) { g.fillStyle = "rgba(120,130,150,0.04)"; g.fillRect(Math.random() * 0 + ((i * 97) % CW), (i * 131) % CH, 3, 3); }
 });
 const logoTex = () => ctex("geo_tail", 512, 512, (g) => { g.clearRect(0, 0, 512, 512); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(256, 256, 170, 0, 7); g.fill(); g.fillStyle = "#2c7be5"; g.beginPath(); g.arc(256, 256, 150, 0, 7); g.fill();

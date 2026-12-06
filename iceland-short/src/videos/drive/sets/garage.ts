@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { SetModule, keys, V3 } from "../core";
 import { flat, stdMap, roadTex, rep, grassTex, tree, hills } from "../kit";
-import { makeCar, addDashboard, doubleDecker, rickshaw, decoTruck, samoaBus, setLights, setIndicator, setWipers, setStalk, setClusterArrow, setDashText, crumple, openDoor, spinWheels, CarType } from "../cars_next";
+import { makeCar, addDashboard, doubleDecker, rickshaw, decoTruck, samoaBus, setLights, setIndicator, setWipers, setStalk, setClusterArrow, setDashText, crumple, openDoor, spinWheels, CarType } from "../cars";
 
 const ROW: [CarType | string, string, Record<string, unknown>][] = [
   ["sedan", "#d3102a", { plate: "WHPLSH", plateStyle: "us" }], ["hatch", "#f2f2f4", { plate: "GE09 CST", plateStyle: "uk" }], ["pickup", "#7a2fd0", { plate: "HOWDY", plateStyle: "us" }],

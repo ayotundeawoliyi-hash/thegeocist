@@ -23,9 +23,9 @@ let GL: { globe: Globe; tilt: THREE.Group; shipPose: THREE.Group; ship: THREE.Gr
 const T3 = 19.0, TR = 42.04;
 /** which way the globe faces the camera: [front lon, front lat, axis lean] */
 function front(t: number): [number, number, number] {
-  if (t < 30) return [28 + 152 * Math.exp(-1.55 * (t - T3)), 16 - 4 * cl((t - T3) / 1.9), 0.3];
-  const k = ease5((t - 42.3) / 2.05);
-  return [lerp(-73, 70, k), lerp(19, 0, k), lerp(0.05, 0.22, k)];
+  if (t < 30) return [58 + 122 * Math.exp(-1.55 * (t - T3)), 16 - 4 * cl((t - T3) / 1.9), 0.3];
+  const k = ease5((t - 42.32) / 2.0);
+  return [lerp(-74, 84, k), lerp(-50, -6, ease((t - 42.2) / 1.4)), lerp(0.0, 0.2, k)];
 }
 /** ship track on the globe (lon, lat) */
 const shipLL = (t: number): [number, number] => [-76.2 + 3.6 * (t - TR), 16.0 + 0.45 * (t - TR)];
@@ -49,9 +49,9 @@ function poseGlobe(t: number) {
 const shipWorld = (t: number) => { poseGlobe(t); const S = new THREE.Vector3(), q = new THREE.Quaternion(); GL!.shipPose.getWorldPosition(S); GL!.shipPose.getWorldQuaternion(q);
   return { S, N: new THREE.Vector3(0, 1, 0).applyQuaternion(q), F: new THREE.Vector3(1, 0, 0).applyQuaternion(q), R: new THREE.Vector3(0, 0, 1).applyQuaternion(q) }; };
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
-const ruledNear = (t: number) => { const { S, N, F, R } = shipWorld(t); return { pos: S.clone().addScaledVector(N, 0.3).addScaledVector(R, 0.95).addScaledVector(F, -0.25), look: S.clone().addScaledVector(N, 0.16).addScaledVector(F, 0.1), S }; };
+const ruledNear = (t: number) => { const { S, N, F, R } = shipWorld(t); return { pos: S.clone().addScaledVector(N, 0.42).addScaledVector(R, 1.05).addScaledVector(F, 1.25), look: S.clone().addScaledVector(N, 0.22).addScaledVector(F, -0.05), S }; };
 const ruledK = (t: number) => ease5((t - 42.38) / 1.55);
-const FAR_POS = new THREE.Vector3(0.6, 0.9, 30.5), FAR_LOOK = new THREE.Vector3(0, -1.3, 0);
+const FAR_POS = new THREE.Vector3(0.6, -9.5, 35.5), FAR_LOOK = new THREE.Vector3(0, 1.0, 0);
 const ruledCam = (_u: number, t: number): Cam => {
   const n = ruledNear(t), k = ruledK(t), push = 1 - 0.06 * cl((t - 43.9) / 0.6);
   const far = FAR_POS.clone().multiplyScalar(push);
@@ -116,7 +116,7 @@ function buildGlobe(root: THREE.Group) {
       const p2 = new THREE.Vector3(Math.cos(a + 0.01) * r, Math.sin(a + 0.01) * r * Math.sin(inc), Math.sin(a + 0.01) * r * Math.cos(inc)); j.position.copy(p); j.lookAt(p2); j.rotateY(-Math.PI / 2); j.visible = true; });
   } };
 }
-const thirdCam = keys([[19.0, [0.0, 2.2, 39.5], [0, -1.1, 0], 40, 0.035], [19.55, [0.3, 1.2, 34.5], [0, -1.2, 0], 40, 0.03], [20.9, [0.9, 0.7, 31.5], [0, -1.3, 0], 40, 0.02]]);
+const thirdCam = keys([[19.0, [0.0, -2.6, 39.5], [0, 0.4, 0], 40, 0.035], [19.55, [0.3, -3.4, 34.5], [0, 0.3, 0], 40, 0.03], [20.9, [0.9, -3.9, 31.5], [0, 0.2, 0], 40, 0.02]]);
 
 // =====================================================================================================================
 // WAR ROOM (napoleon)
@@ -169,13 +169,13 @@ function buildWar(root: THREE.Group) {
   for (const sx of [1, -1]) for (const sz of [1, -1]) { const w = cyl(R, 0.05, 0.055, 0.05, BRASS(), sx * (MAPW / 2 - 0.05), TY + 0.028, sz * (MAPH / 2 - 0.05), 20); w.userData.ink = 0.002; mesh(new THREE.SphereGeometry(0.022, 12, 8), BRASS(), sx * (MAPW / 2 - 0.05), TY + 0.065, sz * (MAPH / 2 - 0.05), R); }
   // toy armies: French blue on France, British red in England, white Austrians, a few cannons
   const fr = (lon: number, lat: number, n: number, sp = 0.05): [number, number, number][] => { const [x, z] = onMap(lon, lat); return Array.from({ length: n }, (_, i) => [x + (i % 3) * sp - sp, z + Math.floor(i / 3) * sp, 0.3]); };
-  soldiers(bt, [...fr(1.0, 47.6, 6), ...fr(4.6, 45.0, 3), ...fr(5.2, 49.4, 3)], "#1f3f9a", TY);
-  soldiers(bt, [...fr(-1.3, 52.3, 3), ...fr(-2.6, 53.8, 3)], "#c4161c", TY, "#1b1b22");
-  soldiers(bt, [...fr(15.8, 48.9, 3), ...fr(12.6, 52.6, 3)], "#f1efe8", TY, "#2a2a33");
+  soldiers(bt, [...fr(1.0, 47.6, 6, 0.035), ...fr(4.6, 45.0, 3, 0.035), ...fr(5.2, 49.4, 3, 0.035)], "#1f3f9a", TY, "#1b1b22", 0.62);
+  soldiers(bt, [...fr(-1.3, 52.3, 3, 0.035), ...fr(-2.6, 53.8, 3, 0.035)], "#c4161c", TY, "#1b1b22", 0.62);
+  soldiers(bt, [...fr(15.8, 48.9, 3, 0.035), ...fr(12.6, 52.6, 3, 0.035)], "#f1efe8", TY, "#2a2a33", 0.62);
   { const [x, z] = cityXZ("Paris"); toyCannon(R, x + 0.1, TY, z + 0.08, 0.3); } { const [x, z] = onMap(8.5, 47.0); toyCannon(R, x, TY, z, -0.5); } { const [x, z] = cityXZ("Dover"); toyCannon(R, x - 0.06, TY, z - 0.04, Math.PI - 0.3); }
   // the British navy in the Channel (tiny ships) + a blue pin flag on London
   const navy: THREE.Group[] = [];
-  for (const [lon, lat, ry] of [[-3.0, 49.9, 0.2], [-0.3, 50.35, -0.1], [-5.6, 49.4, 0.4]] as [number, number, number][]) { const s = makeShip(); s.scale.setScalar(0.16); const [x, z] = onMap(lon, lat); s.position.set(x, TY + 0.006, z); s.rotation.y = ry + Math.PI; R.add(s); navy.push(s); }
+  for (const [lon, lat, ry] of [[-3.4, 49.75, 0.2], [-0.9, 50.3, -0.1], [-6.4, 49.2, 0.4]] as [number, number, number][]) { const s = makeShip(); s.scale.setScalar(0.1); const [x, z] = onMap(lon, lat); s.position.set(x, TY + 0.006, z); s.rotation.y = ry + Math.PI; R.add(s); navy.push(s); }
   { const [x, z] = cityXZ("London"); cyl(R, 0.004, 0.004, 0.2, metal("#cfd4da"), x, TY + 0.1, z); const f = panel(R, 0.12, 0.075, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide }), x + 0.06, TY + 0.16, z); f.userData.noInk = true; mesh(new THREE.SphereGeometry(0.012, 10, 8), BRASS(), x, TY + 0.205, z, R); }
   // arrow tokens (slide outward from France during the wave) + the one that bounces off the Channel
   const arrows = ARROWS.map(([a, b, t0]) => { const m = arrowToken("#d81e1e"); R.add(m); return { m, a: cityXZ(a), b: cityXZ(b), t0 }; });
@@ -208,11 +208,12 @@ function buildWar(root: THREE.Group) {
   sticker(R, 0.5, -2.3, 1.62, 2.07);
   { const pst = panel(R, 0.9, 0.34, new THREE.MeshStandardMaterial({ map: channelTex("#1d2f6e", "#e0b04a", "GRAND ARMY MAPS"), roughness: 0.6 }), 2.3, 2.45, 2.07, 0); pst.userData.noInk = true; }
   // the camp at dusk behind: white bell tents with glowing doors, campfires, flags, trees, hills
-  const canvas = std("#f2ead8", 0.85), firem = lit("#ff8a2a", 2.6);
+  const canvas = std("#cbb37f", 0.85), firem = lit("#ff8a2a", 2.6), doorm = lit("#ffb55a", 1.5);
   const fires: THREE.Mesh[] = [];
   let k = 0; for (let z = -7; z > -60; z -= 6.5) for (let x = -22; x <= 22; x += 7.5) { k++; const ox = x + ((k * 37) % 5) - 2.5, oz = z + ((k * 13) % 3);
     if (Math.abs(ox) < 3.5 && oz > -12) continue;
     bt.add(new THREE.ConeGeometry(1.6, 2.2, 14), canvas, ox, 1.1, oz); bt.add(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 5), pole, ox, 1.4, oz);
+    if (k % 2 === 0) bt.add(new THREE.ConeGeometry(0.5, 1.1, 3), doorm, ox, 0.55, oz + 1.0, 0, 0, -0.62);
     if (k % 3 === 0) { const f = mesh(new THREE.ConeGeometry(0.3, 0.6, 8), firem, ox + 2.4, 0.3, oz + 1.2, R); f.castShadow = false; fires.push(f); bt.add(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 5), std("#5a3418"), ox + 2.4, 0.08, oz + 1.2, 0, Math.PI / 2, 0.7); }
     if (k % 4 === 1) { bt.add(new THREE.CylinderGeometry(0.04, 0.04, 5, 5), pole, ox - 2, 2.5, oz); const fl2 = panel(R, 1.0, 0.6, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide }), ox - 1.5, 4.6, oz, 0.3); fl2.userData.noInk = true; } }
   for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI - Math.PI; tree(R, i % 3 ? "broad" : "oak", Math.cos(a) * (30 + (i % 4) * 6), -40 + Math.sin(a) * 12 - (i % 3) * 8, 1.6 + (i % 3) * 0.3, i + 4); }
@@ -233,19 +234,19 @@ function buildWar(root: THREE.Group) {
   } };
 }
 const napCam = keys([
-  [39.0, [-0.62, 2.62, 2.4], [-0.6, 1.02, -0.22], 44, 0.04],
-  [39.42, [-0.42, 2.5, 2.18], [-0.42, 1.0, -0.24], 44, 0.03],
-  [40.4, [-0.12, 2.42, 2.0], [-0.22, 0.98, -0.28], 44, 0.02],
-  [40.82, [-0.22, 2.38, 1.92], [-0.3, 0.98, -0.3], 44, 0.02],
-  [41.12, [-1.05, 2.12, 1.32], [-0.78, 1.08, -0.42], 42, -0.035],
-  [42.04, [-1.1, 2.06, 1.2], [-0.8, 1.08, -0.45], 42, -0.045],
+  [39.0, [-0.3, 2.62, 2.75], [-0.3, 1.32, -0.55], 44, 0.035],
+  [39.42, [-0.12, 2.52, 2.4], [-0.1, 1.17, -0.48], 44, 0.03],
+  [40.4, [0.28, 2.56, 2.2], [0.18, 1.06, -0.38], 44, 0.02],
+  [40.82, [0.1, 2.48, 2.1], [-0.08, 1.1, -0.42], 44, 0.02],
+  [41.14, [-0.82, 2.02, 1.2], [-0.46, 1.32, -0.78], 42, -0.04],
+  [42.04, [-0.86, 1.97, 1.06], [-0.46, 1.34, -0.82], 42, -0.05],
 ]);
 const napCast = (t: number): Act[] => {
   const pose = t < 39.38 ? "rest" : t < 40.52 ? "push" : t < 40.8 ? "rest" : "point";
   const face = fz(t, [[39.0, "smirk"], [39.42, "grin"], [40.52, "smirk"], [40.84, "suspicious"]]);
   const lean = pose === "push" ? 0.08 * out3((t - 39.38) / 0.25) : 0;
   return [
-    { k: `general_${pose}_${face}`, x: -1.62 + lean, z: 0.02, s: 0.92, hop: pose === "push" ? 0.015 * Math.abs(Math.sin((t - 39.38) * 8)) : 0 },
+    { k: `general_${pose}_${face}`, x: -0.18 + lean, z: -1.5 + lean * 0.5, s: 0.92, flip: pose === "point", hop: pose === "push" ? 0.015 * Math.abs(Math.sin((t - 39.38) * 8)) : 0 },
     { k: "horse_a", x: 7.5, z: -14, s: 1.0, flip: true },
     { k: "horse_b", x: -9.5, z: -18, s: 1.0 },
   ];
@@ -257,7 +258,7 @@ const napCast = (t: number): Act[] => {
 const TP2 = 55.28, PV = 64, PY = 50;
 const planePos = (t: number) => new THREE.Vector3(PV * (t - TP2), PY + Math.sin(t * 1.3) * 0.25, 0);
 const relKeys = keys([
-  [55.28, [30, -4.6, -21], [5, 0.2, 0], 47, 0.05],
+  [55.28, [36, -5.5, -27], [3, 0.4, 0], 47, 0.05],
   [55.95, [11, -0.8, -12.5], [4, 0.4, 0], 45, 0.035],
   [56.4, [WINX + 0.45, 0.9, -5.9], [WINX, 0.62, -1.9], 38, -0.015],
   [57.18, [WINX + 0.25, 0.82, -5.0], [WINX - 0.02, 0.6, -1.9], 38, -0.03],
@@ -269,7 +270,7 @@ function buildSky(root: THREE.Group) {
   // a sea of sunset clouds below (merged puffs: white tops, lilac undersides)
   const bt = new Batch(); const cm = new THREE.MeshStandardMaterial({ color: "#fff1e6", roughness: 1, vertexColors: true, emissive: new THREE.Color("#ffcfb0"), emissiveIntensity: 0.32 });
   let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 260; i++) { const x = -160 + r() * 620, z = -60 + r() * 520 * (r() < 0.75 ? 1 : -0.4), rr = 7 + r() * 12; const g = lumpy(rr, i * 1.7, 3); bt.add(g, cm, x, 12 + r() * 10, z, r() * 6, 0, 0, 1); }
+  for (let i = 0; i < 520; i++) { const x = -160 + r() * 620, z = -80 + r() * 480 * (r() < 0.8 ? 1 : -0.3), rr = 8 + r() * 14; const g = lumpy(rr, i * 1.7, 3); bt.add(g, cm, x, 12 + r() * 10, z, r() * 6, 0, 0, 1); }
   for (let i = 0; i < 70; i++) { const x = -160 + r() * 620, z = -30 - r() * 120, rr = 5 + r() * 8; bt.add(lumpy(rr, i * 2.3 + 50, 3), cm, x, 8 + r() * 8, z, r() * 6, 0, 0, 1); }
   bt.flush(R, false);
   R.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.userData.noInk = true; m.scale.y = 0.42; m.castShadow = false; } });
@@ -293,7 +294,7 @@ export const SETS: SetModule[] = [
     { key: "ruled", a: 42.04, tod: "golden", cam: ruledCam, dof: 1.1, focus: ruledFocus, near: 0.02, fog: [400, 3000], shadowR: 9, sunAz: 2.4 },
   ] },
   { name: "warroom", build: buildWar, shots: [
-    { key: "napoleon", a: 39.0, tod: "dusk", cam: napCam, cast: napCast, dof: 0.9, focus: [-0.9, 1.25, -0.15], near: 0.03, shadowR: 4, sunAz: 2.2, fog: [30, 260] },
+    { key: "napoleon", a: 39.0, tod: "dusk", cam: napCam, cast: napCast, dof: 0.9, focus: (t: number) => (t < 40.9 ? [-0.15, 1.5, -1.0] : [-0.4, 1.4, -0.9]), near: 0.03, shadowR: 4, sunAz: 2.2, fog: [30, 260] },
   ] },
   { name: "skyhome", build: buildSky, shots: [
     { key: "tourist2", a: 55.28, tod: "golden", cam: skyCam, cast: skyCast, dof: 0.8, focus: (t: number) => { const p = planePos(t); return [p.x + WINX, p.y + 0.6, -1.4]; }, shadowR: 22, sunAz: 2.5, fog: [150, 900] },

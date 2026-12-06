@@ -283,17 +283,17 @@ function build(root: THREE.Group) {
 
   // ---------------- cars ----------------
   const uk = (type: string, color: string, plate: string, extra: Record<string, unknown> = {}): Car => { const c = makeCar(type, { color, plate, plateStyle: "uk", rhd: true, ...extra }); R.add(c); return c; };
-  const hatch = uk("hatch", "#f6f7f9", "LN26 TXS"); hatch.position.set(HATCH[0], 0, HATCH[1]); hatch.rotation.y = Math.PI / 2;
-  const bus = doubleDecker({ color: "#d4121e" }); R.add(bus); bus.rotation.y = Math.PI / 2;
+  const hatch = uk("hatch", "#f6f7f9", "LN26 TXS", { driver: false, interior: true }); hatch.position.set(HATCH[0], 0, HATCH[1]); hatch.rotation.y = Math.PI / 2;
+  const bus = doubleDecker({ color: "#d4121e", route: "47", dest: "CLOCK TOWER" }); R.add(bus); bus.rotation.y = Math.PI / 2;
   const cab = uk("cab", "#16161a", "TX26 CAB"); cab.rotation.y = Math.PI / 2;
   // parked on the left of their direction: right side of the street faces +z
   const parked: [string, string, string, number, number, number][] = [["classic", "#2e7d4f", "MN61 OKE", 3.95, 9.5, -1], ["van", "#eef0f2", "VN19 PLM", 3.95, -13, -1], ["hatch", "#1f5fbf", "BL70 UEE", 3.95, -29, -1],
     ["sedan", "#c9ccd2", "SL22 VER", 3.95, -62, -1], ["kei", "#f2c531", "YE11 OWW", -3.95, -66, 1], ["sedan", "#7a1420", "RD18 WIN", -3.95, 16, 1], ["classic", "#d4141e", "RE64 DDY", -3.95, -20, 1], ["hatch", "#6a2a8a", "PU15 RPL", 3.95, -106, -1]];
-  for (const [t, c, p, x, z, d] of parked) { const car = uk(t, c, p); car.position.set(x, 0, z); car.rotation.y = d > 0 ? Math.PI / 2 : -Math.PI / 2; }
+  for (const [t, c, p, x, z, d] of parked) { const car = uk(t, c, p, { driver: false, lite: true }); car.position.set(x, 0, z); car.rotation.y = d > 0 ? Math.PI / 2 : -Math.PI / 2; }
   // moving traffic (both directions on the correct side)
   const traffic: { c: Car; x: number; z0: number; v: number }[] = [];
   ([["sedan", "#2b2f3a", -1.6, 120, -9], ["suv", "#c9ccd2", 1.6, -120, 8], ["hatch", "#d4141e", 1.6, -160, 9], ["van", "#eef0f2", -1.6, -10, -8.5], ["cab", "#16161a", 1.6, -200, 10]] as [string, string, number, number, number][])
-    .forEach(([t, c, x, z0, v], i) => { const car = uk(t, c, "TR" + i + " AFF"); car.rotation.y = v < 0 ? Math.PI / 2 : -Math.PI / 2; traffic.push({ c: car, x, z0, v }); });
+    .forEach(([t, c, x, z0, v], i) => { const car = uk(t, c, "TR" + i + " AFF", { lite: true }); car.rotation.y = v < 0 ? Math.PI / 2 : -Math.PI / 2; traffic.push({ c: car, x, z0, v }); });
 
   // ---------------- the day shot: switching sides costs a fortune ----------------
   const F = new THREE.Group(); R.add(F);
@@ -371,6 +371,7 @@ function build(root: THREE.Group) {
     else { hatch.position.set(HATCH[0], 0, HATCH[1]); hatch.rotation.y = Math.PI / 2; spinWheels(hatch, 0); setLights(hatch, false); }
     openDoor(hatch, "fl", k === "opens" ? ease((t - 6.08) / 0.5) * 0.95 : 0);
     // the double-decker passes on the left during the opening; parked at the stop (door off) in the day shot
+    bus.userData.driver = k === "fortune" ? false : undefined;
     if (k === "fortune") { bus.position.set(-3.65, 0, -95); bus.visible = true; hole.position.set(-3.65 + 1.3, 0, -95 - 3.5); hole.rotation.y = Math.PI / 2; }
     else if (t < 9) { const z = 14 - 12 * t; bus.position.set(-1.7, 0, z); bus.visible = true; spinWheels(bus, -z); }
     else bus.visible = false;
@@ -432,8 +433,8 @@ export const SETS: SetModule[] = [{
       cast: () => [{ k: "tourist_reach_content", x: -5.55, z: 0.85, y: 0.15 }] },
     // the left door swings open on its hinge; the camera slides round to look inside (empty passenger side)
     { key: "opens", a: 5.12, tod: "dusk", dof: 0.9, shadowR: 12,
-      focus: (t) => (t < 6.9 ? [-5.35, 1.3, 1.3] : [-4.2, 1.0, -0.3]),
-      cam: keys([[5.12, [-8.55, 1.35, -4.5], [-5.0, 1.2, 0.6], 46, 0.03], [6.75, [-8.35, 1.38, -3.9], [-5.0, 1.15, 0.5], 46, 0.03], [7.8, [-6.75, 1.62, 1.75], [-3.6, 0.95, -0.5], 52, 0.0], [9.42, [-6.65, 1.62, 1.6], [-3.5, 0.95, -0.5], 52, 0.0]]),
+      focus: (t) => (t < 6.9 ? [-5.35, 1.3, 1.3] : [-4.0, 1.0, -0.35]),
+      cam: keys([[5.12, [-8.55, 1.35, -4.5], [-5.0, 1.2, 0.6], 46, 0.03], [6.75, [-8.35, 1.38, -3.9], [-5.0, 1.15, 0.5], 46, 0.03], [7.8, [-7.35, 2.05, 2.3], [-4.3, 0.85, -0.35], 46, 0.0], [9.42, [-7.1, 1.98, 2.0], [-4.2, 0.85, -0.35], 45, 0.0]]),
       cast: (t) => { const f = fz(t, [[5.12, "content"], [6.1, "grin"], [7.0, "content"]]); const [x, z] = path(t, [[6.45, -5.45, 1.3], [7.3, -5.4, 3.1]]);
         return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0.15, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: true }]; } },
     // quick follow: round the bonnet to the RIGHT door, nervous (a cab squeezes past)

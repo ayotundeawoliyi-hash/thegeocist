@@ -1,7 +1,7 @@
 // Shared helpers for the "abroad" postcards (India, Japan, Australia): sagging cables, bead garlands, sign painters,
 // a burst-then-creep camera with roll, and small prop builders. Owned by the abroad set builder.
 import * as THREE from "three";
-import { ctex, fit, LAT, Batch } from "../kit";
+import { ctex, fit, LAT, Batch, asphaltTex } from "../kit";
 import { V3, Cam, bc, lerp, lerp3 } from "../core";
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -38,6 +38,18 @@ export const signTex = (key: string, title: string, sub: string, bg: string, fg:
     for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "40,30,20" : "255,255,255"},${0.03 + r() * 0.05})`; g.fillRect(r() * W, r() * H, 2 + r() * 10, 2 + r() * 6); }
   });
 };
+/** road strip texture (like kit roadTex) with LIGHT tyre tracks (the kit's 18 strips at 0.10 darken each lane ~60%):
+ *  4 faint track strips, patched-tar rectangles, 3 faint cracks, oil drips at the lane centres, then the paint lines. */
+export const abRoadTex = (key: string, lines: [number, number, string, number, number][], base = "#606168", texH = 2048) => ctex("ab_road_" + key, 512, texH, (g, r) => {
+  const a = asphaltTex(base).image as HTMLCanvasElement; for (let y = 0; y < texH; y += 512) g.drawImage(a, 0, y);
+  for (let i = 0; i < 4; i++) { g.fillStyle = "rgba(20,20,24,0.025)"; g.fillRect(512 * (0.2 + 0.1 * (i % 2)) + (r() - 0.5) * 16, 0, 28, texH); g.fillRect(512 * (0.7 - 0.1 * (i % 2)) + (r() - 0.5) * 16, 0, 28, texH); }
+  for (let i = 0; i < 7; i++) { const w = 40 + r() * 120, h = 60 + r() * 220, x = 30 + r() * (452 - w), y = r() * (texH - h); g.fillStyle = "rgba(0,0,0,0.08)"; g.fillRect(x, y, w, h); g.strokeStyle = "rgba(20,20,24,0.16)"; g.lineWidth = 2; g.strokeRect(x, y, w, h); }
+  for (let i = 0; i < 3; i++) { g.strokeStyle = "rgba(15,15,20,0.2)"; g.lineWidth = 1.4; g.beginPath(); let x = 40 + r() * 430, y = r() * texH; g.moveTo(x, y); for (let j = 0; j < 9; j++) { x += (r() - 0.5) * 40; y += 20 + r() * 40; g.lineTo(x, y); } g.stroke(); }
+  for (const u of [0.25, 0.75]) for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(18,16,20,${0.06 + r() * 0.08})`; g.beginPath(); g.ellipse(u * 512 + (r() - 0.5) * 30, r() * texH, 6 + r() * 16, 10 + r() * 30, 0, 0, 7); g.fill(); }
+  for (const [u, w, col, dash, gap] of lines) { g.fillStyle = col; const x = u * 512 - (w * 512) / 2, ww = Math.max(3, w * 512);
+    if (!dash) g.fillRect(x, 0, ww, texH); else for (let y = 0; y < texH; y += dash + gap) g.fillRect(x, y, ww, dash);
+    g.fillStyle = "rgba(0,0,0,0.06)"; for (let i = 0; i < 400; i++) g.fillRect(x + r() * ww, r() * texH, 2, 2); }
+});
 /** camera: burst-then-creep from A to B with a roll change (Ricks beat), on absolute time [t0, t0 + dur] */
 export const burst = (t0: number, dur: number, p0: V3, p1: V3, l0: V3, l1: V3, f0: number, f1: number, r0: number, r1: number) => (_u: number, t: number): Cam => {
   const k = bc((t - t0) / dur); return { pos: lerp3(p0, p1, k), look: lerp3(l0, l1, k), fov: lerp(f0, f1, k), roll: lerp(r0, r1, k) };

@@ -24,8 +24,9 @@ export function waterTower(p: THREE.Object3D, x: number, z: number, s = 1, ry = 
     c.fillStyle = "#0b2f7a"; c.fillRect(0, 30, 2048, 26); c.fillRect(0, 456, 2048, 26);
     c.fillStyle = "#c8102e"; c.fillRect(0, 62, 2048, 10); c.fillRect(0, 440, 2048, 10);
     // the word sits on u = 0.25 (faces +z after the lathe's start angle)
-    c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#0b2f7a"; c.font = `900 250px ${LAT}`; c.fillText("TEXAS", 512, 262);
-    c.fillStyle = "#c8102e"; star(c, 512 - 470, 262, 70); star(c, 512 + 470, 262, 70);
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#0b2f7a"; c.font = `900 260px ${LAT}`;
+    c.save(); c.translate(512, 266); c.scale(0.62, 1); c.lineWidth = 14; c.strokeStyle = "#ffffff"; c.lineJoin = "round"; c.strokeText("TEXAS", 0, 0); c.fillText("TEXAS", 0, 0); c.restore();
+    c.fillStyle = "#c8102e"; star(c, 512 - 330, 262, 58); star(c, 512 + 330, 262, 58);
     c.fillStyle = "#0b2f7a"; c.font = `900 120px ${LAT}`; c.fillText("★ HOWDY ★", 1536, 262);
   });
   tex.anisotropy = 8;
@@ -198,12 +199,50 @@ export function pricklyPear(bt: Batch, x: number, z: number, s: number, seed: nu
   pads.forEach(([px, py, pz, rz], i) => { if (i > 2 + (seed % 3)) return; bt.add(pad, m, x + px * s, py * s, z + pz * s, seed * 0.7, rz, 0, s);
     if (i % 2) bt.add(new THREE.SphereGeometry(0.07, 6, 5), fl, x + (px + Math.sin(rz) * -0.3) * s, (py + 0.42) * s, z + pz * s); });
 }
-/** bluebonnet + wildflower patch (blue cones with white tips, some yellow/orange) merged into the batch */
-export function flowers(bt: Batch, x: number, z: number, n: number, rad: number, seed: number, cols = ["#3d5fd6", "#4a6be0", "#3552c0"]) {
+/** bluebonnet + wildflower patch: each bluebonnet is a 0.25-0.35 m spike of 5-7 stacked florets (deep -> pale blue, white tip)
+ *  on a green stem over a little leaf rosette; a few yellow / orange wildflowers mixed in. Goes into an UN-inked batch. */
+export function flowers(bt: Batch, x: number, z: number, n: number, rad: number, seed: number) {
   let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  const cone = new THREE.ConeGeometry(0.035, 0.15, 6), tip = new THREE.SphereGeometry(0.018, 5, 4), stem = new THREE.CylinderGeometry(0.008, 0.008, 0.2, 4);
-  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = 0.1 + r() * 0.1;
-    const c = r() < 0.15 ? (r() < 0.5 ? "#ffcf2a" : "#ff7a2a") : cols[i % cols.length];
-    bt.add(stem, std("#3f7d2a"), px, h / 2, pz); bt.add(cone, std(c, 0.75), px, h + 0.06, pz); if (c !== "#ffcf2a" && c !== "#ff7a2a") bt.add(tip, std("#f5f5f5"), px, h + 0.14, pz); }
+  const flo = new THREE.IcosahedronGeometry(0.03, 0), stem = new THREE.CylinderGeometry(0.006, 0.008, 1, 4), leaf = new THREE.SphereGeometry(0.05, 6, 3);
+  leaf.scale(1, 0.18, 0.45); leaf.translate(0.045, 0, 0);
+  const cB = [std("#4f76f2", 0.7), std("#5f86ff", 0.7), std("#7b9bff", 0.65), std("#a8bcff", 0.6)], white = std("#f4f6ff", 0.6), stemM = std("#3f7d2a", 0.9), leafM = std("#4f8f32", 0.85);
+  const wild = [std("#ffcf2a", 0.7), std("#ff7a2a", 0.7), std("#e8452e", 0.7)];
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = 0.25 + r() * 0.1, rot = r() * 6;
+    for (let k = 0; k < 3; k++) bt.add(leaf, leafM, px, 0.025, pz, rot + k * 2.1, 0, 0);
+    if (r() < 0.12) { const wm = wild[i % 3]; bt.add(stem, stemM, px, 0.1, pz, 0, 0, 0, 0.2); const pet = new THREE.SphereGeometry(0.045, 8, 4); pet.scale(1, 0.35, 1); bt.add(pet, wm, px, 0.2, pz); bt.add(flo, std("#6a3a12", 0.8), px, 0.215, pz, 0, 0, 0, 0.7); continue; }
+    const stemH = h * 0.45; const st = stem.clone(); st.scale(1, stemH, 1); bt.add(st, stemM, px, stemH / 2, pz);
+    const nf = 5 + Math.floor(r() * 3);
+    for (let k = 0; k < nf; k++) { const f = k / (nf - 1), y = stemH + f * (h - stemH), sc = 1.25 - f * 0.65, m = k === nf - 1 ? white : cB[Math.min(3, Math.floor(f * 3.2))];
+      bt.add(flo, m, px + Math.sin(k * 2.3 + rot) * 0.012, y, pz + Math.cos(k * 2.3 + rot) * 0.012, k * 0.9, 0, 0, sc); } }
+}
+/** a grass tuft: 3-5 thin blades fanned out from one root */
+export function tuft(bt: Batch, x: number, z: number, s: number, seed: number, mats: THREE.Material[]) {
+  const n = 3 + (Math.floor(seed * 7) % 3);
+  for (let k = 0; k < n; k++) { const a = (k / (n - 1) - 0.5) * 1.1, h = (0.16 + ((seed * 13 + k * 7) % 5) * 0.025) * s;
+    const g = new THREE.ConeGeometry(0.014 * s, h, 3); g.translate(0, h / 2, 0); bt.add(g, mats[(k + Math.floor(seed)) % mats.length], x, 0, z, seed * 3 + k * 0.4, a, 0); }
+}
+/** a white roadside delineator post with an amber / white reflector */
+const litC = new Map<string, THREE.Material>();
+const litc = (c: string, k: number) => { let m = litC.get(c + k); if (!m) { m = lit(c, k); litC.set(c + k, m); } return m; };
+export function delineator(bt: Batch, x: number, z: number, amber = false) {
+  bt.add(rbox(0.09, 1.1, 0.06, 0.015), std("#f2f2ee", 0.5), x, 0.55, z); bt.add(rbox(0.07, 0.16, 0.012, 0.004), litc(amber ? "#ffb21a" : "#ffffff", 1.4), x, 0.95, z + 0.035);
+  bt.add(rbox(0.095, 0.05, 0.065, 0.01), std("#1d1f24", 0.6), x, 0.78, z);
+}
+/** a small cartoon airliner (white, blue tail) built along +x; materials ignore fog (it sits far up in the sky) */
+export function airliner() {
+  const g = new THREE.Group(); const w = new THREE.MeshStandardMaterial({ color: "#f6f7fb", roughness: 0.4, fog: false }), b = new THREE.MeshStandardMaterial({ color: "#1d4fb8", roughness: 0.45, fog: false }), gr = new THREE.MeshStandardMaterial({ color: "#c9ced8", roughness: 0.5, fog: false });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(1.6, 18, 6, 14), w); body.rotation.z = Math.PI / 2; g.add(body);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.35, 26), gr); wing.position.set(0.5, -0.6, 0); wing.rotation.y = 0.0; g.add(wing);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.2, 0.35), b); fin.position.set(-9.4, 2.8, 0); fin.rotation.z = -0.35; g.add(fin);
+  const st = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 9), gr); st.position.set(-9.6, 0.4, 0); g.add(st);
+  for (const zz of [-5.5, 5.5]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.7, 2.6, 12), gr); e.rotation.z = Math.PI / 2; e.position.set(1.6, -1.5, zz); g.add(e); }
+  const stripe = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 16, 16, 1, true), b); stripe.rotation.z = Math.PI / 2; stripe.scale.set(1, 1, 1); stripe.position.y = -0.05; stripe.visible = false; g.add(stripe);
+  g.traverse((o) => { o.userData.ink = 0.0012; });
+  // contrail: two soft white streams trailing behind (-x), fading out
+  const ct = ctex("tx_contrail", 512, 32, (c) => { const gg = c.createLinearGradient(0, 0, 512, 0); gg.addColorStop(0, "rgba(255,255,255,0)"); gg.addColorStop(0.75, "rgba(255,255,255,0.75)"); gg.addColorStop(1, "rgba(255,255,255,0.95)"); c.fillStyle = gg; c.fillRect(0, 0, 512, 32); });
+  const cm = new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }); cm.userData.noInk = true;
+  for (const zz of [-5.5, 5.5]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.5, 160, 10, 1, true), cm); c.rotation.z = Math.PI / 2; c.position.set(-80 - 1, -1.5, zz); c.userData.noInk = true;
+    const uv = c.geometry.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, 1 - uv.getY(i), uv.getX(i)); g.add(c); }
+  return g;
 }
 export { flat, panel, lit, cyl, B, Bs };

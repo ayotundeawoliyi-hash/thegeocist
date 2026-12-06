@@ -186,7 +186,8 @@ export const globeMask = () => once("globe_mask", () => {
   g.fillStyle = "#000000"; g.fillRect(0, 0, GW, GH);
   for (const R of REGIONS) { g.fillStyle = `rgb(255,${Math.round(R.third * 255)},${Math.round(R.ruled * 255)})`; for (const p of R.polys) { path(g, p, eq, false); g.fill(); } }
   // keep only land: everything else gets alpha 0
-  g.globalCompositeOperation = "destination-in"; g.fillStyle = "#fff"; landPaths(g);
+  const lc = document.createElement("canvas"); lc.width = 2048; lc.height = 1024; const L = lc.getContext("2d")!; L.scale(0.5, 0.5); L.fillStyle = "#fff"; landPaths(L);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in"; g.drawImage(lc, 0, 0);
   return linTex(cv, false);
 });
 /** tiny tiled wave marks for the ocean close up (alpha) */

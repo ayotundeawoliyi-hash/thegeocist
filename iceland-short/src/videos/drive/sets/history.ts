@@ -36,6 +36,8 @@ const camKeys = (ks: CK[]) => (_u: number, t: number): Cam => {
 };
 const near = (pts: [number, number][], x: number, z: number, r: number) => pts.some(([a, b]) => Math.hypot(x - a, z - b) < r);
 const decal = (m: THREE.Mesh, o = -2) => { const mt = m.material as THREE.Material; mt.polygonOffset = true; mt.polygonOffsetFactor = o; mt.polygonOffsetUnits = o * 2; m.renderOrder = 1; return m; };
+/** flush a batch of thin foliage (grass blades, flowers): receives shadows but casts none (no self-shadow speckle), no ink */
+const flushSoft = (b: Batch, p: THREE.Object3D) => { const g = new THREE.Group(); p.add(g); b.flush(g, false); g.traverse((o) => { o.castShadow = false; }); };
 const hash = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 // =====================================================================================
@@ -55,13 +57,13 @@ const kCam: CK[] = [
   { t: 28.16, p: [-50, 8.8, 3.4], l: [12, 3.4, -1.0], fov: 50, roll: 0.0, e: "l" },
   { t: 30.34, p: [-46, 8.1, 3.8], l: [14, 3.1, -1.0], fov: 49, roll: 0.012, e: "b" },
   { t: 31.0, p: [-19, 6.5, 15.5], l: [-1, 0.5, 0], fov: 52, roll: 0.03, e: "l" },
-  { t: 31.64, p: [-17.7, 6.15, 14.5], l: [-0.7, 0.55, 0], fov: 51, roll: 0.03, e: "b" },
+  { t: 31.64, p: [-15.6, 5.4, 12.7], l: [-0.5, 0.6, 0], fov: 51, roll: 0.03, e: "b" },
   { t: 32.1, p: [-12, 2.7, 0.0], l: [0, 1.3, 0], fov: 50, roll: 0.02, e: "l" },
   { t: 32.42, p: [-11.5, 2.68, 0.0], l: [0, 1.32, 0], fov: 50, roll: 0.02, e: "b" },
   { t: 32.76, p: [-10.5, 2.62, -0.05], l: [0, 1.4, 0], fov: 49, roll: -0.02, e: "l" },
   { t: 33.28, p: [-10.2, 2.62, -0.1], l: [0, 1.45, 0], fov: 49, roll: -0.025, e: "b" },
-  { t: 33.8, p: [-6, 6, 12], l: [0, 2, 0], fov: 52, roll: -0.03, e: "l" },
-  { t: 34.0, p: [-5.6, 6.2, 12.4], l: [0, 2, 0], fov: 52, roll: -0.032 },
+  { t: 33.8, p: [-12, 7, 14], l: [0, 2, 0], fov: 54, roll: -0.03, e: "l" },
+  { t: 34.0, p: [-12.3, 7.15, 14.3], l: [0, 2, 0], fov: 54, roll: -0.032 },
 ];
 const kCamF = camKeys(kCam);
 /** cameras' ground footprints (for clearing trees / grass around the lens) */
@@ -76,7 +78,7 @@ function buildMedieval(root: THREE.Group) {
   // ground
   flat(R, 3000, 3000, stdMap(rep(grassTex("#74bf3e"), 730, 730)), 0, 0, 0);
   // the road (x from -110 to 96, where the castle hill starts), 4.4 m wide, ruts at the two keep-left lanes
-  const roadTex = trackTex("med2", "#d8ab72", "#6fae3c", [0.12, 0.42, 0.58, 0.88], 0.12);
+  const roadTex = trackTex("med3", "#e6bd88", "#6fae3c", [0.12, 0.42, 0.58, 0.88], 0.12);
   const road = stdMap(rep(roadTex, 1, 206 / 14), { roughness: 0.95 });
   const ro = decal(flat(R, 4.4, 206, road, -7, 0.012, 0)); ro.rotation.z = Math.PI / 2;
   // the path: a ribbon laid on the hill surface from the road end up to the castle gate
@@ -120,17 +122,17 @@ function buildMedieval(root: THREE.Group) {
   fence(bt, -80, -3.4, -4, -3.4, wood, 3); fence(bt, 4, -3.4, 60, -3.4, wood, 4);
   fence(bt, 4, -3.4, 4, -22, wood, 5); fence(bt, 34, -3.4, 34, -22, wood, 6);
   // verge: grass clumps (tapered blades, dark base -> light tip), 5-petal wildflowers on stems, stones
-  const gm = grassMat(), clumps = [0, 1, 2, 3, 4, 5].map((i) => grassClump(i + 1, i % 2 ? "#2f7a1c" : "#3d8a22", i % 3 ? "#9ad24e" : "#b6e06a"));
+  const gb = new Batch(), gm = grassMat(), clumps = [0, 1, 2, 3, 4, 5].map((i) => grassClump(i + 1, i % 2 ? "#4f9a2c" : "#5aa832", i % 3 ? "#a6dc58" : "#c2e878"));
   const rr0 = rng(11);
   for (let i = 0; i < 2400; i++) { const x = -60 + rr0() * 130, s = rr0() < 0.5 ? -1 : 1, z = s * (2.15 + Math.pow(rr0(), 1.6) * 6), k = Math.floor(rr0() * 6), h = 0.25 + rr0() * 0.2, ry = rr0() * 6.3;
-    if (near(kCamPts, x, z, 2.5)) continue; bt.add(clumps[k], gm, x, 0, z, ry, 0, 0, h); }
+    if (near(kCamPts, x, z, 2.5)) continue; gb.add(clumps[k], gm, x, 0, z, ry, 0, 0, h); }
   const fmats = ["#ffffff", "#ffd23a", "#f06aa8", "#a98af5"].map((c) => std(c, 0.7)), fc = std("#ffc21a", 0.6), stem = std("#3f8a22");
   for (let i = 0; i < 520; i++) { const x = -60 + rr0() * 130, s = rr0() < 0.5 ? -1 : 1, z = s * (2.4 + rr0() * 7); if (near(kCamPts, x, z, 2.5)) continue;
-    addFlower(bt, x, z, 0.16 + rr0() * 0.18, 0.06 + rr0() * 0.03, fmats[Math.floor(rr0() * 4)], fc, stem, (rr0() - 0.5) * 0.7, rr0() * 6); }
+    addFlower(gb, x, z, 0.16 + rr0() * 0.18, 0.06 + rr0() * 0.03, fmats[Math.floor(rr0() * 4)], fc, stem, (rr0() - 0.5) * 0.7, rr0() * 6); }
   const stone = std("#a8a194", 0.9);
   for (let i = 0; i < 40; i++) { const x = -60 + rr0() * 120, s = rr0() < 0.5 ? -1 : 1; bt.add(lumpy(0.22 + rr0() * 0.25, i, 1), stone, x, 0.05, s * (2.3 + rr0() * 1.2), rr0() * 3, 0, 0, 1); }
   // cottages, haystacks, sheep, hens
-  const cot = [cottage(R, -11, 15.5, Math.PI, 1), cottage(R, 24, -12.5, 0.15, 0.95), cottage(R, 48, 12, Math.PI - 0.2, 0.9)];
+  const cot = [cottage(R, -5, 19, Math.PI, 1), cottage(R, 24, -12.5, 0.15, 0.95), cottage(R, 48, 12, Math.PI - 0.2, 0.9)];
   for (const [x, z, s] of [[12, -9, 1], [17, -14, 1.15], [27, -10, 0.9], [-30, -12, 1.1], [-36, -15, 0.9], [62, -10, 1]] as const) haystack(R, x, z, s, x);
   const flock: THREE.Group[] = [];
   for (let i = 0; i < 9; i++) flock.push(sheep(R, 8 + hash(i) * 24, -6 - hash(i + 9) * 14, hash(i + 3) * 6, i));
@@ -178,7 +180,7 @@ function buildMedieval(root: THREE.Group) {
   const flags: THREE.Object3D[] = []; R.traverse((o) => { if (o.userData.flag) flags.push(o); });
   // sword clang burst
   const clang = burst("#ffe680"); R.add(clang);
-  bt.flush(R);
+  bt.flush(R); flushSoft(gb, R);
   hills(R, { r: 420, h: 60, cols: ["#5aa83e", "#6fae52", "#8cb878"], n: 16, seed: 8 });
 
   return { root: R, update: ({ t, cam }: { t: number; cam: THREE.PerspectiveCamera }) => {
@@ -186,7 +188,7 @@ function buildMedieval(root: THREE.Group) {
     flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 3.2 + i) * 0.35; });
     innBoard.rotation.x = Math.sin(t * 2.1) * 0.06;
     flock.forEach((s, i) => { s.position.y = Math.max(0, Math.sin(t * 2 + i * 1.7)) * 0.03; s.rotation.y = hash(i + 3) * 6 + 0.35 * Math.sin(t * 0.45 + i * 1.3); s.children[1].rotation.z = -0.25 * Math.max(0, Math.sin(t * 1.3 + i)); });
-    hens.forEach((h, i) => { const ph = (t * 1.6 + hash(i) * 5) % 2.2; h.rotation.z = ph < 0.5 ? -0.75 * Math.sin((ph / 0.5) * Math.PI) : 0; h.parent!.rotation.y += 0; h.position.x = Math.sin(t * 0.8 + i) * 0.03; });
+    hens.forEach((h, i) => { const ph = (t * 1.6 + hash(i) * 5) % 2.2; h.rotation.z = ph < 0.5 ? -0.75 * Math.sin((ph / 0.5) * Math.PI) : 0; h.position.x = Math.sin(t * 0.8 + i) * 0.03; });
     theOx.tail.rotation.x = 0.45 * Math.sin(t * 2.6) + 0.15 * Math.sin(t * 5.1); theOx.tail.rotation.z = 0.15 * Math.sin(t * 1.7); theOx.head.rotation.z = -0.08 + 0.06 * Math.sin(t * 0.9);
     smoke.forEach((m, i) => { const a = ((t * 0.3 + (i % 4) / 4) % 1), b = chimTop[i % 3];
       m.position.set(b.x + a * 1.4 + Math.sin(a * 5 + i) * 0.15, b.y + a * 4.2, b.z + a * 0.5); m.scale.setScalar(0.35 + a * 1.8); (m.material as THREE.MeshStandardMaterial).opacity = 0.55 * (1 - a) * Math.min(1, a * 8); });
@@ -226,15 +228,15 @@ const HUB_T = [37.51, 38.0, 38.49];
 
 // bursts land on 35.08 "rode", 36.32 "and", 37.34 "to"
 const wCam: CK[] = [
-  { t: 34.0, p: rel(-13, 2.4, 8.0), l: rel(-2.0, 1.2, -1.0), fov: 46, roll: 0.035, e: "l" },
-  { t: 35.08, p: rel(-12.2, 2.5, 7.5), l: rel(-2.4, 1.28, -1.1), fov: 46, roll: 0.035, e: "b" },
-  { t: 35.5, p: rel(-4.6, 3.0, 4.6), l: rel(-4.3, 1.45, -0.6), fov: 40, roll: 0.025, e: "l" },
-  { t: 36.32, p: rel(-4.85, 2.95, 4.35), l: rel(-4.4, 1.5, -0.6), fov: 40, roll: 0.02, e: "b" },
-  { t: 36.8, p: [6, 10, 17], l: [5, 0.4, 0], fov: 52, roll: 0, e: "l" },
-  { t: 37.34, p: [6.1, 9.8, 16.5], l: [5.1, 0.45, 0], fov: 51, roll: 0, e: "b" },
-  { t: 37.72, p: (t) => [hubMid(t) + 0.2, 7.6, 0.9], l: (t) => [hubMid(t), 0.6, 0], fov: 48, e: "l" },
-  { t: 38.3, p: (t) => [hubMid(t) + 0.15, 7.3, 0.8], l: (t) => [hubMid(t), 0.6, 0], fov: 48, e: "s" },
-  { t: 39.0, p: [5, 5.0, -2.2], l: [-60, 10, 55], fov: 48, roll: 0.02 },
+  { t: 34.0, p: rel(-11.5, 2.0, 6.6), l: rel(-2.2, 1.35, -1.0), fov: 46, roll: 0.035, e: "l" },
+  { t: 35.08, p: rel(-11, 2.1, 6.3), l: rel(-2.4, 1.4, -1.0), fov: 46, roll: 0.035, e: "b" },
+  { t: 35.5, p: rel(-6.6, 1.55, 5.6), l: rel(-3.8, 1.05, -0.6), fov: 42, roll: 0.025, e: "l" },
+  { t: 36.32, p: rel(-6.9, 1.6, 5.3), l: rel(-3.9, 1.1, -0.6), fov: 42, roll: 0.02, e: "b" },
+  { t: 36.8, p: [5.5, 6.8, 13.5], l: [5, 1.1, 0], fov: 48, roll: 0, e: "l" },
+  { t: 37.34, p: [5.6, 6.6, 13.0], l: [5.1, 1.1, 0], fov: 47, roll: 0, e: "b" },
+  { t: 37.72, p: [6.05, 10.6, 0.9], l: [6.0, 0.6, 0], fov: 46, roll: 0, e: "l" },
+  { t: 38.3, p: [6.0, 10.2, 0.85], l: [6.0, 0.6, 0], fov: 46, roll: 0.01, e: "b" },
+  { t: 39.0, p: [5, 3.2, -4.6], l: [-1, 4.5, -60], fov: 38, roll: 0.02 },
 ];
 const camAt = camKeys(wCam);
 const wCamPts: [number, number][] = []; for (let t = 34; t <= 39; t += 0.05) { const c = camAt(0, t); if (c.pos[1] < 4) wCamPts.push([c.pos[0], c.pos[2]]); }
@@ -252,13 +254,13 @@ function buildPrairie(root: THREE.Group) {
     const cm = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: "#5fa8d8", roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide })); cm.receiveShadow = true; cm.userData.noInk = true; R.add(decal(cm, -3));
     for (let i = 0; i < 10; i++) { const x = -70 + i * 15 + hash(i) * 8, z = cz(x) + (hash(i + 5) < 0.5 ? -1 : 1) * (3.5 + hash(i + 9) * 3); tree(R, i % 3 ? "broad" : "oak", x, z, 1.9 + hash(i + 2) * 0.7, i + 300); } }
   // prairie grass clumps (tapered, bent blades) + 5-petal flowers on stems; clear around the low camera path
-  const gm = grassMat(), clumps = [0, 1, 2, 3, 4, 5].map((i) => grassClump(i + 21, i % 2 ? "#6f7d26" : "#86922c", i % 3 ? "#e8d47c" : "#f2e29a"));
+  const gb = new Batch(), gm = grassMat(), clumps = [0, 1, 2, 3, 4, 5].map((i) => grassClump(i + 21, i % 2 ? "#8f9a34" : "#a2a83c", i % 3 ? "#f0dc88" : "#f8eaa8"));
   const r0 = rng(21);
   for (let i = 0; i < 3200; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.75 + Math.pow(r0(), 1.4) * 14), k = Math.floor(r0() * 6), h = 0.3 + r0() * 0.2, ry = r0() * 6.3;
-    if (near(wCamPts, x, z, 2.5)) continue; bt.add(clumps[k], gm, x, 0, z, ry, 0, 0, h); }
+    if (near(wCamPts, x, z, 2.5)) continue; gb.add(clumps[k], gm, x, 0, z, ry, 0, 0, h); }
   const fmats = ["#ffd23a", "#a98af5", "#ffffff", "#f08a3a"].map((c) => std(c, 0.7)), fc = std("#ffc21a", 0.6), stem = std("#5f7a22");
   for (let i = 0; i < 700; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.9 + r0() * 14); if (near(wCamPts, x, z, 2.5)) continue;
-    addFlower(bt, x, z, 0.25 + r0() * 0.15, 0.06 + r0() * 0.035, fmats[Math.floor(r0() * 4)], fc, stem, (r0() - 0.5) * 0.7, r0() * 6); }
+    addFlower(gb, x, z, 0.25 + r0() * 0.15, 0.06 + r0() * 0.035, fmats[Math.floor(r0() * 4)], fc, stem, (r0() - 0.5) * 0.7, r0() * 6); }
   const stone = std("#b1a796", 0.9);
   for (let i = 0; i < 30; i++) { const x = -50 + r0() * 100, s = r0() < 0.5 ? -1 : 1, z = s * (2.9 + r0() * 3); if (near(wCamPts, x, z, 2.5)) continue; bt.add(lumpy(0.22 + r0() * 0.3, i, 1), stone, x, 0.05, z, r0() * 3, 0, 0, 1); }
   // lone trees + bushes
@@ -291,59 +293,79 @@ function buildPrairie(root: THREE.Group) {
   for (let i = 0; i < 9; i++) { const g = new THREE.Group(); g.position.set(-20 + hash(i) * 70, 0, 55 + hash(i + 2) * 30); g.rotation.y = hash(i + 5) * 6; R.add(g);
     const b0 = mesh(lumpy(1.0, i, 3), bis, 0, 1.25, 0, g); b0.scale.set(1.4, 0.95, 0.85); const hmp = mesh(lumpy(0.8, i + 3, 3), bis, 0.6, 1.6, 0, g); hmp.scale.set(0.9, 1.0, 0.8);
     mesh(new THREE.SphereGeometry(0.42, 10, 8), std("#3a2618"), 1.45, 1.05, 0, g); for (const [lx, lz] of [[0.7, 0.3], [0.7, -0.3], [-0.8, 0.3], [-0.8, -0.3]]) cyl(g, 0.1, 0.09, 0.8, std("#3a2618"), lx, 0.4, lz, 6); }
-  hills(R, { r: 380, h: 45, cols: ["#a8a64e", "#b9b070", "#cbbf90"], n: 18, seed: 12 });
-  // trading-post sign (channel name) + the subscribe sticker on its post, on the B-side verge where the camera passes
-  const sg = new THREE.Group(); sg.position.set(9.5, 0, 3.6); sg.rotation.y = 0.5; R.add(sg);
+  hills(R, { r: 240, h: 30, cols: ["#8fae46", "#a9b865", "#c8c48e"], n: 18, seed: 12 });
+  // a far line of flat-topped mesas and buttes (inked), all round the horizon
+  { const mm = new THREE.MeshStandardMaterial({ color: "#d99a68", roughness: 0.95, vertexColors: true, fog: false });
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + hash(i + 80) * 0.3, rr = 430 + hash(i + 81) * 60, w = 22 + hash(i + 82) * 40, h = 48 + hash(i + 83) * 34;
+      const g = new THREE.CylinderGeometry(w * 0.72, w, h, 9, 3); const p = g.attributes.position, col: number[] = [];
+      for (let k = 0; k < p.count; k++) { const y = p.getY(k) / h + 0.5, band = 0.86 + 0.14 * Math.round(Math.sin(y * 14 + i) * 0.5 + 0.5); col.push(band * (0.82 + 0.18 * y), band * (0.8 + 0.2 * y), band * (0.85 + 0.15 * y)); }
+      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const m = mesh(g, mm, Math.sin(a) * rr, h / 2 - 2, -Math.cos(a) * rr, R); m.scale.set(1, 1, 0.55 + hash(i + 84) * 0.4); m.rotation.y = a; m.castShadow = false; m.userData.ink = 0.0016;
+      const cap = mesh(new THREE.CylinderGeometry(w * 0.74, w * 0.74, 1.2, 9), new THREE.MeshStandardMaterial({ color: "#b9ad62", roughness: 0.95, fog: false }), Math.sin(a) * rr, h - 1.6, -Math.cos(a) * rr, R); cap.scale.copy(m.scale); cap.rotation.y = a; cap.castShadow = false; cap.userData.noInk = true; } }
+  // trading-post sign (channel name) on the far verge, a plank nailed between its posts carries the subscribe sticker
+  const sg = new THREE.Group(); sg.position.set(0.6, 0, -7.6); sg.rotation.y = 0.25; R.add(sg);
   for (const px of [-1.0, 1.0]) Bs(sg, 0.16, 2.9, 0.16, std("#6b4a2c"), px, 0, 0, 0.03);
   B(sg, 2.5, 0.95, 0.08, std("#5a3b22"), 0, 2.35, -0.03, 0.03);
   panel(sg, 2.4, 0.88, new THREE.MeshStandardMaterial({ map: boardTex("trade", "TheGeocist", "TRADING POST  3 MI  →", "#9a6a38", "#fff3d6"), roughness: 0.8 }), 0, 2.35, 0.02);
-  const sgBack = panel(sg, 2.4, 0.88, new THREE.MeshStandardMaterial({ map: boardTex("trade2", "TheGeocist", "← TRADING POST  3 MI", "#9a6a38", "#fff3d6"), roughness: 0.8 }), 0, 2.35, -0.08, Math.PI); void sgBack;
-  sticker(sg, 0.5, -1.0, 1.55, 0.1);
+  panel(sg, 2.4, 0.88, new THREE.MeshStandardMaterial({ map: boardTex("trade2", "TheGeocist", "← TRADING POST  3 MI", "#9a6a38", "#fff3d6"), roughness: 0.8 }), 0, 2.35, -0.08, Math.PI);
+  B(sg, 2.2, 0.26, 0.05, std("#8a6a48"), 0, 1.6, 0.11, 0.015); for (const nx of [-0.98, 0.98]) mesh(new THREE.SphereGeometry(0.02, 6, 5), metal("#333"), nx, 1.6, 0.14, sg);
+  sticker(sg, 0.5, 0.45, 1.6, 0.14);
   // a milestone stone on the A side
-  const ms = Bs(R, 0.5, 0.9, 0.3, stdMap(rep(stoneTex("#c9c0ae", "m"), 0.3, 0.3)), -3, 0, -3.3, 0.12); void ms;
-  // the wagons
-  const A = conestoga(1); A.rotation.y = Math.PI; R.add(A);
+  Bs(R, 0.5, 0.9, 0.3, stdMap(rep(stoneTex("#c9c0ae", "m"), 0.3, 0.3)), -3, 0, -3.4, 0.12);
+  // the wagons (A carries a second sticker on its toolbox, facing the hero camera)
+  const A = conestoga(1); A.rotation.y = Math.PI; R.add(A); sticker(A, 0.5, 0.2, 1.38, -1.02, Math.PI);
   const Bw = conestoga(2, "#2f8a4e"); R.add(Bw);
+  // a third wagon far off on a crossing trail (golden haze), two riders beside it
+  const Cw = conestoga(3, "#b0442e"); Cw.position.set(-2, 0, -42); Cw.rotation.y = 0.15; R.add(Cw);
+  const trail = decal(flat(R, 3.2, 160, stdMap(rep(trackTex("pr3", "#d6a868", "#a9b04a", [0.2, 0.8], 0.1), 1, 10), { roughness: 0.95 }), -2, 0.015, -42, 0.15 - Math.PI / 2), -2); void trail;
   // dust puffs
   const dustM = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, transparent: true, opacity: 0.5, depthWrite: false });
   const puffG = lumpy(0.5, 2, 3); const puffs: THREE.Mesh[] = [];
-  for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(puffG, dustM(i % 2 ? "#e6cf9c" : "#d9b97e")); m.userData.noInk = true; m.castShadow = false; m.renderOrder = 3; R.add(m); puffs.push(m); }
+  for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(puffG, dustM(i % 2 ? "#f0dcaa" : "#e2c48a")); m.userData.noInk = true; m.castShadow = false; m.renderOrder = 3; R.add(m); puffs.push(m); }
   const crack = burst("#fff2b0", 7); R.add(crack);
-  bt.flush(R);
+  const sparks = [0, 1, 2, 3].map(() => { const s = burst("#ffffff", 6); R.add(s); return s; });
+  bt.flush(R); flushSoft(gb, R);
 
   return { root: R, update: ({ t, cam }: { t: number; cam: THREE.PerspectiveCamera }) => {
     const xa = wA(t), xb = wB(t);
     A.position.set(xa, 0, LA); Bw.position.set(xb, 0, LB);
     rollWagon(A, VA * t); rollWagon(Bw, VB * t);
     A.position.y = 0.015 * Math.abs(Math.sin(t * 7)); Bw.position.y = 0.015 * Math.abs(Math.sin(t * 8 + 1));
+    for (const [w, k] of [[A, 0], [Bw, 1], [Cw, 2]] as const) { const ln = w.userData.lantern as THREE.Object3D | undefined; if (ln) ln.rotation.x = 0.18 * Math.sin(t * 4.2 + k); }
     rotor.rotation.z = t * 1.4;
     // dust: emitters (rear wheels + hooves) spawn a puff every 0.1 s; each lives 1.3 s
     const em: [number, number, number, number][] = []; // [convoy 0/1, local dx (along travel), z, size]
     for (const c of [0, 1]) { const lane = c ? LB : LA; em.push([c, -1.7, lane - 1.0, 1], [c, -1.7, lane + 1.0, 1], [c, 4.4, lane, 1.2], [c, 7.1, lane, 1.1]); }
     let k = 0; const life = 1.3, dt = 0.1;
-    for (let e = 0; e < em.length && k < puffs.length; e++) { const [c, dx, z, sz] = em[e]; if (c === 0 && dx > 7) continue;
+    for (let e = 0; e < em.length && k < puffs.length; e++) { const [c, dx, z, sz] = em[e];
       const n0 = Math.floor(t / dt);
       for (let j = 0; j < 11 && k < puffs.length; j++) { const n = n0 - j, ts = n * dt, age = t - ts; if (age > life || age < 0) continue;
         const h = hash(n * 13 + e * 7), xc = c ? wB(ts) + dx : wA(ts) - dx;
         const m = puffs[k++]; m.visible = true;
         m.position.set(xc + (h - 0.5) * 0.6 + (c ? -1 : 1) * age * 0.3, 0.2 + age * 0.55 + h * 0.2, z + (hash(n + e) - 0.5) * 0.8);
-        m.scale.setScalar(sz * (0.35 + age * 0.9)); (m.material as THREE.MeshStandardMaterial).opacity = 0.55 * Math.pow(1 - age / life, 1.4) * Math.min(1, age * 10); } }
+        m.scale.setScalar(sz * (0.35 + age * 0.9)); (m.material as THREE.MeshStandardMaterial).opacity = 0.5 * Math.pow(1 - age / life, 1.4) * Math.min(1, age * 10); } }
     for (; k < puffs.length; k++) puffs[k].visible = false;
     // whip crack (34.5): a star at the wagoner's whip tip
     const d = t - 34.48; crack.visible = d > 0 && d < 0.26;
-    if (crack.visible) { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), c = new THREE.Vector3(xa - 4.5, 0, LA + 0.55);
-      const flip = cam.position.z > LA; c.addScaledVector(right, (flip ? -1 : 1) * 0.7 * HS).add(new THREE.Vector3(0, 2.3 * HS, 0));
+    if (crack.visible) { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), c = new THREE.Vector3(xa - 4.5, 0, LA + 0.56);
+      const flip = cam.position.z > LA; c.addScaledVector(right, (flip ? -1 : 1) * 0.75 * HS).add(new THREE.Vector3(0, 2.35 * HS, 0));
       crack.position.copy(c); crack.lookAt(cam.position); crack.scale.setScalar(0.2 + 0.32 * Math.sin(Math.min(1, d / 0.26) * Math.PI)); }
+    // hub sparks: front/front, front/rear + rear/front, rear/rear
+    const pass: [number, number][] = [[HUB_T[0], wA(HUB_T[0]) - 1.7], [HUB_T[1], wA(HUB_T[1]) - 1.7], [HUB_T[1], wA(HUB_T[1]) + 1.7], [HUB_T[2], wA(HUB_T[2]) + 1.7]];
+    sparks.forEach((s, i) => { const [tp, x] = pass[i], e = t - tp; s.visible = e > -0.02 && e < 0.2; if (!s.visible) return;
+      s.position.set(x, 0.66, 0); s.lookAt(cam.position); s.rotation.z += e * 6; s.scale.setScalar(0.12 + 0.2 * Math.sin(cl((e + 0.02) / 0.22) * Math.PI)); });
   } };
 }
 
 const wagonCast = (t: number): Act[] => {
-  const c = camAt(t), cz = c.pos[2], out: Act[] = [];
+  const c = camAt(0, t), cz = c.pos[2], out: Act[] = [];
+  const steep = (x: number, z: number) => Math.atan2(c.pos[1] - 1.3, Math.hypot(x - c.pos[0], z - cz)) > 0.9; // seen from > ~52 deg above: a squashed card, leave it out
   const xa = wA(t), xb = wB(t), fA = fz(t, [[34, "content"], [37.7, "smirk"]]), fB = fz(t, [[34, "content"], [37.84, "smirk"]]);
   // convoy A: 3 pairs ahead of the wagon (front = -x); the wagoner rides the rear-LEFT (z > lane) horse
   const flipA = cz > LA;
   for (let p = 0; p < 3; p++) for (const side of [1, -1]) {
     const x = xa - 4.5 - p * 2.75, z = LA + side * 0.56, ph = (VA * t + p * 0.7 + (side > 0 ? 0 : 0.35)) / 0.95, fr = Math.floor(ph) % 2 ? "b" : "a";
+    if (steep(x, z)) continue;
     const k = p === 0 && side > 0 ? `wagoner_ride_${fr}_${fA}` : `horse_${fr}`;
     out.push({ k, x, z, s: HS, flip: flipA, hop: 0.035 * Math.abs(Math.sin(ph * Math.PI)) });
   }
@@ -351,20 +373,28 @@ const wagonCast = (t: number): Act[] => {
   const flipB = cz < LB;
   for (let p = 0; p < 2; p++) for (const side of [-1, 1]) {
     const x = xb + 4.5 + p * 2.75, z = LB + side * 0.56, ph = (VB * t + p * 0.6 + (side < 0 ? 0 : 0.4)) / 1.0, fr = Math.floor(ph) % 2 ? "b" : "a";
+    if (steep(x, z)) continue;
     const k = p === 0 && side < 0 ? `wagoner_ride_${fr}_${fB}` : `horse_${fr}`;
     out.push({ k, x, z, s: HS, flip: flipB, hop: 0.04 * Math.abs(Math.sin(ph * Math.PI)) });
   }
+  // the far wagon C (standing) with its team, and two riders on the crossing trail
+  const cdx = Math.cos(0.15), cdz = -Math.sin(0.15);
+  for (let p = 0; p < 2; p++) for (const side of [-1, 1]) out.push({ k: `horse_${(p + side) % 2 ? "a" : "b"}`, x: -2 + cdx * (4.5 + p * 2.75) - cdz * side * 0.56, z: -42 + cdz * (4.5 + p * 2.75) + cdx * side * 0.56, s: HS, flip: c.pos[2] < -42, shadow: false });
+  for (let i = 0; i < 2; i++) { const s = (t - 34) * 2.2 + i * 5; out.push({ k: `wagoner_ride_${Math.floor(t * 3 + i) % 2 ? "a" : "b"}_content`, x: -14 + cdx * s - i * 2.2, z: -41 + cdz * s + i * 1.6, s: HS, flip: c.pos[2] < -42, shadow: false, hop: 0.04 * Math.abs(Math.sin(t * 6 + i)) }); }
   return out;
 };
 
 export const SETS: SetModule[] = [
   { name: "medieval", build: buildMedieval, shots: [
-    { key: "knights", a: 28.16, tod: "dusk", cam: keys(kCam), cast: knightsCast, dof: 0.9, shadowR: 26, sunAz: 2.5,
-      focus: (t: number) => (t < 30.6 ? [kA(t) + 3, 2.2, 0] : [Math.max(-3, (kA(t) + kB(t)) / 2), 2.6, 0]) },
+    // the establishing + "keep left" side wide stay sharp; the face-off gets a little depth of field
+    { key: "knights", a: 28.16, tod: "dusk", cam: kCamF, cast: knightsCast, dof: 0, shadowR: 30, sunAz: 3.1, sunEl: 32, exposure: 1.06 },
+    { key: "knights_close", a: 31.64, tod: "dusk", cam: kCamF, cast: knightsCast, dof: 0.8, shadowR: 22, sunAz: 3.1, sunEl: 32, exposure: 1.06,
+      focus: (t: number) => [(kA(t) + kB(t)) / 2, 2.2, 0] },
   ] },
   { name: "prairie", build: buildPrairie, shots: [
-    { key: "wagon", a: 34.0, tod: "golden", cam: keys(wCam), cast: wagonCast, dof: 0.9, shadowR: 24, sunAz: 2.4,
-      focus: (t: number) => [wA(t) - 4.5, 2.0, LA + 0.5] },
+    { key: "wagon", a: 34.0, tod: "golden", cam: camAt, cast: wagonCast, dof: 0.7, shadowR: 24, sunAz: 2.4,
+      focus: (t: number) => [wA(t) - 4.5, 1.9, LA + 0.56] },
+    { key: "wagon_wide", a: 36.32, tod: "golden", cam: camAt, cast: wagonCast, dof: 0, shadowR: 24, sunAz: 2.4 },
   ] },
 ];
-void cl; void Bs; void lit; void ctex; void fit; void LAT; void panel;
+void Bs; void lit; void ctex; void fit; void LAT; void panel; void rbox;

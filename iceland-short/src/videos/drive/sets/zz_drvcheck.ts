@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { SetModule, keys } from "../core";
 import { flat, stdMap, rep, grassTex, roadTex } from "../kit";
-import { makeCar, rickshaw, samoaBus, doubleDecker } from "../cars_next";
+import { makeCar, rickshaw, samoaBus, doubleDecker } from "../cars";
 
 function build(root: THREE.Group) {
   const R = new THREE.Group(); root.add(R);
