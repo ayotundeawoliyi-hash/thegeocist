@@ -7,7 +7,7 @@ import { SetModule, Ctx, fz, walk } from "../core";
 import { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, rep, Batch, rbox, ctex, sticker, channelTex, lit, plasterTex, paveTex, roadTex, dirtTex, tree, metal, rng, jit, pick, lumpy, TREE_COL } from "../kit";
 import { rickshaw, decoTruck, makeCar, spinWheels } from "../cars";
-import { V, cable, swag, bunting, signTex, burst, bx, LB } from "./abroad_util";
+import { V, cable, swag, bunting, signTex, burst, bx, LB, seatAct } from "./abroad_util";
 
 const RW = 3.6;          // half road width (x)
 const FP = 2.0;          // footpath width
@@ -53,7 +53,7 @@ function build(root: THREE.Group) {
   const Z1 = 16, Z0 = -230;
   // ---------- ground: road, footpaths, kerbs, drains ----------
   flat(R, 400, 500, stdMap(rep(dirtTex("#c9a27a", "in"), 80, 100)), 0, -0.01, -100);
-  const rt = roadTex("in_road", [[0.5, 0.012, "#efe6cf", 90, 150], [0.035, 0.01, "#e9dfc6", 0, 0], [0.965, 0.01, "#e9dfc6", 0, 0]], "#78726b");
+  const rt = roadTex("in_road", [[0.5, 0.012, "#efe6cf", 90, 150], [0.035, 0.01, "#e9dfc6", 0, 0], [0.965, 0.01, "#e9dfc6", 0, 0]], "#86817a");
   flat(R, RW * 2, Z1 - Z0, stdMap(rep(rt, 1, (Z1 - Z0) / 40), { roughness: 0.92 }), 0, 0.01, (Z1 + Z0) / 2);
   // dusty edge strips and patches
   for (let i = 0; i < 40; i++) flat(R, 0.8 + r() * 1.6, 1.5 + r() * 4, new THREE.MeshStandardMaterial({ color: "#b99a74", transparent: true, opacity: 0.35 + r() * 0.2, roughness: 1, depthWrite: false }), (r() < 0.5 ? -1 : 1) * (RW - 0.5 - r() * 0.6), 0.015, Z1 - r() * 140);
@@ -65,6 +65,14 @@ function build(root: THREE.Group) {
     // kerb texture runs along z: rotate UVs by using a box whose long side is z: fine at this scale
     for (let z = Z1 - 2; z > -120; z -= 6 + r() * 5) bt.add(bx(0.5, 0.03, 0.9), std("#4a4a4c", 0.6), s * (RW + 0.45), 0.205, z);   // drain covers
   }
+  { const slow = ctex("ab_slow", 256, 640, (g) => { g.clearRect(0, 0, 256, 640); g.fillStyle = "rgba(246,240,226,0.9)"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "900 190px Inter, Arial, sans-serif"; ["S", "L", "O", "W"].forEach((c, i) => g.fillText(c, 128, 90 + i * 150)); });
+    const sm = flat(R, 1.5, 3.6, new THREE.MeshStandardMaterial({ map: slow, transparent: true, roughness: 0.8, depthWrite: false }), -1.8, 0.022, -8.5); sm.renderOrder = 1;
+    const hump = ctex("ab_hump2", 64, 512, (g) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#1d1d1f" : "#f2c418"; g.fillRect(0, i * 32, 64, 32); } g.fillStyle = "rgba(80,60,40,0.18)"; for (let i = 0; i < 300; i++) g.fillRect((i * 37) % 64, (i * 53) % 512, 3, 3); });
+    const hg = new THREE.CylinderGeometry(0.55, 0.55, RW * 2, 18, 1, true, -0.5, 1.0); hg.rotateX(-Math.PI / 2); hg.rotateY(Math.PI / 2);
+    const hm = new THREE.Mesh(hg, stdMap(rep(hump, 1, 3), { roughness: 0.7 })); hm.position.set(0, -0.47, -1.4); hm.userData.noInk = true; hm.receiveShadow = true; R.add(hm);
+    const mh = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.03, 20), std("#4a4644", 0.6)); mh.position.set(0.9, 0.02, -5.5); mh.userData.noInk = true; R.add(mh);
+    for (let i = 0; i < 90; i++) flat(R, 0.06, 0.06, std(pick(r, ["#ff8a00", "#ffc300", "#ff5f00", "#e8262d"]), 0.8), (r() - 0.5) * 6.8, 0.024, 1.5 - r() * 20, r() * 3);
+    for (let i = 0; i < 8; i++) flat(R, 0.4 + r() * 0.5, 0.3 + r() * 0.4, new THREE.MeshStandardMaterial({ color: "#5a3b2c", transparent: true, opacity: 0.35, roughness: 0.6, depthWrite: false }), (r() - 0.5) * 6, 0.021, 1 - r() * 25, r() * 3); }
   // ---------- buildings ----------
   const plas = (c: string) => stdMap(plasterTex(c, "in"), { roughness: 0.88 });
   const glass = std("#2a3340", 0.35), dark = std("#24170f", 0.9), frameW = std("#f3eee2", 0.7), iron = std("#2b2b30", 0.5), tank = std("#1c1c1f", 0.5);
@@ -184,15 +192,15 @@ function build(root: THREE.Group) {
   const addCar = (o: THREE.Object3D, x: number, z0: number, v: number, dir: 1 | -1) => { o.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2; R.add(o); movers.push({ o, x, z0, v, dir }); return o; };
   addCar(rickshaw({ color: "#1f9b4a", color2: "#f5c518" }), -1.8, -34, 5, -1);
   addCar(rickshaw({ color: "#1d1d1d", color2: "#f5c518" }), 1.8, -46, 6, 1);
-  addCar(makeCar("cab", { color: "#1c1c1c", color2: "#f5c518", plateStyle: "ws", rhd: true, plate: "MH 01 4417" }), -1.8, -62, 6, -1);
+  addCar(makeCar("cab", { color: "#1c1c1c", color2: "#f5c518", plateStyle: "in", rhd: true, plate: "MH 01 4417", lite: true }), -1.8, -62, 6, -1);
   addCar(rickshaw({ color: "#1f9b4a", color2: "#f5c518" }), 1.8, -80, 7, 1);
-  addCar(makeCar("hatch", { color: "#e8e8ea", plateStyle: "ws", rhd: true, plate: "DL 3C 2290" }), -1.8, -96, 6, -1);
+  addCar(makeCar("hatch", { color: "#e8e8ea", plateStyle: "in", rhd: true, plate: "DL 3C 2290", lite: true }), -1.8, -96, 6, -1);
   const park = (o: THREE.Object3D, x: number, z: number, ry: number) => { o.position.set(x, 0, z); o.rotation.y = ry; R.add(o); return o; };
   park(rickshaw({ color: "#1f9b4a", color2: "#f5c518" }), -RW + 0.8, -22, Math.PI / 2 + 0.12);
   park(rickshaw({ color: "#f5c518", color2: "#1f9b4a" }), RW - 0.8, -30, -Math.PI / 2 - 0.1);
-  park(makeCar("hatch", { color: "#c8102e", plateStyle: "ws", rhd: true, plate: "UP 32 7781" }), -RW + 1.0, -54, Math.PI / 2);
+  park(makeCar("hatch", { color: "#c8102e", plateStyle: "in", rhd: true, plate: "UP 32 7781", lite: true }), -RW + 1.0, -54, Math.PI / 2);
   // a cow resting by the right kerb (simple toy cow)
-  const cow = new THREE.Group(); cow.position.set(RW - 1.1, 0, -15); cow.rotation.y = 0.7; R.add(cow);
+  const cow = new THREE.Group(); cow.position.set(RW - 0.9, 0, -24); cow.rotation.y = 2.2; R.add(cow);
   const cw = std("#f4f1ea", 0.8), ch = std("#3a2c22", 0.8);
   B(cow, 1.5, 0.75, 0.75, cw, 0, 0.95, 0, 0.3); B(cow, 0.45, 0.32, 0.5, cw, 0.25, 1.38, 0, 0.15); B(cow, 0.55, 0.42, 0.38, cw, 0.92, 1.2, 0, 0.14); B(cow, 0.2, 0.2, 0.32, std("#e9a2a2", 0.7), 1.22, 1.12, 0, 0.08);
   for (const [lx, lz] of [[0.55, 0.22], [0.55, -0.22], [-0.55, 0.22], [-0.55, -0.22]]) B(cow, 0.14, 0.62, 0.14, cw, lx, 0.31, lz, 0.05);
@@ -204,8 +212,7 @@ function build(root: THREE.Group) {
     const T = t - 20.9;
     const hz = -11.5 + T * 9.5; hero.position.set(1.75, 0, hz); spinWheels(hero, T * 9.5);
     const tz = -15 - T * 6; truck.position.set(-1.8, 0, tz); spinWheels(truck, T * 6);
-    const tb = truck.userData.hornBack as boolean | undefined;
-    if (!tb) { hornP.visible = true; hornP.position.set(-1.8, 1.65, tz + 3.32); hornP.rotation.y = 0; }
+    if (truck.userData.kind === "box") { hornP.visible = true; hornP.position.set(-1.8, 1.65, tz + 3.32); hornP.rotation.y = 0; }
     for (const m of movers) { const z = m.z0 + m.dir * m.v * T; m.o.position.set(m.x, 0, z); spinWheels(m.o, m.v * T); }
   };
   return { root: R, update, hero };
@@ -218,12 +225,11 @@ export const INDIA: SetModule = {
   build: (root) => { const b = build(root); HERO = b.hero; return { root: b.root, update: b.update }; },
   shots: [{
     key: "india", a: 20.9, tod: "golden",
-    cam: burst([-0.7, 2.9, 6.0], [0.2, 0.72, 2.4], [1.0, 2.4, -16], [1.3, 0.95, -14], 55, 50, 0.08, 0.045),
-    dof: 0.8, focus: (t) => [1.75, 1.5, -11.5 + (t - 20.9) * 9.5 + 0.6], shadowR: 30, sunAz: 2.95, sunEl: 30, fog: [25, 330],
+    cam: burst(20.9, 0.7, [-0.8, 3.1, 6.2], [0.15, 1.0, 2.3], [1.0, 2.6, -16], [1.35, 1.2, -14], 55, 50, 0.08, 0.045),
+    dof: 0.8, focus: (t) => [1.75, 1.5, -11.5 + (t - 20.9) * 9.5 + 0.6], shadowR: 30, sunAz: 3.12, sunEl: 34, fog: [25, 330],
     cast: (t) => {
       const T = t - 20.9, out: Act[] = [];
-      const seat = HERO?.userData.driverSeat as THREE.Vector3 | undefined;
-      if (HERO && seat) out.push({ k: fz(t, [[20.9, "rickshaw_drive_big_laugh"]]), f: HERO, x: seat.x, y: seat.y - 0.3, z: seat.z, s: 0.7, shadow: false });
+      const d = seatAct(HERO, fz(t, [[20.9, "rickshaw_drive_big_laugh"]]), 0.68); if (d) out.push(d);
       // footpath crowds (both sides), shoppers at counters, people crossing far away
       for (let i = 0; i < 18; i++) { const s = i % 2 ? 1 : -1, z = -3 - i * 3.6 - (i % 3) * 1.1, x = s * (RW + 0.7 + ((i * 7) % 5) * 0.28);
         const moving = i % 3 === 0; const dz = moving ? (i % 2 ? 1.1 : -1.1) * T : 0;

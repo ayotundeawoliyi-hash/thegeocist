@@ -2,7 +2,7 @@
 // dirt track), a medieval castle, a thatched cottage, split-rail fences, haystacks, sheep, torches, signs, and a
 // Conestoga freight wagon (canvas bonnet on hoops, big spoked wheels that roll, blue bed, red running gear).
 import * as THREE from "three";
-import { B, Bs, cyl, std, stdMap, panel, Batch, rbox, ctex, fit, LAT, mesh, lit, rep, jit, pick, lumpy } from "../kit";
+import { B, Bs, cyl, std, stdMap, panel, Batch, rbox, ctex, fit, mesh, lit, rep, jit, pick, lumpy, metal } from "../kit";
 
 // ---------------- textures ----------------
 export const stoneTex = (base = "#b9ad97", key = "") => ctex("hs_stone" + base + key, 512, 512, (g, r) => {
@@ -175,8 +175,8 @@ export function torch(p: THREE.Object3D, x: number, z: number) {
 }
 
 // ---------------- the Conestoga wagon ----------------
-const blueBedTex = () => ctex("hs_bed", 512, 256, (g, r) => {
-  g.fillStyle = "#2f62b0"; g.fillRect(0, 0, 512, 256);
+const blueBedTex = (col = "#2f62b0") => ctex("hs_bed" + col, 512, 256, (g, r) => {
+  g.fillStyle = col; g.fillRect(0, 0, 512, 256);
   for (let y = 0; y < 256; y += 51) { g.fillStyle = "rgba(10,20,50,0.55)"; g.fillRect(0, y, 512, 3); g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(0, y + 4, 512, 3); }
   for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "10,20,50" : "200,220,255"},${0.05 + r() * 0.08})`; g.fillRect(r() * 512, r() * 256, 4 + r() * 30, 1.5); }
   for (let x = 30; x < 512; x += 96) { g.fillStyle = "#2a2522"; g.fillRect(x, 0, 10, 256); for (let y = 20; y < 256; y += 50) { g.fillStyle = "#6d6862"; g.beginPath(); g.arc(x + 5, y, 3, 0, 7); g.fill(); } }
@@ -185,7 +185,7 @@ export type Wagon = THREE.Group & { userData: { wheels: { o: THREE.Object3D; r: 
 /** Conestoga freight wagon, front = +x, right = +z; ~5 m long, bonnet top ~3.4 m; rear wheels r 0.8, front r 0.62 */
 export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
   const g = new THREE.Group() as Wagon; const red = std("#b8352a", 0.7), iron = metal("#2e2b29", 0.55), wood = std("#7a5230");
-  const bed = new THREE.MeshStandardMaterial({ map: blueBedTex(), roughness: 0.75, color: bodyCol === "#2f62b0" ? "#ffffff" : bodyCol });
+  const bed = new THREE.MeshStandardMaterial({ map: blueBedTex(bodyCol), roughness: 0.75 });
   // boat-shaped bed: side panels from an extruded profile (sagging bottom, raised flared ends)
   const prof = new THREE.Shape(); prof.moveTo(-2.45, 1.45); prof.quadraticCurveTo(0, 0.95, 2.45, 1.45); prof.lineTo(2.62, 2.15); prof.quadraticCurveTo(0, 1.85, -2.62, 2.15); prof.closePath();
   const sg = new THREE.ExtrudeGeometry(prof, { depth: 0.08, bevelEnabled: false });
@@ -195,7 +195,7 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
   B(g, 5.3, 0.1, 0.12, std("#1f3f78"), 0, 2.02, 0.7, 0.03).rotation.z = 0; B(g, 5.3, 0.1, 0.12, std("#1f3f78"), 0, 2.02, -0.7, 0.03);
   void flo;
   // bonnet: half cylinder along x, ends flared outward at the top, slight sag between hoops
-  const R = 0.95, L = 4.6, cg = new THREE.CylinderGeometry(R, R, L, 36, 24, true, -Math.PI / 2, Math.PI);
+  const R = 0.95, L = 4.6, cg = new THREE.CylinderGeometry(R, R, L, 36, 24, true, 0, Math.PI);
   cg.rotateZ(Math.PI / 2); // axis along x; the half points up
   const cp = cg.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < cp.count; i++) { v.fromBufferAttribute(cp, i); const up = Math.max(0, v.y / R); const k = v.x / (L / 2);
@@ -212,7 +212,7 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), std("#3a2a1e")); hole.position.set(ex + sx * 0.02 + sx * 0.14, 2.55, 0); hole.rotation.y = Math.PI / 2; hole.rotateX(sx * 0.32); hole.scale.set(0.8, 1, 1); hole.userData.noInk = true; g.add(hole);
     const rope = mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 20), std("#8a6a3a"), ex + sx * 0.17, 2.55, 0, g); rope.rotation.y = Math.PI / 2; rope.rotateX(sx * 0.32); rope.scale.set(0.8, 1, 1); }
   // hoop bows showing under the canvas edge
-  for (let i = 0; i < 7; i++) { const x = -2.2 + i * (4.4 / 6); const tb = mesh(new THREE.TorusGeometry(R * 1.01, 0.035, 6, 24, Math.PI), std("#d9cdb2"), x * (1 + 0.04), 2.0, 0, g); tb.rotation.y = Math.PI / 2; tb.userData.noInk = true; }
+  for (let i = 0; i < 7; i++) { const x = -2.2 + i * (4.4 / 6); const tb = mesh(new THREE.TorusGeometry(R * 1.0, 0.03, 6, 24, Math.PI), std("#d9cdb2"), x * (1 + 0.04), 2.0, 0, g); tb.rotation.y = Math.PI / 2; tb.userData.noInk = true; }
   // running gear: axles, bolsters, reach, tongue
   for (const ax of [-1.7, 1.7]) { B(g, 0.22, 0.2, 2.0, red, ax, ax < 0 ? 0.8 : 0.64, 0, 0.03); B(g, 0.26, 0.24, 1.35, red, ax, ax < 0 ? 1.02 : 0.9, 0, 0.03); }
   B(g, 3.8, 0.12, 0.12, red, 0, 0.85, 0, 0.03);

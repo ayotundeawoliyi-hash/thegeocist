@@ -368,7 +368,7 @@ function climateTex() {
 }
 
 function addDashboard(car, opts = {}) {
-  const T = CAR_TYPES[car.userData.type], ud = car.userData;
+  const T = CAR_TYPES[car.userData.type], ud = car.userData; ud.noDriver = true;
   const eyeReal = ud.eye, eye = ud.eye.clone().add(new THREE.Vector3(0.16, -0.1, 0)), dz = eye.z;   // eye = layout reference (cockpit sits ahead of the real eye)
   const X1 = ud.CAB1, beltX = (x) => ud.beltY(x);
   const soft = std({ color: "#46484e", roughness: 0.95 }), softL = std({ color: "#c4c6ca", roughness: 0.9 }), dark = std({ color: "#25262a", roughness: 1 });
@@ -465,6 +465,7 @@ function makeCarCompat(type = "sedan", opts = {}) {
   const g = makeCar(TYPE_MAP[type] || "sedan", opts);
   const ud = g.userData, T = CAR_TYPES[ud.type];
   ud.kind = type;
+  if (opts.driver !== undefined) ud.driver = opts.driver;
   if (opts.rhd) { ud.driverSeat.z = Math.abs(ud.driverSeat.z); ud.eye.z = Math.abs(ud.eye.z); }
   ud.passengerSeat = ud.driverSeat.clone().setZ(-ud.driverSeat.z);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(T.WR * 0.62, T.WR * 0.62, 0.04, 24), std({ color: "#d9dde3", metalness: 0.9, roughness: 0.25 }));
@@ -473,11 +474,11 @@ function makeCarCompat(type = "sedan", opts = {}) {
   return g;
 }
 function spinWheels(car, metres) {}
-function openDoor(car, which, k) {}
+function openDoor(car, which, k) { if (k > 0.01) car.userData.noDriver = true; }
 function setWipers(car, ang) {}
 function setIndicator(car, side, on) {}
 function setLights(car, on) {}
-function crumple(car, k) { car.scale.x = 1 - 0.12 * Math.min(1, Math.max(0, k)); }
+function crumple(car, k) { if (k > 0.01) car.userData.noDriver = true; car.scale.x = 1 - 0.12 * Math.min(1, Math.max(0, k)); }
 function setStalk(car, k) {}
 function setClusterArrow(car, on) {}
 function boxVehicle(len, h, w, col, col2, wheelR) {
@@ -490,8 +491,8 @@ function boxVehicle(len, h, w, col, col2, wheelR) {
   return g;
 }
 function doubleDecker(opts = {}) { const g = boxVehicle(10.2, 4.0, 2.5, opts.color || "#d4121e", "#f4f0e6", 0.5); const up = rb(10.0, 1.6, 2.48, 0.15, std({ color: opts.color || "#d4121e", roughness: 0.4 }), 0, 4.3, 0, g); return g; }
-function rickshaw(opts = {}) { return boxVehicle(2.6, 1.5, 1.3, opts.color || "#1e9b4a", opts.color2 || "#f2c418", 0.3); }
+function rickshaw(opts = {}) { const g = boxVehicle(2.6, 1.5, 1.3, opts.color || "#1e9b4a", opts.color2 || "#f2c418", 0.3); g.userData.kind = "rickshaw"; return g; }
 function decoTruck(opts = {}) { return boxVehicle(6.5, 2.6, 2.3, opts.color || "#e0562a", opts.color2 || "#2a8fd0", 0.5); }
-function samoaBus(opts = {}) { return boxVehicle(8.5, 2.6, 2.4, opts.color || "#f2b21b", opts.color2 || "#1f8fd6", 0.5); }
+function samoaBus(opts = {}) { const g = boxVehicle(8.5, 2.6, 2.4, opts.color || "#f2b21b", opts.color2 || "#1f8fd6", 0.5); g.userData.kind = "samoaBus"; return g; }
 
 export { makeCarCompat as makeCar, addDashboard, CAR_TYPES, spinWheels, openDoor, setWipers, setIndicator, setLights, crumple, setStalk, setClusterArrow, doubleDecker, rickshaw, decoTruck, samoaBus };

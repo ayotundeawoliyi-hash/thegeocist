@@ -3,7 +3,14 @@
 // camera, the sun (shadowed directional light, placed relative to the camera view), hemisphere fill, a PMREM sky
 // environment for smooth gradient shading + glossy car paint, fog the colour of the horizon, and the flat cast.
 import * as THREE from "three";
-import { Cast, Act } from "./cast";
+import { Cast, Act, inSeat } from "./cast";
+
+const DRIVERS = Array.from({ length: 12 }, (_, i) => `crowd_${String(i).padStart(2, "0")}_drive`);
+const KIND_DRIVER: Record<string, string> = { rickshaw: "rickshaw_drive_content", samoaBus: "samoan_drive_content", kei: "salary_drive_content" };
+function pickDriver(car: THREE.Object3D) {
+  const k = car.userData.kind as string | undefined; if (k && KIND_DRIVER[k]) return KIND_DRIVER[k];
+  let h = 0; for (const ch of car.uuid) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return DRIVERS[h % DRIVERS.length];
+}
 import { inkAll } from "./kit";
 import { FPS, END, Shot, SetModule, SetInstance, Tod, V3, cl } from "./core";
 
@@ -100,6 +107,7 @@ export class World {
     this.focus.copy(S.focus ? (typeof S.focus === "function" ? V(S.focus(t)) : V(S.focus)) : look); this.dofScale = S.dof ?? 0; this.exposure = S.exposure ?? 1;
     // sky, fog, environment
     scene.background = null; scene.fog = new THREE.Fog(P.fog, S.fog?.[0] ?? P.fogN, S.fog?.[1] ?? P.fogF);
+    (renderer as THREE.WebGLRenderer).localClippingEnabled = true;
     const e = this.env(renderer, S.tod); scene.environment = e; (scene as unknown as { environmentIntensity: number }).environmentIntensity = P.env;
     const fwd = look.clone().sub(pos), cy = Math.atan2(fwd.x, fwd.z), az = cy + (S.sunAz ?? 2.6), el = ((S.sunEl ?? P.el) * Math.PI) / 180;
     const sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
@@ -118,7 +126,46 @@ export class World {
     inst.update?.({ t, u, shot: S, cam });
     this.scene.updateMatrixWorld(true);
     const list: Act[] = S.cast?.(t) ?? [];
+    // every seated card on (or right by) a vehicle's driver / front-passenger seat uses the canonical placement
+    // (face in the window, head under the roof); Act.seatFree opts out, cards elsewhere in a vehicle are left alone
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i], ud = a.f?.userData;
+      if (!a.f || a.seatFree || !(ud?.driverSeat instanceof THREE.Vector3) || !/_drive(_|$)/.test(a.k)) continue;
+      const ds = ud.driverSeat as THREE.Vector3, ps = ud.passengerSeat as THREE.Vector3 | undefined;
+      const dd = Math.hypot(a.x - ds.x, a.z - ds.z), dp = ps ? Math.hypot(a.x - ps.x, a.z - ps.z) : 99;
+      if (Math.min(dd, dp) > 0.6) continue;
+      const n = inSeat(a.f, a.k, dp < dd ? "passenger" : "driver");
+      list[i] = { ...a, x: n.x, y: n.y, z: n.z, s: n.s, shadow: false };
+    }
+    if (S.autoDrivers !== false) list.push(...this.autoDrivers(list, inst.root, cam));
     this.cast.place(list, cam, inst.root, new THREE.Color(...P.tint));
     return S;
+  }
+
+  /** People driving: every visible vehicle in the set (anything with userData.driverSeat) gets a seated driver card
+   *  unless it is a "hero" car the set handles itself: userData.noDriver (set by addDashboard / openDoor / crumple),
+   *  an Act already parented to it (f: car) or near its seat, or the tourist / driver2 standing within 12 m of it.
+   *  Choose the sprite with userData.driver = "<sprite>" (false = nobody). Shot.autoDrivers = false turns it off. */
+  private vehicles = new Map<THREE.Object3D, THREE.Object3D[]>();
+  private autoDrivers(list: Act[], root: THREE.Object3D, cam: THREE.Camera): Act[] {
+    let cars = this.vehicles.get(root);
+    if (!cars) { cars = []; root.traverse((o) => { if (o.userData?.driverSeat instanceof THREE.Vector3) cars!.push(o); }); this.vehicles.set(root, cars); }
+    const out: Act[] = [], w = new THREE.Vector3(), a = new THREE.Vector3();
+    const heroes = list.filter((x) => /^(tourist|driver2)/.test(x.k)).map((x) => (x.f ?? root).localToWorld(new THREE.Vector3(x.x, x.y ?? 0, x.z)));
+    const actsW = list.map((x) => ({ x, p: (x.f ?? root).localToWorld(new THREE.Vector3(x.x, x.y ?? 0, x.z)) }));
+    for (const car of cars) {
+      const ud = car.userData;
+      if (ud.noDriver || ud.driver === false) continue;
+      let vis = true; for (let o: THREE.Object3D | null = car; o && vis; o = o.parent) { if (!o.visible) vis = false; if (o === root) break; }
+      if (!vis) continue;
+      car.getWorldPosition(w); if (w.distanceTo(cam.position) > 160) continue;
+      if (actsW.some(({ x }) => x.f === car)) continue;
+      const k = typeof ud.driver === "string" ? ud.driver : pickDriver(car), d = inSeat(car, k);
+      a.set(d.x, d.y ?? 0, d.z); car.localToWorld(a);
+      if (actsW.some(({ p }) => p.distanceTo(a) < 1.0)) continue;
+      if (heroes.some((h) => h.distanceTo(w) < 12)) continue;
+      out.push(d);
+    }
+    return out;
   }
 }

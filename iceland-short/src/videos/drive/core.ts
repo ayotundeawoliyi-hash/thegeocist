@@ -20,6 +20,7 @@ export type Shot = {
   cam: (u: number, t: number) => Cam;          // u = 0..1 progress through the shot, t = absolute seconds
   cast?: (t: number) => Act[];                 // flat character cards for this frame (set-local coords)
   dof?: number;                                // lens blur strength (0 = sharp, 1.2 medium, 2.5 macro)
+  autoDrivers?: boolean;                       // false = no automatic seated drivers in this shot's vehicles (world.ts)
   focus?: V3 | ((t: number) => V3);            // DOF focus point (default: the camera look point)
   near?: number;                               // camera near plane (default 0.08; use 0.02 for interiors / macro)
   shadowR?: number;                            // half size of the sun shadow box around the look point (default 18)

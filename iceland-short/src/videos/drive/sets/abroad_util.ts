@@ -38,9 +38,9 @@ export const signTex = (key: string, title: string, sub: string, bg: string, fg:
     for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "40,30,20" : "255,255,255"},${0.03 + r() * 0.05})`; g.fillRect(r() * W, r() * H, 2 + r() * 10, 2 + r() * 6); }
   });
 };
-/** camera: burst-then-creep from A to B with a roll change (Ricks beat) */
-export const burst = (p0: V3, p1: V3, l0: V3, l1: V3, f0: number, f1: number, r0: number, r1: number) => (u: number): Cam => {
-  const k = bc(u); return { pos: lerp3(p0, p1, k), look: lerp3(l0, l1, k), fov: lerp(f0, f1, k), roll: lerp(r0, r1, k) };
+/** camera: burst-then-creep from A to B with a roll change (Ricks beat), on absolute time [t0, t0 + dur] */
+export const burst = (t0: number, dur: number, p0: V3, p1: V3, l0: V3, l1: V3, f0: number, f1: number, r0: number, r1: number) => (_u: number, t: number): Cam => {
+  const k = bc((t - t0) / dur); return { pos: lerp3(p0, p1, k), look: lerp3(l0, l1, k), fov: lerp(f0, f1, k), roll: lerp(r0, r1, k) };
 };
 /** a batch helper that adds an axis-aligned box by min corner-free centre (cheap BoxGeometry, ink-able) */
 const boxes = new Map<string, THREE.BoxGeometry>();
@@ -55,3 +55,9 @@ export class LB {
   }
   pt(x: number, y: number, z: number) { const c = Math.cos(this.ry0), sn = Math.sin(this.ry0); return V(this.ox + x * c + z * sn, this.oy + y, this.oz - x * sn + z * c); }
 }
+/** a seated character card in a car (same rule as cars.ts seated(): head centre ~1.9*s above the card's feet) */
+export const seatAct = (car: THREE.Object3D | null, k: string, s = 0.7, who: "driver" | "passenger" = "driver") => {
+  if (!car) return null; const ud = car.userData, p = (who === "driver" ? ud.driverSeat : ud.passengerSeat) as THREE.Vector3 | undefined; if (!p) return null;
+  const head = ud.eye ? (ud.eye as THREE.Vector3).y + 0.05 : p.y + 0.6;
+  return { k, f: car, x: p.x - 0.05, y: head - 1.9 * s, z: p.z, s, shadow: false };
+};

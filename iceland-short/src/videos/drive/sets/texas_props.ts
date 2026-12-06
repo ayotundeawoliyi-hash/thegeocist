@@ -199,9 +199,9 @@ export function pricklyPear(bt: Batch, x: number, z: number, s: number, seed: nu
 /** bluebonnet + wildflower patch (blue cones with white tips, some yellow/orange) merged into the batch */
 export function flowers(bt: Batch, x: number, z: number, n: number, rad: number, seed: number, cols = ["#3d5fd6", "#4a6be0", "#3552c0"]) {
   let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  const cone = new THREE.ConeGeometry(0.06, 0.26, 6), tip = new THREE.SphereGeometry(0.035, 5, 4), stem = new THREE.CylinderGeometry(0.012, 0.012, 0.2, 4);
-  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = 0.16 + r() * 0.14;
+  const cone = new THREE.ConeGeometry(0.035, 0.15, 6), tip = new THREE.SphereGeometry(0.018, 5, 4), stem = new THREE.CylinderGeometry(0.008, 0.008, 0.2, 4);
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = 0.1 + r() * 0.1;
     const c = r() < 0.15 ? (r() < 0.5 ? "#ffcf2a" : "#ff7a2a") : cols[i % cols.length];
-    bt.add(stem, std("#3f7d2a"), px, h / 2, pz); bt.add(cone, std(c, 0.75), px, h + 0.1, pz); if (c !== "#ffcf2a" && c !== "#ff7a2a") bt.add(tip, std("#f5f5f5"), px, h + 0.24, pz); }
+    bt.add(stem, std("#3f7d2a"), px, h / 2, pz); bt.add(cone, std(c, 0.75), px, h + 0.06, pz); if (c !== "#ffcf2a" && c !== "#ff7a2a") bt.add(tip, std("#f5f5f5"), px, h + 0.14, pz); }
 }
 export { flat, panel, lit, cyl, B, Bs };

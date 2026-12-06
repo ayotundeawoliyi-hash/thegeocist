@@ -84,7 +84,7 @@ function build(root: THREE.Group) {
   const ranchTex = ctex("tx_ranch", 1024, 268, (g) => { g.fillStyle = "#3b2a1e"; g.fillRect(0, 0, 1024, 268); g.fillStyle = "#f2e3c4"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "★ GEOCIST RANCH ★", 512, 134, 150, 960, LAT, "900"); });
   ranchGate(R, W + 9, 6.5, ranchTex);
   const mbTex = ctex("tx_mb", 256, 96, (g) => { g.fillStyle = "#f2efe6"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#1b2a44"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "TheGeocist", 128, 50, 54, 236, LAT, "900"); });
-  mailbox(R, W + 2.4, 9.6, mbTex);
+  mailbox(R, W + 2.7, 4.6, mbTex);
   // utility cabinet with the hidden subscribe sticker (seen past the truck)
   Bs(R, 0.9, 1.5, 0.6, std("#a7b0a2", 0.6), W + 4.6, 0.05, -6.5, 0.05); Bs(R, 1.0, 0.1, 0.7, std("#8d968a", 0.6), W + 4.6, 1.55, -6.5, 0.03);
   B(R, 0.02, 0.5, 0.03, std("#56605a"), W + 4.6 + 0.2, 0.9, -6.19); Bs(R, 1.1, 0.12, 0.8, concM(), W + 4.6, 0, -6.5, 0.03);
@@ -106,7 +106,7 @@ function build(root: THREE.Group) {
   billboard(R, -30, -128, 0.5, bb3, 12, 5, 7.5);
   // ---------------- vegetation: live oaks, mesquite, scrub, cactus, bluebonnets ----------------
   let n = 0;
-  const near: [number, number][] = [[W + 12, 20], [W + 14, -2], [W + 11.5, -16], [W + 18, -34], [W + 13, -48], [W + 16, -76], [W + 12, -92], [W + 20, -120], [W + 14, -140],
+  const near: [number, number][] = [[W + 9.5, 26], [W + 12.5, -16], [W + 13, -40], [W + 16, -76], [W + 12, -92], [W + 20, -120], [W + 14, -140],
     [-(W + 12), 24], [-(W + 13), 2], [-(W + 15), -14], [-(W + 12), -40], [-(W + 18), -52], [-(W + 13), -66], [-(W + 15), -98], [-(W + 12), -112], [-(W + 17), -150], [-(W + 13), -175], [W + 13, -170]];
   for (const [x, z] of near) { n++; tree(R, n % 3 === 0 ? "broad" : "oak", x, z, 1.45 + (n % 4) * 0.22, n * 3 + 1); }
   for (const s of [1, -1]) for (let z = Z0 - 6; z > -330; z -= 6 + (n % 4) * 2) { n++; const x = s * (W + 22 + (n % 6) * 3.2);
@@ -118,10 +118,14 @@ function build(root: THREE.Group) {
     if (Math.abs(z - 6.5) < 4 && s > 0) continue;
     if (n % 4 === 0) pricklyPear(bt, x, z, 0.9 + (n % 3) * 0.2, n); else if (n % 4 === 1) bush(R, x + s * 1.2, z, 0.7 + (n % 3) * 0.2, ["#6f9a3a", "#7ea548", "#5d8c32"][n % 3], n);
     if (n % 3 === 0) flowers(bt, x - s * 1.4, z + 1.2, 26, 1.3, n); }
-  flowers(bt, W + 4.2, 2.0, 70, 2.2, 5); flowers(bt, W + 3.0, -4.5, 50, 1.6, 6); flowers(bt, W + 6.6, 13, 60, 2.0, 7); flowers(bt, W + 3.6, 12.5, 40, 1.4, 8);
+  flowers(bt, W + 5.2, 1.0, 120, 2.2, 5); flowers(bt, W + 3.4, -4.5, 90, 1.6, 6); flowers(bt, W + 6.6, -10, 120, 2.4, 7); flowers(bt, W + 4.0, -16, 80, 1.6, 8);
   flowers(bt, -(W + 4.5), -58, 60, 2.0, 9); flowers(bt, -(W + 5.2), -50, 50, 1.8, 10); flowers(bt, -(W + 3.8), -63, 40, 1.5, 11);
   // tumbleweeds by the ranch
   for (const [x, z, s] of [[W + 7.5, -1, 0.5], [-(W + 6.5), -47, 0.45]] as [number, number, number][]) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), new THREE.MeshStandardMaterial({ color: "#b89a62", roughness: 1, wireframe: true })); m.position.set(x, s, z); m.userData.noInk = true; R.add(m); }
+  { const stone = new THREE.IcosahedronGeometry(0.06, 0), tuft = new THREE.ConeGeometry(0.05, 0.22, 4), sc = [std("#8a8278"), std("#a39a8c"), std("#6f6a64"), std("#b8ab94")], tc = [std("#7aa83e"), std("#93b44a"), std("#5f8f30")];
+    for (let i = 0; i < 520; i++) { const x = W + 0.6 + H(i * 1.3) * 4.4, z = 32 - H(i * 2.7 + 1) * 70, sz = 0.6 + H(i * 5.1) * 1.4;
+      bt.add(stone, sc[i % 4], x, 0.02, z, H(i) * 6, H(i + 3) * 3, 0, sz);
+      if (i % 3 === 0) bt.add(tuft, tc[i % 3], W + 3.6 + H(i * 7.7) * 2.2, 0.1, 32 - H(i * 3.3) * 70, 0, (H(i * 9) - 0.5) * 0.5, 0, 0.8 + H(i) * 0.6); } }
   bt.flush(R);
   hills(R, { r: 480, h: 42, cols: ["#6e9e45", "#86b05a", "#a3c07c"], n: 18, seed: 7 });
   // ---------------- cars ----------------
@@ -196,18 +200,18 @@ function build(root: THREE.Group) {
       if (pc.glass) pc.m.scale.setScalar(1 - cl((s - pc.tl + 0.3) / 0.3)); }
     // ----- dust burst at impact + steam from both bonnets -----
     puffs.forEach((p, i) => { p.visible = false; if (s < 0) return;
-      if (i < 10) { const a = s; if (a > 1.2) return; const ang = (i / 10) * Math.PI * 2 + 0.3, r = 0.5 + 2.6 * out3(a / 0.8);
-        p.visible = true; p.position.set(P.x + Math.cos(ang) * r * 0.9, 0.5 + 0.6 * out3(a / 0.6) + (i % 3) * 0.15, P.z + Math.sin(ang) * r * 0.6); p.scale.setScalar(0.6 + 1.4 * out3(a / 0.7));
-        puffM[i].opacity = 0.85 * (1 - cl((a - 0.3) / 0.9)); return; }
+      if (i < 10) { const a = s; if (a > 0.8) return; const ang = (i / 10) * Math.PI * 2 + 0.3, r = 0.5 + 2.2 * out3(a / 0.6);
+        p.visible = true; p.position.set(P.x + Math.cos(ang) * r * 0.9, 0.5 + 0.6 * out3(a / 0.6) + (i % 3) * 0.15, P.z + Math.sin(ang) * r * 0.6); p.scale.setScalar(0.5 + 0.9 * out3(a / 0.5));
+        puffM[i].opacity = 0.8 * (1 - cl((a - 0.2) / 0.6)); return; }
       const j = i - 10, car = j % 2 ? sedan : truck, ph = (j >> 1) * 0.16, per = 1.25, a0 = t - 62.55 - ph; if (a0 < 0) return; const a = a0 % per;
       const sp = car.userData.steam as THREE.Vector3 | undefined; tmp.copy(sp ?? new THREE.Vector3(1.6, 1.1, 0)); car.localToWorld(tmp);
-      p.visible = true; p.position.set(tmp.x + Math.sin(j * 2.1 + a * 3) * 0.25 * a, tmp.y + a * 1.9, tmp.z + Math.cos(j * 1.3) * 0.2 * a); p.scale.setScalar(0.28 + a * 0.85);
-      puffM[i].opacity = 0.92 * (1 - a / per) * cl(a / 0.12); });
+      p.visible = true; p.position.set(tmp.x + Math.sin(j * 2.1 + a * 3) * 0.3 * a, tmp.y + 0.1 + a * 1.7, tmp.z + Math.cos(j * 1.3) * 0.35 * a); p.scale.setScalar(0.16 + a * 0.5);
+      puffM[i].opacity = 0.9 * (1 - a / per) * cl(a / 0.1); });
     // ----- the hubcap: launched at impact (crash), lands + rolls past + wobbles to rest (mad) -----
     hubY.visible = s > 0;
     if (s > 0) {
       if (t < 62.85) { const a = s; hubY.position.set(P.x - 1.2 - a * 3.2, 0.6 + a * 9 - 4.9 * a * a, P.z + 0.6 - a * 1.5); hubY.rotation.set(0, 0.4, 0); hubT.rotation.set(0, 0, 1.1 + a * 3); hubS.rotation.set(0, a * 26, 0); }
-      else { const z0 = P.z - 3.4, z1 = P.z + 0.55, tr = 63.75, te = 64.4, x = -14.7;
+      else { const z0 = P.z - 3.6, z1 = P.z + 0.35, tr = 63.75, te = 64.4, x = -14.2;
         if (t < tr) { const k = (t - 62.85) / (tr - 62.85), d = (z1 - z0) * (1 - (1 - k) * (1 - k)), bounce = Math.abs(Math.sin(k * Math.PI * 2.5)) * 0.25 * (1 - k);
           hubY.position.set(x, HR + bounce, z0 + d); hubY.rotation.set(0, 0.08 * Math.sin(k * 9), 0); hubT.rotation.set(0, 0, Math.PI / 2 - 0.08 - 0.12 * k); hubS.rotation.set(0, -d / HR, 0); }
         else { const k = cl((t - tr) / (te - tr)), th = (Math.PI / 2 - 0.2) * Math.pow(1 - k, 1.6) + 0.035, prec = (t - tr) * (7 + 26 * k);
@@ -225,39 +229,38 @@ const truckZ = (t: number) => P.z + 2.78 + dist(Math.max(0, CRASH_T - t));
 /** crash: A = tracking ahead of his truck looking back at the windscreen; B = low 3/4 wide on the outer shoulder watching both cars meet */
 const crashCam = (_u: number, t: number): Cam => {
   const tz = truckZ(t), A = { pos: [P.x - 2.4, 1.55, tz - 7.6] as V3, look: [P.x - 0.5, 1.55, tz - 0.4] as V3 };
-  const bk = cl((t - 61.95) / 0.8), Bp: V3 = lerp3([-18.6, 2.0, P.z + 9.5], [-17.6, 1.8, P.z + 8.0], ease(bk)), Bl: V3 = lerp3([P.x - 0.6, 1.25, P.z - 1.6], [P.x - 0.4, 1.15, P.z - 0.8], ease(bk));
-  const k = ease5((t - 61.72) / 0.42);
-  return { pos: lerp3(A.pos, Bp, k), look: lerp3(A.look, Bl, k), fov: lerp(40, 44, k), roll: lerp(0.035, -0.06, k) };
+  if (t < 61.84) { const k = out3((t - 61.3) / 0.5); return { pos: [A.pos[0] - 0.5 * k, A.pos[1] - 0.15 * k, A.pos[2] + 1.8 * k], look: A.look, fov: 40, roll: 0.04 }; }
+  const bk = 0.6 * out3((t - 61.84) / 0.3) + 0.4 * cl((t - 61.84) / 0.9);
+  return { pos: lerp3([-15.9, 2.3, P.z + 11.2], [-15.3, 2.1, P.z + 9.8], bk), look: lerp3([P.x - 0.3, 1.25, P.z - 0.2], [P.x - 0.3, 1.2, P.z + 0.2], bk), fov: 40, roll: -0.07 };
 };
 
 export const SETS: SetModule[] = [{
   name: "texas", build, shots: [
     { key: "texas", a: 57.18, tod: "day", dof: 0.5, shadowR: 30, sunAz: 2.2,
-      cam: (u) => { const k = 0.72 * out3(u * 2.2) + 0.28 * u; return { pos: lerp3([19.2, 1.35, 15.5], [18.6, 1.25, 11.6], k), look: lerp3([13.2, 3.4, -24], [13.6, 2.9, -24], k), fov: 46, roll: 0.035 }; },
-      focus: (t) => [lerp(18.4, 16.2, cl((t - 57.18) / 1.54)), 1.6, lerp(5.2, 1.3, cl((t - 57.18) / 1.54))],
+      cam: (u) => { const k = 0.72 * out3(u * 2.0) + 0.28 * u; return { pos: lerp3([17.0, 5.6, 25], [16.7, 1.3, 18.6], k), look: lerp3([24.5, 9.5, -40], [15.2, 3.3, -30], k), fov: 46, roll: lerp(0.0, 0.035, k) }; },
       cast: (t) => { const k = cl((t - 57.18) / 1.54), w = Math.floor(t / 0.18) % 2;
-        return [{ k: `tourist_walk${w + 1}_${fz(t, [[57.18, "content"], [57.95, "grin"]])}`, x: lerp(18.6, 16.0, k), z: lerp(5.6, 1.4, k), hop: walk(t), flip: true }]; } },
+        return [{ k: `tourist_walk${w + 1}_${fz(t, [[57.18, "content"], [57.95, "grin"]])}`, x: lerp(19.6, 16.0, k), z: lerp(5.0, 1.4, k), hop: walk(t), flip: true }]; } },
     { key: "door", a: 58.72, tod: "day", dof: 0.9, shadowR: 16, sunAz: 2.0,
-      cam: (u) => { const k = 0.72 * out3(u * 2.6) + 0.28 * u; return { pos: lerp3([20.4, 1.55, -4.6], [19.0, 1.5, -3.6], k), look: lerp3([15.0, 1.45, -0.2], [15.0, 1.5, -0.1], k), fov: 44, roll: -0.04 }; },
+      cam: (u) => { const k = 0.72 * out3(u * 2.6) + 0.28 * u; return { pos: lerp3([20.6, 1.6, -3.2], [19.4, 1.55, -2.6], k), look: lerp3([15.4, 1.5, -0.3], [15.3, 1.5, -0.2], k), fov: 44, roll: -0.04 }; },
       focus: [15.6, 1.6, 0.6],
       cast: (t) => [{ k: t < 58.95 ? `tourist_walk${(Math.floor(t / 0.18) % 2) + 1}_content` : `tourist_reach_${fz(t, [[58.72, "content"], [59.3, "grin"]])}`, x: t < 58.95 ? lerp(15.9, 15.62, cl((t - 58.72) / 0.23)) : 15.62, z: t < 58.95 ? lerp(1.05, 0.65, cl((t - 58.72) / 0.23)) : 0.65, hop: t < 58.95 ? walk(t) : 0 }] },
     { key: "nowheel2", a: 60.26, tod: "day", dof: 1.4, shadowR: 10, sunAz: 2.0, near: 0.03,
       cam: (u, t) => { const k = 0.72 * out3(u * 2.4) + 0.28 * u, j = t > 60.3 && t < 60.42 ? (60.42 - t) * 0.6 : 0;
-        return { pos: lerp3([17.6, 2.0, 3.0], [16.9, 1.95, 2.25], k), look: lerp3([14.9, 1.55, -0.4], [15.0, 1.62, -0.2], k), fov: 42 - j * 20, roll: 0.05 }; },
+        return { pos: lerp3([18.7, 2.1, 3.1], [18.0, 2.05, 2.5], k), look: lerp3([15.0, 1.45, -0.3], [15.1, 1.5, -0.2], k), fov: 40 - j * 20, roll: 0.05 }; },
       focus: [15.62, 1.9, 0.65],
       cast: (t) => [{ k: `tourist_rest_${fz(t, [[60.26, "content"], [60.3, "stunned"]])}`, x: 15.62, z: 0.65, hop: t > 60.3 && t < 60.4 ? 0.06 : 0 }] },
     { key: "crash", a: 61.3, tod: "day", dof: 0.4, shadowR: 26, sunAz: 2.5, cam: crashCam, shake: (t) => kick(t, CRASH_T, 0.16),
-      focus: (t) => (t < 61.9 ? [P.x - 0.42, 1.6, truckZ(t) - 0.5] : [P.x, 1.2, P.z]),
+      focus: (t) => (t < 61.84 ? [P.x - 0.42, 1.6, truckZ(t) - 0.5] : [P.x, 1.2, P.z]),
       cast: (t) => { const b = t > CRASH_T && t < CRASH_T + 0.3 ? 0.08 * Math.sin((t - CRASH_T) * 40) : 0;
         return [...seatAct(`tourist_drive_${fz(t, [[61.3, "content"], [61.55, "oh"], [62.05, "stunned"]])}`, TRUCK, b), ...seatAct(`driver2_drive_${fz(t, [[61.3, "content"], [61.6, "oh"], [62.1, "stunned"]])}`, SEDAN, -b)]; } },
     { key: "mad", a: 62.75, tod: "day", dof: 1.0, shadowR: 14, sunAz: 2.3,
-      cam: (u, t) => { const k = ease(u); return { pos: lerp3([-18.6, 1.35, P.z + 0.1], [-17.3, 1.45, P.z + 0.05], k), look: lerp3([-12.4, 1.85, P.z - 0.05], [-12.4, 1.95, P.z], k), fov: 44, roll: 0.045 + 0.01 * Math.sin(t * 3) }; },
+      cam: (u, t) => { const k = ease(u); return { pos: lerp3([-21.6, 1.5, P.z + 0.15], [-20.3, 1.55, P.z + 0.05], k), look: lerp3([-12.0, 1.7, P.z + 0.0], [-12.0, 1.8, P.z - 0.05], k), fov: 46, roll: 0.045 + 0.01 * Math.sin(t * 3) }; },
       shake: (t) => kick(t, 62.95, 0.02) + kick(t, 63.35, 0.02),
       focus: [-12.8, 1.9, P.z],
       cast: (t) => { const tp = fz(t, [[62.75, "fist_angry"], [62.95, "fist_yell"], [63.35, "shrug_angry"], [63.7, "fist_yell"], [64.05, "rest_angry"]]);
         const dp = fz(t, [[62.75, "fist_yell"], [62.95, "shrug_angry"], [63.35, "fist_yell"], [63.7, "fist_angry"], [64.05, "rest_yell"]]);
         const sh = (p: string, ph: number) => (p.startsWith("fist") ? shake2(t + ph, 0.035) : 0);
-        return [{ k: `tourist_purple_${tp}`, x: -12.75, z: P.z + 0.78, roll: sh(tp, 0), hop: Math.abs(sh(tp, 0)) * 0.6 + (t > 64.05 && t < 64.2 ? 0.05 : 0) },
-          { k: `driver2_purple_${dp}`, x: -12.85, z: P.z - 0.82, roll: sh(dp, 0.05), hop: Math.abs(sh(dp, 0.05)) * 0.6, flip: true }]; } },
+        return [{ k: `tourist_purple_${tp}`, x: -12.95, z: P.z + 1.18, roll: sh(tp, 0), hop: Math.abs(sh(tp, 0)) * 0.6 + (t > 64.05 && t < 64.2 ? 0.05 : 0) },
+          { k: `driver2_purple_${dp}`, x: -13.05, z: P.z - 1.22, roll: sh(dp, 0.05), hop: Math.abs(sh(dp, 0.05)) * 0.6, flip: true }]; } },
   ],
 }];
