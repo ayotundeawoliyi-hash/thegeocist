@@ -339,14 +339,21 @@ function build(root: THREE.Group) {
     for (let i = 0; i < 420; i++) { const a = pr() * Math.PI * 2, rr2 = Math.sqrt(pr()) * 2.25, y = 1.9 * (1 - rr2 / 2.3) + 0.02; pb.add(coinG, cm, Math.cos(a) * rr2, y, Math.sin(a) * rr2, pr() * 6, (pr() - 0.5) * 1.2, (pr() - 0.5) * 1.2); }
     for (let i = 0; i < 60; i++) { const a = pr() * Math.PI * 2, rr2 = 2.2 + pr() * 1.4; pb.add(coinG, cm, Math.cos(a) * rr2, 0.03 + pr() * 0.04, Math.sin(a) * rr2, pr() * 6, (pr() - 0.5) * 0.3, (pr() - 0.5) * 0.3); }
     pb.flush(pile, false); }
-  const SACK: [number, number, number] = [PILE[0] + 0.5, 8.2, PILE[1] - 0.3];
-  const sack = new THREE.Group(); sack.position.set(...SACK); sack.rotation.z = 0.55; F.add(sack);
-  { const sm = std("#a0784a", 0.95); const b = mesh(lumpy(1.0, 4, 4), sm, 0, 0, 0, sack); b.scale.set(1.1, 1.3, 1.05); mesh(new THREE.CylinderGeometry(0.35, 0.55, 0.6, 14), sm, 0, -1.25, 0, sack); mesh(new THREE.TorusGeometry(0.4, 0.08, 8, 20), std("#6a4a2a"), 0, -1.5, 0, sack).rotation.x = Math.PI / 2;
-    panel(sack, 1.0, 1.0, new THREE.MeshStandardMaterial({ map: LP.signTex("sackp", 256, 256, "rgba(0,0,0,0)", "#3a2410", "£"), transparent: true, roughness: 0.9 }), 0, 0.1, 1.06); }
-  { const boomY = 14; const bm = std("#ffc21a", 0.5); const boom = mesh(new THREE.BoxGeometry(0.6, 0.6, 22), bm, SACK[0] + 7, boomY, SACK[2] + 6, F); boom.lookAt(SACK[0], boomY + 1.5, SACK[2]); boom.position.set(SACK[0] + 5.5, boomY - 0.6, SACK[2] + 4.5);
-    cyl(F, 0.03, 0.03, boomY - SACK[1] - 1.2, std("#2a2a30"), SACK[0], (boomY + SACK[1] + 1.2) / 2, SACK[2], 6); mesh(new THREE.TorusGeometry(0.22, 0.06, 8, 16, Math.PI * 1.4), metal("#9aa0a8"), SACK[0], SACK[1] + 1.35, SACK[2], F); }
+  // money bags drop from the sky one after another, squash onto the growing pile and splash coins out
+  const BAG_T = [45.75, 46.15, 46.5, 46.95, 47.35, 47.7];
+  const BAG_AT: [number, number][] = [[0, 0.1], [-0.85, 0.55], [0.9, 0.45], [-0.45, -0.75], [0.65, -0.6], [0.05, 0.95]];
+  const bags: THREE.Group[] = [];
+  { const sm = std("#a8804e", 0.95), tie = std("#6a4a2a"), cord = std("#c8262e", 0.6);
+    const pm = new THREE.MeshStandardMaterial({ map: LP.signTex("sackp", 256, 256, "rgba(0,0,0,0)", "#3a2410", "£"), transparent: true, roughness: 0.9 });
+    BAG_T.forEach((_, i) => { const g = new THREE.Group(); F.add(g); const inner = new THREE.Group(); inner.position.y = 0.62; g.add(inner);
+      const body = mesh(lumpy(1.0, 4, 4), sm, 0, 0, 0, inner); body.scale.set(0.62, 0.66, 0.6);
+      mesh(new THREE.CylinderGeometry(0.17, 0.3, 0.3, 14), sm, 0, 0.72, 0, inner);
+      mesh(new THREE.TorusGeometry(0.2, 0.05, 8, 20), cord, 0, 0.66, 0, inner).rotation.x = Math.PI / 2;
+      mesh(new THREE.ConeGeometry(0.24, 0.24, 12), tie, 0, 0.98, 0, inner).rotation.x = Math.PI;
+      panel(inner, 0.62, 0.62, pm, 0, 0.02, 0.62);
+      g.rotation.y = (i % 2 ? -1 : 1) * 0.25; g.visible = false; bags.push(g); }); }
   const falling: THREE.Mesh[] = []; { const cg = new THREE.CylinderGeometry(0.17, 0.17, 0.04, 16), fm2 = new THREE.MeshStandardMaterial({ map: LP.coinTex(), roughness: 0.25, metalness: 0.7, emissive: new THREE.Color("#5a3a00"), emissiveIntensity: 0.35 });
-    for (let i = 0; i < 46; i++) { const c = mesh(cg, fm2, 0, 0, 0, F); c.userData.noInk = true; falling.push(c); } }
+    for (let i = 0; i < 48; i++) { const c = mesh(cg, fm2, 0, 0, 0, F); c.userData.noInk = true; c.visible = false; falling.push(c); } }
   const tag = new THREE.Group(); tag.position.set(PILE[0] - 3.4, 0, PILE[1] + 4.6); F.add(tag);
   { const tm = new THREE.MeshStandardMaterial({ map: LP.tagTex(), transparent: true, alphaTest: 0.4, roughness: 0.55, side: THREE.DoubleSide }); const p = panel(tag, 2.7, 4.05, tm, 0, 2.05, 0); p.castShadow = true;
     const back = new THREE.Shape([new THREE.Vector2(0, 2.0), new THREE.Vector2(1.3, 1.05), new THREE.Vector2(1.3, -1.98), new THREE.Vector2(-1.3, -1.98), new THREE.Vector2(-1.3, 1.05)]);
@@ -390,10 +397,23 @@ function build(root: THREE.Group) {
       keepSign.rotation.z = -0.55 - 0.08 * Math.sin(t * 5.5);
       const dt = ease((t - 44.5) / 3.4); doorTrolley.position.set(lerp(1.0, -1.2, dt), 0, lerp(-99.8, -98.0, dt)); doorTrolley.rotation.y = Math.PI / 2 + 0.3;
       const g = 0.45 + 0.55 * ease((t - 45.0) / 2.9); pile.scale.set(g, g * (0.9 + 0.1 * g), g);
-      sack.rotation.z = 0.55 + 0.06 * Math.sin(t * 3); sack.position.x = SACK[0] + 0.12 * Math.sin(t * 2.2);
-      const topY = 1.9 * g * (0.9 + 0.1 * g);
-      falling.forEach((c, i) => { const ph = ((t * 0.9 + i / falling.length) % 1), x0 = SACK[0] - 0.55 + Math.sin(i * 3.1) * 0.18, z0 = SACK[2] + Math.cos(i * 2.3) * 0.25, y0 = SACK[1] - 1.3;
-        const tt = ph * 1.15, y = y0 - 4.9 * tt * tt; const yy = Math.max(topY - 0.1, y); c.position.set(x0 - tt * 0.6 + Math.sin(i) * 0.2 * ph, yy, z0 + Math.cos(i * 1.7) * 0.3 * ph); c.rotation.set(t * 7 + i, t * 3 + i * 2, t * 5); c.visible = u > 0 && y > topY - 0.6; });
+      const topY = 1.9 * g * (0.9 + 0.1 * g), R0 = 2.3 * g;
+      // bags: cartoon drop (fast gravity), squash-and-stretch landing, then a little wobble
+      bags.forEach((bg, i) => { const tl = BAG_T[i], [ox, oz] = BAG_AT[i], gl = 0.45 + 0.55 * ease((tl - 45.0) / 2.9), r = Math.hypot(ox, oz) * gl;
+        const yl = Math.max(0, 1.9 * gl * (0.9 + 0.1 * gl) * (1 - r / (2.3 * gl))) - 0.12, H = 11, G = 26, fall = Math.sqrt((2 * H) / G), s0 = t - (tl - fall);
+        bg.visible = s0 > 0; if (!bg.visible) return;
+        const inner = bg.children[0];
+        if (t < tl) { bg.position.set(PILE[0] + ox * gl, yl + H - 0.5 * G * s0 * s0, PILE[1] + oz * gl); inner.scale.set(0.92, 1.14, 0.92); bg.rotation.z = 0.15 * Math.sin(t * 9 + i); }
+        else { const s = t - tl, q = Math.exp(-s * 6.5) * Math.cos(s * 21) * 0.38; bg.position.set(PILE[0] + ox * gl, yl, PILE[1] + oz * gl); inner.scale.set(1 + q * 0.6, 1 - q, 1 + q * 0.6); bg.rotation.z = (i % 2 ? -1 : 1) * 0.12 * (1 - Math.exp(-s * 4)); }
+      });
+      // coins splash out of the pile on every landing (8 per bag), then lie on the ground
+      falling.forEach((c, j) => { const i = Math.floor(j / 8) % BAG_T.length, s = t - BAG_T[i]; c.visible = s > 0; if (s <= 0) return;
+        const a = j * 2.39996 + i, sp = 2.2 + ((j * 7) % 5) * 0.45, vy = 4.2 + ((j * 3) % 4) * 0.8, [ox, oz] = BAG_AT[i];
+        const x0 = PILE[0] + ox * g * 0.8, z0 = PILE[1] + oz * g * 0.8, y0 = topY * 0.85, y = y0 + vy * s - 8 * s * s;
+        const land = (vy + Math.sqrt(vy * vy + 32 * y0)) / 16, ss = Math.min(s, land);
+        c.position.set(x0 + Math.cos(a) * sp * ss, Math.max(0.03, y0 + vy * ss - 8 * ss * ss), z0 + Math.sin(a) * sp * ss);
+        if (s < land) c.rotation.set(t * 9 + j, t * 4 + j, t * 6); else c.rotation.set(0.05 * Math.sin(j), j, 0.05 * Math.cos(j)); });
+      void R0;
       const tp = cl((t - 46.55) / 0.35), sc = tp <= 0 ? 0.001 : tp < 1 ? out3(tp) * (1 + 0.25 * Math.sin(tp * Math.PI)) : 1 + 0.03 * Math.sin((t - 46.9) * 6) * Math.exp(-(t - 46.9) * 1.5);
       tag.scale.setScalar(sc * 1.3); tag.rotation.set(-0.08, 0.1 + 0.03 * Math.sin(t * 1.7), 0.05 * Math.sin(t * 1.3));
     }
