@@ -294,8 +294,7 @@ def hat_aviator(h):
     """leather flying helmet with ear flaps and goggles pushed up on the forehead"""
     cx, cy, R, f = h.cx, h.cy, h.R, h.f
     col, dark = "#7a4a2a", "#4e2c18"
-    outer = [(cx + math.cos(a) * R * 1.08, cy - R * 0.08 + math.sin(a) * R * 1.02) for a in [i * 2 * math.pi / 60 for i in range(60)]]
-    outer = [(x, min(y, cy + R * 0.55)) for x, y in outer]
+    outer = [(cx + math.cos(a) * R * 1.1, cy - R * 0.02 + math.sin(a) * R * 1.06) for a in [i * 2 * math.pi / 60 for i in range(60)]]
     hole = [(cx + h.f * R * 0.08 + math.cos(a) * R * 0.8, cy + R * 0.22 + math.sin(a) * R * 0.8) for a in [-i * 2 * math.pi / 60 for i in range(60)]]
     g = gid("av")
     out = f'<defs><linearGradient id="{g}" x1="0" x2="1"><stop offset="0" stop-color="{mix(col, "#ffffff", 0.2)}"/><stop offset="1" stop-color="{dark}"/></linearGradient></defs>'

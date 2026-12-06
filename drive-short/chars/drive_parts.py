@@ -83,19 +83,26 @@ def sweat(x, y, s):
 
 FACE_NAMES = ["content", "oh", "nervous", "suspicious", "stunned", "smirk", "yell", "angry", "grin", "wow", "big_laugh", "unimpressed"]
 
+def _eye_closed(x, y, s, rx=8.5, ry=11.5):
+    """a blink: the eye squeezed to a short soft line (Ricks-Clips blink frame)"""
+    return stroke(f"M {x-rx*1.25*s:.1f} {y+1*s:.1f} Q {x:.1f} {y+4*s:.1f} {x+rx*1.25*s:.1f} {y+1*s:.1f}", s, 5.5, DARK)
+
 def face(kind, extra=None):
-    """A named reaction face, drawn on the head (no teeth, no lashes, no blush)."""
+    """A named reaction face, drawn on the head (no teeth, no lashes, no blush).
+    A "_b" suffix (content_b, grin_b, oh_b, smirk_b) is the same face mid-blink."""
+    blink = kind.endswith("_b"); kind = kind[:-2] if blink else kind
+    eye = _eye_closed if blink else _eye_dot
     def draw(x, y, W, H, s, f):
         ex = W*0.13
         my = y + H*0.235
         out = ""
         if kind == "content":
             out += _brows(x, y, s, f, "relaxed", ex)
-            out += _eye_dot(x-ex, y, s) + _eye_dot(x+ex, y, s)
+            out += eye(x-ex, y, s) + eye(x+ex, y, s)
             out += tapered((x-19*s, my-3*s), (x+f*1*s, my+11*s), (x+19*s, my-4*s), 7.5, s)
         elif kind == "oh":
             out += _brows(x, y, s, f, "raised", ex)
-            out += _eye_dot(x-ex, y, s) + _eye_dot(x+ex, y, s)
+            out += eye(x-ex, y, s) + eye(x+ex, y, s)
             out += _oval_mouth(x+f*2*s, my+6*s, s, 12, 14)
         elif kind == "nervous":
             out += _brows(x, y, s, f, "worried", ex)
@@ -113,7 +120,7 @@ def face(kind, extra=None):
             out += stroke(f"M {x-12*s:.1f} {my+6*s:.1f} L {x+13*s:.1f} {my+5*s:.1f}", s, 5.5, DARK)
         elif kind == "smirk":
             out += _brows(x, y, s, f, "skeptic", ex)
-            out += M.lidded_eye(x-ex, y+6*s, s, -1) + M.lidded_eye(x+ex, y+6*s, s, 1)
+            out += (eye(x-ex, y+6*s, s) + eye(x+ex, y+6*s, s)) if blink else (M.lidded_eye(x-ex, y+6*s, s, -1) + M.lidded_eye(x+ex, y+6*s, s, 1))
             out += tapered((x-f*14*s, my+5*s), (x+f*3*s, my+9*s), (x+f*19*s, my-2*s), 7, s)
         elif kind == "yell":
             out += _brows(x, y-4*s, s, f, "angry", ex)
@@ -125,7 +132,7 @@ def face(kind, extra=None):
             out += _mouth_open(x+f*2*s, my-2*s, s, 21, 26, 4)
         elif kind == "grin":
             out += _brows(x, y, s, f, "raised", ex)
-            out += _eye_dot(x-ex, y, s) + _eye_dot(x+ex, y, s)
+            out += eye(x-ex, y, s) + eye(x+ex, y, s)
             out += tapered((x-31*s, my-9*s), (x+f*1*s, my+19*s), (x+31*s, my-10*s), 8.5, s)
             for side in (-1, 1):
                 out += stroke(f"M {x+side*29*s:.1f} {my-15*s:.1f} q {side*6*s:.1f} {4*s:.1f} {side*4*s:.1f} {11*s:.1f}", s, 3.5)

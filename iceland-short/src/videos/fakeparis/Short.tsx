@@ -1,0 +1,88 @@
+// The short's renderer, parameterised by the set modules it shows. Post = depth of field + bloom + neutral tone map +
+// saturation/contrast grade + light vignette + FXAA. Overlays: one-word captions (white, thick black outline), a white
+// flash on "the war ends". No corner watermark. The world is built first so only the sprites in use get loaded.
+import React, { useEffect, useMemo, useState } from "react";
+import * as THREE from "three";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { EffectComposer } from "@react-three/postprocessing";
+import { BlendFunction, BloomEffect, BrightnessContrastEffect, DepthOfFieldEffect, EffectPass, FXAAEffect, HueSaturationEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
+import { World, loadSkies } from "./world";
+import { FPS, FLASHES, SetModule } from "./core";
+import { CAPS } from "./captions";
+import { loadSprites } from "./cast";
+
+const Inner: React.FC<{ handle: number; world: World }> = ({ handle, world }) => {
+  const f = useCurrentFrame();
+  const { camera, scene, gl } = useThree();
+  const fx = useMemo(() => {
+    const dof = new DepthOfFieldEffect(camera, { focusDistance: 0.01, focusRange: 0.005, bokehScale: 2.0, resolutionScale: 0.5 });
+    return { dof, dofPass: new EffectPass(camera, dof),
+      grade: new HueSaturationEffect({ saturation: 0.14 }), con: new BrightnessContrastEffect({ brightness: 0.0, contrast: 0.08 }),
+      bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.75, luminanceThreshold: 0.86, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.7 }),
+      tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), vig: new VignetteEffect({ offset: 0.32, darkness: 0.3 }), fxaa: new EffectPass(camera, new FXAAEffect()) }; }, [camera]);
+  world.update(f, camera as THREE.PerspectiveCamera, scene, gl);
+  { const cm = fx.dof.cocMaterial, d = camera.position.distanceTo(world.focus); cm.adoptCameraSettings(camera); cm.worldFocusDistance = d; cm.worldFocusRange = Math.max(0.3, d * 0.45); fx.dof.bokehScale = world.dofScale;
+    fx.dofPass.enabled = world.dofScale > 0.01; fx.con.brightness = (world.exposure - 1) * 0.5; }
+  useEffect(() => { continueRender(handle); }, [handle]);
+  return (
+    <>
+      <primitive object={world.scene} dispose={null} />
+      <EffectComposer multisampling={0}>
+        <primitive object={fx.dofPass} dispose={null} />
+        <primitive object={fx.bloom} dispose={null} />
+        <primitive object={fx.tone} dispose={null} />
+        <primitive object={fx.grade} dispose={null} />
+        <primitive object={fx.con} dispose={null} />
+        <primitive object={fx.vig} dispose={null} />
+        <primitive object={fx.fxaa} dispose={null} />
+      </EffectComposer>
+    </>
+  );
+};
+
+const capCache = new Map<string, number>();
+const capSize = (s: string) => { let v = capCache.get(s); if (v) return v; const g = document.createElement("canvas").getContext("2d")!; v = 104;
+  const avail = 1080 * 0.86 - 22; for (;;) { g.font = `900 ${v}px Inter, "DejaVu Sans", sans-serif`; if (g.measureText(s).width <= avail || v <= 40) break; v -= 2; } capCache.set(s, v); return v; };
+/** one word at a time: heavy white type, thick black outline, a small pop on each word */
+const Captions: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const c = CAPS.find((k) => t >= k.s - 0.04 && t < k.e);
+  if (!c) return null;
+  const age = (t - c.s + 0.04) * FPS, sc = age < 4 ? 0.85 + 0.15 * (age / 4) + 0.05 * Math.sin((age / 4) * Math.PI) : 1;
+  const txt = c.w.join(" "), fs = capSize(txt);
+  const base: React.CSSProperties = { position: "absolute", left: 30, right: 30, top: 1080, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
+    fontSize: fs, lineHeight: 1.05, letterSpacing: -1, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: "#ffffff" };
+  return (
+    <AbsoluteFill>
+      <div style={{ ...base, color: "#000", WebkitTextStroke: "22px #000", textShadow: "0 8px 0 rgba(0,0,0,0.35)" }}>{txt}</div>
+      <div style={base}>{txt}</div>
+    </AbsoluteFill>
+  );
+};
+const Flash: React.FC = () => {
+  const t = useCurrentFrame() / FPS, h = FLASHES.find((x) => t >= x && t < x + 0.14);
+  if (h == null) return null; const o = 0.85 * (1 - (t - h) / 0.14);
+  return <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,252,240,0.8) 45%, rgba(255,255,255,0.5) 100%)", opacity: o }} />;
+};
+
+export const makeShort = (sets: SetModule[]) => {
+  let shared: World | null = null;
+  const C: React.FC = () => {
+    const [ready, setReady] = useState(false);
+    const [handle] = useState(() => delayRender("fakeparis assets"));
+    const world = useMemo(() => (shared ??= new World(sets)), []);
+    useEffect(() => { Promise.all([loadSprites(world.usedSprites()), loadSkies(), document.fonts.load('900 40px Inter')]).then(() => setReady(true)); }, [world]);
+    return (
+      <AbsoluteFill style={{ background: "#1d2e62" }}>
+        {ready ? <ThreeCanvas width={1080} height={1920} shadows="soft" gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.08, far: 6000 }}>
+          <Inner handle={handle} world={world} />
+        </ThreeCanvas> : null}
+        <Flash />
+        {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
+      </AbsoluteFill>
+    );
+  };
+  return C;
+};

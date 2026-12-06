@@ -95,15 +95,75 @@ def dome_helmet(col="#7d8ca3"):
     def draw(cx, hcy, Wd, Hd, s, f, hp):
         h = W2.Head(cx, hcy + Hd * 0.04, Wd * 0.5, f); return W2.hat_adrian(h, col)
     return draw
-POILU1B = dict(POILU1, id="poilu1b", hat=dome_helmet())
-POILU2B = dict(POILU2, id="poilu2b", hat=dome_helmet("#73839b"))
+def wwi_hat(fn, dy=0.04):
+    def draw(cx, hcy, Wd, Hd, s, f, hp):
+        return fn(W2.Head(cx, hcy + Hd * dy, Wd * 0.5, f))
+    return draw
+# the main two poilus wear the reference-style low dome helmet
+POILU1["hat"] = dome_helmet(); POILU2["hat"] = dome_helmet("#73839b")
 
+# ---- props (get the hand positions) ----
+def bulb_prop(hands, s, f):
+    x, y = hands["near"]; return W2.prop_bulb(x, y - 10 * s, True)
+def plank_prop(hands, s, f):
+    (x1, y1), (x2, y2) = hands["near"], hands["far"]; cx, cy = (x1 + x2) / 2, min(y1, y2) - 14 * s
+    return f'<rect x="{cx - 230:.1f}" y="{cy - 16:.1f}" width="460" height="30" rx="5" fill="#c8995c" stroke="{INK}" stroke-width="6"/>' + \
+           f'<path d="M {cx - 200:.1f} {cy - 2:.1f} L {cx + 180:.1f} {cy - 4:.1f}" stroke="#a5763f" stroke-width="3"/>'
+def crate_prop(hands, s, f):
+    (x1, y1), (x2, y2) = hands["near"], hands["far"]; cx, cy = (x1 + x2) / 2, min(y1, y2) - 10 * s
+    out = f'<rect x="{cx - 95:.1f}" y="{cy - 120:.1f}" width="190" height="122" rx="6" fill="#c08a4e" stroke="{INK}" stroke-width="7"/>'
+    out += f'<path d="M {cx - 95:.1f} {cy - 60:.1f} L {cx + 95:.1f} {cy - 60:.1f}" stroke="#8a5f30" stroke-width="5"/>'
+    for k in range(4):   # bulbs poking out of the crate
+        bx = cx - 66 + k * 44
+        out += f'<circle cx="{bx:.1f}" cy="{cy - 140:.1f}" r="22" fill="#fff4b8" stroke="{INK}" stroke-width="5"/><rect x="{bx - 9:.1f}" y="{cy - 124:.1f}" width="18" height="12" fill="#b9b3a6" stroke="{INK}" stroke-width="3"/>'
+    return out
+def hammer_prop(hands, s, f):
+    x, y = hands["near"]; return W2.prop_hammer(x, y, f)
+def lever_prop(hands, s, f):
+    return ""
+
+HOLD = {"both": ((0.62, 0.50), (0.40, 0.40))}
+def hook(cc, pose, face):
+    if pose == "bulb": cc["arms"] = D.ARMS["wave"]; cc["prop"] = bulb_prop
+    if pose == "plank": cc["arms"] = HOLD; cc["prop"] = plank_prop
+    if pose == "crate": cc["arms"] = HOLD; cc["prop"] = crate_prop
+    if pose == "hammer": cc["arms"] = D.ARMS["wave"]; cc["prop"] = hammer_prop
+    return cc
+for k in ("bulb", "plank", "crate", "hammer"):
+    D.ARMS.setdefault(k, D.ARMS["wave"])
+for c in (POILU1, POILU2): c["pose_hook"] = hook
+
+GENERAL = dict(id="general", seed=861, face_dir=-1, build="ricks_stocky", scale=S * 1.04, torso="#2b3758", pants="#a3262b",
+               torso_extra=P.general_coat("#2b3758", "#e2be52", "#f4f1ea"), shoulder_over=P.epaulettes("#e2be52"),
+               hat=wwi_hat(W2.hat_kepi, 0.06), behind=M.make_behind("cap", "#6a6a6a", 861), face_extra=P.moustache("#3a3034", 1.25),
+               **dict(STICK, leg_col="#a3262b"))
+ENGINEER = dict(id="engineer", seed=873, face_dir=1, build="ricks", scale=S, torso="#6b4c34", pants="#4a3a2e",
+                torso_extra=P.suit("#6b4c34", "#b5242c", "#f4f0e6", "#4a3a2e"), hat=P.bowler(),
+                behind=M.make_behind("cap", "#3a2a20", 873), face_extra=P.moustache("#2a1d1f", 1.1), **STICK)
+ENGINEER["pose_hook"] = hook
+PILOT = dict(id="pilot", seed=881, face_dir=1, build="ricks", scale=S, torso="#7a4b2c", pants="#4e3a2a",
+             torso_extra=wwi_coat("#7a4b2c", "#4e3a2a"), hat=wwi_hat(W2.hat_aviator, 0.02), behind=M.make_behind("none", "#3a2a20", 881), **STICK)
+CIV1 = dict(id="civ1", seed=891, face_dir=1, build="ricks", scale=S, torso="#6a5a48", pants="#3a3430",
+            torso_extra=P.suit("#6a5a48", "#c8343a", "#efe8da", "#3a3430"), hat=wwi_hat(W2.hat_flatcap, 0.03), behind=M.make_behind("cap", "#3a2a20", 891), **STICK)
+CIV2 = dict(id="civ2", seed=897, face_dir=-1, build="ricks", scale=S * 0.96, torso="#4f6aa0", pants="#2f3a52",
+            torso_extra=P.suit("#4f6aa0", "#e8d8c0", "#f4ecdc", "#2f3a52"), hat=wwi_hat(W2.hat_cloche, 0.0), behind=M.make_behind("bob", "#3a2422", 897) if False else M.make_behind("cap", "#3a2422", 897), **STICK)
+
+FACES = ("stunned", "suspicious", "nervous", "oh", "unimpressed", "content", "grin", "wow", "smirk", "yell", "big_laugh", "angry",
+         "content_b", "grin_b", "oh_b", "smirk_b")   # _b = the same face mid-blink
 def plan():
-    for c in (POILU1, POILU2, POILU1B, POILU2B):
-        for pose in ("rest", "point", "shrug", "jump"):
-            for fc in ("stunned", "suspicious", "nervous", "oh", "unimpressed", "content", "grin", "wow"):
+    for c, poses in ((POILU1, ("rest", "point", "shrug", "jump", "walk1", "walk2", "wave", "fist", "hips", "reach", "plank", "hammer")),
+                     (POILU2, ("rest", "point", "shrug", "jump", "walk1", "walk2", "wave", "fist", "hips", "reach", "plank", "hammer")),
+                     (GENERAL, ("rest", "point", "hips", "fist", "shrug", "jump")),
+                     (ENGINEER, ("rest", "point", "shrug", "jump", "walk1", "walk2", "bulb", "crate", "reach", "hips", "wave")),
+                     (PILOT, ("rest", "point", "shrug", "drive", "reach", "wave")),
+                     (CIV1, ("rest", "point", "shrug", "jump", "wave")), (CIV2, ("rest", "point", "shrug", "jump", "wave"))):
+        for pose in poses:
+            for fc in FACES:
                 D.person(c, f"{c['id']}_{pose}_{fc}", pose, fc)
 
 if __name__ == "__main__":
     plan()
+    D.JOBS[:] = [(n, sv, 900 if w == 600 else w) for n, sv, w in D.JOBS]
+    if ARGS == ["blinks"]:      # only the blink frames
+        D.JOBS[:] = [j for j in D.JOBS if j[0].endswith("_b")]; ARGS = []
     D.run(OUT, ARGS or None)
