@@ -193,14 +193,16 @@ function build(root: THREE.Group) {
   const bursts: THREE.Sprite[] = []; const bmat = () => new THREE.SpriteMaterial({ map: dotTex(), color: "#ffb040", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(bmat()); s.visible = false; s.userData.noInk = true; R.add(s); bursts.push(s); }
   const smoke: THREE.Sprite[] = []; for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, color: "#3a3440", transparent: true, depthWrite: false })); s.visible = false; s.userData.noInk = true; R.add(s); smoke.push(s); }
+  // moonlight fill so the bomber reads against the night (only lights while this set is visible)
+  const fill = new THREE.HemisphereLight("#b8c8ff", "#3a3050", 1.1); R.add(fill);
   // the bomber
   const bm = bomber(); R.add(bm.g); plane = bm.g;
   // a hidden subscribe sticker on the fuselage side + the channel name on a crate strapped in the rear gunner pit
   sticker(bm.g, 0.6, -2.0, 0.35, 0.69, 0); { const pl = panel(bm.g, 0.9, 0.34, new THREE.MeshStandardMaterial({ map: channelTex("#4a3a2a", "#f3ead8"), roughness: 0.8 }), -2.0, 0.35, -0.69, Math.PI); pl.userData.noInk = true; }
   const bombOff = bm.bombs.map((b) => b.position.toArray() as V3);
 
-  return { root: R, update: ({ t }: { t: number }) => {
-    const fl = flightAt(t); bm.g.visible = !!fl?.show;
+  return { root: R, update: ({ t, shot, cam }: { t: number; shot: { key: string }; cam: THREE.Camera }) => {
+    const fl = flightAt(t); bm.g.visible = !!fl?.show && shot.key !== "pov";
     if (fl) { const p = fl.p(t); bm.g.position.set(...p); bm.g.rotation.set(0, fl.h(t), 0.03 * Math.sin(t * 1.3)); bm.g.position.y += 1.2 * Math.sin(t * 0.9); }
     bm.props.forEach((h, i) => (h.rotation.x = t * 47 + i));
     // bombs: drop in the two bomb runs
@@ -220,7 +222,8 @@ function build(root: THREE.Group) {
     const fOn = (uv: UV) => { if (t < 4.58) return 1; if (t < 47.92) return 0; const d = Math.hypot(uv[0] - DECOY[0], uv[1] - DECOY[1]); return d < (t - 48.0) * 0.09 ? 1 : 0; };
     const boost = t >= 45.52 && t < 46.3 ? 1.6 : 1;
     let np = 0, nf = 0; setL(paris, (_i, uv) => { const k = pOn(uv); np += k; return k * boost; }); setL(fake, (_i, uv) => { const k = fOn(uv); nf += k; return k; });
-    hP.material.opacity = 0.32 * np / paris.uv.length; hF.material.opacity = 0.38 * nf / fake.uv.length; setL(towns, () => 0.55 * boost);
+    const hk = cl((cam.position.y - 300) / 700);
+    hP.material.opacity = 0.32 * hk * np / paris.uv.length; hF.material.opacity = 0.38 * hk * nf / fake.uv.length; setL(towns, () => 0.55 * boost);
     const fakeLive = fOn(DECOY) > 0;
     setL(train, (i) => (fakeLive && ((i - Math.floor(t * 18)) % 9 + 9) % 9 < 4 ? 1 : 0));
     setL(furn, (i) => (fakeLive ? 0.6 + 0.4 * Math.sin(t * 19 + i * 1.7) : 0));
@@ -268,7 +271,7 @@ const SHOTS: SetModule["shots"] = [
   { key: "noradar", a: 40.08, ...NIGHT, dof: 1.2, near: 0.03, cam: relCam([5.2, 2.2, -1.4], [4.7, 2.1, -1.0], [3.2, 1.25, -0.1], [3.1, 1.25, 0], 40, bc),
     focus: (t) => rel(t, [3.2, 1.0, 0]), cast: (t) => [pilot(t, [[40.08, "shrug"]], [[40.08, "nervous"], [41.14, "unimpressed"]], 0.66)] },
   // "night pilots steer by what they see." — POV over the nose, the ground ahead
-  { key: "pov", a: 42.14, ...NIGHT, near: 0.05, cam: relCam([3.4, 2.7, 0.0], [3.6, 2.8, 0.0], [60, -18, 4], [60, -30, 2], 62, (u) => u) },
+  { key: "pov", a: 42.14, ...NIGHT, near: 0.05, cam: relCam([3.4, 2.7, 0.0], [12, 2.8, 0.0], [80, -40, 6], [80, -60, 2], 60, (u) => u) },
   // "Rivers, rails, and lights." — high above: each one glows as it is named
   { key: "rrl", a: 44.08, ...NIGHT, cam: ck([{ t: 44.08, p: [PAR[0] + 1400, 1300, PAR[2] + 1500], l: [PAR[0] + 200, 0, PAR[2] + 300], fov: 50, e: "l" }, { t: 46.3, p: [PAR[0] + 1100, 1200, PAR[2] + 1300], l: [PAR[0] + 100, 0, PAR[2] + 150], fov: 50 }]) },
   // "Blackout the real Paris," — the lights die from the centre out

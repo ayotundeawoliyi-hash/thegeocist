@@ -138,8 +138,8 @@ const C = (id: string, pose: Parameters<typeof pp>[1], face: Parameters<typeof p
 const bob = (t: number, rate = 4) => 0.045 * Math.abs(Math.sin(t * rate * Math.PI));
 const NIGHT = { tod: "night" as const, fog: [140, 1400] as [number, number], shadowR: 20 };
 const crowd = (t: number, f0: string, f1: string, tf: number, dz = 0): Act[] => [
-  C("civ1", [[0, "rest"], [tf, "point"]], [[0, f0], [tf, f1]], t, 6, -2.2, -33 + dz), C("civ2", [[0, "rest"], [tf + 0.15, "jump"]], [[0, f0], [tf + 0.15, f1]], t, 7, 0.4, -33.6 + dz, { flip: true, hop: t > tf + 0.15 ? 0.18 * Math.abs(Math.sin((t - tf) * 6)) : 0 }),
-  C("poilu1", [[0, "rest"], [tf + 0.3, "fist"]], [[0, f0], [tf + 0.3, "big_laugh"]], t, 1, 2.8, -32.6 + dz, { flip: true }), C("poilu2", "rest", [[0, f0], [tf + 0.1, f1]], t, 2, -4.6, -32.2 + dz)];
+  C("civ1", [[0, "rest"], [tf, "point"]], [[0, f0], [tf, f1]], t, 6, -0.9, -33 + dz), C("civ2", [[0, "rest"], [tf + 0.15, "jump"]], [[0, f0], [tf + 0.15, f1]], t, 7, 0.8, -33.6 + dz, { flip: true, hop: t > tf + 0.15 ? 0.18 * Math.abs(Math.sin((t - tf) * 6)) : 0 }),
+  C("poilu1", [[0, "rest"], [tf + 0.3, "fist"]], [[0, f0], [tf + 0.3, "big_laugh"]], t, 1, 2.5, -32.6 + dz, { flip: true }), C("poilu2", "rest", [[0, f0], [tf + 0.1, f1]], t, 2, -2.6, -32.2 + dz)];
 
 const SHOTS: SetModule["shots"] = [
   // "so Paris turns off its lights," — down the quay street at night: windows die one by one, then the lamps
@@ -161,11 +161,11 @@ const SHOTS: SetModule["shots"] = [
     cam: ck([{ t: 60.86, p: [46, 3, TZ + 70], l: [0, 30, TZ], fov: 56, roll: 0.05, e: "l" }, { t: 63.22, p: [30, 6, TZ + 84], l: [0, 95, TZ], fov: 56, roll: 0.02 }]) },
   // "on the Eiffel Tower" — wide from the quay, the whole tower lit, the crowd going wild
   { key: "twide", a: 63.22, ...NIGHT, skyRot: 0.9, fog: [300, 2400], shadowR: 16, dof: 0.5,
-    cam: ck([{ t: 63.22, p: [0, 1.25, -23.5], l: [0, 34, TZ], fov: 44, e: "b" }, { t: 64.58, p: [0, 1.5, -25.0], l: [0, 38, TZ], fov: 44 }]),
+    cam: ck([{ t: 63.22, p: [0, 1.25, -19.5], l: [0, 34, TZ], fov: 46, e: "b" }, { t: 64.58, p: [0, 1.5, -21.0], l: [0, 38, TZ], fov: 46 }]),
     focus: [0, 40, TZ], cast: (t) => crowd(t, "wow", "wow", 63.9) },
   // "as a giant car ad." — the vertical letters light one by one; rise over the crowd toward the tower and hold
   { key: "tad", a: 64.58, ...NIGHT, skyRot: 0.9, fog: [300, 2400], shadowR: 16,
-    cam: ck([{ t: 64.58, p: [0, 1.6, -25.5], l: [0, 46, TZ], fov: 42, e: "s" }, { t: 66.6, p: [0, 9, -46], l: [0, 56, TZ], fov: 40 }]),
+    cam: ck([{ t: 64.58, p: [0, 1.6, -21.5], l: [0, 46, TZ], fov: 44, e: "s" }, { t: 66.6, p: [0, 9, -46], l: [0, 56, TZ], fov: 40 }]),
     cast: (t) => crowd(t, "wow", "big_laugh", 64.9) },
 ];
 export const SETS: SetModule[] = [{ name: "paris", build, shots: SHOTS }];
