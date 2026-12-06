@@ -347,7 +347,11 @@ const towerTex = () => ctex("rd_tower", 256, 512, (g, r) => { g.fillStyle = "#30
 const MW = 14.4, GZ = -46;
 const gantryTex = () => ctex("rd_pathdep", 1024, 512, (g) => {
   g.fillStyle = "#0b7a3e"; g.beginPath(); g.roundRect(0, 0, 1024, 512, 26); g.fill(); g.strokeStyle = "#ffffff"; g.lineWidth = 14; g.beginPath(); g.roundRect(14, 14, 996, 484, 18); g.stroke();
-  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "PATH", 512, 150, 190, 900, LAT, "900"); fit(g, "DEPENDENCE", 512, 315, 150, 920, LAT, "900");
+  // the key term: heavy yellow letters with a dark edge so they pop off the green
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  for (const [w, y, sz, mw] of [["PATH", 150, 200, 900], ["DEPENDENCE", 315, 158, 940]] as [string, number, number, number][]) {
+    g.strokeStyle = "#063d1f"; g.lineWidth = 18; g.fillStyle = "#063d1f"; fit(g, w, 512, y + 6, sz, mw, LAT, "900");
+    g.fillStyle = "#ffd21a"; fit(g, w, 512, y, sz, mw, LAT, "900"); }
   g.fillStyle = "#ffcf3a"; g.beginPath(); g.roundRect(330, 400, 364, 78, 12); g.fill(); g.fillStyle = "#111"; fit(g, "KEEP LEFT  ↑", 512, 440, 54, 340, LAT, "900");
 });
 const gantry2Tex = () => ctex("rd_gantry2", 768, 512, (g) => {

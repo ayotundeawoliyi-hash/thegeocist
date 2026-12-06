@@ -279,7 +279,10 @@ def build_sfx():
     put("empire spreads", sparkle(r, 5), 43.2, -18); put("globe spin 2", globe_spin(r, 0.9), 43.0, -20)
     # ---- 44-48: a fortune ----
     put("ratchet", ratchet(r, 6), 44.7, -18, -0.3); put("ratchet 2", ratchet(r, 5), 45.3, -18, 0.3); put("sign clank", B.thud(r, 0.6) * 0.5, 45.7, -18)
-    put("coins pour", B.coins(1.6, r, 30), 46.3, -16); put("cash register", B.ding(r, 2200), 47.1, -14); put("coins pile", B.coins(0.9, r, 40), 47.4, -16)
+    for i, tl in enumerate([45.75, 46.15, 46.5, 46.95, 47.35, 47.7]):   # money bags drop from the sky and splat onto the pile
+        put(f"bag whoosh {i}", G.whoosh(0.32, r, peak=0.7, f_lo=500, f_hi=2400, tail=0.04), tl - 0.32, -20, (-0.2 if i % 2 else 0.2))
+        put(f"bag thud {i}", B.thud(r, 0.5), tl, -15); put(f"bag coins {i}", B.coins(0.45, r, 14), tl + 0.02, -19)
+    put("coins pour", B.coins(1.6, r, 30), 46.3, -18); put("cash register", B.ding(r, 2200), 47.1, -14); put("coins pile", B.coins(0.9, r, 40), 47.4, -16)
     # ---- 48-55: Samoa ----
     put("almost rewind", G.whoosh(0.4, r, peak=0.6, f_lo=1200, f_hi=3200, tail=0.05), 48.85, -18)
     for k in range(3): put("6am chime", bell(r, 784) * 0.4, 49.95 + k * 0.32, -22)
