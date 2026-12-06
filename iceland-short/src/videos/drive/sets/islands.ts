@@ -414,7 +414,7 @@ const camSamoa = (_u: number, t: number): Cam => {
   // beat 1: close on the hero driver at his window (he sees 6:00); beat 2: ease-out pull back + up to reveal the whole queue; beat 3: creep while they slide LEFT
   const d1 = at(t, 49.74, 50.55), b = out3(at(t, 50.55, 51.25)), d3 = at(t, 51.25, 52.46);
   const hc = heroPos(t), hz = hc.z - 0.0;
-  const p1: V3 = [-0.75 - 0.25 * d1, 1.55 + 0.05 * d1, hz - 3.9 - 0.3 * d1], l1: V3 = [hc.x - 0.25, 1.15, hz + 0.3];
+  const p1: V3 = [-0.75 - 0.25 * d1, 1.55 + 0.05 * d1, hz - 3.9 - 0.3 * d1], l1: V3 = [hc.x - 0.25, 1.02, hz + 0.3];
   const p2 = lerp3([-5.7, 3.1, 12.8], [-5.2, 2.85, 11.7], d3), l2 = lerp3([-0.2, 1.0, -16], [-0.7, 1.0, -16], d3);
   return { pos: lerp3(p1, p2, b), look: lerp3(l1, l2, b), fov: lerp(44, 42, b), roll: lerp(0.05, -0.03, b) };
 };

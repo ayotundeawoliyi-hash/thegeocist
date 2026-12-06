@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { SetModule, keys, fz, walk, kick, cl, ease, lerp, out3 } from "../core";
 import type { Act } from "../cast";
-import { B, Bs, cyl, std, stdMap, flat, panel, roadTex, rep, tree, Batch, rbox, sticker, metal, lit, litMap, concreteTex, paveTex, brickTex, plasterTex, channelTex, mesh, TREE_COL, lumpy, rng, pick, asphaltTex } from "../kit";
+import { B, Bs, cyl, std, stdMap, flat, panel, roadTex, rep, tree, Batch, rbox, sticker, metal, lit, litMap, concreteTex, paveTex, brickTex, plasterTex, channelTex, mesh, TREE_COL, lumpy, rng, pick, asphaltTex, hills } from "../kit";
 import { makeCar, openDoor, spinWheels, setLights, setIndicator, doubleDecker } from "../cars";
 import * as LP from "./london_paint";
 
@@ -271,6 +271,8 @@ function build(root: THREE.Group) {
       const g = new THREE.BoxGeometry(6.5, h, 8); mesh(g, [m, m, m, m, m, m], x + 3.25, h / 2, 56, R); bt.add(bx(6.6, 0.4, 8.4), trim, x + 3.25, h + 0.2, 56); 
       const sh = new THREE.Shape(); sh.moveTo(52, h); sh.lineTo(56, h + 2.6); sh.lineTo(60, h); sh.closePath(); const rg = new THREE.ExtrudeGeometry(sh, { depth: 6.5, bevelEnabled: false }); rg.rotateY(-Math.PI / 2); rg.translate(x + 6.5, 0, 0); bt.add(rg, slate, 0, 0, 0);
       bt.add(bx(0.8, 2.2, 1.8), WALLS[1], x, h + 1.6, 56); for (const a2 of [-0.5, 0, 0.5]) bt.add(cy(0.11, 0.13, 0.5, 8), potM, x, h + 2.95, 56 + a2); } }
+  hills(R, { r: 430, h: 34, cols: ["#5e9a4a", "#78ad5e", "#98c07e"], n: 18, seed: 8 });
+  sticker(R, 0.5, OUT(-1, 0.045), 1.6, -1.6, RY(-1));
   // city behind the terraces: blocky rooftops, a few towers on the skyline, park trees
   { const br = rng(5), cols = [std("#b98a62", 0.9), std("#a8574a", 0.9), std("#e8dcc6", 0.9), std("#cdb8a0", 0.9), std("#9a6a50", 0.9)], roofs = std("#4a5266", 0.8);
     for (const s of [-1, 1]) for (let z = 60; z > -230; z -= 9 + br() * 6) for (const X of [26, 42, 60, 82]) { const w = 8 + br() * 10, h = 9 + br() * 14 + (X > 50 ? br() * 10 : 0), d = 8 + br() * 8, x = s * (X + br() * 6);

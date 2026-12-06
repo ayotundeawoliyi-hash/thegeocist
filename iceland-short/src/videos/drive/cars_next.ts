@@ -373,21 +373,26 @@ function buildTpl(type: CarType): Tpl {
   for (const [k, b] of bks) { const [part, role] = k.split("|"); const tgt = part === "body" ? body : doorList.find((d) => d.key === part)!.acc; tgt.raw(role, b.p, b.n, b.uv); }
 
   // ---- glasshouse loft
-  const [r0, r1] = T.roofPanel, [b0, b1] = T.bPillar, MC = 50;
+  const [r0, r1] = T.roofPanel, [b0, b1] = T.bPillar;
+  // cross-section samples: even in HEIGHT up the side glass (the boxy superellipse rises steeply near the belt), then over the roof
+  const uOf = (f: number) => Math.pow(Math.abs(Math.sin(f * PI)), T.box[1]), fOfU = (u: number) => Math.asin(Math.pow(Math.min(1, u), 1 / T.box[1])) / PI;
+  let FJ: number[] = []; { const NU = 16, fT = fOfU(0.985); for (let q = 0; q <= NU; q++) FJ.push(fOfU((q / NU) * 0.985)); for (let q = 1; q <= 9; q++) FJ.push(fT + ((0.5 - fT) * q) / 9);
+    FJ.push(0.16, 0.26, 0.3); FJ = FJ.filter((f) => f <= 0.5); FJ = FJ.concat(FJ.map((f) => 1 - f)).sort((a, b) => a - b); FJ = FJ.filter((f, q) => q === 0 || f - FJ[q - 1] > 0.003); }
+  const MC = FJ.length - 1;
   let cx: number[] = []; const NC = 64; for (let i = 0; i <= NC; i++) cx.push(CAB0 + (CAB1 - CAB0) * (0.5 - 0.5 * Math.cos((PI * i) / NC)));
   const cs = [r0, r1, b0, b1, T.cPillar, ...T.doors].filter((x) => x > CAB0 + 0.01 && x < CAB1 - 0.01);
   cx = cx.filter((x) => !cs.some((s) => Math.abs(x - s) < 0.02)).concat(cs).sort((a, b) => a - b);
   const ncx = cx.length, CP = new Float32Array(ncx * (MC + 1) * 3);
-  for (let i = 0; i < ncx; i++) for (let j = 0; j <= MC; j++) { const p = S.cabPt(cx[i], j / MC); CP.set([p.x, p.y, p.z], (i * (MC + 1) + j) * 3); }
+  for (let i = 0; i < ncx; i++) for (let j = 0; j <= MC; j++) { const p = S.cabPt(cx[i], FJ[j]); CP.set([p.x, p.y, p.z], (i * (MC + 1) + j) * 3); }
   const cidx: number[] = []; for (let i = 0; i < ncx - 1; i++) for (let j = 0; j < MC; j++) { const a = i * (MC + 1) + j, b = a + 1, c = a + MC + 1, d = c + 1; cidx.push(a, c, b, b, c, d); }
   const ctmp = new THREE.BufferGeometry(); ctmp.setAttribute("position", new THREE.BufferAttribute(CP, 3)); ctmp.setIndex(cidx); ctmp.computeVertexNormals(); const CN = ctmp.attributes.normal.array as Float32Array;
   const cb = new Map<string, Bk>(); const cbk = (k: string) => { let b = cb.get(k); if (!b) { b = { p: [], n: [], uv: [] }; cb.set(k, b); } return b; };
   const cput = (b: Bk, vs: number[], off: number, flip: boolean) => vs.forEach((v) => { const o = v * 3, sg = flip ? -1 : 1; b.p.push(CP[o] - CN[o] * off, CP[o + 1] - CN[o + 1] * off, CP[o + 2] - CN[o + 2] * off); b.n.push(CN[o] * sg, CN[o + 1] * sg, CN[o + 2] * sg); b.uv.push(0, 0); });
   const roofRole = T.extras.includes("spear") ? "paint2" : "paint";
   for (let i = 0; i < ncx - 1; i++) for (let j = 0; j < MC; j++) {
-    const a = i * (MC + 1) + j, b = a + 1, c = a + MC + 1, d = c + 1, xm = (cx[i] + cx[i + 1]) / 2, fm = (j + 0.5) / MC, side = Math.min(fm, 1 - fm), s = fm < 0.5 ? 1 : -1;
+    const a = i * (MC + 1) + j, b = a + 1, c = a + MC + 1, d = c + 1, xm = (cx[i] + cx[i + 1]) / 2, fm = (FJ[j] + FJ[j + 1]) / 2, side = Math.min(fm, 1 - fm), s = fm < 0.5 ? 1 : -1;
     let role: string;
-    if (side < 0.04) role = "seal";
+    if (side < 0.2 && uOf(fm) < 0.05) role = "seal";
     else if (xm >= r1) role = side < 0.16 ? "glass" : side < 0.26 ? (T.extras.includes("spear") ? "chrome" : type === "van" || type === "kei" ? "pillarB" : "paint") : "windshield";
     else if (xm <= r0 && side >= 0.3) role = "glass";
     else if (side >= 0.3) role = roofRole;
