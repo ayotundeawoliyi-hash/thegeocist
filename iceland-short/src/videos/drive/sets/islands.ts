@@ -395,6 +395,9 @@ function crane(R: THREE.Group, bt: Batch, x: number) {
 let ROAD: ReturnType<typeof buildRoad> | null = null;
 let PORT: ReturnType<typeof buildPort> | null = null;
 const at = (t: number, a: number, b: number) => cl((t - a) / (b - a));
+/** the hero car's position (same motion as the road update; analytic because the camera is evaluated before the set update) */
+const heroPos = (t: number) => { const d0 = t < T_STOP ? 0.5 * 3.6 * Math.pow(T_STOP - t, 2) : 0, d1 = t > T_GO ? 0.5 * 2.2 * Math.pow(t - T_GO, 2) : 0;
+  return new THREE.Vector3(lerp(LANE, -LANE, ease((t - T_SW0) / (T_SW1 - T_SW0))), 0, d0 - d1); };
 /** seated driver card: scale DS, feet sunk so the head top sits just under the roof (car height cached per car) */
 const DS = 0.62;
 const seatY = (c: THREE.Object3D) => { let h = c.userData.isl_h as number | undefined; if (h == null) { c.updateMatrixWorld(true); const inv = c.matrixWorld.clone().invert(), bb = new THREE.Box3();
@@ -410,7 +413,7 @@ const camAlmost = (_u: number, t: number): Cam => {
 const camSamoa = (_u: number, t: number): Cam => {
   // beat 1: close on the hero driver at his window (he sees 6:00); beat 2: ease-out pull back + up to reveal the whole queue; beat 3: creep while they slide LEFT
   const d1 = at(t, 49.74, 50.55), b = out3(at(t, 50.55, 51.25)), d3 = at(t, 51.25, 52.46);
-  const hc = ROAD?.q[0].g.position ?? new THREE.Vector3(LANE, 0, 0), hz = hc.z + 0.13;
+  const hc = heroPos(t), hz = hc.z + 0.13;
   const p1: V3 = [-1.55 - 0.35 * d1, 1.42 + 0.06 * d1, hz - 0.55 + 0.25 * d1], l1: V3 = [hc.x - 0.3, 1.2, hz + 0.05];
   const p2 = lerp3([-5.7, 3.1, 12.8], [-5.2, 2.85, 11.7], d3), l2 = lerp3([-0.2, 1.0, -16], [-0.7, 1.0, -16], d3);
   return { pos: lerp3(p1, p2, b), look: lerp3(l1, l2, b), fov: lerp(44, 42, b), roll: lerp(0.05, -0.03, b) };
@@ -446,7 +449,7 @@ const portCast = (t: number): Act[] => {
 export const SETS: SetModule[] = [
   { name: "islands_road", build: (root) => { ROAD = buildRoad(root); return { root: ROAD.root, update: ROAD.update }; }, shots: [
     { key: "almost", a: 48.22, tod: "sunrise", cam: camAlmost, cast: roadCast, shadowR: 45, sunAz: 2.5, sunEl: 40 },
-    { key: "samoa", a: 49.74, tod: "sunrise", cam: camSamoa, cast: roadCast, dof: 0.7, sunEl: 40, focus: () => { const c = ROAD?.q[0].g; return c ? [c.position.x - 0.36, 1.25, c.position.z + 0.2] : [0, 1.4, 0]; }, shadowR: 30, sunAz: 2.0 },
+    { key: "samoa", a: 49.74, tod: "sunrise", cam: camSamoa, cast: roadCast, dof: 0.7, sunEl: 40, focus: (t) => { const c = heroPos(t); return [c.x - 0.36, 1.25, c.z + 0.13]; }, shadowR: 30, sunAz: 2.0 },
   ] },
   { name: "islands_port", build: (root) => { PORT = buildPort(root); return { root: PORT.root, update: PORT.update }; }, shots: [
     { key: "cars", a: 52.46, tod: "day", cam: camCars, cast: portCast, dof: 0.9, focus: [4.55, 2.0, 17.3], shadowR: 34, sunAz: 2.5 },
