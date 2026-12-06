@@ -286,7 +286,7 @@ function buildPort(root: THREE.Group) {
   ];
   lot.forEach(([ty, col, price, x, z, ry], i) => { const c = makeCar(ty as "sedan", { color: col, rhd: true, plateStyle: i % 2 ? "au" : "jp", plate: i % 2 ? "NSW 4X" : "AKL 77" }); c.position.set(x, 0, z); c.rotation.y = ry; R.add(c); priceTag(R, c, price, 1.0); });
   // the Samoan's bargain: a tiny kei car with a giant tag
-  const cheap = makeCar("kei", { color: "#f4e9c8", rhd: true, plateStyle: "ws", plate: "CHEAP" }); cheap.position.set(2.6, 0, 13.4); cheap.rotation.y = -1.0; R.add(cheap); priceTag(R, cheap, "$300", 1.2, 0.35);
+  const cheap = makeCar("kei", { color: "#f4e9c8", rhd: true, plateStyle: "ws", plate: "CHEAP" }); cheap.position.set(2.9, 0, 13.9); cheap.rotation.y = -1.0; R.add(cheap); priceTag(R, cheap, "$300", 1.2, 0.35);
   
   // ramp cars: come out of the hull, down the ramp, onto the quay
   const rc: { p: THREE.Group; c: THREE.Group; s0: number; s1: number; d: string }[] = [];
@@ -369,7 +369,7 @@ function containers(R: THREE.Group, bt: Batch) {
   for (let k = 0; k < 3; k++) { const ty = cyl(R, 0.4, 0.4, 0.26, std("#1c1c20", 0.9), 1.9, 0.13 + k * 0.27, 14.6, 20); void ty; }
   for (const [x, z, c] of [[9.4, 15.6, "#1f5fc8"], [10.1, 16.2, "#d8262f"], [9.7, 16.9, "#1f5fc8"]] as [number, number, string][]) { cyl(R, 0.3, 0.3, 0.9, std(c, 0.5), x, 0.45, z, 16); cyl(R, 0.31, 0.31, 0.05, std("#2a2c33"), x, 0.3, z, 16); cyl(R, 0.31, 0.31, 0.05, std("#2a2c33"), x, 0.62, z, 16); }
   // painted arrows + hatching on the quay, traffic cones, a pallet
-  for (const z of [3, 9]) flat(R, 1.4, 2.4, new THREE.MeshStandardMaterial({ map: roadArrowTex(), transparent: true, roughness: 0.9, depthWrite: false }), RX, 0.013, z);
+  for (const z of [3, 9]) flat(R, 1.4, 2.4, new THREE.MeshStandardMaterial({ map: roadArrowTex(), transparent: true, roughness: 0.9, depthWrite: false }), RX, 0.013, z, Math.PI);
   for (const [x, z] of [[6.4, 2], [12.6, 2], [6.6, 6.5]] as [number, number][]) { cyl(R, 0.05, 0.22, 0.7, std("#ff6a1a", 0.5), x, 0.35, z, 12); cyl(R, 0.13, 0.15, 0.1, std("#ffffff", 0.5), x, 0.42, z, 12); Bs(R, 0.5, 0.04, 0.5, std("#ff6a1a", 0.5), x, 0, z, 0.02); }
   for (let k = 0; k < 3; k++) Bs(R, 1.2, 0.1, 1.0, stdMap(rep(woodTex("#c4935a", "pal"), 0.5, 0.5)), 2.6, k * 0.14, 18.6, 0.01);
   for (const [x, z, w, d] of [[6.0, 11.0, 2.4, 1.1], [2.2, 5.2, 3.0, 1.4], [12.8, 6.4, 1.6, 0.9]] as [number, number, number, number][]) { const pd = flat(R, w, d, new THREE.MeshStandardMaterial({ color: "#7d8a98", roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55, depthWrite: false }), x, 0.008, z); pd.scale.set(1, 1, 1); }

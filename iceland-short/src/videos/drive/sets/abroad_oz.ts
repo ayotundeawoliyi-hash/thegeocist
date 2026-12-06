@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { SetModule, Ctx } from "../core";
 import { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, rep, Batch, ctex, sticker, roadTex, dirtTex, tree, metal, rng, pick, lumpy, hills, woodTex, LAT, fit } from "../kit";
-import { makeCar, spinWheels } from "../cars";
+import { makeCar, spinWheels } from "../cars_next";
 import { V, signTex, burst, bx, seatAct } from "./abroad_util";
 
 const RW = 3.6;
@@ -57,7 +57,7 @@ function build(root: THREE.Group) {
   const moundM = new THREE.MeshStandardMaterial({ color: "#c8673a", roughness: 0.95, vertexColors: true });
   for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, h = 1.6 + r() * 1.4; const m = new THREE.Mesh(lumpy(0.6, i * 5, 3), moundM); m.position.set(s * (RW + 5 + r() * 25), h * 0.45, -6 - i * 14 - r() * 6); m.scale.set(1, h * 1.2, 0.9); m.castShadow = m.receiveShadow = true; R.add(m); }
   // ghost gums (near + far)
-  const gums: [number, number, number][] = [[-9.5, -14, 1.5], [-13, -34, 1.7], [11, -22, 1.6], [16, -48, 1.8], [-22, -60, 1.9], [9, -80, 1.6], [-11, -95, 1.7], [24, -110, 2], [-30, -130, 2], [14, -150, 1.8], [-18, -190, 2], [30, -220, 2.1], [-8.5, 4, 1.4], [40, -60, 2]];
+  const gums: [number, number, number][] = [[-9.5, -14, 1.5], [-13, -34, 1.7], [11, -22, 1.6], [16, -48, 1.8], [-22, -60, 1.9], [9, -80, 1.6], [-11, -95, 1.7], [24, -110, 2], [-30, -130, 2], [14, -150, 1.8], [-18, -190, 2], [30, -220, 2.1], [13, 3, 1.4], [40, -60, 2]];
   gums.forEach(([x, z, s], i) => tree(R, "gum", x, z, s, 60 + i));
   // the KANGAROO sign (left, facing the camera / the traffic on the left) + plate
   const SX = -(RW + 1.15), SZ = -6.5;
@@ -117,7 +117,7 @@ export const AUSTRALIA: SetModule = {
   shots: [{
     key: "australia", a: 22.58, tod: "golden",
     cam: burst(22.58, 1.2, [-2.7, 1.25, 4.2], [-2.15, 0.85, 3.0], [-3.9, 2.4, -7.0], [0.4, 1.3, -12], 50, 48, 0.07, 0.035),
-    dof: 0.6, focus: [0.2, 1.2, -10.5], shadowR: 28, sunAz: 2.6, sunEl: 24, fog: [90, 1400],
+    dof: 0.6, focus: [0.2, 1.2, -10.5], shadowR: 28, sunAz: 3.0, sunEl: 28, fog: [90, 1400],
     cast: (t) => {
       const out: Act[] = [];
       const d = seatAct(UTE, "aussie_drive_grin", 0.66); if (d) out.push(d);

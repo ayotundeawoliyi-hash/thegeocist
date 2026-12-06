@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { SetModule, Ctx, fz } from "../core";
 import { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, rep, Batch, rbox, ctex, sticker, channelTex, lit, litMap, plasterTex, roadTex, tree, metal, rng, jit, pick, lumpy, concreteTex, fit } from "../kit";
-import { makeCar, spinWheels, setLights } from "../cars";
+import { makeCar, spinWheels, setLights } from "../cars_next";
 import { V, cable, swag, signTex, burst, bx, LB, seatAct } from "./abroad_util";
 
 const RW = 2.75, JP = '"IPAGothic", "IPAゴシック", sans-serif';
@@ -169,7 +169,7 @@ function build(root: THREE.Group) {
   // cherry trees overhanging the walls, + a few far ones
   tree(R, "cherry", -(RW + 2.6), 4.5, 1.25, 3); tree(R, "cherry", RW + 3.4, -27, 1.35, 5); tree(R, "cherry", -(RW + 3.0), -40, 1.3, 8); tree(R, "cherry", RW + 3.2, -66, 1.3, 11); tree(R, "cherry", -(RW + 3.2), -92, 1.2, 13);
   // ---------- the snow-capped volcano (far, hazy) ----------
-  { const H = 230, Rr = 560, g = new THREE.CylinderGeometry(32, Rr, H, 64, 12, true), p = g.attributes.position, col: number[] = [], c = new THREE.Color(), cs = new THREE.Color("#fdf6ff"), cr = new THREE.Color("#8d7fc6");
+  { const H = 230, Rr = 560, g = new THREE.CylinderGeometry(32, Rr, H, 64, 12, true), p = g.attributes.position, col: number[] = [], c = new THREE.Color(), cs = new THREE.Color("#fdf6ff"), cr = new THREE.Color("#6d60b0");
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), h = (y + H / 2) / H, edge = 0.62 + 0.06 * Math.sin(a * 9) + 0.04 * Math.sin(a * 23);
       const k = THREE.MathUtils.smoothstep(h, edge - 0.015, edge + 0.015); c.copy(cr).lerp(cs, k); if (h < edge) c.multiplyScalar(0.85 + 0.25 * h); col.push(c.r, c.g, c.b);
       if (h > 0.05 && h < 0.98) { const n = 1 + 0.025 * Math.sin(a * 13) * (1 - h); p.setX(i, x * n); p.setZ(i, z * n); } }

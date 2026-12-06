@@ -121,14 +121,16 @@ const arrow = (g: G, x: number, y: number, len: number, th: number) => { g.begin
 export const zebraTex = () => ctex("ln_zebra", 1024, 2048, (g, r) => {
   const PX = 102.4, X = (x: number) => (x + 5) * PX, Y = (z: number) => (z + 10) * PX, paint = "#f7f5ee";
   g.clearRect(0, 0, 1024, 2048); g.fillStyle = paint;
-  for (let x = -3.5; x < 3.5; x += 1.2) g.fillRect(X(x), Y(-2.5), 0.62 * PX, 5 * PX);
+  for (let x = -3.05; x < 3.0; x += 1.2) g.fillRect(X(x), Y(-2.5), 0.62 * PX, 5 * PX);
   for (const z of [-3.2, 3.2]) for (let x = -4.9; x < 4.9; x += 0.9) g.fillRect(X(x), Y(z) - 0.1 * PX, 0.55 * PX, 0.2 * PX);
   g.strokeStyle = paint; g.lineWidth = 0.11 * PX; g.lineJoin = "miter";
   for (const xs of [-4.55, -0.2, 0.2, 4.55]) for (const sg of [-1, 1]) { g.beginPath(); let k = 0; for (let z = 3.6; z <= 10.01; z += 0.8, k++) { const xx = xs + (k % 2 ? 0.28 : -0.28) * (xs < 0 ? 1 : -1); const p = [X(xx), Y(sg * z)]; if (k === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); } g.stroke(); }
-  // LOOK RIGHT -> (letters 0.62 m tall), one per kerb; the +x side reads toward -z, the -x side toward +z
-  for (const sd of [1, -1]) { g.save(); g.translate(X(sd * 4.32), Y(0)); g.rotate(sd > 0 ? -Math.PI / 2 : Math.PI / 2);
-    g.textAlign = "left"; g.textBaseline = "middle"; g.font = `900 ${0.62 * PX}px ${LAT}`; const w = g.measureText("LOOK RIGHT").width, tot = w + 1.25 * PX + 0.25 * PX;
-    g.fillText("LOOK RIGHT", -tot / 2, 0); arrow(g, -tot / 2 + w + 0.25 * PX, 0, 1.25 * PX, 0.2 * PX); g.restore(); }
+  // LOOK / RIGHT -> on two lines (letters 0.6 m tall) at each kerb, upright for the people waiting there:
+  // the +x side reads toward -z (letter tops toward -x), the -x side reads toward +z
+  for (const sd of [1, -1]) for (const [line, off] of [["LOOK", 3.68], ["RIGHT", 4.48]] as [string, number][]) {
+    g.save(); g.translate(X(sd * off), Y(0)); g.rotate(sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+    g.textAlign = "left"; g.textBaseline = "middle"; g.font = `900 ${0.66 * PX}px ${LAT}`; const w0 = g.measureText("RIGHT").width, tot = w0 + 1.3 * PX, x0 = -tot / 2;
+    g.fillText(line, x0, 0); if (line === "RIGHT") arrow(g, x0 + w0 + 0.22 * PX, 0, 1.08 * PX, 0.2 * PX); g.restore(); }
   // wear
   g.globalCompositeOperation = "destination-out"; for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.5})`; g.fillRect(r() * 1024, r() * 2048, 1 + r() * 3, 1 + r() * 3); }
   g.globalCompositeOperation = "source-over";
