@@ -43,10 +43,13 @@ function build(root: THREE.Group) {
 const PI2 = Math.PI / 2;
 // day shot: a quick 3/4 front look at each vehicle (one per 0.8 s)
 const dayKeys: [number, V3, V3, number, number][] = [];
-ROW.forEach((_, i) => { const big = i >= 8, d = big ? 14 : 7.5; dayKeys.push([0.1 + i * 0.8, [i * GAP + d * 0.75, 1.3 + (big ? 1.5 : 0), d * 0.85], [i * GAP + 0.2, big ? 1.6 : 0.8, 0], big ? 50 : 45, 0.03]); });
+// vehicle i: front 3/4 hold at t = 0.1+0.8i .. +0.3 (frame 8+24i), side hold at 0.5+0.8i .. +0.25 (frame 19+24i)
+ROW.forEach((_, i) => { const big = i >= 8 && i !== 9, d = big ? 13 : i === 9 ? 5.5 : 7.5, cy = big ? 1.8 : 0.8;
+  dayKeys.push([0.1 + i * 0.8, [i * GAP + d * 0.75, 1.3 + (big ? 1.2 : 0), d * 0.85], [i * GAP + 0.2, cy, 0], big ? 50 : 45, 0.03]);
+  dayKeys.push([0.5 + i * 0.8, [i * GAP - 0.2, 1.2 + (big ? 0.8 : 0), d * 1.05], [i * GAP - 0.2, cy, 0], big ? 55 : 45, 0.0]); });
 export const SETS: SetModule[] = [{
   name: "garage", build, shots: [
-    { key: "g_day", a: 0, tod: "day", cam: keys(dayKeys.flatMap((k) => [k, [k[0] + 0.7, k[1], k[2], k[3], k[4]] as typeof k])), shadowR: 14 },
+    { key: "g_day", a: 0, tod: "day", cam: keys(dayKeys.flatMap((k, j) => [k, [k[0] + (j % 2 ? 0.25 : 0.3), k[1], k[2], k[3], k[4]] as typeof k])), shadowR: 14 },
     { key: "g_dusk", a: 10, tod: "dusk", cam: keys([[10, [-4, 1.4, 9], [6, 0.9, 0], 45, 0.03], [20, [-4, 1.4, 9], [6, 0.9, 0], 45, 0.03]]), shadowR: 20 },
     { key: "g_night", a: 20, tod: "night", cam: keys([[20, [10.5, 1.2, 9.5], [20, 0.8, 0], 45, -0.03], [30, [10.5, 1.2, 9.5], [20, 0.8, 0], 45, -0.03]]), shadowR: 20 },
     { key: "g_pov", a: 30, tod: "day", near: 0.02, cam: () => ({ pos: [200 - 0.2 - 0.18, 0.6 + 0.66, 40 + 0.37] as V3, look: [204, 0.75, 40 + 0.3] as V3, fov: 80, roll: 0.03 }) },

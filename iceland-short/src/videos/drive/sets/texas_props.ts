@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { B, Bs, cyl, std, stdMap, panel, flat, Batch, rbox, ctex, fit, LAT, metal, lit, woodTex, rep, mesh, concreteTex } from "../kit";
 let _conc: THREE.Material | null = null;
-export const concM = (): THREE.Material => (_conc ??= stdMap(rep(concM(), 0.5, 0.5), { roughness: 0.92 }));
+export const concM = (): THREE.Material => (_conc ??= stdMap(rep(concreteTex(), 0.5, 0.5), { roughness: 0.92 }));
 
 type G = CanvasRenderingContext2D;
 const star = (g: G, cx: number, cy: number, R: number, r = R * 0.4, rot = -Math.PI / 2) => {
