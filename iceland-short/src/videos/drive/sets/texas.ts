@@ -92,7 +92,7 @@ function build(root: THREE.Group) {
   // water tower (TEXAS), pumpjack, flag, windmill-free skyline
   waterTower(R, 31, -70, 1, -0.7);
   const pj = pumpjack(R, 33, -20, 0.95, 0.2);
-  const fl = flagPole(R, W + 5.4, -12, 9.5, txFlagTex());
+  const fl = flagPole(R, W + 3.6, -24, 9.5, txFlagTex());
   // billboards
   const bb1 = bbTex("bbq", (g) => { const gr = g.createLinearGradient(0, 0, 0, 500); gr.addColorStop(0, "#f7c03a"); gr.addColorStop(1, "#e8742a"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 500);
     g.fillStyle = "#4a1d0e"; g.textAlign = "left"; g.textBaseline = "middle"; fit(g, "BIG RON'S BBQ", 60, 140, 150, 760, LAT, "900"); fit(g, "Brisket as big as your truck", 64, 270, 70, 760, LAT, "800");
@@ -237,9 +237,9 @@ const crashCam = (_u: number, t: number): Cam => {
 export const SETS: SetModule[] = [{
   name: "texas", build, shots: [
     { key: "texas", a: 57.18, tod: "day", dof: 0.5, shadowR: 30, sunAz: 2.2,
-      cam: (u) => { const k = 0.72 * out3(u * 2.0) + 0.28 * u; return { pos: lerp3([17.6, 1.25, 17.8], [16.7, 1.15, 13.6], k), look: lerp3([18.6, 4.4, -40], [15.6, 3.5, -30], k), fov: 46, roll: lerp(0.01, 0.035, k) }; },
+      cam: (u) => { const k = 0.72 * out3(u * 2.0) + 0.28 * u; return { pos: lerp3([16.6, 1.25, 17.8], [15.7, 1.15, 13.6], k), look: lerp3([18.0, 4.4, -40], [15.0, 3.5, -30], k), fov: 46, roll: lerp(0.01, 0.035, k) }; },
       cast: (t) => { const k = cl((t - 57.18) / 1.54), w = Math.floor(t / 0.18) % 2;
-        return [{ k: `tourist_walk${w + 1}_${fz(t, [[57.18, "content"], [57.95, "grin"]])}`, x: lerp(18.5, 16.0, k), z: lerp(5.8, 1.5, k), hop: walk(t), flip: true }]; } },
+        return [{ k: `tourist_walk${w + 1}_${fz(t, [[57.18, "content"], [57.95, "grin"]])}`, x: lerp(17.4, 16.0, k), z: lerp(5.2, 1.5, k), hop: walk(t), flip: true }]; } },
     { key: "door", a: 58.72, tod: "day", dof: 0.9, shadowR: 16, sunAz: 2.0,
       cam: (u) => { const k = 0.72 * out3(u * 2.6) + 0.28 * u; return { pos: lerp3([20.6, 1.6, -3.2], [19.4, 1.55, -2.6], k), look: lerp3([15.4, 1.5, -0.3], [15.3, 1.5, -0.2], k), fov: 44, roll: -0.04 }; },
       focus: [15.6, 1.6, 0.6],
