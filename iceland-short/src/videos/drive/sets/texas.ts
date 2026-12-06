@@ -292,6 +292,11 @@ const doorCast = (t: number): Act[] => {
 };
 // nowheel2 stands him where the door shot left him (beside the open door's free edge)
 const NW = { x: 16.3, z: -0.75 };
+const inTruck = (dx: number, dy: number, dz: number): V3 => {
+  const tr = TRUCK, ps = tr?.userData.passengerSeat as THREE.Vector3 | undefined;
+  if (!tr || !ps) return [PARK[0] + dz, 1 + dy, PARK[2] - dx];
+  tr.updateMatrixWorld(true); const v = tr.localToWorld(new THREE.Vector3(ps.x + dx, ps.y + dy, ps.z + dz)); return [v.x, v.y, v.z];
+};
 
 // ---------------- crash cameras ----------------
 const truckZ = (t: number) => P.z + NT + dist(Math.max(0, CRASH_T - t));
@@ -319,10 +324,11 @@ export const SETS: SetModule[] = [{
       cam: (u) => doorCam(u), focus: (t) => { const p = handlePose(t, doorCam(cl((t - DOOR_A) / (DOOR_B - DOOR_A))).pos); return [p.x, 1.4, p.z]; },
       cast: doorCast },
     { key: "nowheel2", a: 60.26, tod: "day", dof: 0.8, shadowR: 10, sunAz: 2.0, near: 0.03,
+      // he sits in the RIGHT (passenger) seat of his LHD pickup: an empty dash in front of him, the wheel on the far side
       cam: (u, t) => { const k = 0.72 * out3(u * 2.4) + 0.28 * u, j = t > 60.45 && t < 60.57 ? Math.sin(Math.PI * (t - 60.45) / 0.12) : 0;
-        return { pos: lerp3([18.9, 1.62, 2.9], [18.6, 1.6, 2.5], k), look: lerp3([15.6, 1.22, -1.0], [15.65, 1.2, -1.0], k), fov: 40 - j * 5, roll: -0.045 }; },
-      focus: [NW.x, 1.7, NW.z],
-      cast: (t) => [{ k: `tourist_rest_${fx(t, [[60.26, "grin"], [60.42, "stunned"]])}`, x: NW.x, z: NW.z, hop: t > 60.45 && t < 60.57 ? 0.07 * Math.sin(Math.PI * (t - 60.45) / 0.12) : 0, flip: true }] },
+        return { pos: lerp3(inTruck(-0.85, 0.8, 2.6), inTruck(-0.65, 0.74, 2.2), k), look: lerp3(inTruck(0.55, 0.36, -0.75), inTruck(0.57, 0.34, -0.75), k), fov: 50 - j * 5, roll: -0.03 }; },
+      focus: () => inTruck(0, 0.6, 0),
+      cast: (t) => TRUCK ? [{ ...inSeat(TRUCK, `tourist_drive_${fx(t, [[60.26, "grin"], [60.42, "stunned"]])}`, "passenger"), hop: t > 60.45 && t < 60.57 ? 0.05 * Math.sin(Math.PI * (t - 60.45) / 0.12) : 0 }] : [] },
     { key: "crash", a: 61.3, tod: "day", dof: 0.4, shadowR: 26, sunAz: 2.5, cam: crashCam, shake: (t) => kick(t, CRASH_T, 0.16),
       focus: (t) => (t < CA2 ? [P.x - 0.42, 1.6, truckZ(t) - 0.5] : t < CB ? [P.x + 0.4, 1.5, sedanZ(t) + 0.3] : [P.x, 1.0, P.z]),
       cast: (t) => { const s = t - CRASH_T, b = s > 0 && s < 0.3 ? 0.08 * Math.sin(s * 40) * (1 - s / 0.3) : 0, l = s > 0 && s < 0.35 ? 0.1 * Math.sin(Math.PI * cl(s / 0.18)) : 0;
