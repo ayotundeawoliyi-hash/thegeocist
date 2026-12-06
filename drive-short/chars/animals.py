@@ -242,7 +242,7 @@ def caparison(base, trim, emblem="cross", ecol="#c4262e", second=None):
     out += f'<ellipse cx="640" cy="470" rx="230" ry="40" fill="#ffffff" opacity="0.18"/></g>'
     out += ink_ring(pts, 9, 0.45)
     # badge on the flank
-    bx, by = 760, 610
+    bx, by = 585, 640
     shield = cw(catmull([(bx - 52, by - 58), (bx + 52, by - 58), (bx + 50, by + 10), (bx, by + 66), (bx - 50, by + 10)], 6))
     out += f'<path d="{poly(shield)}" fill="{trim if emblem == "lion" else "#f4f1ea"}"/>' + ink_ring(shield, 6, 0.3)
     if emblem == "cross":
@@ -305,9 +305,8 @@ def foot_of(cc):
     s, f = g["s"], g["f"]
     legs = 1.55*g["H"]*M.BUILDS[cc.get("build", "regular")]["legs"]
     span = legs*0.60
-    hx = g["cx"] + f*g["torso_w"]*0.19; hy = g["hip_y"] - 14*s
-    kx = hx + f*legs*0.16; ky = hy + span*0.50; ax = kx - f*legs*0.05
-    return (ax + f*8*s, g["hip_y"] + span - 11*s + 10*s)
+    _, _, (ax, ay), _, _ = M.leg_geom("ride", True, f, f, g["cx"], g["torso_w"], g["hip_y"], g["hip_y"] + span, legs, span, s)
+    return (ax + f*8*s, ay + 10*s)
 
 def wagoner(frame, face):
     c = dict(id="wagoner", seed=651, face_dir=1, build="stocky", torso="#e8d7b4", pants="#5a4a3a",

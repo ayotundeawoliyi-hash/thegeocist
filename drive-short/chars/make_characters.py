@@ -229,7 +229,7 @@ def leg_geom(lp, near, f, side, cx, torso_w, hip_y, oy, legs, span, s):
     elif lp == "sit":
         kx = hx + f*span*0.38 + side*16*s; ky = hy + span*0.12; ax = kx + f*span*0.04 + side*4*s; bent = True; ang = 0
     elif lp == "ride":
-        kx = hx + f*legs*0.16; ky = hy + span*0.50; ax = kx - f*legs*0.05; bent = True; ang = f*8
+        kx = hx + f*legs*0.24; ky = hy + span*0.36; ax = kx - f*legs*0.03; bent = True; ang = f*8
     else:
         kx = (hx+ax)/2 + f*9*s; ky = hy + (ay-hy)*0.5
     return (hx, hy), (kx, ky), (ax, ay), ang, bent
