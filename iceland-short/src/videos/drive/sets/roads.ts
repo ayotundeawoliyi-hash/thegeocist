@@ -401,7 +401,7 @@ function buildMW(root: THREE.Group) {
   for (const x of [-11, -8, -5, -2.6, -0.6]) { B(R, 0.5, 0.14, 0.5, "#30343a", x, gy - 1.45, GZ + 1.4); const l = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, 0.4), lit("#fff4d8", 3)); l.position.set(x, gy - 1.53, GZ + 1.4); l.userData.noInk = true; R.add(l); bt.add(boxUV(0.06, 0.06, 0.9, 1), gmM, x, gy - 1.42, GZ + 0.95); }
   // lane signals (smart motorway) hanging under the truss over each lane
   for (const [x, s] of [[-12.3, "50"], [-9.0, "50"], [-5.4, "50"], [-1.8, "50"]] as [number, string][]) { B(R, 1.3, 1.3, 0.3, "#1b1d22", x, gy - 0.55, GZ - 0.1, 0.05); panel(R, 1.15, 1.15, litMap(matrixTex(s), 1.4), x, gy - 0.55, GZ + 0.06); }
-  B(R, gw, 0.08, 1.2, "#5d636b", gc, gy - 0.1, GZ + 0.9);
+  B(R, gw, 0.08, 1.2, "#5d636b", gc, gy - 1.2, GZ + 0.9);   // walkway sits UNDER the signs (it used to cut across the sign face)
   sticker(R, 0.5, gx0 + 0.55, 1.6, GZ + 0.6, 0); sticker(R, 0.5, -11.55, gy - 0.72, GZ + 0.76, 0);
   // a little emergency phone box on the verge (orange), distance marker
   Bs(R, 0.5, 1.2, 0.4, "#ff8a1a", -MW - 3.2, 0, GZ + 20, 0.05); panel(R, 0.4, 0.3, litMap(ctex("rd_sos", 128, 96, (g) => { g.fillStyle = "#ff8a1a"; g.fillRect(0, 0, 128, 96); g.fillStyle = "#111"; g.font = `900 46px ${LAT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SOS", 64, 50); }), 1.0), -MW - 3.2, 0.95, GZ + 20.21);
