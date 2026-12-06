@@ -263,7 +263,7 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
   for (const bz of [0.75, 1.25]) { const hp = mesh(new THREE.TorusGeometry(0.265, 0.02, 6, 20), iron, 0.9, 1.65, bz, g); void hp; }
   const lever = B(g, 0.07, 1.3, 0.07, iron, -0.9, 1.9, 0.82, 0.02); lever.rotation.z = -0.3;
   B(g, 0.1, 0.1, 1.6, wood, -1.0, 0.98, 0, 0.02);
-  const lanternG = new THREE.Group(); lanternG.position.set(2.62, 2.18, 0.62); g.add(lanternG);
+  const lanternG = new THREE.Group(); lanternG.position.set(2.62, 2.18, -0.62); g.add(lanternG);
   { const hk = mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 12, Math.PI * 1.4), iron, 0, 0.36, 0, lanternG); hk.rotation.y = Math.PI / 2; hk.userData.noInk = true;
     B(lanternG, 0.03, 0.12, 0.03, iron, 0, 0.47, 0, 0.005).userData.noInk = true;
     const ring = mesh(new THREE.TorusGeometry(0.06, 0.009, 6, 16), iron, 0, 0.3, 0, lanternG); ring.rotation.y = Math.PI / 2; ring.userData.noInk = true;
@@ -281,3 +281,62 @@ export function conestoga(seed = 1, bodyCol = "#2f62b0"): Wagon {
 }
 /** roll the wagon's wheels for distance d travelled forward */
 export const rollWagon = (w: Wagon, d: number) => { for (const wh of w.userData.wheels) wh.o.rotation.z = -d / wh.r; };
+
+// ---------------- grass, flowers, animals (shared by both history sets) ----------------
+/** a clump of 5-7 tapered, bent grass blades with vertex colours (dark base -> light tip); ~1 m tall before scaling */
+export function grassClump(seed: number, base: string, tip: string) {
+  const r = (() => { let s = seed * 9301 + 49297; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  const P: number[] = [], C: number[] = [], cb = new THREE.Color(base), ct = new THREE.Color(tip), n = 5 + Math.floor(r() * 3);
+  for (let b = 0; b < n; b++) {
+    const a = r() * Math.PI * 2, lean = 0.15 + r() * 0.45, h = 0.7 + r() * 0.3, w = 0.035 + r() * 0.02, ox = (r() - 0.5) * 0.12, oz = (r() - 0.5) * 0.12;
+    const dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx; const seg = 4; let prev: number[] | null = null;
+    for (let i = 0; i <= seg; i++) { const k = i / seg, y = h * k, off = lean * k * k, ww = w * (1 - k * 0.92);
+      const cx = ox + dx * off, cz = oz + dz * off, L = [cx - px * ww, y, cz - pz * ww], Rr = [cx + px * ww, y, cz + pz * ww], col = cb.clone().lerp(ct, Math.pow(k, 0.8));
+      if (prev) { const [l0, r0, c0] = [prev.slice(0, 3), prev.slice(3, 6), new THREE.Color(prev[6], prev[7], prev[8])];
+        P.push(...l0, ...r0, ...L, ...r0, ...Rr, ...L); C.push(c0.r, c0.g, c0.b, c0.r, c0.g, c0.b, col.r, col.g, col.b, c0.r, c0.g, c0.b, col.r, col.g, col.b, col.r, col.g, col.b); }
+      prev = [...L, ...Rr, col.r, col.g, col.b]; } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2)); g.computeVertexNormals(); return g;
+}
+export const grassMat = () => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, vertexColors: true, side: THREE.DoubleSide });
+/** a flat 5-petal flower head (faces +y) and its yellow centre */
+export const petalGeo = (() => { const s = new THREE.Shape(); for (let i = 0; i <= 60; i++) { const a = (i / 60) * Math.PI * 2, rr = 0.5 + 0.5 * Math.pow(Math.abs(Math.cos(a * 2.5)), 0.7); const x = Math.cos(a) * rr, y = Math.sin(a) * rr; if (i) s.lineTo(x, y); else s.moveTo(x, y); }
+  const g = new THREE.ShapeGeometry(s, 2); g.rotateX(-Math.PI / 2); return g; })();
+export const flowerCentre = new THREE.SphereGeometry(0.3, 8, 6).scale(1, 0.5, 1);
+/** add a flower (stem + 5 petals + yellow centre) to a batch; head size hs (m), height h (m) */
+export function addFlower(bt: Batch, x: number, z: number, h: number, hs: number, petal: THREE.Material, centre: THREE.Material, stem: THREE.Material, tilt: number, ry: number) {
+  bt.add(new THREE.CylinderGeometry(0.006, 0.008, h, 4), stem, x, h / 2, z);
+  bt.add(petalGeo, petal, x, h, z, ry, tilt, 0, hs); bt.add(flowerCentre, centre, x, h + 0.01, z, ry, tilt, 0, hs);
+}
+/** a brown-and-white ox (faces +x); returns its swishing tail pivot and head */
+export function ox(p: THREE.Object3D, x: number, z: number, ry: number) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g);
+  const hide = new THREE.MeshStandardMaterial({ color: "#8a5a34", roughness: 0.95, vertexColors: true });
+  const b = mesh(lumpy(0.62, 5, 4), hide, 0, 1.15, 0, g); b.scale.set(1.55, 0.95, 0.85); b.userData.ink = 0.002;
+  const head = new THREE.Group(); head.position.set(1.05, 1.25, 0); g.add(head);
+  const hm = mesh(new THREE.SphereGeometry(0.3, 14, 10), std("#7a4c2c"), 0.18, -0.05, 0, head); hm.scale.set(1.35, 0.95, 0.9);
+  mesh(new THREE.SphereGeometry(0.17, 12, 8), std("#e8d8c4"), 0.5, -0.12, 0, head).scale.set(0.9, 0.85, 1.1);
+  for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(0.05, 0.38, 8), std("#efe6cf"), 0.1, 0.24, s * 0.26, head); h.rotation.set(s * 1.0, 0, 0.2);
+    mesh(new THREE.SphereGeometry(0.04, 8, 6), std("#151010"), 0.4, 0.05, s * 0.2, head);
+    const ear = mesh(new THREE.SphereGeometry(0.09, 8, 6), std("#7a4c2c"), 0.0, 0.1, s * 0.3, head); ear.scale.set(0.5, 0.4, 1.2); }
+  for (const [lx, lz] of [[0.6, 0.25], [0.6, -0.25], [-0.65, 0.25], [-0.65, -0.25]]) { cyl(g, 0.09, 0.08, 0.8, std("#7a4c2c"), lx, 0.4, lz, 8); cyl(g, 0.085, 0.09, 0.08, std("#2a2018"), lx, 0.04, lz, 8); }
+  const tail = new THREE.Group(); tail.position.set(-0.92, 1.35, 0); g.add(tail);
+  cyl(tail, 0.025, 0.035, 0.85, std("#7a4c2c"), 0, -0.42, 0, 6); const tuft = mesh(new THREE.SphereGeometry(0.08, 8, 6), std("#3a2618"), 0, -0.86, 0, tail); tuft.scale.y = 1.6;
+  // yoke
+  const yk = B(g, 0.12, 0.12, 0.9, std("#6b4a2c"), 0.9, 1.6, 0, 0.03); void yk;
+  return { g, tail, head };
+}
+/** a little hen (faces +x); returns the pecking body pivot */
+export function hen(p: THREE.Object3D, x: number, z: number, ry: number, col = "#f3efe6") {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g);
+  const body = new THREE.Group(); body.position.set(0, 0.16, 0); g.add(body);
+  const bm = mesh(new THREE.SphereGeometry(0.13, 14, 10), std(col), 0, 0.06, 0, body); bm.scale.set(1.25, 0.95, 0.85); bm.userData.ink = 0.0022;
+  const tl = mesh(new THREE.ConeGeometry(0.07, 0.16, 8), std(col), -0.16, 0.14, 0, body); tl.rotation.z = 0.9;
+  const hd = mesh(new THREE.SphereGeometry(0.065, 12, 8), std(col), 0.14, 0.18, 0, body); hd.userData.ink = 0.0022;
+  mesh(new THREE.ConeGeometry(0.022, 0.06, 6), std("#f2a516"), 0.21, 0.17, 0, body).rotation.z = -Math.PI / 2;
+  const cb = mesh(new THREE.SphereGeometry(0.035, 8, 6), std("#e8312a"), 0.14, 0.245, 0, body); cb.scale.set(1.3, 0.8, 0.5);
+  mesh(new THREE.SphereGeometry(0.02, 6, 5), std("#e8312a"), 0.19, 0.12, 0, body);
+  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.012, 6, 5), std("#111"), 0.18, 0.2, s * 0.04, body);
+  for (const s of [-1, 1]) cyl(g, 0.01, 0.01, 0.14, std("#f2a516"), 0, 0.07, s * 0.04, 5);
+  return body;
+}

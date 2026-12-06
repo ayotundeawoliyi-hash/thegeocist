@@ -4,10 +4,10 @@
 //  - prairie (wagon @34.00, golden): American prairie track; a Conestoga freight wagon with a 6-horse team, the wagoner
 //    riding the rear-LEFT horse; a second wagon passes on the RIGHT-hand rule (each keeps right), hubs just clearing.
 import * as THREE from "three";
-import { SetModule, keys, fz, cl, Key } from "../core";
+import { SetModule, fz, cl, V3, Cam, lerp, lerp3 } from "../core";
 import type { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, grassTex, rep, tree, bush, hills, Batch, rbox, lit, mesh, lumpy, TREE_COL, sticker, ctex, fit, LAT, rng, pick, metal } from "../kit";
-import { trackTex, prairieTex, boardTex, castle, cottage, fence, haystack, sheep, torch, conestoga, rollWagon, Wagon, stoneTex, thatchTex } from "./history_props";
+import { trackTex, prairieTex, boardTex, castle, cottage, fence, haystack, sheep, torch, conestoga, rollWagon, Wagon, stoneTex, thatchTex, grassClump, grassMat, addFlower, ox, hen } from "./history_props";
 
 // =====================================================================================
 // shared bits
@@ -20,6 +20,22 @@ const burst = (col: string, n = 8) => {
   const inner = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(2.2), transparent: true, depthWrite: false, side: THREE.DoubleSide })); inner.scale.setScalar(0.5); inner.position.z = 0.01;
   outer.userData.noInk = inner.userData.noInk = true; outer.renderOrder = inner.renderOrder = 5; g.add(outer, inner); g.visible = false; return g;
 };
+/** Ricks-style camera: keys on absolute time; each key's `e` sets the easing of the segment that STARTS there:
+ *  "b" = burst (whip out fast, settle with a little velocity left), "l" = linear creep (holds never freeze), "s" = smooth.
+ *  pos / look may be functions of t (a key that follows a moving subject). */
+type PK = V3 | ((t: number) => V3);
+type CK = { t: number; p: PK; l: PK; fov: number; roll?: number; e?: "b" | "l" | "s" };
+const ev = (v: PK, t: number) => (typeof v === "function" ? v(t) : v);
+const burstE = (u: number) => { const k = cl(u); return 0.94 * (1 - Math.pow(1 - k, 3)) + 0.06 * k; };
+const smE = (u: number) => { const k = cl(u); return k * k * (3 - 2 * k); };
+const camKeys = (ks: CK[]) => (_u: number, t: number): Cam => {
+  let i = 0; while (i < ks.length - 2 && t >= ks[i + 1].t) i++;
+  const A = ks[i], Bk = ks[Math.min(i + 1, ks.length - 1)], u = Bk === A ? 0 : cl((t - A.t) / (Bk.t - A.t));
+  const k = A.e === "b" ? burstE(u) : A.e === "s" ? smE(u) : u;
+  return { pos: lerp3(ev(A.p, t), ev(Bk.p, t), k), look: lerp3(ev(A.l, t), ev(Bk.l, t), k), fov: lerp(A.fov, Bk.fov, k), roll: lerp(A.roll ?? 0, Bk.roll ?? 0, k) };
+};
+const near = (pts: [number, number][], x: number, z: number, r: number) => pts.some(([a, b]) => Math.hypot(x - a, z - b) < r);
+const decal = (m: THREE.Mesh, o = -2) => { const mt = m.material as THREE.Material; mt.polygonOffset = true; mt.polygonOffsetFactor = o; mt.polygonOffsetUnits = o * 2; m.renderOrder = 1; return m; };
 const hash = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 // =====================================================================================
