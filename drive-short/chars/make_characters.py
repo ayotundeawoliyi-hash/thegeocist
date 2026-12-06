@@ -312,7 +312,7 @@ def character(c, ox, oy):
     tp = bean_shape(cx, torso_top, torso_w, torso_h, f, seed+1, egg)
 
     # ---- arms: sleeve (shirt colour, inked) from the shoulder, then a thick dark forearm and a round ball hand ----
-    AW = c.get("arm_w", 17)*s
+    AW = c.get("arm_w", 22)*s
     sleeve_col = c.get("sleeve", c["torso"]); slen = c.get("sleeve_len", 0.45)
     SW = AW + 13*s
     sh_t = 0.15
@@ -333,10 +333,12 @@ def character(c, ox, oy):
         m2x, m2y = (elx+hx)/2, (ely+hy)/2
         P = sample_arm(sx, sy, m1x, m1y, elx, ely, m2x, m2y, hx, hy)
         L = sum(math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]) for i in range(1, len(P))) or 1
-        hr = c.get("hand_r", 15)*s
+        hr = c.get("hand_r", 17)*s
         sl = min(slen, max(0.0, 1 - (hr + 6*s)/L))
+        cuffed = 0.02 < sl < 0.98
+        rf = (SW/2 + 3.5*s)/L if cuffed else 0.0      # stop the round-capped sleeve so its cap never pokes past the opening
         if sl > 0.02:
-            sp = sub_poly(P, 0, sl)
+            sp = sub_poly(P, 0, max(0.01, sl - rf))
             g.append(stroke(pl(sp), 1, SW + 7*s, INK) + stroke(pl(sp), 1, SW, sleeve_col))
             g.append(f'<path d="{pl(sp)}" transform="translate({SW*0.16:.1f} {SW*0.08:.1f})" stroke="{mix(sleeve_col, "#1b1030", 0.22)}" stroke-width="{SW*0.35:.1f}" fill="none" stroke-linecap="round" opacity="0.55"/>')
         fp = sub_poly(P, max(0.0, sl - 0.04), 1.0) if sl > 0.02 else P
@@ -345,9 +347,16 @@ def character(c, ox, oy):
             cxx, cyy = sub_poly(P, sl, sl)[0]
             a += f'<circle cx="{cxx:.1f}" cy="{cyy:.1f}" r="{(SW+7*s)/2:.1f}" fill="{INK}"/><circle cx="{cxx:.1f}" cy="{cyy:.1f}" r="{SW/2:.1f}" fill="{mix(sleeve_col, "#1b1030", 0.12)}"/>' if False else ""
         a += stroke(pl(fp), 1, AW, c.get("arm_col", INK))
-        if sl > 0.02 and sl < 0.98:
-            ep = sub_poly(P, max(0.0, sl - 0.035), sl)
-            a += stroke(pl(ep), 1, SW + 7*s, INK) + stroke(pl(ep), 1, SW, mix(sleeve_col, "#1b1030", 0.10))
+        if cuffed:   # sleeve opening: a FLAT (butt-capped) end drawn over the forearm with a thin ink rim; no round blob
+            ep = sub_poly(P, max(0.0, sl - rf - 0.03), sl)
+            (x0, y0), (x1, y1) = ep[-2] if len(ep) > 1 else ep[0], ep[-1]
+            dl = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0)/dl, (y1 - y0)/dl
+            rim = ep + [(x1 + ux*3.5*s, y1 + uy*3.5*s)]
+            a += f'<path d="{pl(rim)}" stroke="{INK}" stroke-width="{SW + 7*s:.1f}" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>'
+            a += f'<path d="{pl(ep)}" stroke="{sleeve_col}" stroke-width="{SW:.1f}" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>'
+            sh = sub_poly(P, max(0.0, sl - rf - 0.03), max(0.0, sl - 0.06))
+            if len(sh) > 1:
+                a += f'<path d="{pl(sh)}" transform="translate({SW*0.16:.1f} {SW*0.08:.1f})" stroke="{mix(sleeve_col, "#1b1030", 0.22)}" stroke-width="{SW*0.35:.1f}" fill="none" stroke-linecap="butt" opacity="0.55"/>'
         hold = c.get("hold", {}).get("near" if near else "far")
         if hold: a += hold(hx, hy, s, side, f)
         if (c.get("no_hand") or {}).get("near" if near else "far"): pass
