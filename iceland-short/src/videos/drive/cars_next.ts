@@ -86,7 +86,7 @@ const SPECS: Record<CarType, Spec> = {
     top: [[-2.45, 0.60], [-2.38, 0.82], [-2.18, 0.95], [-1.85, 1.00], [-1.5, 1.01], [-0.6, 0.995], [0.4, 0.975], [1.0, 0.945], [1.6, 0.885], [2.1, 0.80], [2.36, 0.70], [2.45, 0.55]],
     bot: [[-2.45, 0.44], [-2.3, 0.31], [-2.0, 0.25], [2.0, 0.25], [2.3, 0.31], [2.45, 0.42]],
     roof: [[-1.66, 0.94], [-1.35, 1.12], [-0.95, 1.31], [-0.5, 1.41], [0.05, 1.435], [0.35, 1.395], [0.68, 1.2], [1.04, 0.92]],
-    box: [0.42, 0.55], cab: [-1.66, 1.04], roofPanel: [-0.78, 0.18], bPillar: [-0.34, -0.22], cPillar: -0.78, tumble: 0.24, doors: [-0.98, -0.28, 0.98],
+    box: [0.42, 0.55], cab: [-1.66, 1.04], roofPanel: [-0.85, 0.42], bPillar: [-0.34, -0.22], cPillar: -0.78, tumble: 0.24, doors: [-0.98, -0.28, 0.98],
     head: { style: "bar", y: 0.75, inner: 0.48, outer: 0.87, h: 0.12 }, grille: { style: "ev", top: 0.585, bot: 0.43, w: 0.66 }, tail: { style: "bar", y: 0.86 },
     plateF: 0.5, plateR: 0.64, seat: [-0.1, 0.56, 0.38], rearSeat: -0.95, wheel: "alloy5", lower: "paint", name: "AVENTA", seatCol: "#2c2e35", extras: ["antenna"] },
   suv: { LEN: 2.42, W: 0.97, axF: 1.45, axR: -1.45, WR: 0.43, ARCH: 0.52, TRACK: 0.84, plan: 7, tyreW: 0.27,
@@ -107,7 +107,7 @@ const SPECS: Record<CarType, Spec> = {
     top: [[-2.05, 0.7], [-2.0, 0.92], [-1.9, 0.98], [-1.2, 1.0], [0.3, 0.98], [0.9, 0.95], [1.45, 0.88], [1.85, 0.8], [2.0, 0.7], [2.05, 0.55]],
     bot: [[-2.05, 0.46], [-1.9, 0.3], [-1.6, 0.26], [1.6, 0.26], [1.9, 0.3], [2.05, 0.44]],
     roof: [[-1.95, 0.98], [-1.9, 1.3], [-1.75, 1.47], [-0.8, 1.52], [0.1, 1.52], [0.45, 1.42], [0.75, 1.18], [0.98, 0.94]],
-    box: [0.34, 0.42], cab: [-1.95, 0.98], roofPanel: [-1.7, 0.15], bPillar: [-0.42, -0.3], cPillar: -1.3, tumble: 0.2, doors: [-0.85, -0.36, 0.85],
+    box: [0.34, 0.42], cab: [-1.95, 0.98], roofPanel: [-1.72, 0.38], bPillar: [-0.42, -0.3], cPillar: -1.3, tumble: 0.2, doors: [-0.85, -0.36, 0.85],
     head: { style: "swept", y: 0.8, inner: 0.4, outer: 0.83, h: 0.15 }, grille: { style: "mesh", top: 0.6, bot: 0.38, w: 0.55 }, tail: { style: "corner", y: 0.95 },
     plateF: 0.48, plateR: 0.66, seat: [-0.2, 0.6, 0.37], rearSeat: -0.95, wheel: "alloy5", lower: "paint", name: "PICO", seatCol: "#34363d", extras: ["rearWiper", "spoiler"] },
   cab: { LEN: 2.29, W: 0.9, axF: 1.5, axR: -1.42, WR: 0.34, ARCH: 0.43, TRACK: 0.76, plan: 5, tyreW: 0.2,
@@ -179,16 +179,16 @@ function roleMat(role: string, c1: string, c2: string, interior: boolean): THREE
     case "amberL": case "amberR": return LIGHT.ambOff();
     case "reverse": return phys("reverse", { color: "#eceef2", roughness: 0.08, clearcoat: 1 });
     case "grille": return stdm("grille", { color: "#ffffff", map: grilleTex(), roughness: 0.5 });
-    case "trim": return stdm("trim", { color: "#2b2c31", roughness: 0.85 });
-    case "card": return stdm("card", { color: "#3a3c43", roughness: 0.8 });
-    case "seat": return stdm("seat", { color: "#2c2e35", roughness: 0.9 });
-    case "carpet": return stdm("carpet", { color: "#1c1d21", roughness: 1 });
+    case "trim": return stdm("trim", { color: "#5d6068", roughness: 0.85 });
+    case "card": return stdm("card", { color: "#ffffff", map: cardTex(), roughness: 0.8 });
+    case "seat": return stdm("seat", { color: "#4b4e57", roughness: 0.9 });
+    case "carpet": return stdm("carpet", { color: "#33353b", roughness: 1 });
     case "dash": return stdm("dash", { color: "#2a2b30", roughness: 0.8 });
     case "headliner": return stdm("headliner", { color: "#cfcac0", roughness: 0.95 });
     case "rubber": return stdm("rubber", { color: "#ffffff", map: tyreTex(), roughness: 0.88 });
-    case "alloy": return phys("alloy", { color: "#c7cbd1", roughness: 0.2, metalness: 0.9, clearcoat: 1 });
-    case "alloyDark": return phys("alloyDark", { color: "#2a2c31", roughness: 0.3, metalness: 0.7, clearcoat: 1 });
-    case "disc": return stdm("disc", { color: "#8d9096", metalness: 0.9, roughness: 0.35 });
+    case "alloy": return phys("alloy", { color: "#b9bdc4", roughness: 0.3, metalness: 0.6, clearcoat: 0.6, envMapIntensity: 1.0 });
+    case "alloyDark": return phys("alloyDark", { color: "#17181b", roughness: 0.45, metalness: 0.4, envMapIntensity: 0.5 });
+    case "disc": return stdm("disc", { color: "#55585e", metalness: 0.6, roughness: 0.45 });
     case "caliper": return stdm("caliper", { color: "#c8202a", roughness: 0.35 });
     case "steel": return stdm("steelw", { color: "#a9aeb5", metalness: 0.55, roughness: 0.35 });
     case "whitewall": return stdm("whitewall", { color: "#f1eee4", roughness: 0.7 });
@@ -210,6 +210,10 @@ const tyreTex = () => ctex("car_tyre", 1024, 128, (g, r) => {
   g.fillStyle = "rgba(150,150,160,0.35)"; g.font = "700 11px " + LAT; for (let x = 20; x < 1024; x += 256) { g.fillText("ALL SEASON 245/45 R18", x, 16); g.fillText("ALL SEASON 245/45 R18", x + 128, 120); }
   for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,255,255,${0.02 + r() * 0.03})`; g.fillRect(r() * 1024, r() * 128, 2, 2); }
 });
+const cardTex = () => ctex("car_card", 256, 256, (g) => { g.fillStyle = "#3d4047"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#8b8e96"; g.fillRect(0, 0, 256, 70); g.fillStyle = "#24262b"; g.fillRect(0, 70, 256, 8);
+  g.fillStyle = "#2a2c31"; g.beginPath(); g.roundRect(40, 110, 200, 30, 12); g.fill(); g.fillStyle = "#c9ccd2"; g.beginPath(); g.roundRect(196, 84, 40, 14, 6); g.fill();
+  g.fillStyle = "#1e2024"; g.beginPath(); g.arc(70, 200, 34, 0, 7); g.fill(); g.strokeStyle = "#55585f"; g.lineWidth = 3; for (let r = 10; r < 34; r += 7) { g.beginPath(); g.arc(70, 200, r, 0, 7); g.stroke(); } g.fillStyle = "#2c2e33"; g.fillRect(120, 180, 120, 46); });
+const hubTex = () => ctex("car_hub", 256, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, "#f4f6f8"); gr.addColorStop(1, "#aab0b8"); g.fillStyle = gr; g.fillRect(0, 0, 256, 64); g.fillStyle = "#24262b"; for (let k = 0; k < 10; k++) { g.beginPath(); g.roundRect(k * 25.6 + 6, 14, 12, 26, 5); g.fill(); } g.fillStyle = "#6b7078"; g.fillRect(0, 46, 256, 3); });
 const grilleTex = () => { const t = ctex("car_grille", 256, 128, (g) => {
   g.fillStyle = "#0c0c0f"; g.fillRect(0, 0, 256, 128); g.strokeStyle = "#3a3c44"; g.lineWidth = 3;
   for (let y = 0; y < 140; y += 16) for (let x = (y / 16) % 2 ? 0 : 14; x < 270; x += 28) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2; g.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); } g.closePath(); g.stroke(); }
@@ -394,6 +398,15 @@ function buildTpl(type: CarType): Tpl {
   for (const s of [-1, 1]) { const segs: number[] = [CAB0 + 0.06, ...T.doors.filter((x) => x > CAB0 + 0.06 && x < CAB1 - 0.06), CAB1 - 0.06];
     for (let q = 0; q < segs.length - 1; q++) { const xa = segs[q], xb = segs[q + 1], pts: THREE.Vector3[] = []; for (let k = 0; k <= 12; k++) { const x = xa + ((xb - xa) * k) / 12; const p = S.cabPt(x, s > 0 ? 0.01 : 0.99); pts.push(p.add(v3(0, 0.004, s * 0.006))); }
       const g = tube(pts, 0.009, false, 5); const dr = findDoor((xa + xb) / 2, s); if (g) (dr ? dr.acc : body).add(beltRole, g); } }
+  { const sealT = (pts: THREE.Vector3[], acc: Acc, r = 0.013) => { const g = tube(pts, r, false, 5); if (g) acc.add("seal", g); };
+    const cp = (x: number, f: number) => { const p = S.cabPt(x, f); const n = p.clone().sub(v3(x, S.beltY(x), 0)).normalize(); return p.addScaledVector(n, 0.006); };
+    const lineX = (xa: number, xb: number, f: number, n = 14) => Array.from({ length: n + 1 }, (_, i) => cp(xa + ((xb - xa) * i) / n, f));
+    const lineF = (x: number, fa: number, fb: number, n = 16) => Array.from({ length: n + 1 }, (_, i) => cp(x, fa + ((fb - fa) * i) / n));
+    sealT(lineF(r1 + 0.01, 0.26, 0.74), body); sealT(lineX(r1, CAB1 - 0.01, 0.26), body); sealT(lineX(r1, CAB1 - 0.01, 0.74), body);
+    sealT(lineF(r0 - 0.01, 0.3, 0.7), body); sealT(lineX(CAB0 + 0.01, r0, 0.3), body); sealT(lineX(CAB0 + 0.01, r0, 0.7), body);
+    for (const s of [-1, 1]) { const f = s > 0 ? 0.3 : 0.7, segs = [T.cPillar, ...T.doors.filter((x) => x > T.cPillar && x < r1), r1];
+      for (let q = 0; q < segs.length - 1; q++) { const dr = findDoor((segs[q] + segs[q + 1]) / 2, s); sealT(lineX(segs[q] + 0.01, segs[q + 1] - 0.01, f, 10), dr ? dr.acc : body, 0.011); }
+      for (const D of doorList.filter((d) => d.s === s)) { const xe = Math.min(D.x1, r1) - 0.012, xr = Math.max(D.x0, T.cPillar) + 0.012; if (xe > CAB0 && xe < CAB1) sealT(lineF(xe, s > 0 ? 0.02 : 0.7, s > 0 ? 0.3 : 0.98, 8), D.acc, 0.011); if (xr > CAB0 && xr < CAB1 && xr > T.cPillar) sealT(lineF(xr, s > 0 ? 0.02 : 0.7, s > 0 ? 0.3 : 0.98, 8), D.acc, 0.011); } } }
   // arch liners
   for (const ax of [T.axF, T.axR]) for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(T.ARCH * 0.97, T.ARCH * 0.97, 0.5, 20, 1, true, PI / 2, PI); g.rotateX(PI / 2); g.translate(ax, T.WR * 0.98, s * (T.TRACK - 0.02)); body.add("liner", g); }
 
@@ -560,13 +573,13 @@ function wheelGeo(T: Spec) {
   const disc = new THREE.CylinderGeometry(rimR * 0.78, rimR * 0.78, 0.024, 32); disc.rotateX(PI / 2); acc.add("disc", disc, T4(0, 0, -0.03));
   if (T.wheel === "alloy5" || T.wheel === "alloy10" || T.wheel === "truck") {
     const ns = T.wheel === "alloy10" ? 10 : T.wheel === "truck" ? 6 : 10, sw = T.wheel === "truck" ? 0.075 : T.wheel === "alloy10" ? 0.026 : 0.03, ln = rimR - 0.07;
-    for (let k = 0; k < ns; k++) { const a = (k / ns) * PI * 2 + (T.wheel === "alloy5" ? (k % 2 ? 0.1 : -0.1) : 0), sp = new THREE.BoxGeometry(sw, ln, 0.03); sp.translate(0, ln / 2 + 0.065, 0); sp.rotateX(-0.12); sp.rotateZ(a); acc.add(T.wheel === "truck" ? "chrome" : "alloy", sp, T4(0, 0, zf - 0.01)); }
-    const hub = new THREE.CylinderGeometry(0.075, 0.085, 0.05, 24); hub.rotateX(PI / 2); acc.add(T.wheel === "truck" ? "chrome" : "alloy", hub, T4(0, 0, zf));
+    for (let k = 0; k < ns; k++) { const a = (k / ns) * PI * 2 + (T.wheel === "alloy5" ? (k % 2 ? 0.1 : -0.1) : 0), sp = new THREE.BoxGeometry(sw, ln, 0.03); sp.translate(0, ln / 2 + 0.065, 0); sp.rotateX(-0.12); sp.rotateZ(a); acc.add("alloy", sp, T4(0, 0, zf - 0.01)); }
+    const hub = new THREE.CylinderGeometry(0.075, 0.085, 0.05, 24); hub.rotateX(PI / 2); acc.add("alloy", hub, T4(0, 0, zf));
     for (let k = 0; k < 5; k++) { const nut = new THREE.CylinderGeometry(0.011, 0.011, 0.02, 6); nut.rotateX(PI / 2); const a = (k / 5) * PI * 2; acc.add("chrome", nut, T4(Math.cos(a) * 0.05, Math.sin(a) * 0.05, zf + 0.03)); }
   } else if (T.wheel === "steel") {
     const d = new THREE.CylinderGeometry(rimR - 0.005, rimR - 0.005, 0.02, 36); d.rotateX(PI / 2); acc.add("steel", d, T4(0, 0, zf - 0.02));
     for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2; acc.add("liner", new THREE.CircleGeometry(0.03, 12), T4(Math.cos(a) * rimR * 0.62, Math.sin(a) * rimR * 0.62, zf - 0.008)); }
-  } else { const d = new THREE.CylinderGeometry(rimR - 0.005, rimR - 0.005, 0.02, 36); d.rotateX(PI / 2); acc.add("alloyDark", d, T4(0, 0, zf - 0.03)); }
+  } else { const d = new THREE.CylinderGeometry(rimR - 0.005, rimR - 0.005, 0.02, 36); d.rotateX(PI / 2); acc.add("alloyDark", d, T4(0, 0, zf - 0.05)); }
   if (T.extras.includes("spear")) { const ww = new THREE.RingGeometry(rimR + 0.035, rimR + 0.1, 48); acc.add("whitewall", ww, T4(0, 0, hw + 0.002)); }
   // hubcap (separate so it can fly off)
   let cap: THREE.BufferGeometry, capRole = "chrome";
@@ -619,14 +632,14 @@ export function makeCar(type: CarType = "sedan", opts: CarOpts = {}): THREE.Grou
     for (const [role, geo] of D.parts) { const o = meshOf(geo, roleMat(role, c1, c2, interior), role, pv); reg(o, role); if (interior && INKED.has(role)) o.userData.noInk = true; } }
   // wheels
   const W = tp.wheel, wheels: { pivot: THREE.Group; spin: THREE.Group; front: boolean }[] = [], hubcaps: THREE.Object3D[] = [];
-  const capMat = opts.hubcaps ? phys("hubChrome", { color: "#e4e7ec", roughness: 0.22, metalness: 1, envMapIntensity: 1.3 }) : roleMat(W.capRole, c1, c2, false);
-  let capGeo = W.cap; if (opts.hubcaps && T.wheel !== "dish") { const rimR = T.WR * 0.66, pr = [[0, 0.05], [0.05, 0.048], [rimR * 0.55, 0.03], [rimR * 0.62, 0.034], [rimR * 0.9, 0.012], [rimR, 0]].map(([r, y]) => new THREE.Vector2(r, y)); capGeo = new THREE.LatheGeometry(pr.reverse(), 36); capGeo.rotateX(PI / 2); capGeo.translate(0, 0, T.tyreW * 0.27); }
+  const capMat = opts.hubcaps || T.wheel === "dish" ? stdm("hubDish", { color: "#ffffff", map: hubTex(), roughness: 0.3, metalness: 0.6 }) : roleMat(W.capRole, c1, c2, false);
+  let capGeo = W.cap; if (opts.hubcaps && T.wheel !== "dish") { const rimR = T.WR * 0.6, pr = [[0, 0.05], [0.05, 0.048], [rimR * 0.55, 0.03], [rimR * 0.62, 0.034], [rimR * 0.9, 0.012], [rimR, 0]].map(([r, y]) => new THREE.Vector2(r, y)); capGeo = new THREE.LatheGeometry(pr.reverse(), 36); capGeo.rotateX(PI / 2); capGeo.translate(0, 0, T.tyreW * 0.27 + 0.01); }
   for (const [key, ax, s] of [["fl", T.axF, -1], ["fr", T.axF, 1], ["rl", T.axR, -1], ["rr", T.axR, 1]] as [string, number, number][]) {
     const pivot = new THREE.Group(); pivot.position.set(ax, T.WR, s * T.TRACK); pivot.name = "wheel:" + key; g.add(pivot);
     const fix = new THREE.Group(); if (s < 0) fix.rotation.y = PI; pivot.add(fix); if (!lite) meshOf(W.caliper, roleMat("caliper", c1, c2, false), "caliper", fix);
     const spin = new THREE.Group(); pivot.add(spin); const side = new THREE.Group(); if (s < 0) side.rotation.y = PI; spin.add(side);
     meshOf(W.tyre, roleMat("rubber", c1, c2, false), "rubber", side); for (const [role, geo] of W.rim) { if (lite && role !== "alloy" && role !== "chrome" && role !== "steel" && role !== "alloyDark") continue; meshOf(geo, roleMat(role, c1, c2, false), role, side); }
-    const cap = meshOf(capGeo, capMat, "hubcap", side); cap.name = "hubcap:" + key; hubcaps.push(cap);
+    const cap = meshOf(capGeo, capMat, "hubcap", side); cap.name = "hubcap:" + key; if (opts.hubcaps || T.wheel === "dish") { cap.userData.ink = INK; delete cap.userData.noInk; } hubcaps.push(cap);
     wheels.push({ pivot, spin, front: ax > 0 });
   }
   // plates

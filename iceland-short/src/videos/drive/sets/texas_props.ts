@@ -2,6 +2,8 @@
 // cattle guard, barbed-wire fence, mailbox, road signs, overhead gantry, prickly pear, bluebonnets.
 import * as THREE from "three";
 import { B, Bs, cyl, std, stdMap, panel, flat, Batch, rbox, ctex, fit, LAT, metal, lit, woodTex, rep, mesh, concreteTex } from "../kit";
+let _conc: THREE.Material | null = null;
+export const concM = () => (_conc ??= stdMap(rep(concM(), 0.5, 0.5), { roughness: 0.92 }));
 
 type G = CanvasRenderingContext2D;
 const star = (g: G, cx: number, cy: number, R: number, r = R * 0.4, rot = -Math.PI / 2) => {
@@ -43,7 +45,7 @@ export function waterTower(p: THREE.Object3D, x: number, z: number, s = 1, ry = 
   for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + (k * Math.PI) / 2, top = new THREE.Vector3(Math.cos(a) * 4.6, tankY - 1.5, Math.sin(a) * 4.6), bot = new THREE.Vector3(Math.cos(a) * 6.6, 0, Math.sin(a) * 6.6);
     legs.push([bot, top]); const d = top.clone().sub(bot), L = d.length(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, L, 12), legM);
     m.position.copy(bot).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; g.add(m);
-    Bs(g, 1.4, 0.6, 1.4, concreteTex(), bot.x, -0.1, bot.z); }
+    Bs(g, 1.4, 0.6, 1.4, concM(), bot.x, -0.1, bot.z); }
   const at = (k: number, f: number) => legs[k][0].clone().lerp(legs[k][1], f);
   for (let k = 0; k < 4; k++) { const n = (k + 1) % 4;
     for (const [f0, f1] of [[0.05, 0.45], [0.45, 0.05], [0.45, 0.85], [0.85, 0.45]]) { const a = at(k, f0), b = at(n, f1), d = b.clone().sub(a), L = d.length();
@@ -61,7 +63,7 @@ export function waterTower(p: THREE.Object3D, x: number, z: number, s = 1, ry = 
 export function pumpjack(p: THREE.Object3D, x: number, z: number, s = 1, ry = 0) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = ry; p.add(g);
   const steel = std("#2c3440", 0.55), yel = std("#f2b51d", 0.45), red = std("#c7301f", 0.5);
-  Bs(g, 7.5, 0.4, 2.2, concreteTex(), 0, 0, 0);
+  Bs(g, 7.5, 0.4, 2.2, concM(), 0, 0, 0);
   // samson post (A-frame)
   for (const sz of [-0.6, 0.6]) for (const sx of [-0.9, 0.9]) { const m = B(g, 0.22, 4.4, 0.22, yel, sx * 0.55, 2.4, sz * 0.7); m.rotation.z = -sx * 0.2; m.rotation.x = sz * 0.12; }
   const beam = new THREE.Group(); beam.position.set(0, 4.5, 0); g.add(beam);
@@ -87,7 +89,7 @@ export function pumpjack(p: THREE.Object3D, x: number, z: number, s = 1, ry = 0)
 export function billboard(p: THREE.Object3D, x: number, z: number, ry: number, tex: THREE.Texture, w = 12, h = 5, y = 7) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g);
   const m = metal("#7d858f", 0.45);
-  for (const sx of [-w * 0.28, w * 0.28]) { cyl(g, 0.28, 0.34, y, m, sx, y / 2, -0.4, 12); Bs(g, 1.1, 0.3, 1.1, concreteTex(), sx, 0, -0.4); }
+  for (const sx of [-w * 0.28, w * 0.28]) { cyl(g, 0.28, 0.34, y, m, sx, y / 2, -0.4, 12); Bs(g, 1.1, 0.3, 1.1, concM(), sx, 0, -0.4); }
   B(g, w + 0.5, h + 0.5, 0.3, std("#e8e8e4", 0.6), 0, y + h / 2, -0.2, 0.05);
   panel(g, w, h, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }), 0, y + h / 2, -0.04);
   B(g, w + 0.4, 0.12, 1.1, m, 0, y - 0.1, 0.35, 0.03);
@@ -102,7 +104,7 @@ export const bbTex = (key: string, draw: (g: G) => void) => ctex("tx_bb" + key, 
 export function flagPole(p: THREE.Object3D, x: number, z: number, h = 9, tex: THREE.Texture) {
   const g = new THREE.Group(); g.position.set(x, 0, z); p.add(g);
   cyl(g, 0.07, 0.1, h, metal("#d9dde2", 0.25), 0, h / 2, 0, 10); const ball = mesh(new THREE.SphereGeometry(0.16, 12, 8), metal("#e3b53a", 0.25), 0, h + 0.1, 0, g); ball.castShadow = false;
-  Bs(g, 0.7, 0.3, 0.7, concreteTex(), 0, 0, 0);
+  Bs(g, 0.7, 0.3, 0.7, concM(), 0, 0, 0);
   const geo = new THREE.PlaneGeometry(3.3, 2.2, 22, 10); geo.translate(1.65, 0, 0);
   const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide })); cloth.position.set(0.05, h - 1.2, 0); cloth.castShadow = true; cloth.userData.noInk = true; g.add(cloth);
   const base = Float32Array.from(geo.attributes.position.array as Float32Array);
