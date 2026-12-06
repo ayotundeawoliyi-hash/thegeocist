@@ -48,7 +48,7 @@ def adrian_helmet(col="#6f7f99"):
         return out
     return draw
 
-def wwi_coat(col, pants, belt="#2a2228", pouch="#3a3036"):
+def wwi_coat(col, pants, belt="#4a3424", pouch="#7a5636"):
     """greatcoat: collar, two button rows, chest pockets, a dark belt with three ammo pouches each side + buckle"""
     Dk = mix(col, INK, 0.40)
     tb = P.trousers_top(pants, belt, P.plain_buckle, y0=0.70)
@@ -56,14 +56,20 @@ def wwi_coat(col, pants, belt="#2a2228", pouch="#3a3036"):
         out = tb(cx, t, w, h, s)
         y = t + h * 0.70
         for side in (-1, 1):
-            for k in range(3):
-                px = cx + side * w * (0.30 + 0.20 * k)
-                out += (f'<rect x="{px - 11 * s:.1f}" y="{y - 14 * s:.1f}" width="{22 * s:.1f}" height="{24 * s:.1f}" rx="{3 * s:.1f}" '
+            for k in range(4):     # Ricks-style row of ammo pouches right across the belt
+                px = cx + side * w * (0.13 + 0.115 * k)
+                out += (f'<rect x="{px - 13 * s:.1f}" y="{y - 17 * s:.1f}" width="{26 * s:.1f}" height="{30 * s:.1f}" rx="{4 * s:.1f}" '
                         f'fill="{pouch}" stroke="{INK}" stroke-width="{3 * s:.1f}"/>')
-                out += f'<circle cx="{px:.1f}" cy="{y - 6 * s:.1f}" r="{2.6 * s:.1f}" fill="#b9a46a"/>'
+                out += f'<path d="M {px - 12 * s:.1f} {y - 7 * s:.1f} L {px + 12 * s:.1f} {y - 7 * s:.1f}" stroke="{INK}" stroke-width="{2.2 * s:.1f}"/>'
+                out += f'<circle cx="{px:.1f}" cy="{y - 1 * s:.1f}" r="{2.8 * s:.1f}" fill="#c9b47a"/>'
+            # lower skirt pocket with a flap
+            lx = cx + side * w * 0.3; ly = t + h * 0.8
+            out += f'<rect x="{lx - 20 * s:.1f}" y="{ly:.1f}" width="{40 * s:.1f}" height="{30 * s:.1f}" rx="{3 * s:.1f}" fill="none" stroke="{Dk}" stroke-width="{3 * s:.1f}"/>'
+            out += f'<path d="M {lx - 21 * s:.1f} {ly:.1f} L {lx + 21 * s:.1f} {ly:.1f} L {lx + 20 * s:.1f} {ly + 11 * s:.1f} L {lx - 20 * s:.1f} {ly + 11 * s:.1f} Z" fill="{mix(col, INK, 0.12)}" stroke="{Dk}" stroke-width="{2.5 * s:.1f}"/>'
+            out += f'<circle cx="{lx:.1f}" cy="{ly + 7 * s:.1f}" r="{3 * s:.1f}" fill="#c9b47a"/>'
             # chest pocket
             qx = cx + side * w * 0.40
-            out += f'<rect x="{qx - 16 * s:.1f}" y="{t + h * 0.22:.1f}" width="{32 * s:.1f}" height="{26 * s:.1f}" rx="{3 * s:.1f}" fill="none" stroke="{Dk}" stroke-width="{3 * s:.1f}"/>'
+            out += f'<rect x="{qx - 18 * s:.1f}" y="{t + h * 0.22:.1f}" width="{36 * s:.1f}" height="{30 * s:.1f}" rx="{3 * s:.1f}" fill="none" stroke="{Dk}" stroke-width="{3 * s:.1f}"/>'
             out += f'<path d="M {qx - 17 * s:.1f} {t + h * 0.22:.1f} L {qx + 17 * s:.1f} {t + h * 0.22:.1f}" stroke="{Dk}" stroke-width="{5 * s:.1f}"/>'
             for j in range(3):
                 out += f'<circle cx="{cx + side * w * 0.12:.1f}" cy="{t + h * (0.18 + 0.16 * j):.1f}" r="{3.4 * s:.1f}" fill="#c9b47a" stroke="{Dk}" stroke-width="{1.5 * s:.1f}"/>'
@@ -76,10 +82,10 @@ HB = "#7f95b8"     # horizon blue
 # arms with round ball hands, thin dark stick legs with a small toe kink and no shoes
 LIMB = "#2b2028"
 STICK = dict(sleeve_len=0.0, arm_w=10, leg_w=11, hand_r=12.5, leg_col=LIMB, arm_col=LIMB, stick_feet=True)
-POILU1 = dict(id="poilu1", seed=801, face_dir=1, build="regular", scale=S, torso=HB, pants=mix(HB, "#3a4a66", 0.25),
+POILU1 = dict(id="poilu1", seed=801, face_dir=1, build="ricks", scale=S, torso=HB, pants=mix(HB, "#3a4a66", 0.25),
               torso_extra=wwi_coat(HB, mix(HB, "#3a4a66", 0.25)), sleeve=HB,
               hat=adrian_helmet(), behind=M.make_behind("cap", "#3a2a20", 801), shoes="#3a2a20", **STICK)
-POILU2 = dict(id="poilu2", seed=809, face_dir=-1, build="stocky", scale=S, torso=HB, pants=mix(HB, "#3a4a66", 0.25),
+POILU2 = dict(id="poilu2", seed=809, face_dir=-1, build="ricks_stocky", scale=S, torso=HB, pants=mix(HB, "#3a4a66", 0.25),
               torso_extra=wwi_coat(HB, mix(HB, "#3a4a66", 0.25)), sleeve=HB,
               hat=adrian_helmet("#66768f"), behind=M.make_behind("cap", "#2a2224", 809), face_extra=P.moustache("#2a2024", 1.0), shoes="#2a2224", **STICK)
 

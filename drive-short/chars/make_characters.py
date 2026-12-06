@@ -96,6 +96,8 @@ BUILDS = {
     "regular": dict(w=1.00, h=1.00, legs=1.00, egg=0.00),
     "chubby":  dict(w=1.30, h=1.02, legs=0.86, egg=0.22),   # wide, round belly
     "stocky":  dict(w=1.15, h=0.90, legs=0.92, egg=0.08),
+    "ricks":   dict(w=1.14, h=1.32, legs=0.84, egg=0.16),   # Ricks Clips WWI sack/potato uniform body
+    "ricks_stocky": dict(w=1.26, h=1.24, legs=0.82, egg=0.2),
 }
 
 def bean_shape(cx, top, w, h, f, seed, egg=0.0):
