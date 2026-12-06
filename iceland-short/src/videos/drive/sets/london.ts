@@ -340,7 +340,7 @@ function build(root: THREE.Group) {
     cyl(F, 0.03, 0.03, boomY - SACK[1] - 1.2, std("#2a2a30"), SACK[0], (boomY + SACK[1] + 1.2) / 2, SACK[2], 6); mesh(new THREE.TorusGeometry(0.22, 0.06, 8, 16, Math.PI * 1.4), metal("#9aa0a8"), SACK[0], SACK[1] + 1.35, SACK[2], F); }
   const falling: THREE.Mesh[] = []; { const cg = new THREE.CylinderGeometry(0.17, 0.17, 0.04, 16), fm2 = new THREE.MeshStandardMaterial({ map: LP.coinTex(), roughness: 0.25, metalness: 0.7, emissive: new THREE.Color("#5a3a00"), emissiveIntensity: 0.35 });
     for (let i = 0; i < 46; i++) { const c = mesh(cg, fm2, 0, 0, 0, F); c.userData.noInk = true; falling.push(c); } }
-  const tag = new THREE.Group(); tag.position.set(PILE[0] - 2.4, 0, PILE[1] + 2.4); F.add(tag);
+  const tag = new THREE.Group(); tag.position.set(PILE[0] - 3.0, 0, PILE[1] + 5.0); F.add(tag);
   { const tm = new THREE.MeshStandardMaterial({ map: LP.tagTex(), transparent: true, alphaTest: 0.4, roughness: 0.55, side: THREE.DoubleSide }); const p = panel(tag, 2.7, 4.05, tm, 0, 2.05, 0); p.castShadow = true;
     const back = new THREE.Shape([new THREE.Vector2(0, 2.0), new THREE.Vector2(1.3, 1.05), new THREE.Vector2(1.3, -1.98), new THREE.Vector2(-1.3, -1.98), new THREE.Vector2(-1.3, 1.05)]);
     const bg = new THREE.ExtrudeGeometry(back, { depth: 0.06, bevelEnabled: false }); mesh(bg, std("#efe0a0", 0.7), 0, 2.05, -0.08, tag);
@@ -360,12 +360,12 @@ function build(root: THREE.Group) {
     const blink = Math.floor(t * 2.6) % 2 === 0; for (const b of beacons) b.material = blink ? beaconOn : beaconOff;
     const k = shot.key; F.visible = k === "fortune";
     // the hire car: parked in its bay, or (crosswalk) racing the WRONG way down the near lane toward -z
-    if (k === "crosswalk") { const z = ZC - 22 * (t - 16.85); hatch.position.set(2.05, 0, z); hatch.rotation.y = Math.PI / 2; spinWheels(hatch, -z); setLights(hatch, true); }
+    if (k === "crosswalk") { const z = ZC - 14 * (t - 16.85) - 6 * Math.max(0, t - 17.2) ** 2 + 3 * Math.max(0, 16.5 - t); hatch.position.set(2.05, 0, z); hatch.rotation.y = Math.PI / 2; spinWheels(hatch, -z); setLights(hatch, true); }
     else { hatch.position.set(HATCH[0], 0, HATCH[1]); hatch.rotation.y = Math.PI / 2; spinWheels(hatch, 0); setLights(hatch, false); }
     openDoor(hatch, "fl", k === "opens" ? ease((t - 6.08) / 0.5) * 0.95 : 0);
     // the double-decker passes on the left during the opening; parked at the stop (door off) in the day shot
     if (k === "fortune") { bus.position.set(-3.65, 0, -95); bus.visible = true; hole.position.set(-3.65 + 1.3, 0, -95 - 3.5); hole.rotation.y = Math.PI / 2; }
-    else if (t < 9) { const z = 2 - 9 * t; bus.position.set(-1.7, 0, z); bus.visible = true; spinWheels(bus, -z); }
+    else if (t < 9) { const z = 14 - 12 * t; bus.position.set(-1.7, 0, z); bus.visible = true; spinWheels(bus, -z); }
     else bus.visible = false;
     // black cab: drives up the far side early on; squeezes past in the near lane while he climbs in; waits at the zebra
     if (k === "climbs") { const z = -0.5 - 14 * (t - 10.3); cab.position.set(-0.75, 0, z); spinWheels(cab, -z); }
@@ -387,7 +387,7 @@ function build(root: THREE.Group) {
       falling.forEach((c, i) => { const ph = ((t * 0.9 + i / falling.length) % 1), x0 = SACK[0] - 0.55 + Math.sin(i * 3.1) * 0.18, z0 = SACK[2] + Math.cos(i * 2.3) * 0.25, y0 = SACK[1] - 1.3;
         const tt = ph * 1.15, y = y0 - 4.9 * tt * tt; const yy = Math.max(topY - 0.1, y); c.position.set(x0 - tt * 0.6 + Math.sin(i) * 0.2 * ph, yy, z0 + Math.cos(i * 1.7) * 0.3 * ph); c.rotation.set(t * 7 + i, t * 3 + i * 2, t * 5); c.visible = u > 0 && y > topY - 0.6; });
       const tp = cl((t - 46.55) / 0.35), sc = tp <= 0 ? 0.001 : tp < 1 ? out3(tp) * (1 + 0.25 * Math.sin(tp * Math.PI)) : 1 + 0.03 * Math.sin((t - 46.9) * 6) * Math.exp(-(t - 46.9) * 1.5);
-      tag.scale.setScalar(sc); tag.rotation.set(-0.06, 0.12 + 0.03 * Math.sin(t * 1.7), 0.05 * Math.sin(t * 1.3));
+      tag.scale.setScalar(sc * 1.3); tag.rotation.set(-0.08, 0.1 + 0.03 * Math.sin(t * 1.7), 0.05 * Math.sin(t * 1.3));
     }
   };
   (R.userData as { hatch: Car }).hatch = hatch; void hatchDriver;
@@ -408,12 +408,12 @@ export const SETS: SetModule[] = [{
   shots: [
     // drone drop from the clock tower down to the hire office; the double-decker rolls past on the LEFT
     { key: "fly", a: 0.0, tod: "dusk", shadowR: 40, sunAz: 2.4,
-      cam: keys([[0, [3.5, 60, -100], [0, 60, -168], 40, 0.0], [0.95, [2.5, 26, -40], [-1, 6, -60], 46, 0.03], [2.1, [-0.6, 3.1, 12.5], [-4.8, 1.6, -2.5], 50, 0.035]]),
+      cam: keys([[0, [3.5, 60, -100], [0, 60, -168], 40, 0.0], [0.95, [2.5, 26, -40], [-1, 6, -60], 46, 0.03], [2.1, [0.3, 4.0, 13.0], [-5.4, 1.3, 1.0], 50, 0.035]]),
       cast: (t) => [...seatAct(REF?.bus, "crowd_03_drive", 0.85), ...seatAct(REF?.cab, "crowd_07_drive", 0.7),
         ...people([["crowd_12", -7.4, 9 - t * 0.6, walk(t, 0.6)], ["crowd_18", 7.2, -6 + t * 0.7, walk(t + 0.2, 0.6)], ["crowd_05", 6.8, -20], ["crowd_21", -7.0, -26 - t * 0.6, walk(t, 0.5)]])] },
     // the Texan strolls out of LEFTLANE to the LEFT (passenger) door
     { key: "walk", a: 2.1, tod: "dusk", dof: 0.7, shadowR: 16,
-      cam: keys([[2.1, [-7.05, 1.0, -9.2], [-6.35, 1.45, 1.2], 46, -0.035], [4.33, [-6.8, 1.05, -8.0], [-6.15, 1.5, 1.0], 45, -0.028]]),
+      cam: keys([[2.1, [-3.4, 1.15, -6.6], [-6.2, 1.35, 1.6], 44, -0.035], [4.33, [-3.6, 1.15, -5.6], [-6.0, 1.4, 1.2], 43, -0.03]]),
       focus: (t) => { const [x, z] = path(t, [[2.1, -8.5, 2.6], [3.95, -5.6, 0.9]]); return [x, 1.6, z]; },
       cast: (t) => { const [x, z] = path(t, [[2.1, -8.5, 2.6], [3.95, -5.6, 0.9]]); const moving = t < 3.95;
         const f = fz(t, [[2.1, "content"], [2.6, "grin"], [3.4, "content"]]);
@@ -425,10 +425,10 @@ export const SETS: SetModule[] = [{
       cast: () => [{ k: "tourist_reach_content", x: -5.55, z: 0.85, y: 0.15 }] },
     // the left door swings open on its hinge; the camera slides round to look inside (empty passenger side)
     { key: "opens", a: 5.12, tod: "dusk", dof: 0.9, shadowR: 12,
-      focus: (t) => (t < 6.9 ? [-5.5, 1.3, 1.0] : [-4.2, 1.0, -0.2]),
-      cam: keys([[5.12, [-7.6, 1.3, 6.6], [-5.0, 1.15, -0.2], 46, 0.03], [6.7, [-7.35, 1.32, 5.9], [-4.95, 1.12, -0.3], 46, 0.03], [7.75, [-6.75, 1.62, 2.2], [-3.6, 0.95, -0.4], 52, 0.0], [9.42, [-6.65, 1.62, 2.0], [-3.5, 0.95, -0.4], 52, 0.0]]),
-      cast: (t) => { const f = fz(t, [[5.12, "content"], [6.1, "grin"], [7.0, "content"]]); const [x, z] = path(t, [[6.45, -5.65, 1.15], [7.3, -6.1, 3.4]]);
-        return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0.15, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: t >= 6.5 }]; } },
+      focus: (t) => (t < 6.9 ? [-5.35, 1.3, 1.3] : [-4.2, 1.0, -0.3]),
+      cam: keys([[5.12, [-8.6, 1.35, 3.9], [-4.6, 1.15, -0.3], 46, 0.03], [6.7, [-8.45, 1.37, 3.5], [-4.6, 1.12, -0.4], 46, 0.03], [7.75, [-6.75, 1.62, 1.65], [-3.6, 0.95, -0.5], 52, 0.0], [9.42, [-6.65, 1.62, 1.5], [-3.5, 0.95, -0.5], 52, 0.0]]),
+      cast: (t) => { const f = fz(t, [[5.12, "content"], [6.1, "grin"], [7.0, "content"]]); const [x, z] = path(t, [[6.45, -5.35, 1.3], [7.3, -5.25, 3.1]]);
+        return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: t < 6.5 }]; } },
     // quick follow: round the bonnet to the RIGHT door, nervous (a cab squeezes past)
     { key: "climbs", a: 9.42, tod: "dusk", dof: 0.6, shadowR: 14,
       focus: (t) => { const [x, z] = path(t, [[9.42, -5.1, -1.7], [9.75, -4.9, -2.8], [10.2, -2.6, -2.95], [10.6, -2.3, -1.4]]); return [x, 1.4, z]; },
@@ -438,12 +438,12 @@ export const SETS: SetModule[] = [{
         return [{ k: `tourist_${moving ? stride(t * 1.3) : "reach"}_nervous`, x, z, y: 0, hop: moving ? walk(t * 1.3, 1.2) : 0, flip: t < 10.2 },
           ...seatAct(REF?.cab, "crowd_07_drive", 0.7)]; } },
     // ground level at the zebra: LOOK RIGHT in the foreground; his hatch whooshes past the wrong way, the Londoner jumps back
-    { key: "crosswalk", a: 16.22, tod: "dusk", dof: 0.7, shadowR: 16, focus: (t) => [t < 16.62 ? 3.6 : 4.3, 1.5, ZC - 0.6],
-      cam: keys([[16.22, [8.55, 1.2, -39.1], [2.5, 0.95, -40.5], 52, -0.035], [16.8, [8.45, 1.18, -39.25], [2.5, 0.98, -40.55], 52, -0.045], [19.0, [8.1, 1.12, -39.6], [2.5, 1.0, -40.6], 50, -0.03]]),
+    { key: "crosswalk", a: 16.22, tod: "dusk", dof: 0.7, shadowR: 16, focus: (t) => [t < 16.62 ? 3.25 : 3.9, 1.5, ZC - 0.75],
+      cam: keys([[16.22, [8.75, 1.25, -39.5], [2.5, 0.8, -40.25], 54, -0.035], [16.8, [8.7, 1.23, -39.6], [2.5, 0.82, -40.3], 54, -0.045], [19.0, [8.35, 1.18, -39.8], [2.5, 0.86, -40.35], 52, -0.03]]),
       shake: (t) => kick(t, 16.86, 0.05),
       cast: (t) => { const lk = t < 16.62 ? "rest_suspicious" : t < 17.25 ? "jump_stunned" : t < 17.9 ? "rest_stunned" : "point_unimpressed";
         const hop = t >= 16.62 && t < 17.25 ? 0.32 * Math.sin(((t - 16.62) / 0.63) * Math.PI) : 0; const back = t >= 16.62 ? 0.45 * out3((t - 16.62) / 0.4) : 0;
-        return [{ k: `londoner_${lk}`, x: 3.6 + back * 1.6, z: ZC - 0.6, y: 0, hop, roll: t >= 16.62 && t < 17.25 ? -0.08 : 0 }, ...seatAct(REF?.hatch, t < 16.86 ? "tourist_drive_nervous" : "tourist_drive_stunned", 0.7), ...seatAct(REF?.cab, "crowd_05_drive", 0.7),
+        return [{ k: `londoner_${lk}`, x: 3.25 + back * 1.4, z: ZC - 0.75, y: 0, hop, roll: t >= 16.62 && t < 17.25 ? -0.08 : 0 }, ...seatAct(REF?.hatch, t < 16.86 ? "tourist_drive_nervous" : "tourist_drive_stunned", 0.7), ...seatAct(REF?.cab, "crowd_05_drive", 0.7),
           ...people([["crowd_16", -6.2, ZC - 2.1], ["crowd_09", -6.9, ZC + 1.0], ["crowd_22", 7.6, ZC - 9 + (t - 16) * 0.5, walk(t, 0.5)]])]; } },
     // day: the switch-over works - signs swapped, a light turned round, the bus door moved, the coins pour, the price tag
     { key: "fortune", a: 44.5, tod: "day", dof: 0.5, shadowR: 30, sunAz: 2.3,
@@ -452,6 +452,6 @@ export const SETS: SetModule[] = [{
       cast: (t) => { const f = t < 47.0 ? "nervous" : "stunned"; const f2 = t < 47.0 ? "nervous" : "oh"; const wz = path(t, [[44.5, -1.9, -76.4], [46.5, -1.35, -77.6]]);
         return [{ k: `worker2_wrench_${f}`, x: 0.95, z: FZ + 1.3, y: 0.15 }, { k: `worker3_carry_${f}`, x: wz[0], z: wz[1], hop: t < 46.5 ? walk(t, 0.6) : 0 },
           { k: `worker1_wrench_${f2}`, x: 6.05, z: FZ - 6.8, y: 1.0 }, { k: `worker1_rest_${f}`, x: lerp(1.6, -0.5, ease((t - 44.5) / 3.4)), z: lerp(-100.4, -98.6, ease((t - 44.5) / 3.4)) },
-          { k: `worker2_carry_${f}`, x: 3.4, z: FZ - 18.5 }, { k: "crowd_11", x: 7.4, z: FZ - 3, y: 0.15 }, { k: "crowd_19", x: 7.0, z: FZ + 4, y: 0.15 }, { k: "londoner_rest_unimpressed", x: -6.4, z: FZ - 2, y: 0.15 }]; } },
+          { k: `worker2_carry_${f}`, x: 3.4, z: FZ - 18.5 }, { k: `worker3_rest_${f2}`, x: 4.3, z: FZ - 12.2 }, { k: "crowd_11", x: 7.4, z: FZ - 3, y: 0.15 }, { k: "crowd_19", x: 7.0, z: FZ + 4, y: 0.15 }, { k: "londoner_rest_unimpressed", x: -6.4, z: FZ - 2, y: 0.15 }]; } },
   ],
 }];

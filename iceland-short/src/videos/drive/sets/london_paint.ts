@@ -91,7 +91,7 @@ export const slateTex = () => ctex("ln_slate", 256, 256, (g, r) => {
 export const stoneTex = () => ctex("ln_stone", 256, 512, (g, r) => {
   g.fillStyle = "#e2cf9e"; g.fillRect(0, 0, 256, 512);
   for (let i = 0; i < 200; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "120,95,60" : "255,250,230"},${0.04 + r() * 0.06})`; g.fillRect(r() * 256, r() * 512, 4 + r() * 20, 2 + r() * 8); }
-  for (let x = 16; x < 256; x += 60) { g.fillStyle = "rgba(120,92,52,0.45)"; g.beginPath(); g.moveTo(x, 500); g.lineTo(x, 70); g.quadraticCurveTo(x + 22, 20, x + 44, 70); g.lineTo(x + 44, 500); g.fill();
+  for (let x = 16; x < 256; x += 60) { g.fillStyle = "rgba(110,80,40,0.62)"; g.beginPath(); g.moveTo(x, 500); g.lineTo(x, 70); g.quadraticCurveTo(x + 22, 20, x + 44, 70); g.lineTo(x + 44, 500); g.fill();
     g.fillStyle = "rgba(255,248,220,0.5)"; g.fillRect(x - 3, 40, 3, 470); }
   for (let y = 0; y < 512; y += 128) { g.fillStyle = "rgba(110,85,50,0.5)"; g.fillRect(0, y, 256, 6); }
 });
@@ -127,10 +127,10 @@ export const zebraTex = () => ctex("ln_zebra", 1024, 2048, (g, r) => {
   for (const xs of [-4.55, -0.2, 0.2, 4.55]) for (const sg of [-1, 1]) { g.beginPath(); let k = 0; for (let z = 3.6; z <= 10.01; z += 0.8, k++) { const xx = xs + (k % 2 ? 0.28 : -0.28) * (xs < 0 ? 1 : -1); const p = [X(xx), Y(sg * z)]; if (k === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); } g.stroke(); }
   // LOOK / RIGHT -> on two lines (letters 0.6 m tall) at each kerb, upright for the people waiting there:
   // the +x side reads toward -z (letter tops toward -x), the -x side reads toward +z
-  for (const sd of [1, -1]) for (const [line, off] of [["LOOK", 3.68], ["RIGHT", 4.48]] as [string, number][]) {
+  for (const sd of [1, -1]) for (const [line, off] of [["LOOK", 3.92], ["RIGHT", 4.52]] as [string, number][]) {
     g.save(); g.translate(X(sd * off), Y(0)); g.rotate(sd > 0 ? -Math.PI / 2 : Math.PI / 2);
-    g.textAlign = "left"; g.textBaseline = "middle"; g.font = `900 ${0.66 * PX}px ${LAT}`; const w0 = g.measureText("RIGHT").width, tot = w0 + 1.3 * PX, x0 = -tot / 2;
-    g.fillText(line, x0, 0); if (line === "RIGHT") arrow(g, x0 + w0 + 0.22 * PX, 0, 1.08 * PX, 0.2 * PX); g.restore(); }
+    g.textAlign = "left"; g.textBaseline = "middle"; g.font = `900 ${0.5 * PX}px ${LAT}`; const w0 = g.measureText("RIGHT").width, tot = w0 + 1.0 * PX, x0 = -tot / 2;
+    g.fillText(line, x0, 0); if (line === "RIGHT") arrow(g, x0 + w0 + 0.16 * PX, 0, 0.84 * PX, 0.17 * PX); g.restore(); }
   // wear
   g.globalCompositeOperation = "destination-out"; for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.5})`; g.fillRect(r() * 1024, r() * 2048, 1 + r() * 3, 1 + r() * 3); }
   g.globalCompositeOperation = "source-over";

@@ -44,9 +44,11 @@ const PI2 = Math.PI / 2;
 // day shot: a quick 3/4 front look at each vehicle (one per 0.8 s)
 const dayKeys: [number, V3, V3, number, number][] = [];
 // vehicle i: front 3/4 hold at t = 0.1+0.8i .. +0.3 (frame 8+24i), side hold at 0.5+0.8i .. +0.25 (frame 19+24i)
-ROW.forEach((_, i) => { const big = i >= 8 && i !== 9, d = big ? 13 : i === 9 ? 5.5 : 7.5, cy = big ? 1.8 : 0.8;
-  dayKeys.push([0.1 + i * 0.8, [i * GAP + d * 0.75, 1.3 + (big ? 1.2 : 0), d * 0.85], [i * GAP + 0.2, cy, 0], big ? 50 : 45, 0.03]);
-  dayKeys.push([0.5 + i * 0.8, [i * GAP - 0.2, 1.2 + (big ? 0.8 : 0), d * 1.05], [i * GAP - 0.2, cy, 0], big ? 55 : 45, 0.0]); });
+const HALF = [2.45, 2.05, 2.78, 2.29, 1.7, 2.6, 2.42, 2.65, 5.1, 1.33, 3.8, 4.15];
+ROW.forEach((_, i) => { const x = i * GAP, hl = HALF[i], big = hl > 3, rk = i === 9;
+  if (big) { dayKeys.push([0.1 + i * 0.8, [x + hl + 5.2, 2.3, 6.2], [x + hl - 1.6, 1.9, 0], 50, 0.03]); dayKeys.push([0.5 + i * 0.8, [x, 2.0, 19], [x, 1.9, 0], 55, 0]); }
+  else if (rk) { dayKeys.push([0.1 + i * 0.8, [x + 3.0, 1.35, 3.4], [x + 0.1, 0.95, 0], 45, 0.03]); dayKeys.push([0.5 + i * 0.8, [x, 1.2, 5.6], [x, 0.9, 0], 45, 0]); }
+  else { dayKeys.push([0.1 + i * 0.8, [x + 5.6, 1.3, 6.4], [x + 0.2, 0.8, 0], 45, 0.03]); dayKeys.push([0.5 + i * 0.8, [x - 0.2, 1.2, 7.9], [x - 0.2, 0.8, 0], 45, 0]); } });
 export const SETS: SetModule[] = [{
   name: "garage", build, shots: [
     { key: "g_day", a: 0, tod: "day", cam: keys(dayKeys.flatMap((k, j) => [k, [k[0] + (j % 2 ? 0.25 : 0.3), k[1], k[2], k[3], k[4]] as typeof k])), shadowR: 14 },

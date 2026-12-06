@@ -11,7 +11,8 @@
 //           rhd?: boolean (right-hand drive: driver on the RIGHT, +z; default true for uk/jp/au/ws/in plates),
 //           interior?: boolean (POV-ready: near-clear windscreen, no ink inside; use with addDashboard),
 //           lights?: boolean (head + tail lights on at build), hubcaps?: boolean (full chrome wheel covers; good for the crash gag),
-//           lite?: boolean (distant traffic: no cabin interior, ~35 draw calls) }
+//           lite?: boolean (distant traffic: doors fixed shut, no cockpit, ~40 draw calls),
+//           driver?: string | false (sprite for the automatic driver card; false = empty car) }
 //   Car length / width: sedan 4.9x1.86, suv 4.84x1.94, pickup 5.56x1.96, hatch 4.1x1.78, cab 4.58x1.8, kei 3.4x1.48,
 //   classic 5.2x1.96, van 5.3x2.0 (m). car.userData.len = half length (front bumper at x = +len).
 // Runtime helpers (deterministic: pass absolute values computed from t):
@@ -26,11 +27,13 @@
 //                                       car.userData.hubcap: the front-left hubcap (Object3D). To make it fly: root.attach(hub) then animate.
 //                                       car.userData.steam: local point (Vector3) above the bonnet for a steam emitter (moves with crumple)
 //   setBrake(car, on)                  brighter tail lights
-// car.userData: driverSeat / passengerSeat (hip points), eye (driver eye, for the POV camera), look (a point ahead of the eye),
-//   driverHead (head centre), rhd, len, width, type, hubcap, hubcaps[], steam, doors{fl..}, wheelR.
-// seated(car, spriteKey, "driver"|"passenger", s = 0.62) -> Act props {k, f: car, x, y, z, s} for a character card sitting in the car
-//   (people sprites: head centre ~1.9*s above the card's feet). The card is a camera-facing plane, so frame low cameras so the
-//   legs below the car body don't show (or use cards cropped at the waist).
+// car.userData (every vehicle, cars and big ones): driverSeat / passengerSeat (HIP points on the seat cushion; rhd = driver on +z),
+//   eye (driver eye, for the POV camera), look, driverHead, beltY (bottom of the driver's side window), roofTop (INNER roof /
+//   ceiling above the driver: headliner, canopy underside, or the bus cab ceiling = underside of the upper deck),
+//   kind ("sedan".."van" | "doubleDecker" | "rickshaw" | "decoTruck" | "samoaBus"), driver (opts.driver), noDriver (set by
+//   addDashboard, openDoor(k > 0.01) and crumple(k > 0.01): hero cars the set dresses itself), rhd, len, width, type, hubcap,
+//   hubcaps[], steam, doors{fl..}, wheelR. Glass is see-through enough for the driver card to read through it.
+// seated(car, spriteKey, "driver"|"passenger", s?) -> Act props for a card sitting in the car (= inSeat from ./cast).
 // addDashboard(car, { rhd?, mph?, rpm?, gear?, msg1?, msg2? }) -> Group: the driver-seat cockpit (cluster with gauges and a centre
 //   screen, steering wheel on the driver side, two stalks, infotainment, vents with LEDs, climate, mirror, visors, door cards).
 //   Use on makeCar(type, { interior: true, rhd }). Camera: car.localToWorld(car.userData.eye.clone()), look at userData.look, fov 80-90.
@@ -38,9 +41,11 @@
 //   setStalk(car, k, side = "l")  flick a stalk: k -1 (down) .. 1 (up). On RHD cars the LEFT stalk is the wipers (the gag)
 //   setClusterArrow(car, on, dir = "l"|"r"|"both")  green indicator arrow(s) on the cluster
 // Big vehicles (same runtime helpers where they make sense: spinWheels, setLights, setIndicator):
-//   doubleDecker({ color?, route?, dest?, plate?, lights? })  red London bus 10.2 x 2.5 x 4.35 m, RHD, doors on the LEFT (-z),
-//     "TheGeocist" ad panel on both sides, glowing destination blind. userData.driverSeat.
-//   rickshaw({ color?, color2?, plate?, lights? })  Indian auto-rickshaw (green body, yellow top, 3 wheels), 2.65 m long.
+//   (all take driver?: string | false like makeCar)
+//   doubleDecker({ color?, route?, dest?, plate?, lights? })  red London bus 10.2 x 2.5 x 4.35 m: lofted rounded shell, raked
+//     wraparound windscreen with a real driver's cab behind it (RHD), glazed entrance door on the LEFT (-z), rear-corner
+//     staircase window, wheel arches with wells, "TheGeocist" ad panel on both sides, glowing destination blind.
+//   rickshaw({ color?, color2?, plate?, lights? })  Bajaj-style auto-rickshaw (green body, yellow canvas hood, 3 wheels), 2.65 m.
 //     userData.driverSeat (centre front) and passengerSeat (rear bench).
 //   decoTruck({ color?, plate?, lights? })  Indian painted truck 7.6 m, "HORN OK PLEASE" on the back. userData.driverSeat (RHD).
 //   samoaBus({ color?, color2?, name?, lights? })  colourful wooden Samoan bus 8.2 m, open windows, benches. userData.driverSeat.
