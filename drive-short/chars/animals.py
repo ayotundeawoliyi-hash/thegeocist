@@ -341,20 +341,30 @@ def kangaroo(frame):
         tail = [(560, 600), (430, 590), (290, 600), (170, 628), (150, 640), (190, 650), (300, 640), (440, 640), (570, 650)]
         body = [(780, 430), (880, 440), (950, 500), (960, 580), (900, 650), (790, 690), (660, 690), (560, 650), (545, 580), (620, 500)]
         thigh = [(560, 600), (650, 570), (720, 620), (700, 700), (620, 730), (555, 700), (535, 640)]
-        foot = [(600, 720), (700, 800), (760, 880), (800, 940), (800, 957), (770, 957), (690, 890), (580, 760)]
-        far_foot = [(570, 730), (660, 820), (712, 900), (742, 945), (742, 957), (716, 957), (640, 880), (548, 770)]
+        foot = far_foot = None
         head_c, head_a = (1000, 400), 10
         arm = [(930, 540), (985, 575), (1010, 610)]
-    ff = cw(catmull(far_foot, 6))
-    out += f'<path d="{poly(ff)}" fill="{mix(col, INK, 0.3)}"/>' + ink_ring(ff, 7, 0.35)
+    if frame == "a":
+        ff = cw(catmull(far_foot, 6))
+        out += f'<path d="{poly(ff)}" fill="{mix(col, INK, 0.3)}"/>' + ink_ring(ff, 7, 0.35)
+    else:   # far hind leg: shin + long foot as tapered tubes, darker, a little behind the near one
+        fc = mix(col, INK, 0.3)
+        out += tube([(600, 650), (612, 770), (548, 878)], [70, 46, 32], fc)[0] + tube([(548, 876), (596, 924), (652, 943)], [36, 30, 24], fc)[0]
     ts, _, _ = shaded(tail, col, 8)
     out += ts
     bs, bp, bcid = shaded(body, col, 10, extra=f'<ellipse cx="{(body[0][0] + body[3][0])/2 + 30:.0f}" cy="{(body[2][1] + body[4][1])/2:.0f}" rx="70" ry="120" fill="{belly}" transform="rotate({-20 if frame == "a" else -60} {(body[0][0] + body[3][0])/2 + 30:.0f} {(body[2][1] + body[4][1])/2:.0f})"/>')
     out += bs
     th, _, _ = shaded(thigh, col, 9)
     out += th
-    ft = cw(catmull(foot, 6))
-    out += f'<path d="{poly(ft)}" fill="{mix(col, INK, 0.08)}"/>' + ink_ring(ft, 8, 0.4)
+    if frame == "a":
+        ft = cw(catmull(foot, 6))
+        out += f'<path d="{poly(ft)}" fill="{mix(col, INK, 0.08)}"/>' + ink_ring(ft, 8, 0.4)
+    else:   # near hind leg pushing off: strong shin back-down to a raised heel, toes on the ground
+        nc = mix(col, INK, 0.08)
+        out += tube([(642, 660), (660, 772), (598, 878)], [74, 50, 34], nc, ink=8)[0] + tube([(596, 876), (648, 926), (712, 943)], [38, 32, 26], nc, ink=8)[0]
+        out += f'<circle cx="598" cy="878" r="18" fill="{nc}"/>'
+        th, _, _ = shaded(thigh, col, 9)
+        out += th
     # small arms with dark paws
     out += stroke(f"M {arm[0][0]} {arm[0][1]} Q {arm[1][0]} {arm[1][1]} {arm[2][0]} {arm[2][1]}", 1, 30, INK) + stroke(f"M {arm[0][0]} {arm[0][1]} Q {arm[1][0]} {arm[1][1]} {arm[2][0]} {arm[2][1]}", 1, 21, col)
     out += f'<circle cx="{arm[2][0]}" cy="{arm[2][1]}" r="13" fill="{D}" stroke="{INK}" stroke-width="5"/>'
@@ -381,7 +391,7 @@ def kangaroo(frame):
     out += stroke(f"M {m0[0]:.1f} {m0[1]:.1f} Q {m1[0]:.1f} {m1[1]:.1f} {m2[0]:.1f} {m2[1]:.1f}", 1, 4.5, P.DARK)
     if frame == "b":   # speed puff behind the feet
         for k in range(3):
-            out += f'<circle cx="{640 - k*36}" cy="{940 - k*6}" r="{22 - k*5}" fill="#e8dcc8" stroke="{INK}" stroke-width="4" opacity="0.9"/>'
+            out += f'<circle cx="{560 - k*38}" cy="{944 - k*6}" r="{22 - k*5}" fill="#e8dcc8" stroke="{INK}" stroke-width="4" opacity="0.9"/>'
     return out
 
 def plan(add):

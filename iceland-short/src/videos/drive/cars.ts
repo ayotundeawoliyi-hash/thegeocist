@@ -452,4 +452,46 @@ function addDashboard(car, opts = {}) {
   return d;
 }
 
-export { makeCar, addDashboard, CAR_TYPES };
+// =====================================================================================
+// COMPAT API (temporary): the upgraded kit (cars_next.ts) replaces this whole file with the same API.
+// makeCar(type: sedan|suv|pickup|hatch|cab|kei|classic|van, {color, color2?, plate?, plateStyle?, rhd?, interior?, lights?})
+// spinWheels(car, metres) | openDoor(car, "fl"|"fr"|"rl"|"rr", k) | setWipers(car, rad) | setIndicator(car, "l"|"r", on)
+// setLights(car, on) | crumple(car, k) | setStalk(car, k) | setClusterArrow(car, on)
+// doubleDecker(opts) | rickshaw(opts) | decoTruck(opts) | samoaBus(opts)
+// car.userData.{driverSeat, passengerSeat, eye, hubcap, steam}. Car space: +x front, y up, +z = the car's RIGHT side.
+// =====================================================================================
+const TYPE_MAP = { sedan: "sedan", suv: "suv", pickup: "pickup", hatch: "hatch", cab: "sedan", kei: "hatch", classic: "sedan", van: "suv" };
+function makeCarCompat(type = "sedan", opts = {}) {
+  const g = makeCar(TYPE_MAP[type] || "sedan", opts);
+  const ud = g.userData, T = CAR_TYPES[ud.type];
+  ud.kind = type;
+  if (opts.rhd) { ud.driverSeat.z = Math.abs(ud.driverSeat.z); ud.eye.z = Math.abs(ud.eye.z); }
+  ud.passengerSeat = ud.driverSeat.clone().setZ(-ud.driverSeat.z);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(T.WR * 0.62, T.WR * 0.62, 0.04, 24), std({ color: "#d9dde3", metalness: 0.9, roughness: 0.25 }));
+  hub.rotation.x = Math.PI / 2; hub.position.set(T.WB, T.WR, T.W + 0.04); hub.userData.noInk = true; g.add(hub); ud.hubcap = hub;
+  ud.steam = new THREE.Vector3(T.LEN * 0.75, 1.0, 0);
+  return g;
+}
+function spinWheels(car, metres) {}
+function openDoor(car, which, k) {}
+function setWipers(car, ang) {}
+function setIndicator(car, side, on) {}
+function setLights(car, on) {}
+function crumple(car, k) { car.scale.x = 1 - 0.12 * Math.min(1, Math.max(0, k)); }
+function setStalk(car, k) {}
+function setClusterArrow(car, on) {}
+function boxVehicle(len, h, w, col, col2, wheelR) {
+  const g = new THREE.Group(), paint = std({ color: col, roughness: 0.4 }), trim = std({ color: col2 || "#f2f2f2", roughness: 0.5 }), glass = std({ color: "#1d2733", roughness: 0.15, metalness: 0.3 });
+  rb(len, h * 0.82, w, 0.12, paint, 0, wheelR + h * 0.41, 0, g); rb(len * 0.98, h * 0.08, w * 1.01, 0.03, trim, 0, wheelR + h * 0.3, 0, g);
+  rb(len * 0.9, h * 0.22, w * 1.01, 0.05, glass, -len * 0.02, wheelR + h * 0.62, 0, g); rb(0.05, h * 0.3, w * 0.86, 0.02, glass, len / 2, wheelR + h * 0.6, 0, g);
+  const tyre = std({ color: "#18181b", roughness: 0.9 });
+  for (const x of [len * 0.32, -len * 0.32]) for (const z of [1, -1]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, 0.3, 20), tyre); t.rotation.x = Math.PI / 2; t.position.set(x, wheelR, z * (w / 2 - 0.12)); t.castShadow = true; g.add(t); }
+  g.userData = { driverSeat: new THREE.Vector3(len * 0.38, wheelR + h * 0.45, 0.4), passengerSeat: new THREE.Vector3(len * 0.38, wheelR + h * 0.45, -0.4), eye: new THREE.Vector3(len * 0.36, wheelR + h * 0.7, 0.4), steam: new THREE.Vector3(len * 0.45, wheelR + h, 0), kind: "box" };
+  return g;
+}
+function doubleDecker(opts = {}) { const g = boxVehicle(10.2, 4.0, 2.5, opts.color || "#d4121e", "#f4f0e6", 0.5); const up = rb(10.0, 1.6, 2.48, 0.15, std({ color: opts.color || "#d4121e", roughness: 0.4 }), 0, 4.3, 0, g); return g; }
+function rickshaw(opts = {}) { return boxVehicle(2.6, 1.5, 1.3, opts.color || "#1e9b4a", opts.color2 || "#f2c418", 0.3); }
+function decoTruck(opts = {}) { return boxVehicle(6.5, 2.6, 2.3, opts.color || "#e0562a", opts.color2 || "#2a8fd0", 0.5); }
+function samoaBus(opts = {}) { return boxVehicle(8.5, 2.6, 2.4, opts.color || "#f2b21b", opts.color2 || "#1f8fd6", 0.5); }
+
+export { makeCarCompat as makeCar, addDashboard, CAR_TYPES, spinWheels, openDoor, setWipers, setIndicator, setLights, crumple, setStalk, setClusterArrow, doubleDecker, rickshaw, decoTruck, samoaBus };
