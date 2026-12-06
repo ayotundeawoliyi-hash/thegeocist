@@ -92,6 +92,8 @@ export function billboard(p: THREE.Object3D, x: number, z: number, ry: number, t
   for (const sx of [-w * 0.28, w * 0.28]) { cyl(g, 0.28, 0.34, y, m, sx, y / 2, -0.4, 12); Bs(g, 1.1, 0.3, 1.1, concM(), sx, 0, -0.4); }
   B(g, w + 0.5, h + 0.5, 0.3, std("#e8e8e4", 0.6), 0, y + h / 2, -0.2, 0.05);
   panel(g, w, h, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }), 0, y + h / 2, -0.04);
+  const back = ctex("tx_bbback", 600, 250, (c) => { c.fillStyle = "#2a6fb0"; c.fillRect(0, 0, 600, 250); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; fit(c, "PECAN PIE • NEXT EXIT", 300, 90, 64, 560, LAT, "900"); fit(c, "Y'all come back now", 300, 180, 44, 520, LAT, "700"); });
+  panel(g, w, h, new THREE.MeshStandardMaterial({ map: back, roughness: 0.6 }), 0, y + h / 2, -0.36, Math.PI);
   B(g, w + 0.4, 0.12, 1.1, m, 0, y - 0.1, 0.35, 0.03);
   for (let i = 0; i <= 12; i++) cyl(g, 0.025, 0.025, 0.9, m, -w / 2 + (i / 12) * w, y + 0.35, 0.85, 4);
   B(g, w + 0.4, 0.06, 0.06, m, 0, y + 0.8, 0.85, 0.02);
