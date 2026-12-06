@@ -269,7 +269,7 @@ function build(root: THREE.Group) {
   // street ends: a terrace across the +z end (closes the view behind the office) with roofs + chimneys
   { const fr = rng(21); for (let x = -26; x < 26; x += 6.5) { const h = 11 + fr() * 4, base = pick(fr, ["#b5643f", "#c69a62", "#9a4a34", "#e8d8bc"]), m = new THREE.MeshStandardMaterial({ map: rep(LP.farFacadeTex(base, base), 1, 1), roughness: 0.85 });
       const g = new THREE.BoxGeometry(6.5, h, 8); mesh(g, [m, m, m, m, m, m], x + 3.25, h / 2, 56, R); bt.add(bx(6.6, 0.4, 8.4), trim, x + 3.25, h + 0.2, 56); 
-      const sh = new THREE.Shape(); sh.moveTo(52, h); sh.lineTo(56, h + 2.6); sh.lineTo(60, h); sh.closePath(); const rg = new THREE.ExtrudeGeometry(sh, { depth: 6.5, bevelEnabled: false }); rg.rotateY(Math.PI / 2); rg.translate(x, 0, 0); bt.add(rg, slate, 0, 0, 0);
+      const sh = new THREE.Shape(); sh.moveTo(52, h); sh.lineTo(56, h + 2.6); sh.lineTo(60, h); sh.closePath(); const rg = new THREE.ExtrudeGeometry(sh, { depth: 6.5, bevelEnabled: false }); rg.rotateY(-Math.PI / 2); rg.translate(x + 6.5, 0, 0); bt.add(rg, slate, 0, 0, 0);
       bt.add(bx(0.8, 2.2, 1.8), WALLS[1], x, h + 1.6, 56); for (const a2 of [-0.5, 0, 0.5]) bt.add(cy(0.11, 0.13, 0.5, 8), potM, x, h + 2.95, 56 + a2); } }
   // city behind the terraces: blocky rooftops, a few towers on the skyline, park trees
   { const br = rng(5), cols = [std("#b98a62", 0.9), std("#a8574a", 0.9), std("#e8dcc6", 0.9), std("#cdb8a0", 0.9), std("#9a6a50", 0.9)], roofs = std("#4a5266", 0.8);
@@ -325,7 +325,7 @@ function build(root: THREE.Group) {
   for (const [x, z] of [[-0.9, FZ + 2.9], [0.9, FZ + 2.9], [-1.0, FZ - 2.5], [1.0, FZ - 2.6], [4.4, FZ - 9], [4.4, FZ - 11], [4.3, FZ - 18], [-0.6, FZ - 10.5], [-0.4, FZ - 19], [2.6, FZ + 1.3], [-1.9, FZ - 7]]) cone(x, z);
   const hz2 = new THREE.MeshStandardMaterial({ map: rep(LP.hazardTex(), 2, 1), roughness: 0.6 });
   for (const [x, z, a] of [[0.0, FZ - 20.5, 0], [4.1, FZ - 14, Math.PI / 2], [-0.9, FZ - 14, Math.PI / 2]]) { const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = a; F.add(b); B(b, 2.0, 0.28, 0.05, hz2, 0, 0.95, 0, 0.02); B(b, 2.0, 0.28, 0.05, hz2, 0, 0.45, 0, 0.02); for (const sx of [-0.95, 0.95]) { B(b, 0.06, 1.15, 0.06, white, sx, 0.6, 0, 0.01); B(b, 0.12, 0.08, 0.7, std("#1b1b22"), sx, 0.04, 0, 0.02); } }
-  { const ab = new THREE.Group(); ab.position.set(3.6, 0, FZ + 0.5); ab.rotation.y = -0.45; F.add(ab); const sm = new THREE.MeshStandardMaterial({ map: LP.signTex("switch", 512, 384, "#ffd21a", "#141418", "SWITCHING SIDES", "EXPECT DELAYS", "#141418"), roughness: 0.6 });
+  { const ab = new THREE.Group(); ab.position.set(-3.3, 0, FZ + 0.2); ab.rotation.y = 0.35; F.add(ab); const sm = new THREE.MeshStandardMaterial({ map: LP.signTex("switch", 512, 384, "#ffd21a", "#141418", "SWITCHING SIDES", "EXPECT DELAYS", "#141418"), roughness: 0.6 });
     for (const sd of [-1, 1]) { const p = mesh(new THREE.BoxGeometry(1.3, 1.0, 0.04), [white, white, white, white, sm, sm], 0, 1.0, sd * 0.25, ab); p.rotation.x = sd * -0.25; } B(ab, 0.04, 1.3, 0.04, white, 0.6, 0.65, 0, 0.01); B(ab, 0.04, 1.3, 0.04, white, -0.6, 0.65, 0, 0.01);
     sticker(ab, 0.5, 0, 0.62, -0.42, Math.PI); }
   // the money: a growing pile of pound coins, coins pouring from a sack on a crane hook, and the giant price tag
@@ -413,7 +413,7 @@ export const SETS: SetModule[] = [{
   shots: [
     // drone drop from the clock tower down to the hire office; the double-decker rolls past on the LEFT
     { key: "fly", a: 0.0, tod: "dusk", shadowR: 40, sunAz: 2.4,
-      cam: keys([[0, [3.5, 60, -100], [0, 60, -168], 40, 0.0], [0.95, [2.5, 26, -40], [-1, 6, -60], 46, 0.03], [2.1, [0.3, 4.0, 13.0], [-5.4, 1.3, 1.0], 50, 0.035]]),
+      cam: keys([[0, [3.5, 61, -104], [0, 53, -168], 40, 0.0], [0.95, [2.5, 26, -40], [-1, 6, -60], 46, 0.03], [2.1, [0.3, 4.0, 13.0], [-5.4, 1.3, 1.0], 50, 0.035]]),
       cast: (t) => [...seatAct(REF?.bus, "crowd_03_drive", 0.85), ...seatAct(REF?.cab, "crowd_07_drive", 0.7),
         ...people([["crowd_12", -7.4, 9 - t * 0.6, walk(t, 0.6)], ["crowd_18", 7.2, -6 + t * 0.7, walk(t + 0.2, 0.6)], ["crowd_05", 6.8, -20], ["crowd_21", -7.0, -26 - t * 0.6, walk(t, 0.5)]])] },
     // the Texan strolls out of LEFTLANE to the LEFT (passenger) door
@@ -426,14 +426,14 @@ export const SETS: SetModule[] = [{
           ...people([["crowd_14", 7.3, -8 + (t - 2) * 0.8, walk(t, 0.5)], ["crowd_00", -7.2, -16 + (t - 2) * 0.6, walk(t + 0.3, 0.5)]])]; } },
     // close-up, push in, content
     { key: "see", a: 4.33, tod: "dusk", dof: 1.6, shadowR: 10, focus: [-5.55, 1.8, 0.85],
-      cam: keys([[4.33, [-4.8, 1.75, 4.0], [-5.55, 1.62, 0.85], 44, -0.035], [5.12, [-4.95, 1.75, 3.35], [-5.55, 1.64, 0.85], 42, -0.03]]),
+      cam: keys([[4.33, [-4.78, 1.78, 4.15], [-5.55, 1.66, 0.85], 44, -0.035], [5.12, [-4.92, 1.78, 3.65], [-5.55, 1.68, 0.85], 43, -0.03]]),
       cast: () => [{ k: "tourist_reach_content", x: -5.55, z: 0.85, y: 0.15 }] },
     // the left door swings open on its hinge; the camera slides round to look inside (empty passenger side)
     { key: "opens", a: 5.12, tod: "dusk", dof: 0.9, shadowR: 12,
       focus: (t) => (t < 6.9 ? [-5.35, 1.3, 1.3] : [-4.2, 1.0, -0.3]),
-      cam: keys([[5.12, [-8.6, 1.35, 3.9], [-4.6, 1.15, -0.3], 46, 0.03], [6.7, [-8.45, 1.37, 3.5], [-4.6, 1.12, -0.4], 46, 0.03], [7.75, [-6.75, 1.62, 1.65], [-3.6, 0.95, -0.5], 52, 0.0], [9.42, [-6.65, 1.62, 1.5], [-3.5, 0.95, -0.5], 52, 0.0]]),
+      cam: keys([[5.12, [-8.55, 1.35, -4.5], [-5.0, 1.2, 0.6], 46, 0.03], [6.75, [-8.35, 1.38, -3.9], [-5.0, 1.15, 0.5], 46, 0.03], [7.8, [-6.75, 1.62, 1.75], [-3.6, 0.95, -0.5], 52, 0.0], [9.42, [-6.65, 1.62, 1.6], [-3.5, 0.95, -0.5], 52, 0.0]]),
       cast: (t) => { const f = fz(t, [[5.12, "content"], [6.1, "grin"], [7.0, "content"]]); const [x, z] = path(t, [[6.45, -5.45, 1.3], [7.3, -5.4, 3.1]]);
-        return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0.15, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: t < 6.5 }]; } },
+        return [{ k: `tourist_${t < 6.5 ? "reach" : t < 7.3 ? stride(t) : "rest"}_${f}`, x, z, y: 0.15, hop: t > 6.5 && t < 7.3 ? walk(t) : 0, flip: true }]; } },
     // quick follow: round the bonnet to the RIGHT door, nervous (a cab squeezes past)
     { key: "climbs", a: 9.42, tod: "dusk", dof: 0.6, shadowR: 14,
       focus: (t) => { const [x, z] = path(t, [[9.42, -5.1, -1.7], [9.75, -4.9, -2.8], [10.2, -2.6, -2.95], [10.6, -2.3, -1.4]]); return [x, 1.4, z]; },
@@ -444,7 +444,7 @@ export const SETS: SetModule[] = [{
           ...seatAct(REF?.cab, "crowd_07_drive", 0.7)]; } },
     // ground level at the zebra: LOOK RIGHT in the foreground; his hatch whooshes past the wrong way, the Londoner jumps back
     { key: "crosswalk", a: 16.22, tod: "dusk", dof: 0.7, shadowR: 16, focus: (t) => [t < 16.62 ? 3.25 : 3.9, 1.5, ZC - 0.75],
-      cam: keys([[16.22, [8.75, 1.5, -39.85], [2.5, 0.62, -40.3], 54, -0.035], [16.8, [8.7, 1.48, -39.9], [2.5, 0.64, -40.32], 54, -0.045], [19.0, [8.4, 1.42, -40.0], [2.5, 0.68, -40.35], 52, -0.03]]),
+      cam: keys([[16.22, [8.75, 1.5, -39.55], [2.5, 0.42, -39.95], 54, -0.035], [16.8, [8.7, 1.48, -39.6], [2.5, 0.44, -39.98], 54, -0.045], [19.0, [8.4, 1.42, -39.7], [2.5, 0.48, -40.0], 52, -0.03]]),
       shake: (t) => kick(t, 16.86, 0.05),
       cast: (t) => { const lk = t < 16.62 ? "rest_suspicious" : t < 17.25 ? "jump_stunned" : t < 17.9 ? "rest_stunned" : "point_unimpressed";
         const hop = t >= 16.62 && t < 17.25 ? 0.32 * Math.sin(((t - 16.62) / 0.63) * Math.PI) : 0; const back = t >= 16.62 ? 0.45 * out3((t - 16.62) / 0.4) : 0;
