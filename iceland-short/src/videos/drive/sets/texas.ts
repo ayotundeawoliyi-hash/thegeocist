@@ -292,6 +292,8 @@ const doorCast = (t: number): Act[] => {
 };
 // nowheel2 stands him where the door shot left him (beside the open door's free edge)
 const NW = { x: 16.3, z: -0.75 };
+// cab-centred point (z = 0, between both seats), x/y relative to the passenger seat
+const inCab = (dx: number, dy: number, dz = 0): V3 => { const ps = TRUCK?.userData.passengerSeat as THREE.Vector3 | undefined; return inTruck(dx, dy, (ps ? -ps.z : 0) + dz); };
 const inTruck = (dx: number, dy: number, dz: number): V3 => {
   const tr = TRUCK, ps = tr?.userData.passengerSeat as THREE.Vector3 | undefined;
   if (!tr || !ps) return [PARK[0] + dz, 1 + dy, PARK[2] - dx];
@@ -325,8 +327,9 @@ export const SETS: SetModule[] = [{
       cast: doorCast },
     { key: "nowheel2", a: 60.26, tod: "day", dof: 0.8, shadowR: 10, sunAz: 2.0, near: 0.03,
       // he sits in the RIGHT (passenger) seat of his LHD pickup: an empty dash in front of him, the wheel on the far side
-      cam: (u, t) => { const k = 0.72 * out3(u * 2.4) + 0.28 * u, j = t > 60.45 && t < 60.57 ? Math.sin(Math.PI * (t - 60.45) / 0.12) : 0;
-        return { pos: lerp3(inTruck(-0.85, 0.8, 2.6), inTruck(-0.65, 0.74, 2.2), k), look: lerp3(inTruck(0.55, 0.36, -0.75), inTruck(0.57, 0.34, -0.75), k), fov: 50 - j * 5, roll: -0.03 }; },
+      // head-on through the windscreen: him stunned on one side, the steering wheel in front of the EMPTY seat beside him
+      cam: (u, t) => { const k = ease(u), j = t > 60.45 && t < 60.57 ? Math.sin(Math.PI * (t - 60.45) / 0.12) : 0;
+        return { pos: lerp3(inCab(2.7, 0.8), inCab(2.35, 0.74), k), look: lerp3(inCab(0.1, 0.54, 0.1), inCab(0.1, 0.52, 0.1), k), fov: 48 - j * 4, roll: 0.02 }; },
       focus: () => inTruck(0, 0.6, 0),
       cast: (t) => TRUCK ? [{ ...inSeat(TRUCK, `tourist_drive_${fx(t, [[60.26, "grin"], [60.42, "stunned"]])}`, "passenger"), hop: t > 60.45 && t < 60.57 ? 0.05 * Math.sin(Math.PI * (t - 60.45) / 0.12) : 0 }] : [] },
     { key: "crash", a: 61.3, tod: "day", dof: 0.4, shadowR: 26, sunAz: 2.5, cam: crashCam, shake: (t) => kick(t, CRASH_T, 0.16),
