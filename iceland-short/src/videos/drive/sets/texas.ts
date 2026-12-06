@@ -231,7 +231,7 @@ const crashCam = (_u: number, t: number): Cam => {
   const tz = truckZ(t), A = { pos: [P.x - 2.4, 1.55, tz - 7.6] as V3, look: [P.x - 0.5, 1.55, tz - 0.4] as V3 };
   if (t < 61.84) { const k = out3((t - 61.3) / 0.5); return { pos: [A.pos[0] - 0.5 * k, A.pos[1] - 0.15 * k, A.pos[2] + 1.8 * k], look: A.look, fov: 40, roll: 0.04 }; }
   const bk = 0.6 * out3((t - 61.84) / 0.3) + 0.4 * cl((t - 61.84) / 0.9);
-  return { pos: lerp3([-16.4, 2.2, P.z - 11.6], [-15.7, 2.0, P.z - 10.2], bk), look: lerp3([P.x - 0.2, 1.35, P.z + 1.2], [P.x - 0.2, 1.3, P.z + 0.8], bk), fov: 42, roll: -0.07 };
+  return { pos: lerp3([-4.9, 1.85, P.z - 10.4], [-5.5, 1.75, P.z - 9.0], bk), look: lerp3([P.x + 0.3, 1.25, P.z + 1.2], [P.x + 0.3, 1.2, P.z + 0.8], bk), fov: 40, roll: 0.07 };
 };
 
 export const SETS: SetModule[] = [{

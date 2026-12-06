@@ -33,7 +33,7 @@ function build(root: THREE.Group) {
   return { root: R, update: ({ t }: { t: number }) => {
     const night = t >= 10 && t < 30;
     for (const c of cars) { setLights(c, night); const on = Math.floor(t * 3) % 2 === 0; setIndicator(c, "l", night && on); }
-    if (t < 10) { openDoor(cars[1], "fl", Math.min(1, Math.max(0, (t - 1) / 1.2))); openDoor(cars[2], "fr", 1); openDoor(cars[3], "rl", 1); }
+    const dk = t < 10 ? 1 : 0; openDoor(cars[1], "fl", dk * Math.min(1, Math.max(0, (t - 1) / 1.2))); openDoor(cars[2], "fr", dk); openDoor(cars[3], "rl", dk);   // closed again after the day shot
     spinWheels(cars[0], t * 3);
     const sw = (t * 1.7) % 2, ang = sw < 1 ? Math.sin(sw * Math.PI / 2) * 1.7 : Math.sin((2 - sw) * Math.PI / 2) * 1.7; setWipers(pov, t >= 30 && t < 40 ? ang : 0); setWipers(cars[1], 0.6);
     setStalk(pov, t >= 31 ? 1 : 0); setClusterArrow(pov, Math.floor(t * 3) % 2 === 0); setDashText(pov, "LAP 7", "ROUNDABOUT");
@@ -51,9 +51,9 @@ ROW.forEach((_, i) => { const x = i * GAP, hl = HALF[i], big = hl > 3, rk = i ==
   else { dayKeys.push([0.1 + i * 0.8, [x + 5.6, 1.3, 6.4], [x + 0.2, 0.8, 0], 45, 0.03]); dayKeys.push([0.5 + i * 0.8, [x - 0.2, 1.2, 7.9], [x - 0.2, 0.8, 0], 45, 0]); } });
 export const SETS: SetModule[] = [{
   name: "garage", build, shots: [
-    { key: "g_day", a: 0, tod: "day", autoDrivers: false, cam: keys(dayKeys.flatMap((k, j) => [k, [k[0] + (j % 2 ? 0.25 : 0.3), k[1], k[2], k[3], k[4]] as typeof k])), shadowR: 14 },
+    { key: "g_day", a: 0, tod: "day", cam: keys(dayKeys.flatMap((k, j) => [k, [k[0] + (j % 2 ? 0.25 : 0.3), k[1], k[2], k[3], k[4]] as typeof k])), shadowR: 14 },
     { key: "g_dusk", a: 10, tod: "dusk", cam: keys([[10, [-4, 1.4, 9], [6, 0.9, 0], 45, 0.03], [20, [-4, 1.4, 9], [6, 0.9, 0], 45, 0.03]]), shadowR: 20 },
-    { key: "g_night", a: 20, tod: "night", autoDrivers: false, cam: keys([[20, [10.5, 1.2, 9.5], [20, 0.8, 0], 45, -0.03], [30, [10.5, 1.2, 9.5], [20, 0.8, 0], 45, -0.03]]), shadowR: 20 },
+    { key: "g_night", a: 20, tod: "night", cam: keys([[20, [10.5, 1.2, 9.5], [20, 0.8, 0], 45, -0.03], [30, [10.5, 1.2, 9.5], [20, 0.8, 0], 45, -0.03]]), shadowR: 20 },
     { key: "g_pov", a: 30, tod: "day", near: 0.02, cam: () => ({ pos: [200 - 0.2 - 0.18, 0.6 + 0.66, 40 + 0.37] as V3, look: [204, 0.75, 40 + 0.3] as V3, fov: 80, roll: 0.03 }) },
     { key: "g_crash", a: 40, tod: "day", dof: 0.6, cam: keys([[40, [-93.5, 1.5, 47.5], [-97.4, 0.8, 40.1], 45, 0.04], [50, [-93.7, 1.45, 47.2], [-97.4, 0.8, 40.1], 45, 0.04]]), shadowR: 12 },
     { key: "g_back", a: 50, tod: "day", cam: keys([[50, [-6, 1.3, -7], [3, 0.8, 0], 45, 0.0], [52, [12, 1.3, -7], [20, 0.8, 0], 45, 0.0], [54, [60, 2.5, -14], [75, 1.5, 0], 50, 0.0], [56, [94, 2.5, -14], [100, 1.5, 0], 50, 0]]) },
