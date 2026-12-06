@@ -49,7 +49,7 @@
 // ============================================================================================
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ctex, fit, LAT, channelTex } from "./kit";
 
 export type CarType = "sedan" | "suv" | "pickup" | "hatch" | "cab" | "kei" | "classic" | "van";
@@ -382,7 +382,7 @@ function buildTpl(type: CarType): Tpl {
     const a = i * (MC + 1) + j, b = a + 1, c = a + MC + 1, d = c + 1, xm = (cx[i] + cx[i + 1]) / 2, fm = (j + 0.5) / MC, side = Math.min(fm, 1 - fm), s = fm < 0.5 ? 1 : -1;
     let role: string;
     if (side < 0.04) role = "seal";
-    else if (xm >= r1) role = side < 0.16 ? "glass" : side < 0.26 ? (T.extras.includes("spear") ? "chrome" : "paint") : "windshield";
+    else if (xm >= r1) role = side < 0.16 ? "glass" : side < 0.26 ? (T.extras.includes("spear") ? "chrome" : type === "van" || type === "kei" ? "pillarB" : "paint") : "windshield";
     else if (xm <= r0 && side >= 0.3) role = "glass";
     else if (side >= 0.3) role = roofRole;
     else if (xm > b0 && xm < b1) role = "pillarB";
@@ -859,7 +859,7 @@ export function doubleDecker(opts: BigOpts = {}) {
   const sh = new THREE.Shape(); sh.moveTo(x0, by); const arc = (ax: number) => { const b = Math.asin((0.52 - by) / AR); sh.lineTo(ax - AR * Math.cos(b), by); sh.absarc(ax, 0.52, AR, PI + b, -b, true); };
   arc(axR); arc(axF); sh.lineTo(x1, by); sh.lineTo(x1 + 0.02, 2.25); sh.quadraticCurveTo(x1, 4.2, x1 - 0.45, H); sh.lineTo(x0 + 0.35, H); sh.quadraticCurveTo(x0, H - 0.05, x0, H - 0.4); sh.lineTo(x0, by);
   const eg = new THREE.ExtrudeGeometry(sh, { depth: W - 0.16, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 3, curveSegments: 18 }); eg.translate(0, 0, -(W - 0.16) / 2);
-  k.M(eg, k.paint, 0, 0, 0, true);
+  eg.deleteAttribute("normal"); eg.deleteAttribute("uv"); const egm = mergeVertices(eg, 1e-3); egm.computeVertexNormals(); k.M(egm, k.paint, 0, 0, 0, true);
   // windows (painted interiors with seats), ad panels, destination blind
   const winTex = (lit: boolean) => ctex("bus_win" + lit, 1024, 128, (c) => { const gr = c.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, lit ? "#fff0c8" : "#1a2433"); gr.addColorStop(1, lit ? "#e7c98a" : "#0b1119"); c.fillStyle = gr; c.fillRect(0, 0, 1024, 128);
     for (let x = 0; x < 1024; x += 128) { c.fillStyle = lit ? "#b8252e" : "#3a1418"; c.beginPath(); c.roundRect(x + 18, 70, 40, 58, 10); c.roundRect(x + 70, 70, 40, 58, 10); c.fill(); c.fillStyle = lit ? "#2a4aa0" : "#141c33"; c.fillRect(x + 18, 70, 40, 8); c.fillRect(x + 70, 70, 40, 8);
@@ -869,14 +869,14 @@ export function doubleDecker(opts: BigOpts = {}) {
   for (const s of [-1, 1]) { const ry = s > 0 ? 0 : PI, z = s * (W / 2 + 0.006);
     wins.push(k.decal(8.9, 1.05, winOff, -0.05, 3.22, z, ry)); const lx0 = s < 0 ? -4.6 : -4.6, lx1 = s < 0 ? 2.55 : 4.85; wins.push(k.decal(lx1 - lx0, 0.92, winOff, (lx0 + lx1) / 2, 1.62, z, ry));
     k.decal(6.4, 0.42, cm("busAd", () => new THREE.MeshStandardMaterial({ map: channelTex("#ffffff", "#d6141e", "SUBSCRIBE FOR MORE"), roughness: 0.5 })), -1.2, 2.36, z, ry);
-    k.box(L - 0.4, 0.07, 0.05, k.chrome, 0, 2.62, s * (W / 2 + 0.02), 0.02, false); k.box(L - 0.2, 0.26, 0.05, k.plastic, 0, by + 0.13, s * (W / 2 + 0.01), 0.03); }
+    k.box(L - 0.3, 0.12, 0.05, paintMat("#efe6cf"), 0, 2.66, s * (W / 2 + 0.02), 0.02, false); k.decal(1.2, 1.1, cm("busStair", () => new THREE.MeshStandardMaterial({ map: winTex(false), roughness: 0.12, metalness: 0.35 })), -4.45, 2.45, z, ry).rotation.z = s * 0.5; k.box(L - 0.2, 0.26, 0.05, k.plastic, 0, by + 0.13, s * (W / 2 + 0.01), 0.03); }
   // doors on the nearside (left, -z): glass folding doors
   const doorTex = ctex("bus_door", 256, 512, (c) => { c.fillStyle = "#0c1118"; c.fillRect(0, 0, 256, 512); c.fillStyle = "#e9e9ea"; c.fillRect(0, 0, 256, 14); c.fillRect(0, 498, 256, 14); c.fillRect(0, 0, 12, 512); c.fillRect(244, 0, 12, 512); c.fillRect(122, 0, 12, 512); c.fillStyle = "rgba(255,255,255,0.12)"; c.fillRect(30, 20, 30, 470); c.fillStyle = "#f2c400"; c.fillRect(12, 250, 110, 10); c.fillRect(134, 250, 110, 10); });
   for (const dx of [4.35, 0.2]) k.decal(1.1, 1.95, cm("busDoor", () => new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.2, metalness: 0.3 })), dx, 1.35, -(W / 2 + 0.012), PI);
   // front: windscreen, upper windows, destination blind, lights, grille, plate
   const fz = x1 + 0.09; const frontWin = (w: number, h: number, y: number, z = 0) => { const o = k.decal(w, h, k.glass, fz, y, z, PI / 2); o.material = glassMat(0.9); return o; };
-  frontWin(2.2, 1.12, 1.55); frontWin(1.05, 1.0, 3.25, -0.55); frontWin(1.05, 1.0, 3.25, 0.55);
-  const blindTex = (lit: boolean) => ctex("bus_blind" + lit + (opts.route ?? "24") + (opts.dest ?? "TRAFALGAR SQ"), 512, 96, (c) => { c.fillStyle = "#050505"; c.fillRect(0, 0, 512, 96); c.fillStyle = lit ? "#ffd23a" : "#e8c450"; c.textBaseline = "middle"; c.textAlign = "left"; fit(c, opts.route ?? "24", 18, 50, 70, 100, LAT, "900"); fit(c, opts.dest ?? "TRAFALGAR SQ", 130, 50, 52, 370, LAT, "800"); });
+  frontWin(2.25, 1.2, 1.55); frontWin(2.25, 1.05, 3.28); k.box(0.05, 1.05, 0.05, k.plastic, fz + 0.005, 3.28, 0, 0.02, false);
+  const blindTex = (lit: boolean) => ctex("bus_blind" + lit + (opts.route ?? "58") + (opts.dest ?? "TheGeocist"), 512, 96, (c) => { c.fillStyle = "#050505"; c.fillRect(0, 0, 512, 96); c.fillStyle = lit ? "#ffd23a" : "#e8c450"; c.textBaseline = "middle"; c.textAlign = "left"; fit(c, opts.route ?? "58", 18, 50, 70, 100, LAT, "900"); fit(c, opts.dest ?? "TheGeocist", 130, 50, 56, 370, LAT, "800"); });
   const blindOff = new THREE.MeshStandardMaterial({ map: blindTex(false), roughness: 0.3 }), blindOn = new THREE.MeshBasicMaterial({ map: blindTex(true), color: new THREE.Color(1.5, 1.5, 1.5) }); blindOff.userData.noInk = blindOn.userData.noInk = true;
   const blind = k.decal(1.9, 0.36, blindOff, fz + 0.005, 2.35, 0, PI / 2); const blindSide = k.decal(1.3, 0.25, blindOff, 3.6, 2.9, -(W / 2 + 0.013), PI);
   k.box(0.12, 0.38, W - 0.1, k.plastic, x1 + 0.04, by + 0.2, 0, 0.04); k.box(0.1, 0.38, W - 0.1, k.plastic, x0 - 0.04, by + 0.2, 0, 0.04);
@@ -891,7 +891,8 @@ export function doubleDecker(opts: BigOpts = {}) {
   k.decal(1.7, 0.45, cm("busRearAd", () => new THREE.MeshStandardMaterial({ map: channelTex("#d6141e", "#ffffff"), roughness: 0.5 })), x0 - 0.09, 2.2, 0, -PI / 2);
   k.decal(1.4, 0.5, cm("busEng", () => stdm("busEngM", { color: "#bbbbbb", map: grilleTex() })), x0 - 0.09, 1.1, 0, -PI / 2);
   k.box(1.2, 0.12, 0.6, k.plastic, -2.0, H + 0.03, 0, 0.04);
-  for (const [x, f] of [[axF, true], [axR, false]] as [number, boolean][]) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.2), R, 0.3, f, !f);
+  for (const [x, f] of [[axF, true], [axR, false]] as [number, boolean][]) for (const s of [-1, 1]) { k.wheel(x, s * (W / 2 - 0.2), R, 0.3, f, !f); k.box(0.04, 0.42, 0.4, k.plastic, x - 0.78, 0.38, s * (W / 2 - 0.22), 0.01); }
+  for (const s of [-1, 1]) { const hb = new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20); hb.rotateZ(PI / 2); k.M(hb, k.chrome, x1 + 0.1, 0.98, s * 0.85); }
   return finishBig(g, k, L, W, R, { driverSeat: v3(4.25, 1.05, 0.65), passengerSeat: v3(3.2, 1.05, -0.7), eye: v3(4.2, 2.0, 0.65), onLights: (on: boolean) => { for (const w of wins) w.material = on ? winOn : winOff; blind.material = blindSide.material = on ? blindOn : blindOff; } }, x1 + 0.1, 0.8, [-0.86, 0.86], opts.lights);
 }
 
@@ -961,6 +962,10 @@ export function decoTruck(opts: BigOpts = {}) {
   const tarp = new THREE.SphereGeometry(1, 24, 12, 0, PI * 2, 0, PI / 2); tarp.scale(cl / 2 - 0.15, 0.7, W / 2 - 0.15); k.M(tarp, stdm("decoTarp", { color: "#2a62b8", roughness: 0.85 }), ccx, 2.75, 0, true);
   for (const s of [-1, 1]) { k.lamp("tail", rbox(0.06, 0.16, 0.22, 0.03), cx0 - 0.06, 0.9, s * 0.95); k.lamp(s < 0 ? "amberL" : "amberR", rbox(0.06, 0.12, 0.12, 0.03), cx0 - 0.06, 0.9, s * 0.7); k.box(0.04, 0.5, 0.5, k.plastic, -2.75, 0.45, s * 0.95, 0.02); }
   k.decal(0.42, 0.11, cm("decoPlate", () => new THREE.MeshStandardMaterial({ map: plateTex("in", opts.plate ?? "MH 04 HK 7781", true, false), roughness: 0.5 })), cx0 - 0.1, 0.62, 0, -PI / 2);
+  { const gl: THREE.BufferGeometry[] = [], gy: THREE.BufferGeometry[] = []; for (let i = 0; i <= 26; i++) { const t = i / 26, z = -1.15 + 2.3 * t, y = 2.74 - Math.sin(t * PI) * 0.22, b = new THREE.SphereGeometry(0.045, 8, 6); b.translate(cabX1 + 0.27, y, z); (i % 2 ? gy : gl).push(b); }
+    for (const [l, c] of [[gl, "#ff8a00"], [gy, "#ffd21a"]] as [THREE.BufferGeometry[], string][]) { const m = mergeGeometries(l, false); if (m) k.M(m, stdm("mari" + c, { color: c, roughness: 0.7 }), 0, 0, 0); }
+    for (let i = 0; i < 9; i++) k.M(new THREE.ConeGeometry(0.03, 0.14, 8), stdm("tasc" + (i % 3), { color: ["#ff2d55", "#ffd21a", "#2d9cff"][i % 3] }), cabX1 + 0.27, 2.6 - Math.sin((i / 8) * PI) * 0.22, -1.0 + i * 0.25).rotation.x = PI; }
+  k.decal(1.4, 0.32, cm("decoHornCab", () => new THREE.MeshStandardMaterial({ map: ctex("deco_horncab", 512, 112, (c) => { c.fillStyle = "#111"; c.fillRect(0, 0, 512, 112); c.fillStyle = "#ffd21a"; c.textAlign = "center"; c.textBaseline = "middle"; fit(c, "HORN OK PLEASE", 256, 58, 70, 480, LAT, "900"); }), roughness: 0.5 })), cx0 - 0.004, 0.72 + 0.0, 0, -PI / 2);
   const tc = ["#ff2d55", "#ffd21a", "#2d9cff", "#ff8a00", "#b84cff", "#ffffff"]; for (let i = 0; i < 11; i++) k.M(new THREE.ConeGeometry(0.035, 0.12, 8), stdm("tas" + (i % 6) + "d", { color: tc[i % 6] }), cabX1 + 0.22, 0.52, -1.0 + i * 0.2).rotation.x = PI;
   k.wheel(2.95, -1.0, R, 0.3, true); k.wheel(2.95, 1.0, R, 0.3, true); k.wheel(-2.2, -0.92, R, 0.3, false, true); k.wheel(-2.2, 0.92, R, 0.3, false, true);
   return finishBig(g, k, 7.6, W, R, { driverSeat: v3(3.0, 1.75, 0.55), passengerSeat: v3(3.0, 1.75, -0.55), eye: v3(2.95, 2.4, 0.55) }, cabX1 + 0.1, 1.2, [-0.85, 0.85], opts.lights);

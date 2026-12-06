@@ -53,7 +53,7 @@ function build(root: THREE.Group) {
   const Z1 = 16, Z0 = -230;
   // ---------- ground: road, footpaths, kerbs, drains ----------
   flat(R, 400, 500, stdMap(rep(dirtTex("#c9a27a", "in"), 80, 100)), 0, -0.01, -100);
-  const rt = roadTex("in_road", [[0.5, 0.012, "#efe6cf", 90, 150], [0.035, 0.01, "#e9dfc6", 0, 0], [0.965, 0.01, "#e9dfc6", 0, 0]], "#6b6662");
+  const rt = roadTex("in_road", [[0.5, 0.012, "#efe6cf", 90, 150], [0.035, 0.01, "#e9dfc6", 0, 0], [0.965, 0.01, "#e9dfc6", 0, 0]], "#78726b");
   flat(R, RW * 2, Z1 - Z0, stdMap(rep(rt, 1, (Z1 - Z0) / 40), { roughness: 0.92 }), 0, 0.01, (Z1 + Z0) / 2);
   // dusty edge strips and patches
   for (let i = 0; i < 40; i++) flat(R, 0.8 + r() * 1.6, 1.5 + r() * 4, new THREE.MeshStandardMaterial({ color: "#b99a74", transparent: true, opacity: 0.35 + r() * 0.2, roughness: 1, depthWrite: false }), (r() < 0.5 ? -1 : 1) * (RW - 0.5 - r() * 0.6), 0.015, Z1 - r() * 140);
@@ -218,8 +218,8 @@ export const INDIA: SetModule = {
   build: (root) => { const b = build(root); HERO = b.hero; return { root: b.root, update: b.update }; },
   shots: [{
     key: "india", a: 20.9, tod: "golden",
-    cam: burst([-0.6, 2.6, 5.5], [0.25, 0.85, 2.4], [1.2, 2.6, -16], [1.35, 1.25, -14], 54, 50, 0.075, 0.04),
-    dof: 0.8, focus: (t) => [1.75, 1.5, -11.5 + (t - 20.9) * 9.5 + 0.6], shadowR: 30, sunAz: 2.75, sunEl: 24, fog: [25, 330],
+    cam: burst([-0.7, 2.9, 6.0], [0.2, 0.72, 2.4], [1.0, 2.4, -16], [1.3, 0.95, -14], 55, 50, 0.08, 0.045),
+    dof: 0.8, focus: (t) => [1.75, 1.5, -11.5 + (t - 20.9) * 9.5 + 0.6], shadowR: 30, sunAz: 2.95, sunEl: 30, fog: [25, 330],
     cast: (t) => {
       const T = t - 20.9, out: Act[] = [];
       const seat = HERO?.userData.driverSeat as THREE.Vector3 | undefined;
