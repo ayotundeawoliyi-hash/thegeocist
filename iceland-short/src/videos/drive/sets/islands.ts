@@ -427,7 +427,8 @@ const camCars = (_u: number, t: number): Cam => {
 const roadCast = (t: number): Act[] => {
   if (!ROAD) return [];
   const q = ROAD.q, out: Act[] = [];
-  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) { const y = seatY(c), hw = c.userData.isl_w as number; out.push({ k, f: c, x: s.x + 0.25, y, z: -(hw - 0.1), s: DS, shadow: false }); } };   // leaning to the open driver window (LHD: car-left = -z)
+  const drv = (i: number, k: string) => { const c = q[i].g, s = c.userData.driverSeat as THREE.Vector3; if (s) { const y = seatY(c), hf = c.userData.halfW as ((x: number) => number) | undefined, hw = typeof hf === "function" ? hf(s.x) : Math.min(0.95, c.userData.isl_w as number);
+    out.push({ k, f: c, x: s.x + 0.25, y, z: -(hw - 0.2), s: DS, shadow: false }); } };   // leaning to the open driver window (LHD: car-left = -z)
   drv(0, "samoan_drive_" + fz(t, [[48.0, "content"], [50.2, "wow"], [52.2, "big_laugh"]]));
   ["crowd_01_drive", "crowd_05_drive", "crowd_08_drive", "crowd_02_drive", "crowd_11_drive", "crowd_06_drive"].forEach((k, i) => drv(i + 1, k));
   // villagers watching at the roadside (land side), a kid
