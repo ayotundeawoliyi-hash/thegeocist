@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { SetModule, Ctx } from "../core";
 import { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, rep, Batch, ctex, sticker, roadTex, dirtTex, tree, metal, rng, pick, lumpy, hills, woodTex, LAT, fit } from "../kit";
-import { makeCar, spinWheels } from "../cars_next";
+import { makeCar, spinWheels } from "../cars";
 import { V, signTex, burst, bx, seatAct } from "./abroad_util";
 
 const RW = 3.6;
@@ -96,12 +96,12 @@ function build(root: THREE.Group) {
   const ute = makeCar("pickup", { color: "#f2f1ec", plate: "ROO 42", plateStyle: "au", rhd: true }); ute.rotation.y = -Math.PI / 2; R.add(ute);
   const far = makeCar("suv", { color: "#c8b48a", plate: "BUSH 7", plateStyle: "au", rhd: true, lite: true }); far.rotation.y = Math.PI / 2; R.add(far);
   // dust puffs behind the ute
-  const dustM = new THREE.MeshStandardMaterial({ color: "#e0a272", transparent: true, opacity: 0.4, roughness: 1, depthWrite: false }); dustM.userData.noInk = true;
+  const dustM = new THREE.MeshStandardMaterial({ color: "#e8c09a", transparent: true, opacity: 0.18, roughness: 1, depthWrite: false }); dustM.userData.noInk = true;
   const dust: THREE.Mesh[] = []; for (let i = 0; i < 8; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), dustM); d.userData.noInk = true; R.add(d); dust.push(d); }
   const update = ({ t }: Ctx) => {
     const T = t - 22.58, uz = -44 + T * 24; ute.position.set(1.8, 0, uz); spinWheels(ute, T * 24);
     far.position.set(-1.8, 0, -70 - T * 22); spinWheels(far, T * 22);
-    dust.forEach((d, i) => { const age = i * 0.12; d.position.set(1.8 + (i % 2 ? 0.6 : -0.6) * (1 + age), 0.4 + age * 0.9, uz - 3.4 - age * 6); d.scale.setScalar(0.5 + age * 1.6); });
+    dust.forEach((d, i) => { const age = i * 0.12; d.position.set(1.8 + (i % 2 ? 0.6 : -0.6) * (1 + age), 0.4 + age * 0.9, uz - 3.4 - age * 6); d.scale.setScalar(0.35 + age * 1.1); });
   };
   return { root: R, update, ute };
 }
@@ -116,7 +116,7 @@ export const AUSTRALIA: SetModule = {
   build: (root) => { const b = build(root); UTE = b.ute; return { root: b.root, update: b.update }; },
   shots: [{
     key: "australia", a: 22.58, tod: "golden",
-    cam: burst(22.58, 1.2, [-2.7, 1.25, 4.2], [-2.15, 0.85, 3.0], [-3.9, 2.4, -7.0], [0.4, 1.3, -12], 50, 48, 0.07, 0.035),
+    cam: (u, t) => { const c = burst(22.82, 0.96, [-2.9, 1.3, 4.4], [-2.15, 0.85, 3.0], [-4.9, 2.2, -7.0], [0.4, 1.3, -12], 50, 48, 0.07, 0.035)(u, t); if (t < 22.82) { const d = 22.82 - t; c.pos = [c.pos[0] - d * 0.5, c.pos[1] + d * 0.25, c.pos[2] + d * 1.6]; } return c; },
     dof: 0.6, focus: [0.2, 1.2, -10.5], shadowR: 28, sunAz: 3.0, sunEl: 28, fog: [90, 1400],
     cast: (t) => {
       const out: Act[] = [];

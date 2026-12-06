@@ -348,7 +348,7 @@ export const SETS: SetModule[] = [
       { key: "nowheel", a: 8.13, tod: "dusk", near: 0.02, dof: 0.7, shadowR: 10, sunAz: 2.2,
         cam: (u, t) => t < 8.84
           ? rideCam("nowheel", [[8.13, v3(PEYE, 0.0, 0.0, 0.02), v3(PEYE, 1.2, -0.42, 0.04), 78, 0.03], [8.5, v3(PEYE, 0.06, -0.02, 0.05), v3(PEYE, 1.2, -0.45, 0.1), 76, 0.03], [8.72, v3(PEYE, 0.06, -0.02, 0.12), v3(EYE, 0.9, -0.42, 0.0), 74, -0.02], [8.84, v3(PEYE, 0.08, -0.02, 0.14), v3(EYE, 0.9, -0.44, 0.0), 72, -0.03]])(u, t)
-          : rideCam("nowheel", [[8.84, [3.3, 1.42, -1.15], [PSEAT.x, EYE.y - 0.2, PSEAT.z], 34, 0.05], [9.42, [3.0, 1.38, -1.0], [PSEAT.x, EYE.y - 0.2, PSEAT.z], 33, 0.06]])(u, t),
+          : rideCam("nowheel", [[8.84, [3.4, 1.62, PSEAT.z - 0.12], [PSEAT.x, EYE.y - 0.22, PSEAT.z], 30, 0.05], [9.42, [3.1, 1.58, PSEAT.z - 0.08], [PSEAT.x, EYE.y - 0.22, PSEAT.z], 29, 0.06]])(u, t),
         focus: (t) => t < 8.84 ? T("nowheel", t, v3(EYE, 0.8, -0.4, 0)) : T("nowheel", t, [PSEAT.x, EYE.y - 0.12, PSEAT.z]),
         cast: (t) => [...(t < 8.84 ? [] : [tourist("drive", "oh", 0, PSEAT.z - SEAT.z)]), { k: "crowd_07", x: -9.4, z: 70, y: YP }] },
       // 10.82 "and every time he signals, the wipers turn on.": flick (11.6), wipers sweep (12.15 ->), his face stunned
@@ -356,17 +356,17 @@ export const SETS: SetModule[] = [
         cam: (u, t) => t < 11.78
           ? rideCam("wipers", [[10.82, v3(PEYE, -1.0, 0.06, 0.2), [SEAT.x + 0.4, EYE.y - 0.32, SEAT.z - 0.12], 60, -0.03], [11.78, v3(PEYE, -0.85, 0.04, 0.24), [SEAT.x + 0.44, EYE.y - 0.34, SEAT.z - 0.12], 57, -0.045]])(u, t)
           : t < 12.98 ? rideCam("wipers", [[11.78, v3(EYE, 0.02, 0.02, 0), v3(EYE, 2.0, -0.38, -0.25), 80, 0.02], [12.98, v3(EYE, 0.08, 0.0, 0), v3(EYE, 2.0, -0.32, -0.3), 78, 0.03]])(u, t)
-          : rideCam("wipers", [[12.98, v3(PEYE, -0.75, 0.05, 0.2), [SEAT.x + 0.3, EYE.y - 0.26, SEAT.z - 0.05], 54, 0.05], [13.9, v3(PEYE, -0.6, 0.03, 0.24), [SEAT.x + 0.3, EYE.y - 0.25, SEAT.z - 0.05], 51, 0.06]])(u, t),
+          : rideCam("wipers", [[12.98, v3(PEYE, -1.05, 0.06, 0.05), [SEAT.x + 0.25, EYE.y - 0.24, SEAT.z - 0.02], 50, 0.05], [13.9, v3(PEYE, -0.92, 0.04, 0.08), [SEAT.x + 0.25, EYE.y - 0.23, SEAT.z - 0.02], 47, 0.06]])(u, t),
         focus: (t) => (t >= 11.78 && t < 12.98) ? T("wipers", t, v3(EYE, 0.9, -0.1, 0)) : T("wipers", t, [SEAT.x, EYE.y - 0.12, SEAT.z]),
         cast: (t) => (t >= 11.78 && t < 12.98) ? [] : [tourist("drive", fz(t, [[10.82, "content"], [11.6, "oh"], [12.5, "stunned"]]))] },
       // 13.90 "At the roundabout, he goes the wrong way.": aerial, 5 deg Dutch, clockwise traffic, his hatch anti-clockwise, swerves (horns 15.45-16.0)
       { key: "roundabout", a: 13.9, tod: "dusk", shadowR: 40, sunAz: 2.4, sunEl: 30, exposure: 1.2,
         cam: (u, t) => { const h = hcAt(rbDist(t)), c = keys([[13.9, [9, 44, 46], [0, 0, 8], 56, 0.087], [14.9, [9, 35, 37], [2, 0, 8], 54, 0.087], [16.22, [10, 27, 29], [5, 0, 6], 54, 0.09]])(u, t);
-          const sh = t > 15.45 && t < 16.0 ? 0.12 * Math.sin(t * 60) * (1 - (t - 15.45) / 0.55) : 0; return { ...c, look: lerp3(c.look, [h.x, 0, h.z], 0.45), roll: (c.roll ?? 0) + sh * 0.1 }; },
+          const sh = t > 15.45 && t < 16.0 ? 0.12 * Math.sin(t * 60) * (1 - (t - 15.45) / 0.55) : 0; return { ...c, look: lerp3(lerp3(c.look, [h.x, 0, h.z], 0.45), [0, 0, 0], 0).map((v, i) => v + (i === 2 ? 7 : 0)) as V3, roll: (c.roll ?? 0) + sh * 0.1 }; },
         cast: (t) => { const h = hcAt(rbDist(t)); void h; return [tourist("drive", fz(t, [[13.9, "content"], [15.1, "nervous"], [15.5, "yell"]])), ...peds(t)]; } },
       // 23.78 "So why does this keep happening?": NIGHT, still in the roundabout, LAP 7, suspicious
       { key: "why", a: 23.78, tod: "night", near: 0.02, dof: 0.9, shadowR: 12, exposure: 1.15,
-        cam: (u, t) => { const c = keys([[23.78, v3(PEYE, -0.9, 0.05, 0.2), [SEAT.x + 0.5, EYE.y - 0.3, SEAT.z - 0.22], 58, -0.05], [26.34, v3(PEYE, -0.7, 0.02, 0.26), [SEAT.x + 0.48, EYE.y - 0.28, SEAT.z - 0.22], 54, -0.07]])(u, t);
+        cam: (u, t) => { const c = keys([[23.78, v3(PEYE, -1.0, 0.05, 0.02), [SEAT.x + 0.5, EYE.y - 0.26, SEAT.z - 0.1], 60, -0.05], [26.34, v3(PEYE, -0.82, 0.03, 0.06), [SEAT.x + 0.48, EYE.y - 0.25, SEAT.z - 0.1], 56, -0.07]])(u, t);
           return { pos: W(nightPose(t), c.pos), look: W(nightPose(t), c.look), fov: c.fov, roll: c.roll }; },
         focus: (t) => W(nightPose(t), [SEAT.x, EYE.y - 0.12, SEAT.z]),
         cast: (t) => [{ k: `tourist_drive_${fz(t, [[23.78, "suspicious"], [24.3, "suspicious"], [25.1, "nervous"], [25.6, "suspicious"]])}`, x: SEAT.x + 0.04, z: SEAT.z, y: FEET_Y, s: DS, f: heroN ?? undefined }] },

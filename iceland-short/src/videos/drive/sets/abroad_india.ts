@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { SetModule, Ctx, fz, walk } from "../core";
 import { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, rep, Batch, rbox, ctex, sticker, channelTex, lit, plasterTex, paveTex, roadTex, dirtTex, tree, metal, rng, jit, pick, lumpy, TREE_COL } from "../kit";
-import { rickshaw, decoTruck, makeCar, spinWheels } from "../cars_next";
+import { rickshaw, decoTruck, makeCar, spinWheels } from "../cars";
 import { V, cable, swag, bunting, signTex, burst, bx, LB, seatAct } from "./abroad_util";
 
 const RW = 3.6;          // half road width (x)

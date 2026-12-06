@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { SetModule, Ctx, fz } from "../core";
 import { Act } from "../cast";
 import { B, Bs, cyl, std, stdMap, flat, panel, rep, Batch, rbox, ctex, sticker, channelTex, lit, litMap, plasterTex, roadTex, tree, metal, rng, jit, pick, lumpy, concreteTex, fit } from "../kit";
-import { makeCar, spinWheels, setLights } from "../cars_next";
+import { makeCar, spinWheels, setLights } from "../cars";
 import { V, cable, swag, signTex, burst, bx, LB, seatAct } from "./abroad_util";
 
 const RW = 2.75, JP = '"IPAGothic", "IPAゴシック", sans-serif';
@@ -64,6 +64,11 @@ function build(root: THREE.Group) {
   flat(R, 0.42, Z1 - Z0, std("#3f9a5a", 0.85), -RW + 0.42, 0.015, (Z1 + Z0) / 2);   // green school-route strip (left)
   const tm = flat(R, 2.2, 1.1, new THREE.MeshStandardMaterial({ map: roadWordTex(), transparent: true, roughness: 0.8, depthWrite: false }), -1.3, 0.02, -26); tm.rotation.z = 0;
   for (let i = 0; i < 70; i++) flat(R, 0.07, 0.05, std(pick(r, ["#f7b7cf", "#f9cddd", "#f29abd"]), 0.8), (r() - 0.5) * RW * 2.2, 0.022, 6 - r() * 50, r() * 3);   // petals
+  { const mt = ctex("ab_manhole", 256, 256, (g) => { g.fillStyle = "#4a4a50"; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.strokeStyle = "#2a2a30"; g.lineWidth = 6;
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; g.fillStyle = k % 2 ? "#f29abd" : "#f7b7cf"; g.beginPath(); g.ellipse(128 + Math.cos(a) * 52, 128 + Math.sin(a) * 52, 40, 24, a, 0, 7); g.fill(); g.stroke(); }
+      g.fillStyle = "#ffd56a"; g.beginPath(); g.arc(128, 128, 22, 0, 7); g.fill(); g.stroke(); g.strokeStyle = "#2a2a30"; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.stroke(); });
+    const mh = flat(R, 0.8, 0.8, new THREE.MeshStandardMaterial({ map: mt, transparent: true, roughness: 0.5, metalness: 0.3, depthWrite: false }), 0.9, 0.021, -4.2); mh.renderOrder = 1;
+    for (let i = 0; i < 60; i++) flat(R, 0.07, 0.05, std(pick(r, ["#f7b7cf", "#f9cddd", "#f29abd"]), 0.8), (r() - 0.3) * 3, 0.023, 2.5 - r() * 9, r() * 3); }
   const ditch = std("#9d9b94", 0.85), grate = std("#3c3c40", 0.5);
   for (const s of [-1, 1]) for (let z = Z1; z > Z0; z -= 0.6) { bt.add(bx(0.42, 0.06, 0.56), z % 3.6 < 0.6 ? grate : ditch, s * (RW + 0.21), 0.03, z); }
   // ---------- houses, walls, shops ----------
