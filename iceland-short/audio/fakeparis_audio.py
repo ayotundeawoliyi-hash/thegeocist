@@ -1,6 +1,6 @@
 # Sound for "The Fake Paris of World War I": the user's Cartesia voice + the same music as the drive short
 # ("Fluffing a Duck", Kevin MacLeod, incompetech.com, CC BY 4.0) + SFX. Same mix rules as the drive short: music bed at
-# voice - 10 LU with a 3 dB dip under speech, SFX at voice - 15 LU, final mix -14 LUFS. The music stops dead with a
+# voice - 10 LU with a 3 dB dip under speech, sparse SFX (big moments only) at voice - 14 LU, final mix -14 LUFS. The music stops dead with a
 # record scratch on "Wait," and comes back on "So why would this even work?".
 import os, time, json, subprocess
 import numpy as np
@@ -105,68 +105,35 @@ def build_sfx():
         x = mono(x) if np.ndim(x) == 2 and False else x
         if np.ndim(x) == 1: x = pan(x, p)
         place(big, x, t + PAD / SR, dbg(g)); rows.append((t, name, g))
-    # ---- beds ----
-    for a, b in [(0, 2.38), (17.5, 22.04), (51.34, 54.66)]: put("field breeze", G.breeze(b - a + 0.3, r, 0.7), a, -24)
-    put("field birds", G.bird_chirps(4.5, r, 1.2, "sparrow"), 17.5, -26)
-    for a, b in [(2.38, 7.0), (8.9, 12.98), (38.06, 44.08), (49.58, 51.34)]:
-        put("bomber drone", bomber(b - a + 0.3, r), a, -14); put("slipstream", wind(b - a + 0.3, r), a, -22)
-    put("high altitude wind", wind(5.3, r, 0.8), 44.08, -22)
-    for a, b in [(12.98, 17.5), (35.34, 38.06)]: put("dugout room", B.room(b - a + 0.3, r, 0.2), a, -24); put("lamp hum", hum(b - a, r, 100, 0.6), a, -28)
-    for a, b in [(7.0, 8.9), (22.04, 27.66), (29.4, 35.34), (52.64, 54.66), (58.14, 66.6)]: put("night crickets", G.crickets(b - a + 0.3, r, 3), a, -26)
-    put("golden quay birds", G.bird_chirps(2.9, r, 1.5, "sparrow"), 55.34, -24); put("river lap", D.waves(2.9, r), 55.34, -28)
+    # Ricks-style: sparse. Music + voice carry it; a sound only where something big happens on screen.
     # ---- 0-2.4: building the fake Paris ----
-    for k, th in enumerate([0.12, 0.51, 0.9, 1.29, 1.68, 2.07]): put("hammer", G.hammer_hit(r, 0.8), th, -12, -0.2)
-    put("plank creak", G.creak(0.6, r, 110, 150) * 2.0, 0.3, -18, 0.3); put("reveal whoosh", G.whoosh(0.6, r, peak=0.5, f_lo=300, f_hi=1500, tail=0.2), 1.3, -16)
-    put("fake sting", modal(0.5, [(988, 1.0, 0.35), (1319, 0.5, 0.3)], r) * 0.3, 1.8, -18)
+    for th in (0.12, 0.51): put("hammer", G.hammer_hit(r, 0.8), th, -14, -0.2)
     # ---- 2.4-7: the bombers ----
-    for k in range(4): put("bomb release", clunk(r) * 0.6, 2.95 + k * 0.07, -12)
-    for k in range(4): put("bomb whistle", whistle(r, 1.3), 2.95 + k * 0.07, -10 - 2 * k, -0.3 + 0.2 * k)
-    for k in range(4): put("bomb burst", B.explosion(r, 0.7 + 0.1 * k), 4.25 + k * 0.07, -8 - k, -0.3 + 0.2 * k)
+    put("bomber drone", bomber(2.0, r), 2.38, -18)
+    put("bomb whistle", whistle(r, 1.3), 2.95, -12)
+    for k in range(2): put("bomb burst", B.explosion(r, 0.8 + 0.1 * k), 4.25 + k * 0.1, -9 - k, -0.2 + 0.4 * k)
     # ---- 7-9: Paris goes dark ----
-    for k in range(6): put("window switch", switch(r), 7.25 + k * 0.17, -16, -0.4 + 0.15 * k)
     put("street lamps out", power_down(r), 8.22, -14)
-    # ---- 13-17.5: HQ ----
-    put("map slide", D.paper_slide(r, 0.5), 13.0, -16); put("pointer tap", B.pop(r, 1100) * 0.5, 13.85, -16)
-    put("pointer slide", D.paper_slide(r, 1.1) * 0.6, 14.7, -20); put("pencil circle", scribble(r, 0.55), 16.0, -12)
-    put("second paris ding", modal(0.8, [(1568, 1.0, 0.5), (2093, 0.5, 0.4)], r) * 0.35, 16.6, -16)
-    # ---- 17.5-22: fake streets, factories, station ----
-    for k in range(4): put("hammer 2", G.hammer_hit(r, 0.7), 17.9 + k * 0.39, -16, 0.3)
-    for k in range(4): put("hammer 3", G.hammer_hit(r, 0.8), 18.85 + k * 0.39, -15, -0.3)
-    put("station reveal whoosh", G.whoosh(0.6, r, peak=0.4, f_lo=300, f_hi=1700, tail=0.2), 20.2, -16)
-    put("train whistle", train_whistle(r), 20.85, -18, 0.3); put("wow sting", D.sting(r, 0.8), 20.9, -18)
-    # ---- 22-31: the glow, bulbs, furnaces ----
-    put("bulb lift", G.whoosh(0.4, r, peak=0.4, f_lo=800, f_hi=2600, tail=0.1), 22.8, -20)
-    put("city glows", shimmer(r, 0.9), 23.55, -14); put("electric hum", hum(3.6, r, 100, 1.0), 23.62, -24)
-    for k in range(18): put("bulb pop", bulb_pop(r), 24.55 + k * 0.08 + r.uniform(-0.02, 0.02), -14, r.uniform(-0.6, 0.6))
-    put("light train chug", chug(1.0, r, 9.0), 26.74, -18); put("light train whistle", train_whistle(r, 0.6), 27.0, -22)
-    put("furnace roar", roar(3.6, r), 27.66, -14); put("furnace crackle", G.rattle(3.4, r, 25) * 0.4, 27.8, -18)
+    # ---- 13-17.5: HQ: the red circle ----
+    put("pencil circle", scribble(r, 0.55), 16.0, -14)
+    # ---- 22-31: the city glows, furnaces ----
+    put("city glows", shimmer(r, 0.9), 23.55, -15)
+    put("furnace roar", roar(2.0, r), 27.66, -17)
     # ---- 31: "Wait," ----
     put("record scratch", D.scratch(r), WAIT - 0.04, -8)
-    put("war? sting", modal(0.8, [(233, 1.0, 0.6), (220, 0.8, 0.6)], r) * 0.35, 34.2, -18)
-    # ---- 38-46: pilotage ----
-    put("no radar bonk", D.boing(r) * 0.8, 40.25, -18); put("no gps buzz", B.buzzer(r), 41.15, -22)
-    put("look down whoosh", G.whoosh(0.7, r, peak=0.4, f_lo=300, f_hi=1500, tail=0.2), 42.1, -18)
-    for tw, f in ((44.08, 1046), (44.9, 1318), (45.52, 1568)): put("highlight ding", modal(0.7, [(f, 1.0, 0.5), (f * 2, 0.3, 0.3)], r) * 0.35, tw, -14)
     # ---- 46-51: blackout, light up the fake, bombs ----
-    put("paris blackout", power_down(r, 1.1), 46.35, -10); put("fake lights on", shimmer(r, 0.9), 47.95, -12)
-    for k in range(4): put("bomb release 2", clunk(r) * 0.6, 49.7 + k * 0.07, -14)
-    for k in range(4): put("bomb whistle 2", whistle(r, 1.3), 49.7 + k * 0.07, -11 - 2 * k, -0.3 + 0.2 * k)
-    for k in range(4): put("wrong city bursts", B.explosion(r, 0.7 + 0.1 * k), 51.0 + k * 0.07, -8 - k, -0.3 + 0.2 * k)
-    # ---- 51-55: one problem, the lever, the war ends ----
-    put("one problem sting", modal(0.9, [(196, 1.0, 0.7), (185, 0.8, 0.7)], r) * 0.35, 51.4, -16)
-    put("reach creak", G.creak(0.5, r, 90, 130) * 1.5, 53.4, -20); put("lever clunk", clunk(r), 54.3, -12)
-    put("armistice bell", bell(r, 392) * 0.7, 54.66, -10); put("armistice bell 2", bell(r, 523) * 0.6, 55.0, -12)
-    put("cheer", cheer(1.0, r), 54.66, -12); put("confetti pop", B.pop(r, 700), 54.66, -10)
-    # ---- 55-66.6: Paris lit up, the tower, the ad ----
-    for k in range(9): put("footstep", G.stroll_step(r) * 0.45, 55.5 + k * 0.28, -20)
-    put("bulbs clink", G.rattle(2.6, r, 12) * 0.25, 55.5, -22)
-    put("big switch", clunk(r), 58.2, -10); put("paris lights on", shimmer(r, 1.4), 58.3, -12); put("crowd ooh", G.babble(2.4, r, 180, 1.0) * 0.5, 58.6, -22)
-    put("tower lights race", shimmer(r, 1.8), 60.9, -10); put("tower hum", hum(5.6, r, 100, 1.2), 60.9, -22)
-    put("crowd cheer", cheer(3.2, r, 20), 63.3, -14)
-    for i in range(5): put("letter on", modal(0.6, [(784 * 2 ** (i / 5), 1.0, 0.4), (1568 * 2 ** (i / 5), 0.4, 0.3)], r) * 0.35, 64.6 + i * 0.16, -14)
-    put("final sting", D.sting(r, 1.2), 65.45, -14)
-    # ---- shot transitions ----
-    for tw in CUTS: put("transition whoosh", G.whoosh(0.4, r, peak=0.36, f_lo=300, f_hi=1700, tail=0.2), tw - 0.2, -24)
+    put("paris blackout", power_down(r, 1.1), 46.35, -12); put("fake lights on", shimmer(r, 0.9), 47.95, -14)
+    put("bomb whistle 2", whistle(r, 1.3), 49.7, -12)
+    for k in range(2): put("wrong city bursts", B.explosion(r, 0.8 + 0.1 * k), 51.0 + k * 0.1, -9 - k, -0.2 + 0.4 * k)
+    # ---- 54: the lever, the war ends ----
+    put("lever clunk", clunk(r), 54.3, -13)
+    put("armistice bell", bell(r, 392) * 0.7, 54.66, -12); put("cheer", cheer(1.0, r), 54.66, -15)
+    # ---- 58-66.6: Paris lit up, the tower ----
+    put("paris lights on", shimmer(r, 1.4), 58.3, -14)
+    put("tower lights race", shimmer(r, 1.8), 60.9, -13)
+    put("crowd cheer", cheer(2.4, r, 20), 63.3, -17)
+    # ---- whooshes only on the big scene changes ----
+    for tw in (2.38, 12.98, 17.5, 55.34): put("transition whoosh", G.whoosh(0.4, r, peak=0.36, f_lo=300, f_hi=1700, tail=0.2), tw - 0.2, -22)
     return big[:, PAD:PAD + N].copy(), rows
 
 def main():
@@ -174,7 +141,7 @@ def main():
     x, sr = read_wav(os.path.join(VOICE, "voice48.wav")); assert sr == SR
     v1 = x[0] if x.shape[0] == 1 else x.mean(0); vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); print(f"voice {vref:.2f} LUFS")
-    s, rows = build_sfx(); s *= dbg(vref - 15.0 - lufs(s))
+    s, rows = build_sfx(); s *= dbg(vref - 14.0 - lufs(s))   # sparse cues: same per-hit level as the dense v1 mix
     mu = build_music(vref); print(f"music {lufs(mu[:, :ns(WAIT)]):.2f} LUFS")
     mix0 = v + s + mu; Gm = -14.0 - lufs(mix0)
     for it in range(5):

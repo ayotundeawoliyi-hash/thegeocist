@@ -41,7 +41,17 @@ function trainCar(p: THREE.Object3D, x: number, loco: boolean, seed: number) {
 function build(root: THREE.Group) {
   const R = new THREE.Group(); root.add(R); const r = rng(11);
   mudField(R, 320, { seed: 7, bump: BUMP, puddles: [[2.5, 35.5, 3.2, 1.6], [-4, 33, 1.8, 1.0], [7, 26, 2.6, 1.4], [0.5, 6, 2.2, 1.2], [-1.2, -14, 3, 1.6], [3, -26, 2.4, 1.2], [-16, -8, 3.5, 1.8], [18, -6, 3, 1.5],
-    [-30, -4, 2.5, 1.2], [26, -2, 4, 1.6], [-12, 18, 3, 1.3], [12, 16, 2.6, 1.1], [40, -10, 3, 1.4], [-38, -18, 3, 1.3], [8, -40, 3, 1.4]] });
+    [-30, -4, 2.5, 1.2], [26, -2, 4, 1.6], [-12, 18, 3, 1.3], [12, 16, 2.6, 1.1], [40, -10, 3, 1.4], [-38, -18, 3, 1.3], [8, -40, 3, 1.4],
+    [-20, 52, 5, 2.2], [16, 56, 6, 2.4], [-6, 64, 4, 1.8], [34, 30, 5, 2], [-40, 26, 5, 2.2], [52, -30, 6, 2.4], [-62, -40, 6, 2.4], [0, -80, 7, 2.6], [-28, 70, 6, 2.2], [30, 74, 5, 2]] });
+  // ---- the battlefield horizon all around (Ricks backdrop): shattered trees, leaning posts with wire, hazy in the fog ----
+  { const hr = rng(91), post = std("#6e5440", 0.9), wm = std("#3a3430", 0.6), bt = new Batch();
+    for (let k = 0; k < 70; k++) { const a = hr() * Math.PI * 2, d = 62 + hr() * 90, x = Math.cos(a) * d, zz = Math.sin(a) * d;
+      const dt = deadTree(R, x, zz, 6 + hr() * 9, 100 + k, hr() < 0.5 ? "#8a6a4e" : "#7a5c44"); dt.position.y = gy(x, zz) - 0.1; }
+    for (let k = 0; k < 140; k++) { const a = (k / 140) * Math.PI * 2 + hr() * 0.02, d = 55 + (k % 3) * 9 + hr() * 4, x = Math.cos(a) * d, zz = Math.sin(a) * d;
+      const h = 1.1 + hr() * 0.6; const y0 = gy(x, zz); bt.add(new THREE.CylinderGeometry(0.06, 0.07, h, 5), post, x, y0 + h / 2 - 0.05, zz, 0, (hr() - 0.5) * 0.25);
+      const a2 = a + (1 / 140) * Math.PI * 2, L = d * (1 / 140) * Math.PI * 2;
+      for (const yy of [0.5, 0.95]) bt.add(new THREE.BoxGeometry(L, 0.015, 0.015), wm, (x + Math.cos(a2) * d) / 2, y0 + yy, (zz + Math.sin(a2) * d) / 2, -(a + Math.PI / 140 + Math.PI / 2)); }
+    bt.flush(R); }
 
   // ---- the work site (opening): one facade on props, a half-built one, planks, crates, sandbags in front ----
   const fw = decoyFacade(R, 0.5, 29.6, 9.5, 7.6, 3, "stone", 0); fw.position.y = gy(0.5, 29.6) - 0.15;

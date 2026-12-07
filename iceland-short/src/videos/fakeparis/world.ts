@@ -13,7 +13,7 @@ export const PAL: Record<Tod, Pal> = {
   day: { key: "#fff1dc", keyI: 2.7, el: 40, hemiS: "#cfe0ff", hemiG: "#8a6a4a", hemiI: 0.85, env: 0.6, fog: "#bcd6f2", fogN: 80, fogF: 700, tint: [1, 1, 1] },
   golden: { key: "#ffc489", keyI: 2.9, el: 14, hemiS: "#cdc6f2", hemiG: "#a07858", hemiI: 0.85, env: 0.55, fog: "#f0cdb8", fogN: 70, fogF: 650, tint: [1, 0.97, 0.93] },
   dusk: { key: "#ffb48c", keyI: 2.2, el: 9, hemiS: "#9c94dc", hemiG: "#6a5068", hemiI: 0.9, env: 0.55, fog: "#c49aae", fogN: 60, fogF: 560, tint: [0.96, 0.9, 0.92] },
-  night: { key: "#a9c0ff", keyI: 1.9, el: 34, hemiS: "#6f88dc", hemiG: "#2a2c52", hemiI: 1.25, env: 0.75, fog: "#2c4486", fogN: 60, fogF: 520, tint: [0.84, 0.88, 1.0] },
+  night: { key: "#c6cfe2", keyI: 1.8, el: 34, hemiS: "#8a95ad", hemiG: "#2f3340", hemiI: 1.2, env: 0.8, fog: "#4a5670", fogN: 60, fogF: 520, tint: [0.9, 0.92, 0.97] },
 };
 const V = (a: V3) => new THREE.Vector3(a[0], a[1], a[2]);
 const SKY: Record<Tod, string> = { day: "sky_day", golden: "sky_golden", dusk: "sky_dusk", night: "sky_night" };
@@ -32,7 +32,7 @@ export class World {
   scene = new THREE.Group();
   key = new THREE.DirectionalLight("#ffffff", 2);
   hemi = new THREE.HemisphereLight("#ffffff", "#888888", 1);
-  focus = new THREE.Vector3(); dofScale = 0; exposure = 1;
+  focus = new THREE.Vector3(); dofScale = 0; exposure = 1; sat = 0.14;
   shots: Shot[] = []; inst = new Map<string, SetInstance>(); sets: SetModule[];
   cast: Cast; castRoot = new THREE.Group();
   sky: THREE.Mesh; skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false });
@@ -73,7 +73,7 @@ export class World {
     const c = S.cam(u, t), pos = V(c.pos), look = V(c.look); const sh = S.shake ? S.shake(t) : 0;
     if (sh) { const sg = Math.floor(t * FPS) % 2 ? 1 : -1; pos.x += sh * sg; pos.y += sh * 0.6 * -sg; look.x += sh * 0.4 * sg; }
     cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(look); cam.rotateZ(c.roll ?? 0); cam.fov = c.fov; cam.near = S.near ?? 0.08; cam.far = 6000; cam.updateProjectionMatrix();
-    this.focus.copy(S.focus ? (typeof S.focus === "function" ? V(S.focus(t)) : V(S.focus)) : look); this.dofScale = S.dof ?? 0; this.exposure = S.exposure ?? 1;
+    this.focus.copy(S.focus ? (typeof S.focus === "function" ? V(S.focus(t)) : V(S.focus)) : look); this.dofScale = S.dof ?? 0; this.exposure = S.exposure ?? 1; this.sat = S.tod === "night" ? -0.06 : 0.12;
     scene.background = null; scene.fog = new THREE.Fog(P.fog, S.fog?.[0] ?? P.fogN, S.fog?.[1] ?? P.fogF);
     (renderer as THREE.WebGLRenderer).localClippingEnabled = true;
     const e = this.env(renderer, S.tod); scene.environment = e; (scene as unknown as { environmentIntensity: number }).environmentIntensity = P.env;

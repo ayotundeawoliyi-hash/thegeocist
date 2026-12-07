@@ -7,7 +7,7 @@ import { B, Bs, cyl, mesh, std, stdMap, lit, ctex, rng, panel, Batch, rbox, LAT 
 
 export type G = THREE.Object3D;
 // ---------------- textures ----------------
-export const mudTex = (base = "#7a5236", key = "") => ctex("fp_mud" + base + key, 1024, 1024, (g, r) => {
+export const mudTex = (base = "#b8783e", key = "") => ctex("fp_mud" + base + key, 1024, 1024, (g, r) => {
   // smooth painted mud (Ricks look): big soft light/dark patches, a few pebbles, no hard lines
   g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
   const blob = (x: number, y: number, rad: number, c: string) => { const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); };
@@ -47,8 +47,8 @@ export function mudField(p: G, size = 220, opt: { seed?: number; puddles?: [numb
     const h = (0.18 * Math.sin(x * 0.35 + Math.sin(y * 0.21) * 2) * Math.cos(y * 0.27) + 0.08 * Math.sin(x * 1.3 + y * 0.9) + 0.6 * Math.sin(x * 0.05 + 1) * Math.cos(y * 0.04)) * bump;
     pos.setZ(i, h * Math.min(1, d / 6)); }
   g.computeVertexNormals();
-  const t = mudTex(opt.col ?? "#7a5236"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(size / 9, size / 9);
-  const m = mesh(g, stdMap(t, { roughness: 0.62, color: "#ffffff", envMapIntensity: 0.8 }), 0, 0, 0, p); m.rotation.x = -Math.PI / 2; m.castShadow = false; m.userData.noInk = true;
+  const t = mudTex(opt.col ?? "#b8783e"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(size / 9, size / 9);
+  const m = mesh(g, stdMap(t, { roughness: 0.58, color: "#ffffff", envMapIntensity: 0.7 }), 0, 0, 0, p); m.rotation.x = -Math.PI / 2; m.castShadow = false; m.userData.noInk = true;
   const pm = puddleMat();
   for (const [x, z, w, d] of opt.puddles ?? []) {
     const sh = new THREE.Shape(); const n = 18, ph = r() * 6;

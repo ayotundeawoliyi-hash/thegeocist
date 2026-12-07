@@ -16,9 +16,9 @@ const ALT = 350, G = 414, VEL = 30;                // bomber altitude, cartoon b
 // ---------------- textures ----------------
 const groundTex = () => ctex("fp_night_ground", 4096, 4096, (g, r) => {
   const S = 4096, X = (u: number) => u * S;
-  g.fillStyle = "#1e2c44"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 1400; i++) { g.save(); g.translate(r() * S, r() * S); g.rotate((r() - 0.5) * 0.6); g.fillStyle = ["#24344e", "#1b2840", "#2a3a52", "#203048", "#2c3c4a"][i % 5]; g.fillRect(-60, -40, 60 + r() * 140, 40 + r() * 90); g.restore(); }
-  for (let i = 0; i < 90; i++) { const cx = r() * S, cy = r() * S, n = 20 + Math.floor(r() * 30); g.fillStyle = "#141d2e"; for (let k = 0; k < n; k++) { g.beginPath(); g.arc(cx + (r() - 0.5) * 260, cy + (r() - 0.5) * 180, 10 + r() * 18, 0, 7); g.fill(); } }
+  g.fillStyle = "#2a2f3a"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 1400; i++) { g.save(); g.translate(r() * S, r() * S); g.rotate((r() - 0.5) * 0.6); g.fillStyle = ["#30363f", "#262b35", "#343a44", "#2b303a", "#363a3e"][i % 5]; g.fillRect(-60, -40, 60 + r() * 140, 40 + r() * 90); g.restore(); }
+  for (let i = 0; i < 90; i++) { const cx = r() * S, cy = r() * S, n = 20 + Math.floor(r() * 30); g.fillStyle = "#1c2028"; for (let k = 0; k < n; k++) { g.beginPath(); g.arc(cx + (r() - 0.5) * 260, cy + (r() - 0.5) * 180, 10 + r() * 18, 0, 7); g.fill(); } }
   g.strokeStyle = "rgba(90,104,130,0.45)"; g.lineWidth = 3; for (let i = 0; i < 40; i++) { g.beginPath(); g.moveTo(r() * S, r() * S); g.quadraticCurveTo(r() * S, r() * S, r() * S, r() * S); g.stroke(); }
   // city blocks (visible under the moon even when blacked out)
   const city = ([u, v]: UV, rad: number, n: number) => { for (let i = 0; i < n; i++) { const a = r() * 7, d = Math.sqrt(r()) * rad; g.fillStyle = ["#3a4660", "#444f68", "#323d55"][i % 3]; g.fillRect(X(u + Math.cos(a) * d), X(v + Math.sin(a) * d * 1.1), 8 + r() * 14, 8 + r() * 14); } };
@@ -26,7 +26,7 @@ const groundTex = () => ctex("fp_night_ground", 4096, 4096, (g, r) => {
   // rails
   g.strokeStyle = "#5a6478"; g.lineWidth = 5; for (const rl of RAILS) { g.beginPath(); rl.forEach(([u, v], i) => (i ? g.lineTo(X(u), X(v)) : g.moveTo(X(u), X(v)))); g.stroke(); }
   // river bank shading (the glossy ribbon sits on top)
-  g.strokeStyle = "#162238"; g.lineWidth = 110; g.lineJoin = g.lineCap = "round"; g.beginPath(); riverPts(900).forEach(([u, v], i) => (i ? g.lineTo(X(u), X(v)) : g.moveTo(X(u), X(v)))); g.stroke();
+  g.strokeStyle = "#1e2533"; g.lineWidth = 110; g.lineJoin = g.lineCap = "round"; g.beginPath(); riverPts(900).forEach(([u, v], i) => (i ? g.lineTo(X(u), X(v)) : g.moveTo(X(u), X(v)))); g.stroke();
 });
 const lozengeTex = () => ctex("fp_lozenge", 512, 512, (g, r) => {
   const cols = ["#6c74a6", "#806c9e", "#5f8290", "#9080aa", "#5f7aa0"]; g.fillStyle = cols[0]; g.fillRect(0, 0, 512, 512);
@@ -55,7 +55,7 @@ function loft(st: [number, number, number, number][], seg = 16) {
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   st.forEach(([x, w, h, yc], i) => { for (let k = 0; k <= seg; k++) { const a = (k / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 0.35;
     const px = Math.sign(c) * Math.pow(Math.abs(c), e), py = Math.sign(s) * Math.pow(Math.abs(s), e); pos.push(x, yc + py * h / 2, px * w / 2); uv.push(k / seg, i / (st.length - 1)); } });
-  for (let i = 0; i < st.length - 1; i++) for (let k = 0; k < seg; k++) { const a = i * (seg + 1) + k, b = a + seg + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  for (let i = 0; i < st.length - 1; i++) for (let k = 0; k < seg; k++) { const a = i * (seg + 1) + k, b = a + seg + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }   // outward-facing winding
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 type Bomber = { g: THREE.Group; props: THREE.Object3D[]; bombs: THREE.Object3D[]; rim: number };
@@ -160,13 +160,13 @@ function build(root: THREE.Group) {
   const gm = new THREE.MeshStandardMaterial({ map: groundTex(), roughness: 0.92, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.0 });
   (gm as THREE.MeshStandardMaterial).emissiveMap = gm.map; gm.emissiveIntensity = 0.32;
   const gr = mesh(new THREE.PlaneGeometry(T, T), gm, 0, 0, 0, R); gr.rotation.x = -Math.PI / 2; gr.userData.noInk = true; gr.receiveShadow = false;
-  const out = mesh(new THREE.PlaneGeometry(T * 4, T * 4), std("#1a2640", 0.95), 0, -2, 0, R); out.rotation.x = -Math.PI / 2; out.userData.noInk = true;
+  const out = mesh(new THREE.PlaneGeometry(T * 4, T * 4), std("#252b38", 0.95), 0, -2, 0, R); out.rotation.x = -Math.PI / 2; out.userData.noInk = true;
   // the river ribbon (catches the moon)
   const ribbon = (pts: UV[], w: number, y: number, m: THREE.Material) => { const pos: number[] = [], idx: number[] = [];
     pts.forEach(([u, v], i) => { const [a, b] = pts[Math.min(i + 1, pts.length - 1)], [c, d] = pts[Math.max(i - 1, 0)], tx = a - c, tz = b - d, L = Math.hypot(tx, tz) || 1, nx = -tz / L * w / 2, nz = tx / L * w / 2;
       const p = W(u, v, y); pos.push(p[0] + nx * T, y, p[2] + nz * T, p[0] - nx * T, y, p[2] - nz * T); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const o = mesh(g, m, 0, 0, 0, R); o.userData.noInk = true; return o; };
-  const rivM = new THREE.MeshStandardMaterial({ color: "#a8c4f4", roughness: 0.14, metalness: 0.8, emissive: new THREE.Color("#5a7cc0"), emissiveIntensity: 0.55, side: THREE.DoubleSide });
+  const rivM = new THREE.MeshStandardMaterial({ color: "#b8c2d4", roughness: 0.14, metalness: 0.8, emissive: new THREE.Color("#5e6a82"), emissiveIntensity: 0.55, side: THREE.DoubleSide });
   ribbon(riverPts(1200), 0.009, 1.5, rivM);
   const railM = new THREE.MeshStandardMaterial({ color: "#7a8296", roughness: 0.5, metalness: 0.4, emissive: new THREE.Color("#ffd27a"), emissiveIntensity: 0, side: THREE.DoubleSide });
   for (const rl of RAILS) { const pts: UV[] = []; for (let i = 0; i < rl.length - 1; i++) for (let k = 0; k < 20; k++) pts.push([lerp(rl[i][0], rl[i + 1][0], k / 20), lerp(rl[i][1], rl[i + 1][1], k / 20)]); pts.push(rl[rl.length - 1]); ribbon(pts, 0.0014, 1.2, railM); }
@@ -187,14 +187,14 @@ function build(root: THREE.Group) {
     const b = mesh(bg, new THREE.MeshBasicMaterial({ color: "#9fb4e8", transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }), PAR[0] + (k - 1.5) * 380, 2, PAR[2] + (k % 2 ? 300 : -260), R);
     b.userData.noInk = true; beams.push(b); }
   // clouds at bomber height
-  const ct = puffTex(); for (let i = 0; i < 150; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, color: "#9aa8d4", transparent: true, opacity: 0.55, depthWrite: false }));
+  const ct = puffTex(); for (let i = 0; i < 150; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, color: "#8e97aa", transparent: true, opacity: 0.55, depthWrite: false }));
     s.position.set((r() - 0.5) * T * 1.1, 260 + r() * 300, (r() - 0.5) * T * 1.1); const sc = 120 + r() * 220; s.scale.set(sc, sc * 0.55, 1); s.userData.noInk = true; R.add(s); }
   // explosions (bursts on the decoy)
   const bursts: THREE.Sprite[] = []; const bmat = () => new THREE.SpriteMaterial({ map: dotTex(), color: "#ffb040", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(bmat()); s.visible = false; s.userData.noInk = true; R.add(s); bursts.push(s); }
   const smoke: THREE.Sprite[] = []; for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, color: "#3a3440", transparent: true, depthWrite: false })); s.visible = false; s.userData.noInk = true; R.add(s); smoke.push(s); }
   // moonlight fill so the bomber reads against the night (only lights while this set is visible)
-  const fill = new THREE.HemisphereLight("#b8c8ff", "#3a3050", 1.1); R.add(fill);
+  const fill = new THREE.HemisphereLight("#b6bfd0", "#34333c", 1.1); R.add(fill);
   // the bomber
   const bm = bomber(); R.add(bm.g); plane = bm.g;
   // a hidden subscribe sticker on the fuselage side + the channel name on a crate strapped in the rear gunner pit
