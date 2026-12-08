@@ -2390,7 +2390,7 @@ function wardrobe() {
 function fridge(mine) {
   if (!mine) return toast('This is not your fridge. It is empty anyway.');
   if (S.fridgeDay === S.day && (S.fridgeN || 0) >= 3) return toast('The fridge is empty. Buy groceries at the Mini Mart.');
-  S.fridgeN = S.fridgeDay === S.day ? (S.fridgeN || 0) + 1 : 1; S.fridgeDay = S.day; P.hp = Math.min(100, P.hp + 30); P.happy = 3; beep('coin');
+  S.fridgeN = S.fridgeDay === S.day ? (S.fridgeN || 0) + 1 : 1; S.fridgeDay = S.day; P.hp = Math.min(100, P.hp + 30); P.happy = 3; beep('coin'); lifeAdd({ food: 30 });
   toast(pick(['Leftover pizza. Still good.', 'A cold glass of milk.', 'Some cheese and an apple.', 'Mom\'s soup from last week. Delicious.']));
 }
 function computerMenu() {
@@ -2474,6 +2474,9 @@ function storeMenu(m) {
     it('Phone case', 20, 'A new colour for your phone', () => { S.ph = S.ph || {}; const cs = ['#16161a', '#d7192f', '#2f6fd6', '#1f9d55', '#f2b705', '#c2185b', '#f4f2f0']; S.ph.case = cs[(cs.indexOf(S.ph.case || '#16161a') + 1) % cs.length]; toast('New phone case. Looks sharp.'); });
     it('Sunglasses', 35, 'Look cool everywhere', () => { S.shadesOwned = true; S.shadesOn = true; toast('Sunglasses on. Very cool.'); }, S.shadesOwned);
     it('Newspaper', 1, 'Today\'s headline', () => toast(esc(newsHeadlines(1)[0]) + '.'));
+    it('Groceries', 8, 'Cook a meal in your own house', () => { addItem('groceries'); toast('Groceries are in your bag.'); });
+    it('Sandwich to go', 5, 'Goes in your bag for later', () => { addItem('sandwich'); toast('Sandwich is in your bag.'); });
+    it('Bubble bath', 4, 'Super clean, from your bag', () => { addItem('soap'); toast('Bubble bath is in your bag.'); });
     btn(o, 'Leave', '', closeModal, 'full'); });
 }
 function workout(kind) {
@@ -2781,7 +2784,7 @@ const ROOMS = {
     // wardrobe + bathroom
     B.box(1.2, .6, 2, '#a97b52', -1.2, D/2 - .35, 0, { c: 1 }); B.box(.02, .02, .4, '#e5b93a', -1.2, D/2 - .66, 1.1); B.spot(-1.2, D/2 - 1.2, 'Open the wardrobe', () => wardrobe());
     const bd = B.tex(64, 128, g => { g.fillStyle = '#f7f7f5'; g.fillRect(0, 0, 64, 128); g.strokeStyle = '#c9ccd1'; g.lineWidth = 3; g.strokeRect(6, 6, 52, 116); g.fillStyle = '#9aa3ad'; g.beginPath(); g.arc(48, 66, 4, 0, 7); g.fill(); });
-    B.onWall('w', 1.4, 1.05, .9, 2.1, bd); B.spot(-W/2 + .9, 1.4, 'Take a shower', () => { P.happy = 4; P.hp = Math.min(100, P.hp + 15); toast('Hot shower. You feel like a new ball.'); });
+    B.onWall('w', 1.4, 1.05, .9, 2.1, bd); B.spot(-W/2 + .9, 1.4, 'Take a shower', () => { P.happy = 4; P.hp = Math.min(100, P.hp + 15); toast('Hot shower. You feel like a new ball.'); lifeAdd({ clean: 100 }); });
     // photos on the wall: your own camera roll
     (S.photos || []).slice(0, 3).forEach((ph, k) => { const t = new THREE.TextureLoader().load(ph.src); t.colorSpace = THREE.SRGBColorSpace; B.texs.push(t); const fx = -3.9 + k*.85; B.box(.7, .04, .9, '#16161a', fx, D/2 - .07, 1.36, { wall: 'n', shadow: false }); B.pic(t, .6, .8, fx, D/2 - .1, 1.81, { wall: 'n' }); });
     if (!(S.photos || []).length) { const t = B.tex(200, 140, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 140); g.fillStyle = '#7b7478'; g.font = '700 16px Archivo'; g.textAlign = 'center'; g.fillText('Take photos with your', 100, 64); g.fillText('phone to hang them here', 100, 86); }); B.onWall('n', -2, 1.8, .9, .63, t); }
@@ -3793,6 +3796,7 @@ const shade = (h, k) => '#' + new THREE.Color(h).multiplyScalar(k).getHexString(
 
 // shops and small specials on one lot: storefront, sign, awning, door
 function shopLot(B, cx, cy, face, type, c, R) {
+  if (type === 'house') return houseLot(B, cx, cy, face, c, R);
   const [fx, fy] = face, look = BLOOK[type] || ['#d7192f', type.toUpperCase(), '#eee'], h = type === 'home' ? 14 : 5.2 + R()*1.4;
   const yaw = Math.atan2(fx, fy);   // facing direction as a "P.yaw"
   const g = new THREE.Group(); g.position.set(cx, 0, -cy); g.rotation.y = -yaw; CITY.root.add(g); const p = { parent: g };
@@ -4154,13 +4158,430 @@ $('btnPlace').addEventListener('pointerdown', () => { if (CITY.on && CITY.near &
 addEventListener('pointerup', () => { CITY.spray = false; }); addEventListener('pointercancel', () => { CITY.spray = false; });
 
 
+// ================================================== life sim: houses, needs, bag, sneaky stuff (with consequences), pawn shop, realty
+const LIFE = () => {
+  S.life = S.life || {}; const L = S.life;
+  L.need = Object.assign({ food: 80, energy: 85, clean: 80, fun: 70 }, L.need || {});
+  L.bag = L.bag || {}; L.hot = L.hot || {}; L.chest = L.chest || {}; L.houses = L.houses || {};
+  if (L.karma == null) L.karma = 0; return L;
+};
+const NEEDS = [['food', 'Food', '#f2a33a'], ['energy', 'Energy', '#2f9df0'], ['clean', 'Clean', '#3cc6b4'], ['fun', 'Fun', '#d55bd8']];
+function lifeAdd(o, quiet) {
+  if (!S) return; const L = LIFE(); const up = [];
+  for (const k in o) { if (!(k in L.need)) continue; L.need[k] = clamp(L.need[k] + o[k], 0, 100); if (o[k] > 0) up.push(k); }
+  if (!quiet && up.length) needsFlash(up); needsHud();
+}
+// ---------- items
+// key: [name, colour, value, effects]
+const ITEM = {
+  groceries: ['Groceries', '#2f8a57', 6, { cook: 1 }],
+  candy: ['Candy bar', '#7a4a2a', 2, { food: 12, fun: 6 }],
+  soda: ['Soda', '#d7192f', 2, { food: 5, energy: 15 }],
+  sandwich: ['Sandwich', '#e5b93a', 5, { food: 35 }],
+  cookie: ['Cookie', '#c48a00', 2, { food: 10, fun: 4 }],
+  comic: ['Comic book', '#2f6fd6', 4, { fun: 22 }],
+  soap: ['Bubble bath', '#3cc6b4', 4, { clean: 45, fun: 5 }],
+  veg: ['Home-grown veggies', '#5aa84f', 6, { food: 25 }],
+  cap: ['Fancy hat', '#16161a', 30, {}],
+  painting: ['Your painting', '#c2185b', 18, {}],
+  guitar: ['Used guitar', '#a0522d', 35, { play: 1 }],
+  skate: ['Skateboard', '#5e5ce6', 25, { skate: 1 }],
+  console: ['Retro game console', '#3a3f46', 50, { fun: 30, energy: -5, keep: 1 }],
+  watch: ['Gold watch', '#e5b93a', 120, {}],
+  teddy: ['Teddy bear', '#b07a4a', 8, { fun: 10, keep: 1 }],
+  ring: ['Shiny ring', '#9fd0f2', 60, {}],
+};
+const bagCount = () => { const L = LIFE(); return Object.values(L.bag).reduce((a, b) => a + b, 0); };
+const hotCount = () => { const L = LIFE(); return Object.values(L.hot).reduce((a, b) => a + b, 0); };
+function addItem(k, n = 1, hot) {
+  const L = LIFE(); if (bagCount() + n > 24) { toast('Your bag is full. Sell or use something first.'); return false; }
+  L.bag[k] = (L.bag[k] || 0) + n; if (hot) L.hot[k] = (L.hot[k] || 0) + n; save(); return true;
+}
+function takeItem(k, n = 1) {
+  const L = LIFE(); if (!L.bag[k]) return false; L.bag[k] -= n; if (L.bag[k] <= 0) delete L.bag[k];
+  if (L.hot[k]) { L.hot[k] = Math.min(L.hot[k], L.bag[k] || 0); if (!L.hot[k]) delete L.hot[k]; } return true;
+}
+function useItem(k) {
+  const it = ITEM[k], fx = it[3]; if (!LIFE().bag[k]) return;
+  if (fx.cook) return toast('Cook groceries in the kitchen of a house you own.');
+  if (fx.play) { P.happy = 4; emote('dance'); lifeAdd({ fun: 20 }); if (CITY.on && !IN.room) { const tip = Math.round(rnd(1, 7)); S.money += tip; logTx(tip, 'Busking tips'); toast(`You play a song on the street. People tip you $${tip}.`); } else toast('You strum a happy tune.'); return; }
+  if (fx.skate) { P.buff = 60; toast('Skateboard! You are faster for 60 seconds.'); return; }
+  if (!Object.keys(fx).some(q => q in LIFE().need)) return toast(`${it[0]}: you can sell this at a pawn shop.`);
+  if (!fx.keep) takeItem(k); const o = {}; for (const q in fx) if (q in LIFE().need) o[q] = fx[q]; lifeAdd(o); P.happy = 3; beep('coin');
+  toast(fx.food ? pick(['Yum.', 'Tasty!', 'Munch munch.']) + ` ${esc(it[0])}.` : `You enjoy the ${esc(it[0].toLowerCase())}.`); save();
+}
+// ---------- karma
+const KARMA_T = k => k >= 8 ? ['Local hero', '#1f9d55'] : k >= 3 ? ['Good citizen', '#1f9d55'] : k > -3 ? ['Normal ball', '#7b7478'] : k > -8 ? ['A bit sneaky', '#e08a00'] : ['Known troublemaker', '#d7192f'];
+function karma(n, why) {
+  const L = LIFE(), was = L.karma; L.karma = clamp(L.karma + n, -20, 20);
+  if (n < 0 && was > -6 && L.karma <= -6) setTimeout(() => sms('Mom', 'The neighbours say you have been taking things from shops. That is not how I raised you. Please make it right.'), 2500);
+  if (n > 0 && was < 3 && L.karma >= 3) setTimeout(() => sms('Mom', 'I heard you have been helping out. I am so proud of you!'), 2500);
+  if (why) toast(`<span><b>Karma ${n > 0 ? '+' : ''}${n}</b><br>${esc(why)}</span>`); save();
+}
+// ---------- HUD: four small need bars under the health bar
+document.head.insertAdjacentHTML('beforeend', `<style>#needs { width:150px; display:grid; grid-template-columns:1fr 1fr; gap:2px 6px; }
+#needs .nd span { font-size:9px; font-weight:900; color:#fff; text-shadow:0 1px 0 #16161a, 0 -1px 0 #16161a, 1px 0 0 #16161a, -1px 0 0 #16161a; text-transform:uppercase; letter-spacing:.4px; display:block; line-height:1.15; }
+#needs .nd div { height:6px; background:rgba(22,22,26,.65); border:1.5px solid #fff; border-radius:4px; overflow:hidden; }
+#needs .nd i { display:block; height:100%; width:80%; transition:width .3s; }
+#needs .nd.low span { color:#ffb3bb; } #needs .nd.low div { animation:ndp 1s infinite; } @keyframes ndp { 50% { border-color:#ff4d5e; } }
+#needs .nd.up div { animation:ndu .6s; } @keyframes ndu { 0% { transform:scale(1.2); } }</style>`);
+document.getElementById('hpBar').parentNode.insertAdjacentHTML('afterend', `<div id="needs">${NEEDS.map(([k, n, c]) => `<div class="nd" data-k="${k}"><span>${n}</span><div><i style="background:${c}"></i></div></div>`).join('')}</div>`);
+let needsKey = '';
+function needsHud() {
+  if (!S) return; const L = LIFE(), key = NEEDS.map(([k]) => Math.round(L.need[k])).join(); if (key === needsKey) return; needsKey = key;
+  for (const el of document.querySelectorAll('#needs .nd')) { const v = L.need[el.dataset.k]; el.querySelector('i').style.width = v + '%'; el.classList.toggle('low', v < 20); }
+}
+function needsFlash(ks) { for (const k of ks) { const el = document.querySelector(`#needs .nd[data-k="${k}"]`); if (el) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); } } }
+let needWarnT = 20, copCheckT = 30;
+function needsTick(dt) {
+  if (!S || P.flight) return; const L = LIFE(), n = L.need, k = (IN.room ? .8 : 1);
+  n.food = Math.max(0, n.food - .32*dt*k); n.energy = Math.max(0, n.energy - .22*dt*k); n.clean = Math.max(0, n.clean - .2*dt*k); n.fun = Math.max(0, n.fun - .26*dt*k);
+  if (IN.sit || CITY.sit) n.energy = Math.min(100, n.energy + .9*dt);
+  if (n.food <= 0 && P.hp > 25) P.hp -= 1.2*dt;
+  needWarnT -= dt; if (needWarnT <= 0) { needWarnT = 35; const low = NEEDS.filter(([q]) => n[q] < 18).sort((a, b) => n[a[0]] - n[b[0]])[0];
+    if (low) toast({ food: 'Your tummy is rumbling. Eat something: the cafe, the Mini Mart or your fridge.', energy: 'You are sleepy. Sleep in a bed or sit down for a bit.', clean: 'Phew! You need a shower or a bath.', fun: 'You are bored. Watch TV, play games, visit the arcade or throw a party.' }[low[0]]); }
+  // consequences: police notice sneaky balls carrying stolen stuff
+  if (CITY.on && !IN.room && !paused && hotCount() && L.karma < -3) { copCheckT -= dt; if (copCheckT <= 0) { copCheckT = rnd(45, 90); if (Math.random() < .5) policeCheck(); } }
+  needsHud();
+}
+function policeCheck() {
+  const L = LIFE();
+  openModal(sh => { const b = head(sh, 'Police check', CITY.c ? CITY.c.capName : '', CITY.c || HOME(), 'n'); said(b, 'Officer', pick(['Evening. We have had reports of a sneaky ball around here. Mind if I look in your bag?', 'Hold on there. A shopkeeper described someone who looks a lot like you. Bag, please.']));
+    const o = optsBox(b, true);
+    btn(o, 'Open your bag', 'Be honest', () => { const hot = Object.entries(L.hot); let fine = 0; for (const [k, c] of hot) { fine += c*Math.max(10, ITEM[k][2]); takeItem(k, c); } L.hot = {}; fine = Math.min(fine, Math.max(0, S.money)); S.money -= fine; logTx(-fine, 'Fine for stolen goods');
+      closeModal(); karma(2, 'You owned up. The stolen things go back to the shops.'); toast(`The officer takes the stolen things back and gives you a $${fine} fine. "Stay out of trouble."`); save(); }, 'primary');
+    btn(o, 'Run away', 'Very bad idea', () => { closeModal(); if (CITY.on) cityCrime(2, 'You ran from a police check!'); karma(-2); }, 'danger'); });
+}
+// ---------- sneaky grab mini game: wait until nobody is looking
+function sneak(item, shop, opts = {}) {
+  const L = LIFE(), it = ITEM[item]; if (!it) return;
+  if (L.banDay && L.banDay[shop] === S.day) return toast('The shopkeeper is watching you like a hawk today. Better not.');
+  const hard = clamp((opts.hard || 1) + (L.karma < -5 ? .5 : 0), .5, 3);
+  openModal(sh => {
+    const b = head(sh, 'Sneaky...', `${it[0]} · worth $${it[2]}`, HOME(), 'smug');
+    para(b, 'Taking things is wrong and has consequences: karma, police stars, fines and even jail. Your call.');
+    const cv = document.createElement('canvas'); cv.width = 520; cv.height = 150; cv.style.cssText = 'width:100%;border-radius:14px;background:#1c1519;display:block'; b.appendChild(cv);
+    const st = document.createElement('p'); st.style.cssText = 'font-weight:900;text-align:center;margin:8px 0'; b.appendChild(st);
+    const o = optsBox(b); let watch = true, t = 0, next = rnd(.8, 1.6), cam = 0, done = false;
+    const g = cv.getContext('2d'); let last = performance.now();
+    const loop = () => { if (!cv.isConnected || done) return; const now = performance.now(), dt = Math.min(.1, (now - last)/1000); last = now; t += dt; next -= dt; cam += dt*(1 + hard*.3);
+      if (next <= 0) { watch = !watch; next = watch ? rnd(.7, 1.5)*hard : rnd(.45, 1.1)/hard; }
+      g.clearRect(0, 0, 520, 150); g.fillStyle = '#2c2f36'; g.fillRect(0, 118, 520, 32);
+      for (let x = 30; x < 330; x += 60) { g.fillStyle = '#6d4a32'; g.fillRect(x, 40, 50, 78); for (let y = 50; y < 112; y += 20) { g.fillStyle = ['#d7192f', '#f2b705', '#2f6fd6', '#1f9d55'][(x + y) % 4]; g.fillRect(x + 6, y, 38, 12); } }
+      // the shopkeeper: eyes look at you or away
+      g.fillStyle = '#f2efe8'; g.beginPath(); g.arc(430, 78, 38, 0, 7); g.fill(); g.fillStyle = '#16161a'; const ex = watch ? -10 : 12; for (const dx of [-12, 12]) { g.beginPath(); g.arc(430 + dx + ex*.6, 72, 6, 0, 7); g.fill(); }
+      if (watch) { g.strokeStyle = 'rgba(255,80,80,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(405, 72); g.lineTo(200, 90); g.stroke(); }
+      // security camera sweep
+      const a = Math.sin(cam)*.9; g.save(); g.translate(260, 12); g.rotate(a); g.fillStyle = '#9aa3ad'; g.fillRect(-14, -6, 28, 14); g.fillStyle = 'rgba(255,255,160,.12)'; g.beginPath(); g.moveTo(0, 6); g.lineTo(-70, 140); g.lineTo(70, 140); g.fill(); g.restore();
+      const camOn = Math.abs(a) < .35; const safe = !watch && !camOn;
+      st.textContent = safe ? 'Nobody is looking... now!' : watch ? 'The shopkeeper is watching you.' : 'The camera is pointing at you.'; st.style.color = safe ? '#1f9d55' : '#d7192f';
+      cv.dataset.safe = safe ? 1 : 0; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    btn(o, 'Grab it', 'Only when nobody is looking', () => { done = true; const safe = cv.dataset.safe === '1'; closeModal();
+      if (safe && Math.random() > .12*hard) {
+        if (!addItem(item, 1, true)) return; L.stolen = (L.stolen || 0) + 1; beep('coin'); L.stoleToday = true;
+        karma(-2, `You slipped a ${it[0].toLowerCase()} into your bag. Sneaky... but not cool.`);
+        if (Math.random() < .3) L.tip = shop;
+      } else caught(item, shop, opts);
+    }, 'primary');
+    btn(o, 'Forget it', 'Walk away like nothing happened', () => { done = true; closeModal(); karma(1); toast('Good choice.'); });
+  });
+}
+function caught(item, shop, opts) {
+  const L = LIFE(), it = ITEM[item]; beep('hurt'); L.caught = (L.caught || 0) + 1;
+  openModal(sh => { const b = head(sh, 'Busted!', 'The shopkeeper saw you', IN.room ? IN.room.m.c : HOME(), 'angry'); said(b, 'Shopkeeper', pick(['HEY! I saw that! Put it back right now!', 'Excuse me! That is not yours!', 'Caught you! Do you want me to call the police?']));
+    const o = optsBox(b, true);
+    btn(o, 'Say sorry and put it back', 'Embarrassing, but the right thing', () => { closeModal(); karma(-1, 'You said sorry. The shopkeeper keeps an eye on you today.'); addRep(-1); L.banDay = L.banDay || {}; L.banDay[shop] = S.day; }, 'primary');
+    btn(o, `Pay for it · $${it[2]}`, 'Pretend that was the plan', () => { if (S.money < it[2]) return toast('Not enough money.'); S.money -= it[2]; logTx(-it[2], it[0]); addItem(item, 1); closeModal(); toast('"Hmm. Okay. Next time use the checkout."'); }, '', S.money < it[2]);
+    btn(o, 'Run for it!', 'The police will come after you', () => { closeModal(); addItem(item, 1, true); karma(-3); if (IN.room) leaveRoom(true); if (CITY.on) cityCrime(2, 'Shoplifting! The shopkeeper called the police.'); else P.stars = clamp((P.stars || 0) + 2, 0, 5); }, 'danger'); });
+}
+function returnStolen() {
+  const L = LIFE(), n = hotCount(); if (!n) return toast('You have nothing stolen. Nice.');
+  for (const [k, c] of Object.entries(L.hot)) takeItem(k, c); L.hot = {}; addRep(1); karma(2*n, `You gave back ${n} stolen thing${n > 1 ? 's' : ''}. The shopkeeper is surprised and thanks you.`); beep('win');
+}
+// ---------- houses in the city
+const HOUSE_T = [
+  { name: 'Cottage', price: 900, cols: ['#f2d6a2', '#b9e0d2', '#f6c6c6', '#cfe0f6'], roof: '#b5523b', h: 3.1 },
+  { name: 'Family House', price: 2400, cols: ['#e9dcc0', '#d6e6c3', '#f1e3d3', '#d2dbe8'], roof: '#5b6b7a', h: 3.6 },
+  { name: 'Villa', price: 6500, cols: ['#f7f3ea', '#efe6d6', '#e6efe9'], roof: '#8a3b2e', h: 5.2 },
+];
+const ownsHouse = id => !!(S && LIFE().houses[id]);
+function drawHouseSign(g, h) {
+  const own = ownsHouse(h.id), T = HOUSE_T[h.tier]; g.fillStyle = own ? '#1f9d55' : '#d7192f'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 40px Archivo, sans-serif'; g.fillText(own ? 'YOUR HOME' : 'FOR SALE', 128, 46); g.font = '800 28px Archivo, sans-serif'; g.fillText(own ? T.name : `${T.name} $${fmt(T.price)}`, 128, 94);
+}
+function refreshHouseSigns() {
+  for (const h of CITY.houses || []) { const g = h.tex.userData.cv.getContext('2d'); drawHouseSign(g, h); h.tex.needsUpdate = true; h.door.label = ownsHouse(h.id) ? 'Go inside your house' : `Look around the ${HOUSE_T[h.tier].name.toLowerCase()} for sale`; }
+}
+function houseLot(B, cx, cy, face, c, R) {
+  const [fx, fy] = face, yaw = Math.atan2(fx, fy), r = R(), tier = r < .45 ? 0 : r < .8 ? 1 : 2, T = HOUSE_T[tier];
+  const id = c.name + '@' + Math.round(cx) + ',' + Math.round(cy);
+  const g = new THREE.Group(); g.position.set(cx, 0, -cy); g.rotation.y = -yaw; CITY.root.add(g); const p = { parent: g };
+  const col = T.cols[Math.floor(R()*T.cols.length)], w = tier === 0 ? 4.4 : 5.2, d = tier === 0 ? 3.6 : 4.2, hy = -.6, h = T.h, fy0 = hy + d/2;
+  B.box(5.9, 5.9, .06, '#79bf62', 0, 0, .16, p);
+  B.box(w, d, h, col, 0, hy, .2, Object.assign({ m: { roughness: .9 } }, p));
+  const sh = new THREE.Shape(); sh.moveTo(-d/2 - .35, 0); sh.lineTo(d/2 + .35, 0); sh.lineTo(0, tier === 2 ? 1.5 : 1.35); sh.closePath();
+  const rg = new THREE.ExtrudeGeometry(sh, { depth: w + .5, bevelEnabled: false }); rg.translate(0, 0, -(w + .5)/2); rg.rotateY(Math.PI/2);
+  B.add(rg, T.roof, 0, hy, h + .2, p); B.box(.5, .5, 1.1, shade(T.roof, .8), w/2 - .9, hy - .5, h + .4, p);
+  B.box(.95, .1, 1.95, '#7a4a2a', 0, fy0 + .02, .2, p); B.sph(.05, '#e5b93a', .32, fy0 + .1, 1.15, p);
+  const win = Object.assign({ m: { emissive: '#ffd99a', emissiveIntensity: .25 } }, p);
+  for (const u of [-1.45, 1.45]) { B.box(1, .08, .85, '#9fd0f2', u, fy0 + .03, 1.1, win); B.box(1.15, .12, .1, '#f7f7f5', u, fy0 + .05, 1.05, p); }
+  if (tier === 2) for (const u of [-1.45, 0, 1.45]) B.box(1, .08, .85, '#9fd0f2', u, fy0 + .03, 3.3, win);
+  if (tier === 2) { B.box(2.2, 1, .12, '#f7f7f5', 0, fy0 + .5, 2.55, p); for (const u of [-.9, .9]) B.cyl(.07, .07, 2.35, '#f7f7f5', u, fy0 + .9, .2, p); }
+  B.box(1, 2.3, .03, '#d9d2c5', 0, fy0 + 1.25, .2, p);
+  for (const u of [-1.95, 1.95]) B.box(1.6, .45, .5, '#3f8f4a', u, 2.6, .2, Object.assign({ m: { flatShading: true } }, p));
+  B.cyl(.05, .05, 1.3, '#6d4a32', 2.4, 2.25, .2, p);
+  const tex = B.tex(256, 128, gg => drawHouseSign(gg, { id, tier }));
+  B.pic(tex, 1, .5, 2.4, 2.3, 1.35, Object.assign({ ry: Math.PI }, p)); B.pic(tex, 1, .5, 2.4, 2.2, 1.35, p);
+  CITY.rects.push([cx - 3, cy - 3, cx + 3, cy + 3]);
+  const door = addDoor('house', cx + fx*3.75, cy + fy*3.75, yaw, c, 'x'); door.m.type = 'house' + tier; door.m.house = { id, tier };
+  const hh = { id, tier, tex, door, x: door.x, y: door.y }; (CITY.houses = CITY.houses || []).push(hh);
+  door.label = ownsHouse(id) ? 'Go inside your house' : `Look around the ${T.name.toLowerCase()} for sale`;
+}
+function buyHouse(m) {
+  const { id, tier } = m.house, T = HOUSE_T[tier], L = LIFE();
+  if (ownsHouse(id)) return; if (S.money < T.price) return toast(`You need $${fmt(T.price)}. Work, save up, or ask the bank for a loan.`);
+  S.money -= T.price; logTx(-T.price, 'Bought a ' + T.name); L.houses[id] = { tier, city: m.c.name, cityName: m.c.capName, furn: [], plant: 0, water: -9, pet: null, day: S.day };
+  badge('homeowner'); showCombo('NEW HOME!'); beep('win'); addRep(2); save(); refreshHouseSigns();
+  setTimeout(() => sms('Mom', `You bought a ${T.name.toLowerCase()}?! I am coming to visit. Make sure it is clean.`), 2500);
+  if (IN.room && IN.room.m === m) enterRoom(m);
+}
+function sellHouse(id) {
+  const L = LIFE(), H = L.houses[id]; if (!H) return; const T = HOUSE_T[H.tier], furn = H.furn.reduce((a, k) => a + (FURN[k] ? FURN[k][1] : 0), 0), price = Math.round(T.price*.75 + furn*.5);
+  openModal(sh => { const b = head(sh, 'Sell your ' + T.name.toLowerCase() + '?', H.cityName || '', HOME(), 'n'); para(b, `You get <b>$${fmt(price)}</b> (75% of the price, plus half of what the furniture cost). Your pet comes with you, do not worry.`);
+    const o = optsBox(b, true); btn(o, `Sell for $${fmt(price)}`, '', () => { delete L.houses[id]; S.money += price; logTx(price, 'Sold a ' + T.name); closeModal(); save(); refreshHouseSigns(); if (IN.room && IN.room.m.house && IN.room.m.house.id === id) leaveRoom(); toast('House sold.'); }, 'danger');
+    btn(o, 'Keep it', '', closeModal); });
+}
+// ---------- furniture you can buy for your house
+// key: [name, price, build(B, x, y), [label, fn] or null]
+const FURN = {
+  plant: ['Big plant', 20, (B, x, y) => { B.plant(x, y, 1.4); B.rect(x, y, .5, .5); }, null],
+  lamp: ['Lava lamp', 25, (B, x, y) => { B.box(.4, .4, .5, '#6d4a32', x, y, 0, { c: 1 }); B.cyl(.07, .1, .35, imat('#ff4fd8', { emissive: '#ff4fd8', emissiveIntensity: 1.2 }), x, y, .5); }, ['Stare at the lava lamp', () => { lifeAdd({ fun: 6 }); toast('Blob... blob... so relaxing.'); }]],
+  books: ['Bookshelf', 60, (B, x, y) => { B.box(1.1, .35, 1.7, '#8a5a35', x, y, 0, { c: 1 }); for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) B.box(.13, .26, .36, ['#d7192f', '#2f6fd6', '#f2b705', '#1f9d55', '#5e5ce6'][(k + r) % 5], x - .42 + k*.16, y - .02, .15 + r*.52); }, ['Read a book', () => { lifeAdd({ fun: 15, energy: -3 }); S.books = (S.books || 0) + 1; toast(pick(['A mystery novel. The butler did it.', 'A book about volcanoes. Fascinating.', 'A joke book. You laugh out loud.', 'An atlas. You find your own country first.'])); }]],
+  games: ['Game console + TV', 150, (B, x, y) => { B.box(1.2, .45, .5, '#2c2f36', x, y, 0, { c: 1 }); B.box(1.1, .06, .65, imat('#5e5ce6', { emissive: '#5e5ce6', emissiveIntensity: .7 }), x, y, .55); B.box(.3, .2, .06, '#16161a', x + .3, y - .1, .5); }, ['Play video games', () => { lifeAdd({ fun: 35, energy: -6 }); P.happy = 4; toast(pick(['You beat the final boss!', 'You lose 12 races in a row. Still fun.', 'New high score!'])); }]],
+  tank: ['Aquarium', 120, (B, x, y) => { B.box(1, .45, .55, '#2c2f36', x, y, 0, { c: 1 }); B.box(.95, .4, .55, imat('#7fd0ff', { transparent: true, opacity: .45, emissive: '#3aa0e0', emissiveIntensity: .3 }), x, y, .55); const f = []; for (let k = 0; k < 3; k++) f.push(B.sph(.05, ['#ff7a00', '#f2b705', '#d7192f'][k], x, y, .8)); B.anim.push((dt, t) => f.forEach((s, k) => { s.position.x = x + Math.sin(t*(.7 + k*.3) + k)*.35; s.position.y = .7 + k*.12 + Math.sin(t*2 + k)*.04; })); }, ['Watch the fish', () => { lifeAdd({ fun: 12 }); toast('The orange fish is clearly the boss.'); }]],
+  piano: ['Piano', 300, (B, x, y) => { B.box(1.4, .55, 1.1, '#16161a', x, y, 0, { c: 1 }); B.box(1.3, .25, .04, '#f7f7f5', x, y - .35, .75); }, ['Play the piano', () => { lifeAdd({ fun: 25 }); P.happy = 4; [0, 180, 360, 540, 720].forEach(d => setTimeout(() => beep('coin'), d)); toast('Plink plonk. A masterpiece.'); }]],
+  tread: ['Treadmill', 200, (B, x, y) => { B.box(.7, 1.5, .2, '#2c2f36', x, y, 0, { c: 1 }); B.box(.6, .1, 1.1, '#3a3f46', x, y + .7, 0); }, ['Run on the treadmill', () => { const L = LIFE(); if (L.need.energy < 15) return toast('Too tired. Sleep first.'); lifeAdd({ energy: -12, clean: -15, fun: 5 }, true); P.hp = Math.min(100, P.hp + 20); toast('Puff puff. Fitter already.'); }]],
+  easel: ['Easel and paints', 40, (B, x, y) => { B.box(.06, .06, 1.4, '#a0522d', x - .3, y, 0); B.box(.06, .06, 1.4, '#a0522d', x + .3, y, 0); B.box(.8, .05, .6, '#f7f7f5', x, y - .05, .8); B.rect(x, y, .7, .4); }, ['Paint a picture', () => { lifeAdd({ fun: 20, clean: -5 }); if (addItem('painting', 1)) toast('You painted a picture. It went into your bag. A pawn shop might buy it!'); }]],
+  arcade: ['Arcade machine', 400, (B, x, y) => { B.box(.7, .7, 1.8, '#c2185b', x, y, 0, { c: 1 }); B.box(.6, .05, .5, imat('#7fd0ff', { emissive: '#7fd0ff', emissiveIntensity: .8 }), x, y - .36, 1.15); }, ['Play the arcade machine', () => { lifeAdd({ fun: 40, energy: -4 }); P.happy = 4; toast('INSERT COIN... free play! You are the champion.'); }]],
+  drums: ['Drum kit', 250, (B, x, y) => { for (const [dx, dy, r] of [[0, 0, .3], [-.4, .2, .18], [.4, .2, .18]]) B.cyl(r, r, .35, '#d7192f', x + dx, y + dy, .3); B.rect(x, y, 1.1, .8); }, ['Play the drums', () => { lifeAdd({ fun: 30 }); [0, 120, 240, 360, 480, 600].forEach(d => setTimeout(() => beep('hit'), d)); toast('BA-DUM-TSS!'); }]],
+  tub: ['Hot tub', 900, (B, x, y) => { B.box(1.6, 1.6, .55, '#8a5a35', x, y, 0, { c: 1 }); B.box(1.4, 1.4, .02, imat('#7fd0ff', { emissive: '#3aa0e0', emissiveIntensity: .4 }), x, y, .5); }, ['Relax in the hot tub', () => { lifeAdd({ fun: 30, clean: 30, energy: 10 }); P.happy = 4; toast('Bubbles. Pure happiness.'); }]],
+  cat: ['Pet cat', 100, null, null], dog: ['Pet dog', 120, null, null],
+};
+// ---------- house interiors (three sizes)
+const HOUSE_ROOM = [[9, 7, 'wood', '#f3eadb', '#9a7a5a'], [11, 8, 'wood', '#e8eef3', '#6f8fa8'], [13, 9, 'marble', '#f6f1ea', '#b49a6a']];
+HOUSE_ROOM.forEach(([W, D, floor, wall, low], t) => {
+  ROOMS['house' + t] = { W, D, floor, wall, low, name: m => ownsHouse(m.house.id) ? 'Your ' + HOUSE_T[t].name.toLowerCase() : `${HOUSE_T[t].name} for sale · $${fmt(HOUSE_T[t].price)}`, build(B, m) { houseRoom(B, m, t); } };
+});
+function houseRoom(B, m, t) {
+  const { W, D } = B, id = m.house.id, T = HOUSE_T[t], L = LIFE();
+  B.window('n', 0, 1.5, 1.6, 1.1); B.window('e', 1.6, 1.5, 1.3, 1); B.pendant(0, 0, '#ffe2a8', 2.5);
+  if (!ownsHouse(id)) {
+    B.npc(m.c, 0, .4, { name: 'Estate agent', staff: true, expr: 'happy', tie: true, talk: () => houseOffer(m), r: 2.2 });
+    B.spot(0, -.6, `Buy this house ($${fmt(T.price)})`, () => houseOffer(m), 1);
+    for (const [x, y] of [[-W/2 + 1, D/2 - 1], [W/2 - 1.2, D/2 - .9], [-W/2 + 1.6, -1]]) B.box(.7, .6, .5, '#c9a36a', x, y, 0, { c: 1 });
+    const tx = B.tex(256, 96, g => { g.fillStyle = '#d7192f'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#fff'; g.font = '900 44px Archivo, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FOR SALE', 128, 50); });
+    B.onWall('n', -2.2, 1.6, 1.2, .45, tx); return;
+  }
+  const H = L.houses[id];
+  // bed (sleep), bath, kitchen, sofa + TV, storage chest, planter
+  const bx = -W/2 + 1.05, by = D/2 - 1.35;
+  B.box(1.6, 2.2, .35, '#8a5a35', bx, by, 0, { c: 1 }); B.box(1.5, 2, .2, '#f7f7f5', bx, by - .02, .35); B.box(1.52, 1.3, .06, ['#2f6fd6', '#1f9d55', '#c2185b'][t], bx, by - .4, .52); B.box(1.1, .35, .14, '#ffffff', bx, by + .7, .55); B.box(1.7, .12, .9, '#6d4a32', bx, by + 1.05, 0);
+  B.spot(bx + 1.2, by - .3, 'Sleep until morning', () => sleepNight(false), 1);
+  B.spot(bx + 1.2, by - 1.2, 'Take a nap', () => { if (LIFE().need.energy > 85) return toast('You are not tired.'); const f = $('fade'); f.innerHTML = '<div><b>Zzz</b><span>Power nap</span></div>'; f.classList.add('show'); setTimeout(() => { f.classList.remove('show'); lifeAdd({ energy: 40, food: -8 }); dayTimer += DAY_LEN*.12; toast('Refreshed!'); }, 1100); }, .8);
+  const tx = -W/2 + .55, ty = -.9; B.box(.95, 1.9, .55, '#f7f7f5', tx, ty, 0, { c: 1 }); B.box(.8, 1.7, .04, imat('#bfe6ff', { emissive: '#7fd0ff', emissiveIntensity: .25 }), tx, ty, .5);
+  B.spot(tx + 1, ty, 'Take a bubble bath', () => { const f = $('fade'); f.innerHTML = '<div><b>Splash</b><span>Bubble bath</span></div>'; f.classList.add('show'); setTimeout(() => { f.classList.remove('show'); lifeAdd({ clean: 100, fun: 10 }); P.happy = 4; toast('Squeaky clean!'); }, 900); }, .9);
+  const kx = W/2 - 2.2, ky = D/2 - .4; B.counter(kx, ky, 2.4, .6, '#f2efe8', '#5c5f66', .85); for (const dx of [-.3, .3]) B.cyl(.13, .13, .02, '#16161a', kx + .5 + dx, ky, .9);
+  B.box(.75, .65, 1.9, imat('#dfe3e8', { metalness: .3, roughness: .3 }), W/2 - .45, D/2 - .45, 0, { c: 1 });
+  B.spot(kx - .5, ky - 1, 'Cook a meal', () => cook(), .8);
+  B.spot(W/2 - .6, D/2 - 1.4, 'Open the fridge', () => fridge(true), .8);
+  const sx = W/2 - 2.4, sy = -.6; B.sofa(sx, sy, 2, Math.PI/2, ['#7a6a5a', '#2f6fd6', '#f2efe8'][t]);
+  const tvt = B.tex(256, 144, g => drawTV(g, 0)); B.onWall('e', sy, 1.25, 1.6, .9, tvt, { off: .06 }); let tvT = 0; B.anim.push((dt, tt) => { tvT += dt; if (tvT > .25) { tvT = 0; drawTV(tvt.userData.cv.getContext('2d'), tt); tvt.needsUpdate = true; } });
+  B.spot(sx + 1, sy - 1.1, 'Watch cartoons', () => { lifeAdd({ fun: 22 }); P.happy = 3; toast(pick(['A cartoon about a talking sandwich. Genius.', 'Your favourite show. Best episode ever.', 'A nature show about penguins.'])); }, .8);
+  B.rug(sx - .3, sy, 2.4, 2.2, ['#c9473a', '#2f6fd6', '#b49a6a'][t]);
+  const cx = -W/2 + 2.6; B.box(1, .55, .6, '#8a5a35', cx, D/2 - .35, 0, { c: 1 }); B.box(1.04, .58, .08, '#6d4a32', cx, D/2 - .35, .6); B.spot(cx, D/2 - 1.1, 'Open your storage chest', () => chestMenu(), .8);
+  B.box(1.3, .35, .35, '#c96f4a', 0, D/2 - .25, 0, { c: 1 }); const st = H.plant || 0; for (let k = 0; k < 3; k++) { if (st > 0) B.cyl(.03, .03, .1 + st*.12, '#3f8f4a', -.4 + k*.4, D/2 - .25, .35); if (st >= 3) B.sph(.09, '#ff7a00', -.4 + k*.4, D/2 - .25, .5 + st*.12); }
+  B.spot(0, D/2 - 1, st >= 3 ? 'Harvest your veggies' : 'Water the plants', () => garden(H), .8);
+  B.spot(1.4, -D/2 + .9, 'Decorate your house', () => decorate(m), .8);
+  B.spot(-1.6, -D/2 + .9, 'Throw a house party ($40)', () => party(m, H), .8);
+  // furniture: placed in free slots along the walls
+  const cand = []; for (let x = -W/2 + .8; x <= W/2 - .8; x += 1.25) for (let y = -D/2 + .7; y <= D/2 - .7; y += 1.25) cand.push([x, y]);
+  const free = cand.filter(([x, y]) => !(Math.abs(x) < 2.4 && y < -D/2 + 2.2) && B.spots.every(s => dist(s.x, s.y, x, y) > 1.3) && B.rects.every(([a, b2, c, d]) => x < a - .8 || x > c + .8 || y < b2 - .8 || y > d + .8) && Math.hypot(x, y) > 1.3)
+    .sort((p, q) => Math.min(W/2 - Math.abs(p[0]), D/2 - Math.abs(p[1])) - Math.min(W/2 - Math.abs(q[0]), D/2 - Math.abs(q[1])));
+  H.slots = Math.max(0, free.length - H.furn.length);
+  H.furn.forEach((k, i) => { const f = FURN[k], s = free[i]; if (!f || !s || !f[2]) return; f[2](B, s[0], s[1]); if (f[3]) { const toC = Math.atan2(-s[0], -s[1]); B.spot(s[0] + Math.sin(toC)*.85, s[1] + Math.cos(toC)*.85, f[3][0], f[3][1], .75); } });
+  if (H.pet) petIn(B, H);
+  if (H.party === S.day) for (let k = 0; k < 4; k++) { const n = B.npc(OTHER(), -1.5 + k*1.1, .6 + (k % 2)*.8, { name: 'Party guest', expr: 'happy', lines: ['Great party!', 'Nice house!', 'Who picked this music? Love it.', 'Can I see the kitchen?'], noRect: true }); }
+  for (const x of [-W/4, W/4]) B.pendant(x, 1, '#ffe2a8', 2.5);
+}
+function houseOffer(m) {
+  const T = HOUSE_T[m.house.tier];
+  openModal(sh => { const b = head(sh, T.name, `${m.c.capName} · $${fmt(T.price)}`, m.c, 'happy');
+    said(b, 'Estate agent', pick([`Lovely ${T.name.toLowerCase()}, isn't it? Bedroom, bathtub, kitchen, a garden box and room for your own furniture.`, 'Great neighbours, quiet street, and the bakery is just around the corner.']));
+    para(b, 'Owning a house lets you sleep for free, cook, take baths, grow veggies, keep a pet, decorate and throw parties.');
+    const o = optsBox(b, true); btn(o, `Buy it · $${fmt(T.price)}`, S.money < T.price ? `You have $${fmt(S.money)}` : 'It is all yours', () => { closeModal(); buyHouse(m); }, 'primary', S.money < T.price);
+    btn(o, 'Just looking', '', closeModal); });
+}
+function cook() {
+  const L = LIFE(); if (!L.bag.groceries) return toast('You need groceries. Buy them at the Mini Mart.');
+  takeItem('groceries'); const f = $('fade'); f.innerHTML = '<div><b>Sizzle</b><span>Cooking dinner</span></div>'; f.classList.add('show');
+  setTimeout(() => { f.classList.remove('show'); lifeAdd({ food: 60, fun: 8 }); P.happy = 4; P.hp = Math.min(100, P.hp + 25); S.cooked = (S.cooked || 0) + 1; toast(pick(['Homemade pasta. Chef\'s kiss.', 'A giant pancake stack.', 'Soup like Mom makes it.', 'Veggie stir fry. Healthy and tasty.'])); save(); }, 1000);
+}
+function garden(H) {
+  if ((H.plant || 0) >= 3) { H.plant = 0; addItem('veg', 3); lifeAdd({ fun: 10 }); toast('You harvest 3 bags of veggies! They are in your bag.'); enterRoom(IN.room.m); return; }
+  if (H.water === S.day) return toast('Already watered today. Come back tomorrow.');
+  H.water = S.day; lifeAdd({ fun: 5 }); toast('You water the plants. They grow a little every day you water them.'); save();
+}
+function party(m, H) {
+  if (H.party === S.day) return toast('The party is already going!'); if (S.money < 40) return toast('Snacks and music cost $40.');
+  S.money -= 40; logTx(-40, 'House party'); H.party = S.day; lifeAdd({ fun: 50, energy: -10 }); addFans(8); addRep(1); showCombo('PARTY!'); enterRoom(m); emote('dance');
+}
+function chestMenu() {
+  const L = LIFE();
+  openModal(sh => { const b = head(sh, 'Storage chest', 'Keep things safe at home', HOME(), 'n'); const o = optsBox(b, true);
+    const inC = Object.entries(L.chest), inB = Object.entries(L.bag).filter(([k]) => !(L.hot[k] >= L.bag[k]));
+    if (!inC.length && !inB.length) para(b, 'The chest is empty and so is your bag.');
+    for (const [k, n] of inC) btn(o, `Take out: ${ITEM[k][0]} x${n}`, '', () => { if (addItem(k, n)) { delete L.chest[k]; closeModal(); chestMenu(); } });
+    for (const [k, n] of inB) btn(o, `Put away: ${ITEM[k][0]} x${n - (L.hot[k] || 0)}`, '', () => { const c = n - (L.hot[k] || 0); takeItem(k, c); L.chest[k] = (L.chest[k] || 0) + c; save(); closeModal(); chestMenu(); });
+    if (hotCount()) para(b, 'Stolen things do not go in the chest. Return them at a shop counter.');
+    btn(o, 'Close', '', closeModal, 'full'); });
+}
+function decorate(m) {
+  const H = LIFE().houses[m.house.id]; if (!H) return;
+  openModal(sh => { const b = head(sh, 'Decorate', `${H.furn.length} of ${H.furn.length + (H.slots || 0)} spots used`, HOME(), 'happy'); const o = optsBox(b);
+    for (const [k, f] of Object.entries(FURN)) { const pet = !f[2]; const owned = pet ? H.pet === k : H.furn.includes(k);
+      btn(o, `${f[0]} · $${f[1]}`, owned ? 'You have this' : pet ? 'A furry friend who lives here' : f[3] ? f[3][0] : 'Looks nice', () => {
+        if (S.money < f[1]) return toast('Not enough money.'); if (!pet && !(H.slots > 0)) return toast('No space left. Sell something first.');
+        S.money -= f[1]; logTx(-f[1], f[0]); if (pet) { H.pet = k; H.petFed = S.day; } else H.furn.push(k); beep('coin'); closeModal(); save(); enterRoom(m); toast(`${esc(f[0])} added to your house.`); }, '', owned || S.money < f[1]); }
+    if (H.furn.length) btn(o, 'Sell your last piece of furniture', 'Half price back', () => { const k = H.furn.pop(), v = Math.round(FURN[k][1]/2); S.money += v; logTx(v, 'Sold ' + FURN[k][0]); closeModal(); save(); enterRoom(m); });
+    btn(o, 'Done', '', closeModal, 'full'); });
+}
+function petIn(B, H) {
+  const dog = H.pet === 'dog', g = new THREE.Group(); IN.root.add(g); const col = dog ? '#c48a4a' : '#8e8e93';
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12), imat(col)); body.scale.set(1, .85, 1.3); body.position.y = .22; body.castShadow = true; g.add(body);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(.15, 14, 10), imat(col)); hd.position.set(0, .38, .24); g.add(hd);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(dog ? new THREE.SphereGeometry(.06, 8, 6) : new THREE.ConeGeometry(.05, .1, 6), imat(dog ? '#6d4a32' : col)); e.position.set(s*.08, dog ? .42 : .52, dog ? .2 : .22); if (dog) e.scale.set(1, 1.6, .6); g.add(e); const ey = new THREE.Mesh(new THREE.SphereGeometry(.025, 6, 6), imat('#16161a')); ey.position.set(s*.06, .41, .37); g.add(ey); }
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .3, 6), imat(col)); tail.position.set(0, .35, -.3); tail.rotation.x = -.6; g.add(tail);
+  const sp = B.spot(0, 0, `Pet your ${dog ? 'dog' : 'cat'}`, () => { lifeAdd({ fun: 15 }); P.happy = 4; beep('coin'); if (H.petFed !== S.day) { H.petFed = S.day; toast(dog ? 'Woof! You fill the food bowl too.' : 'Purrr. You fill the food bowl too.'); } else toast(dog ? 'Happy tail wags!' : 'Purrrrrr.'); }, .9);
+  let x = 1, y = 0, tx = 0, ty = 0, wait = 0;
+  B.anim.push((dt, t) => { wait -= dt; if (wait <= 0 && dist(x, y, tx, ty) < .1) { wait = rnd(1, 4); tx = rnd(-IN.room.W/2 + 1.5, IN.room.W/2 - 1.5); ty = rnd(-IN.room.D/2 + 1.5, IN.room.D/2 - 1.5); }
+    if (wait <= 0) { const a = Math.atan2(tx - x, ty - y), k = Math.min(dist(x, y, tx, ty), dt*1.2); x += Math.sin(a)*k; y += Math.cos(a)*k; g.rotation.y = Math.PI - a + Math.PI; body.position.y = .22 + Math.abs(Math.sin(t*12))*.03; }
+    g.position.set(x, 0, -y); sp.x = x; sp.y = y; tail.rotation.z = Math.sin(t*(dog ? 14 : 3))*.5; });
+}
+// ---------- pawn shop and estate agency buildings
+ROOMS.pawn = { W: 9, D: 7, floor: 'dark', wall: '#efe6d6', low: '#7a5c42', sign: 'PAWN SHOP', signBg: '#7a5c42', name: m => `Pawn Shop · ${m.c.capName}`, build(B, m) {
+  const { W, D } = B; B.counter(1.6, 1.2, 3.2, .7, '#6d4a32', '#e8e2d6', .95); B.box(3, .6, .4, imat('#bfe6ff', { transparent: true, opacity: .4 }), 1.6, 1.2, .97);
+  for (let k = 0; k < 5; k++) B.sph(.07, ['#e5b93a', '#9fd0f2', '#e5b93a', '#c9ccd1', '#d7192f'][k], .5 + k*.5, 1.2, 1.05);
+  B.npc(m.c, 1.6, 2.1, { name: 'Pawn broker', staff: true, yaw: Math.PI, talk: () => pawnMenu(m), r: 2.2 }); B.spot(1.6, .2, 'Talk to the pawn broker', () => pawnMenu(m), .9);
+  B.shelf(-W/2 + .4, .4, 2.8, 1.6, Math.PI/2, true, '#6d4a32'); B.spot(-W/2 + 1.4, .4, 'Browse second-hand stuff', () => pawnBuy(m), .9);
+  for (const [x, c] of [[-2.2, '#a0522d'], [-1.6, '#d7192f']]) { B.box(.35, .1, 1, c, x, D/2 - .2, .9); B.cyl(.2, .2, .08, c, x, D/2 - .2, .8); }
+  B.spot(-1.9, D/2 - 1, 'Sneak the shiny ring from the case', () => sneak('ring', 'pawn', { hard: 2.2 }), .7);
+  B.pendant(0, 0, '#ffe2a8', 2.4); B.pendant(1.6, 1.4, '#ffe2a8', 2.4); B.plant(W/2 - .5, -D/2 + 1, .8);
+} };
+ROOMS.realty = { W: 9, D: 7, floor: 'carpet', wall: '#eef2f6', low: '#1f9d55', sign: 'BALL HOMES', signBg: '#1f9d55', name: m => `Ball Homes estate agency · ${m.c.capName}`, build(B, m) {
+  const { W, D } = B; B.desk(0, 1.4, Math.PI); B.chair(0, 2.1, Math.PI, '#16161a'); B.chair(-.5, .5, 0, '#1f9d55'); B.chair(.5, .5, 0, '#1f9d55');
+  B.npc(m.c, 0, 2.1, { name: 'Estate agent', staff: true, sit: true, tie: true, yaw: Math.PI, talk: () => realtyMenu(), r: 2.4 }); B.spot(0, -.2, 'Look at houses for sale', () => realtyMenu(), .9);
+  for (let k = 0; k < 3; k++) { const tx = B.tex(160, 120, g => { g.fillStyle = '#bfe6ff'; g.fillRect(0, 0, 160, 120); g.fillStyle = '#79bf62'; g.fillRect(0, 86, 160, 34); g.fillStyle = HOUSE_T[k].cols[0]; g.fillRect(40, 52, 80, 40); g.fillStyle = HOUSE_T[k].roof; g.beginPath(); g.moveTo(32, 54); g.lineTo(80, 22); g.lineTo(128, 54); g.fill(); g.fillStyle = '#16161a'; g.font = '800 14px Archivo'; g.textAlign = 'center'; g.fillText(`${HOUSE_T[k].name} $${fmt(HOUSE_T[k].price)}`, 80, 112); }); B.onWall('w', -1.6 + k*1.5, 1.5, 1.2, .9, tx); }
+  B.plant(W/2 - .5, D/2 - .5, 1); B.plant(-W/2 + .5, -D/2 + 1, .8); B.pendant(0, .8, '#ffffff', 2.4);
+} };
+function pawnMenu(m) {
+  const L = LIFE();
+  openModal(sh => { const b = head(sh, 'Pawn broker', m.c.capName, m.c, 'smug'); said(b, 'Broker', pick(['I buy, I sell. No questions... well, some questions.', 'Got something shiny? Let me see.']));
+    const o = optsBox(b, true); const items = Object.entries(L.bag);
+    if (!items.length) para(b, 'Your bag is empty. Get things from shops, your garden, or paint pictures at home.');
+    for (const [k, n] of items) { const it = ITEM[k], hot = (L.hot[k] || 0) > 0, v = Math.max(1, Math.round(it[2]*(hot ? .4 : .6)));
+      btn(o, `Sell ${it[0]} · $${v}`, hot ? 'Stolen. The broker raises an eyebrow.' : `You have ${n}`, () => {
+        if (hot && L.karma <= -8) { closeModal(); toast('"I know your face from the news. I do not buy stolen stuff from you. Get out!"'); return; }
+        takeItem(k); S.money += v; logTx(v, 'Pawn shop: ' + it[0]); if (hot) karma(-1, 'Selling stolen things is not cool either.'); beep('coin'); closeModal(); pawnMenu(m); }); }
+    btn(o, 'Browse second-hand stuff', '', () => { closeModal(); pawnBuy(m); }); btn(o, 'Leave', '', closeModal, 'full'); });
+}
+function pawnBuy(m) {
+  openModal(sh => { const b = head(sh, 'Second-hand stuff', 'Cheap but cheerful', m.c, 'happy'); const o = optsBox(b);
+    for (const [k, p] of [['guitar', 35], ['skate', 25], ['console', 60], ['teddy', 10], ['comic', 4], ['watch', 140]]) btn(o, `${ITEM[k][0]} · $${p}`, { guitar: 'Play it on the street for tips', skate: 'Faster for 60 seconds', console: 'Use it for fun', teddy: 'Cuddles', comic: 'Fun to read', watch: 'Looks very fancy' }[k], () => { if (S.money < p) return toast('Not enough money.'); if (!addItem(k)) return; S.money -= p; logTx(-p, ITEM[k][0]); beep('coin'); toast(`${esc(ITEM[k][0])} is in your bag.`); if (k === 'watch') addRep(1); }, '', S.money < p);
+    btn(o, 'Back', '', closeModal, 'full'); });
+}
+function houseGps(h) {
+  if (objective && objective.kind !== 'gps') return toast('Finish or abandon your current task first.');
+  setObjective({ kind: 'gps', title: 'GPS', text: ownsHouse(h.id) ? 'Go home' : 'Go see the ' + HOUSE_T[h.tier].name.toLowerCase(), cx: h.x, cy: h.y, cr: 2, label: ownsHouse(h.id) ? 'Home' : HOUSE_T[h.tier].name, _cc: CITY.c.name, onArrive: () => { clearObjective(); toast('You arrived.'); } });
+  closeModal(); if (typeof closePhone === 'function') closePhone();
+}
+function realtyMenu() {
+  openModal(sh => { const b = head(sh, 'Houses', CITY.on ? CITY.c.capName : '', CITY.c || HOME(), 'happy'); const o = optsBox(b, true); const L = LIFE();
+    const hs = CITY.on ? (CITY.houses || []) : []; if (!hs.length) para(b, 'No houses here.');
+    for (const h of hs) { const T = HOUSE_T[h.tier], own = ownsHouse(h.id), k = Math.round(dist(h.x, h.y, CITY.x, CITY.y)*2.4);
+      btn(o, own ? `Your ${T.name.toLowerCase()}` : `${T.name} · $${fmt(T.price)}`, `${k} m away · tap for GPS`, () => houseGps(h), own ? 'primary' : ''); }
+    const mine = Object.entries(L.houses); if (mine.length) { para(b, '<b>Your houses</b>'); for (const [id, H] of mine) btn(o, `Sell: ${HOUSE_T[H.tier].name} in ${H.cityName || H.city}`, '', () => { closeModal(); sellHouse(id); }, 'danger'); }
+    btn(o, 'Close', '', closeModal, 'full'); });
+}
+// ---------- phone apps: Bag and Homes
+document.querySelector('svg symbol').parentNode.insertAdjacentHTML('beforeend', [['house', '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>'], ['backpack', '<path d="M6 8a6 6 0 0 1 12 0v12H6z"/><path d="M9 4V3h6v1M9 14h6"/>']].map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join(''));
+Object.assign(APPS, { bag: ['backpack', 'Bag', 'c-orange'], homes: ['house', 'Homes', 'c-green'] });
+GRID.push('bag', 'homes');
+Object.assign(APP_FN, {
+  bag(el) {
+    const L = LIFE(), kt = KARMA_T(L.karma);
+    para(el, NEEDS.map(([k, n, c]) => `<span style="display:inline-block;margin:0 10px 4px 0"><b style="color:${c}">${n}</b> ${Math.round(L.need[k])}%</span>`).join(''));
+    para(el, `Karma: <b style="color:${kt[1]}">${kt[0]}</b> (${L.karma > 0 ? '+' : ''}${L.karma})`);
+    const items = Object.entries(L.bag); if (!items.length) para(el, 'Your bag is empty. Buy things at shops, grow veggies at home, or find deals at the pawn shop.');
+    for (const [k, n] of items) { const it = ITEM[k], hot = L.hot[k] || 0; const sq = document.createElement('span'); sq.style.cssText = `width:30px;height:30px;border-radius:9px;background:${it[1]};flex:none;margin-right:10px;display:inline-block`;
+      listRow(el, `<b>${esc(it[0])} x${n}</b><small>${hot ? `<span style="color:#d7192f">${hot} stolen</span> · ` : ''}worth $${it[2]} · tap to use</small>`, () => { useItem(k); renderPhone('bag'); }, sq); }
+    if (hotCount()) para(el, 'You are carrying stolen things. Police may check your bag. Give them back at a shop counter to fix your karma.');
+  },
+  homes(el) {
+    const L = LIFE(), mine = Object.entries(L.houses);
+    para(el, mine.length ? `<b>You own ${mine.length} house${mine.length > 1 ? 's' : ''}.</b>` : 'You do not own a house yet. Look for the red FOR SALE signs in the city.');
+    const o = optsBox(el, true);
+    for (const [id, H] of mine) btn(o, `${HOUSE_T[H.tier].name} in ${H.cityName || H.city}`, `${H.furn.length} furniture${H.pet ? ' · ' + (H.pet === 'dog' ? 'dog' : 'cat') : ''}`, () => { const h = (CITY.houses || []).find(q => q.id === id); if (h && CITY.on && CITY.c.name === H.city) houseGps(h); else toast('That house is in another city. Fly there to visit.'); });
+    if (CITY.on) { h4(el, 'For sale in ' + CITY.c.capName); const o2 = optsBox(el, true); for (const h of (CITY.houses || []).filter(q => !ownsHouse(q.id))) btn(o2, `${HOUSE_T[h.tier].name} · $${fmt(HOUSE_T[h.tier].price)}`, `${Math.round(dist(h.x, h.y, CITY.x, CITY.y)*2.4)} m away · tap for GPS`, () => houseGps(h)); }
+  },
+});
+// ---------- hooks into the rest of the game
+BADGES.push(['homeowner', 'Homeowner', 'Buy your own house']);
+Object.assign(BNAME, { house: 'House for sale', pawn: 'Pawn Shop', realty: 'Ball Homes' });
+Object.assign(BLOOK, { pawn: ['#7a5c42', 'PAWN SHOP', '#d9cbb4'], realty: ['#1f9d55', 'BALL HOMES', '#eef2f6'] });
+SPECIALS.push(['realty', 1], ['pawn', 1], ['house', 1], ['house', 1], ['house', 1], ['house', 1], ['house', 1]);
+{ const _loadCity = loadCity; loadCity = function (...a) { CITY.houses = []; const r = _loadCity.apply(this, a); refreshHouseSigns(); return r; }; }
+{ const _leave = leaveRoom; leaveRoom = function (...a) { const r = _leave.apply(this, a); const L = S && LIFE(); if (L && L.tip && CITY.on) { L.tip = null; setTimeout(() => cityCrime(1, 'A witness saw you take something from a shop!'), 600); } return r; }; }
+{ const _sleep = sleepNight; sleepNight = function (paid) { const ok = !paid || S.money >= 25; const r = _sleep.apply(this, arguments); if (ok) setTimeout(() => lifeAdd({ energy: 100, food: -15, clean: -10 }), 1400); return r; }; }
+{ const _tv = watchTV; watchTV = function (...a) { lifeAdd({ fun: 12 }); return _tv.apply(this, a); }; }
+{ const _wo = workout; workout = function (...a) { const L = LIFE(); if (L.need.energy < 10) return toast('Too tired to work out. Sleep first.'); lifeAdd({ energy: -10, clean: -15, fun: 4 }, true); return _wo.apply(this, a); }; }
+{ const _lt = logTx; logTx = function (a, w) { _lt(a, w); if (S && a < 0 && typeof w === 'string') lifeSpend(w); }; }
+function lifeSpend(w) {
+  if (/to go|bubble bath|groceries/i.test(w)) return;
+  if (/coffee|latte|espresso|cappuccino|tea\b/i.test(w)) lifeAdd({ energy: 22, food: 6 });
+  else if (/energy drink/i.test(w)) lifeAdd({ energy: 30 });
+  else if (/snack|hot ?dog|sandwich|croissant|cake|pizza|meal|lunch|dinner|burger|food|eats|muffin|cookie|donut|pastry|soup|bagel|breakfast/i.test(w)) lifeAdd({ food: 35 });
+  if (/arcade|game|cinema|movie|ticket|lotto|scratch|concert|ride\b/i.test(w)) lifeAdd({ fun: 15 });
+}
+{ const _nd = newDay; newDay = function (...a) { const r = _nd.apply(this, a); if (S) { const L = LIFE();
+    for (const H of Object.values(L.houses)) if (H.water === S.day - 1 && (H.plant || 0) < 3) H.plant = (H.plant || 0) + 1;
+    if (L.karma < 0 && !L.stoleToday) L.karma = Math.min(0, L.karma + .5); L.stoleToday = false;
+    if (L.karma <= -8 && Math.random() < .35) mail('Ball News', 'Sneaky ball on the loose', `Shopkeepers in ${CITY.on ? CITY.c.capName : HOME().capName} report a round thief who keeps taking candy bars. Police are asking everyone to keep an eye out.`);
+  } return r; }; }
+{ const _jh = jobHook; jobHook = function (B, m) { _jh(B, m); lifeHook(B, m); }; }
+function lifeHook(B, m) {
+  const { W, D } = B, hot = () => hotCount() > 0;
+  if (m.type === 'store') {
+    B.spot(-W/2 + 1.2, -2.0, 'Sneak a candy bar', () => sneak(pick(['candy', 'candy', 'soda', 'comic']), 'store', { hard: 1 }), .7);
+    B.spot(W/2 - 2.8, -3.2, 'Give back stolen stuff', () => returnStolen(), .7);
+  }
+  if (m.type === 'hats') { B.box(.5, .5, 1.5, '#6d4a32', -W/2 + .5, -D/2 + 1.3, 0, { c: 1 }); for (let k = 0; k < 3; k++) B.cyl(.18, .2, .18, ['#16161a', '#d7192f', '#2f6fd6'][k], -W/2 + .5, -D/2 + 1.3, .8 + k*.25); B.spot(-W/2 + 1.3, -D/2 + 1.3, 'Sneak a hat from the rack', () => sneak('cap', 'hats', { hard: 1.6 }), .7); B.spot(W/2 - 1.3, -D/2 + 1.2, 'Give back stolen stuff', () => returnStolen(), .7); }
+  if (m.type === 'cafe') B.spot(W/2 - 1.3, -D/2 + 1.2, 'Sneak a cookie from the jar', () => sneak('cookie', 'cafe', { hard: .8 }), .7);
+  if (m.type === 'police') {
+    B.spot(-W/2 + 1.3, -D/2 + 1.2, 'Volunteer: community service', () => { const L = LIFE(); if (L.volDay === S.day) return toast('You already helped today. Thank you!'); if (L.need.energy < 20) return toast('You are too tired. Sleep first.'); L.volDay = S.day; lifeAdd({ energy: -20, clean: -15 }, true); dayTimer += DAY_LEN*.15; karma(3, pick(['You picked up litter in the park for two hours.', 'You helped paint over graffiti downtown.', 'You helped an old ball carry groceries all afternoon.'])); addRep(1); }, .7);
+    B.spot(W/2 - 1.3, -D/2 + 1.2, 'Donate $20 to the kids\' charity', () => { if (S.money < 20) return toast('Not enough money.'); S.money -= 20; logTx(-20, 'Charity donation'); karma(2, 'Thank you! The charity buys new footballs for the kids.'); }, .7);
+  }
+}
+if (location.hash === '#cbdebug') setTimeout(() => window.__cb && Object.assign(window.__cb, { LIFE, buyHouse, sneak, decorate, addItem, useItem, policeCheck, pawnMenu, realtyMenu, needsTick, lifeAdd, FURN, returnStolen }), 0);
+
+
 // ================================================== glue: the city is the main game, the world map is only for flights
 function lifeTick(dt) {
   if (P.ko) { P.ko -= dt; if (P.ko <= 0) { P.ko = 0; respawn(); } }
   if (P.protect > 0) P.protect -= dt; if (P.iframe > 0) P.iframe -= dt;
   if (objective && objective.t != null) { objective.t -= dt; if (objective.t <= 0) { const f = objective.onFail; clearObjective(); f && f(); } }
   renderObj();
-  dayTimer += dt; if (dayTimer > DAY_LEN) { dayTimer = 0; newDay(); }
+  needsTick(dt); dayTimer += dt; if (dayTimer > DAY_LEN) { dayTimer = 0; newDay(); }
   if ((frameN % 30) === 0) badgeTick();
   sendPresence();
 }
