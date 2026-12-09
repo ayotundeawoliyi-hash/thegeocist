@@ -126,19 +126,20 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 3: the farm, a tiny farmer with an old rifle
   3: [{ f: F(10.1), s: (f) => dolly(FO, [-3.6, 1.25, 4.0], [-6.6, 1.5, 10.6], pushK(f, F(10.1), 0.0035), { fov: 42 }) }],
-  // 4: a white forest ... the snow moves: Simo is in it. Lower and closer for the -40 and the wait
+  // 4: low by the snow at his side: the whole white shape stretched out behind the rifle ... closer, from the front
+  //    quarter, for the -40 and the wait (Yarnhub-style low side shots)
   4: [
-    { f: F(14.3), s: (f) => dolly(FO, [4.0, 1.65, -2.2], [0, 0.25, 0.3], pushK(f, F(14.3), 0.0015), { fov: 40 }) },
-    { f: F(17.0), dur: 30, s: (f) => dolly(FO, [2.5, 0.6, -0.9], [0, 0.32, 0.2], pushK(f, F(17.0), 0.0025), { fov: 38 }) },
+    { f: F(14.3), s: (f) => dolly(FO, [5.2, 0.62, -1.0], [0, 0.2, 0.0], pushK(f, F(14.3), 0.0015), { fov: 42 }) },
+    { f: F(17.0), dur: 30, s: (f) => dolly(FO, [4.0, 0.52, 2.2], [0, 0.22, -0.25], pushK(f, F(17.0), 0.002), { fov: 42 }) },
     // zoom in to the thermometer behind him (-40) ... and back out to the sniper
-    { f: F(18.05), dur: 14, s: () => dolly(FO, [2.5, 0.6, -0.9], [THERMO[0], THERMO[1] + 0.33, THERMO[2]], 1, { fov: 5.5 }) },
-    { f: F(19.15), dur: 16, s: (f) => dolly(FO, [2.5, 0.62, -0.9], [0, 0.32, 0.2], pushK(f, F(19.15), 0.003), { fov: 38 }) },
+    { f: F(18.05), dur: 14, s: () => dolly(FO, [4.0, 0.52, 2.2], [THERMO[0], THERMO[1] + 0.33, THERMO[2]], 1, { fov: 5.5 }) },
+    { f: F(19.15), dur: 16, s: (f) => dolly(FO, [4.0, 0.53, 2.2], [0, 0.22, -0.25], pushK(f, F(19.15), 0.003), { fov: 42 }) },
   ],
   // 5: the snipers creep in from the Soviet side
   5: [
     { f: F(20.1), s: (f) => dolly(FO, [1.3, 1.5, -6.2], [0.6, 0.85, -15.3], pushK(f, F(20.1), 0.002), { fov: 50 }) },
     // down Simo's iron sights onto the first sniper ... the shot
-    { f: F(21.7), cut: true, s: () => dolly(FO, POV_E, [POV5_T[0], POV5_T[1] + 0.75, POV5_T[2]], 1, { fov: 28 }) },
+    { f: F(21.7), cut: true, s: () => dolly(FO, POV_E, [POV5_T[0], POV5_T[1] + 1.0, POV5_T[2]], 1, { fov: 28 }) },
     { f: F(22.17), cut: true, s: (f) => dolly(FO, [1.3, 1.5, -6.2], [0.6, 0.85, -15.3], pushK(f, F(20.1), 0.002), { fov: 50 }) },
   ],
   // 6: dusk shelling, wide over the forest
@@ -154,22 +155,22 @@ const CAMS: Record<number, Key[]> = {
   9: [{ f: F(35.5), s: (f) => dolly(FR, [0.7, 1.75, 13.4], [0, 1.65, OFFICER[2]], pushK(f, F(35.5), 0.003), { fov: 40 }) }],
   // 10: close on a Soviet sniper's scope, the sun behind the camera's shoulder
   10: [{ f: F(39.4), s: (f) => dolly(FO, [3.6, 1.5, -11.3], [0.6, 1.35, -14], pushK(f, F(39.4), 0.002), { fov: 40 }) }],
-  // 11: Simo close, iron sights
-  11: [{ f: F(43.9), s: (f) => dolly(FO, [1.25, 0.48, -0.95], [0.05, 0.36, -0.4], pushK(f, F(43.9), 0.003), { fov: 38 }) }],
-  // 12: he packs the snow down in front of the muzzle
-  12: [{ f: F(47.6), s: (f) => dolly(FO, [1.9, 0.85, -1.6], [0.05, 0.2, -0.55], pushK(f, F(47.6), 0.002), { fov: 40 }) }],
-  // 13: snow in his mouth
-  13: [{ f: F(50.6), s: (f) => dolly(FO, [0.95, 0.44, -0.55], [0.05, 0.36, -0.28], pushK(f, F(50.6), 0.004), { fov: 36 }) }],
+  // 11: iron sights: low from the front quarter, the whole of him behind the rifle
+  11: [{ f: F(43.9), s: (f) => dolly(FO, [3.6, 0.7, -2.6], [0, 0.25, -0.35], pushK(f, F(43.9), 0.002), { fov: 40 }) }],
+  // 12: he packs the snow down in front of the muzzle: low side, the whole body
+  12: [{ f: F(47.6), s: (f) => dolly(FO, [4.8, 0.6, -0.6], [0, 0.2, -0.2], pushK(f, F(47.6), 0.0018), { fov: 42 }) }],
+  // 13: snow in his mouth: low from the front quarter
+  13: [{ f: F(50.6), s: (f) => dolly(FO, [3.5, 0.5, -1.75], [0.05, 0.28, -0.25], pushK(f, F(50.6), 0.003), { fov: 38 }) }],
   // 14: a Soviet soldier's breath steams in the cold
   14: [
     { f: F(52.3), s: (f) => dolly(FO, [1.6, 1.55, -15.6], [0.6, 1.5, -18], pushK(f, F(52.3), 0.004), { fov: 38 }) },
-    { f: F(52.6), cut: true, s: () => dolly(FO, POV_E, [POV14_T[0], POV14_T[1] + 0.95, POV14_T[2]], 1, { fov: 24 }) },
+    { f: F(52.6), cut: true, s: () => dolly(FO, POV_E, [POV14_T[0], POV14_T[1] + 1.25, POV14_T[2]], 1, { fov: 24 }) },
     { f: F(52.98), cut: true, s: (f) => dolly(FO, [1.6, 1.55, -15.6], [0.6, 1.5, -18], pushK(f, F(52.3), 0.004), { fov: 38 }) },
   ],
   // 15: night, March
   15: [
     { f: F(53.6), s: (f) => dolly(FO, [2.52, 1.02, -1.8], [2.2, 0.95, -0.9], pushK(f, F(53.6), 0.004), { fov: 40 }) },
-    { f: F(54.6), dur: 14, s: (f) => dolly(FO, [2.3, 0.7, -1.3], [0.05, 0.3, 0.05], pushK(f, F(54.6), 0.003), { fov: 40, roll: -0.02 }) },
+    { f: F(54.6), dur: 14, s: (f) => dolly(FO, [4.8, 0.62, -0.4], [0, 0.2, -0.05], pushK(f, F(54.6), 0.003), { fov: 42, roll: -0.02 }) },
   ],
   // 16: the field hospital
   16: [{ f: F(56.1), s: (f) => dolly(WD, [2.0, 1.45, 1.3], [-0.35, 1.05, 0], pushK(f, F(56.1), 0.0025), { fov: 42 }) }],
@@ -198,7 +199,7 @@ export const camAt = (id: number, f: number): Cam => {
 export const KICK_TIMES = KICKS;
 
 // ---------------- lens: a soft background in the close-ups ----------------
-const DOF_ON: Record<number, number> = { 3: 2, 4: 2, 10: 3, 11: 3, 12: 2, 13: 3, 14: 3, 16: 0.7, 17: 2 };
+const DOF_ON: Record<number, number> = { 3: 2, 4: 1.2, 10: 3, 11: 1.6, 12: 1.2, 13: 1.8, 14: 3, 16: 0.7, 17: 2 };
 /** down the sights: focus on the target, so the rear-sight notch is a soft dark shape and the front post just soft */
-export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.45 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
+export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.24 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
 export { off as placeOff };

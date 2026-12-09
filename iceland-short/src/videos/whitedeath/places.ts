@@ -165,6 +165,70 @@ const driftTex = () => ctex("driftHD", 512, 512, (g, r) => {
     gr.addColorStop(0, `rgba(176,196,226,${0.05 + r() * 0.05})`); gr.addColorStop(1, "rgba(176,196,226,0)"); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
   for (let i = 0; i < 2200; i++) { g.fillStyle = r() > 0.55 ? "rgba(255,255,255,0.95)" : "rgba(160,186,224,0.3)"; g.fillRect(r() * 512, r() * 512, 1.5, 1.5); }
 });
+/** the detail layer round Simo's hide: 12 x 12 m from (x - 6, z - 6), 2048 px (170 px / m) */
+const HS = { x: 2, z: 0, w: 12 };
+const hideSnowTex = () => ctex("hideSnow", 2048, 2048, (g, r) => {
+  const S = 2048 / HS.w, X = (x: number) => (x - HS.x + HS.w / 2) * S, Z = (z: number) => (z - HS.z + HS.w / 2) * S;
+  const edge = (px: number, py: number) => Math.min(1, Math.min(px, py, 2048 - px, 2048 - py) / 260);
+  g.clearRect(0, 0, 2048, 2048);
+  // blue shadow pools: soft hollows between the drifts
+  for (let i = 0; i < 70; i++) {
+    const x = r() * 2048, y = r() * 2048, R = 60 + r() * 220, a = (0.07 + r() * 0.09) * edge(x, y), gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, `rgba(150,176,222,${a})`); gr.addColorStop(1, "rgba(150,176,222,0)");
+    g.save(); g.translate(x, y); g.scale(1.8, 0.7); g.translate(-x, -y); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.restore();
+  }
+  // wind ripples: thin bright crests with a blue shadow line on the lee side
+  for (let i = 0; i < 260; i++) {
+    const x = r() * 2048, y = r() * 2048, L = 50 + r() * 150, b = (r() - 0.5) * 14, e = edge(x, y);
+    g.lineCap = "round";
+    g.strokeStyle = `rgba(140,166,212,${(0.12 + r() * 0.14) * e})`; g.lineWidth = 2 + r() * 2.5;
+    g.beginPath(); g.moveTo(x, y + 3); g.quadraticCurveTo(x + L / 2, y + 3 + b, x + L, y + 3); g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${(0.35 + r() * 0.4) * e})`; g.lineWidth = 2 + r() * 2;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L / 2, y + b, x + L, y); g.stroke();
+  }
+  // a dent in the snow: blue-shadowed far wall, bright lit lip
+  const dent = (x: number, y: number, rx: number, ry: number, rot: number, k = 1) => {
+    g.save(); g.translate(x, y); g.rotate(rot);
+    const gr = g.createRadialGradient(0, -ry * 0.3, 0, 0, 0, Math.max(rx, ry));
+    gr.addColorStop(0, `rgba(120,148,200,${0.42 * k})`); gr.addColorStop(0.7, `rgba(150,176,222,${0.25 * k})`); gr.addColorStop(1, "rgba(150,176,222,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = `rgba(255,255,255,${0.7 * k})`; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 1.5, rx, ry, 0, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    g.restore();
+  };
+  // ski tracks: from the back of the clearing to the skis stuck in the snow
+  const track = (pts: [number, number][], gap: number) => {
+    for (const sd of [-1, 1]) {
+      g.lineCap = "round"; g.beginPath();
+      pts.forEach(([x, z], i) => {
+        const [x2, z2] = pts[Math.min(pts.length - 1, i + 1)], [x1, z1] = pts[Math.max(0, i - 1)], dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz) || 1;
+        const px = X(x - (dz / L) * gap * sd), py = Z(z + (dx / L) * gap * sd);
+        if (i) g.lineTo(px, py); else g.moveTo(px, py);
+      });
+      g.strokeStyle = "rgba(128,156,206,0.5)"; g.lineWidth = 0.075 * S; g.stroke();
+      g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 0.02 * S; g.stroke();
+    }
+  };
+  const spline = (a: [number, number], b: [number, number], c: [number, number], n = 40) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n; return [(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * b[0] + t * t * c[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * b[1] + t * t * c[1]] as [number, number];
+  });
+  track(spline([7.6, 5.5], [3.2, 4.2], [-0.9, 1.75]), 0.085);
+  track(spline([7.9, -5.6], [5.4, 2.6], [7.4, 5.9]), 0.085); // an older track along the clearing
+  // boot prints from the skis to the hide, then the crawl: knee and elbow pits and a shallow drag furrow
+  for (let i = 0; i < 6; i++) { const t = i / 5, x = -0.9 + 1.05 * t + (i % 2 ? 0.1 : -0.1), z = 1.7 + 0.25 * t; dent(X(x), Z(z), 0.06 * S, 0.13 * S, 1.2 + (r() - 0.5) * 0.3); }
+  const fur = g.createLinearGradient(X(0.05), Z(1.0), X(0.05), Z(2.3));
+  fur.addColorStop(0, "rgba(140,166,214,0.32)"); fur.addColorStop(1, "rgba(140,166,214,0)");
+  g.fillStyle = fur; g.beginPath(); g.ellipse(X(0.12), Z(1.55), 0.32 * S, 0.62 * S, 0, 0, Math.PI * 2); g.fill();
+  for (const [x, z] of [[0.42, 0.28], [-0.3, 0.32], [0.45, -0.32], [-0.32, -0.28], [0.5, 0.6]] as [number, number][]) dent(X(x), Z(z), 0.09 * S, 0.12 * S, 0.3, 0.8);
+  // the packed snow in front of the muzzle (he pats it down so the shot raises no powder)
+  const pk = g.createRadialGradient(X(0.05), Z(-1.05), 0, X(0.05), Z(-1.05), 0.35 * S);
+  pk.addColorStop(0, "rgba(206,220,240,0.5)"); pk.addColorStop(1, "rgba(206,220,240,0)"); g.fillStyle = pk; g.fillRect(X(-0.4), Z(-1.5), 0.9 * S, 0.9 * S);
+  // sparkle: white glints with a cool blue partner pixel
+  for (let i = 0; i < 9000; i++) {
+    const x = r() * 2048, y = r() * 2048, e = edge(x, y), s = r() < 0.08 ? 3 : 2;
+    g.fillStyle = `rgba(255,255,255,${(0.55 + r() * 0.45) * e})`; g.fillRect(x, y, s, s);
+    if (r() < 0.4) { g.fillStyle = `rgba(150,180,235,${0.4 * e})`; g.fillRect(x + s, y + 1, 2, 2); }
+  }
+});
 const drift = (b: Batch, x: number, z: number, rx: number, ry: number, rz: number, yaw = 0) =>
   b.add(DRIFT_GEO, lam("drift2", () => { const t = driftTex(); t.repeat.set(6, 2); return { map: t }; }), M4(x, 0, z, yaw, 0, 0, [rx, ry, rz]));
 const boulder = (b: Batch, x: number, z: number, s: number) => {
@@ -313,7 +377,11 @@ export class Places {
     // the hide: a packed berm in front (toward -z) and a low drift behind
     drift(b, 0, -1.3, 1.9, 0.36, 0.72, 0.1);
     drift(b, -1.6, 0.3, 1.2, 0.35, 1.0, 0.4);
-    drift(b, 1.9, 0.6, 1.4, 0.4, 1.1, -0.3);
+    drift(b, -3.0, 3.6, 1.4, 0.4, 1.1, -0.3); // (moved out of the low side cameras' line to Simo)
+    // small wind drifts in the low cameras' foreground: low enough not to hide him, enough to give the snow a shape
+    for (const [x, z, rx, ry, rz, yw] of [[2.5, -0.55, 0.55, 0.07, 0.28, 0.4], [3.3, 0.4, 0.8, 0.09, 0.35, -0.3], [1.7, -1.9, 0.45, 0.06, 0.25, 1.1],
+      [2.2, 0.95, 0.5, 0.06, 0.3, -0.4], [6.4, 1.6, 1.1, 0.14, 0.5, 0.3], [5.6, -3.4, 1.0, 0.12, 0.45, -0.5]] as number[][])
+      drift(b, x, z, rx, ry, rz, yw);
     // a berm the snipers crawl behind, and drifts around the forest edge
     drift(b, 0.6, -15.6, 3.6, 0.5, 1.1, 0.05);
     for (let i = 0; i < 40; i++) {
@@ -335,7 +403,7 @@ export class Places {
       if (hh(n, 5) < 0.2) birch(b, x, z, 7 + hh(n, 6) * 5, n); else pine(b, x, z, 5.5 + hh(n, 4) * 6, n);
     }
     for (const [x, z, h] of [[-8.2, 5.2, 6.5], [5.4, 3.8, 7.5], [-5, -2.6, 8], [7.4, -0.4, 6.2], [3.8, -8, 8.5], [-3.2, -10, 7.4], [-4.3, -23, 9], [5.8, -21, 8.2]] as V3[]) pine(b, x, z, h, Math.round(x * 7 + z));
-    for (const [x, z, h] of [[3.0, 1.9, 8], [-2.7, -3.6, 9], [6.5, -12, 9], [-5.5, -15, 8.5], [-6.5, 2, 7.5]] as V3[]) birch(b, x, z, h, Math.round(x * 13 + z));
+    for (const [x, z, h] of [[5.8, 4.6, 8], [-2.7, -3.6, 9], [6.5, -12, 9], [-5.5, -15, 8.5], [-6.5, 2, 7.5]] as V3[]) birch(b, x, z, h, Math.round(x * 13 + z));
     // a screen of spruces behind the hide: from Simo's position you see forest, not the farmyard (behind the farm-shot cameras)
     for (const [x, z, h] of [[-7.9, 1.9, 8.2], [-8.8, 2.4, 7.2], [-0.2, 5.6, 7.8], [1.6, 6.3, 8.4], [-11, 3.6, 8]] as V3[]) pine(b, x, z, h, Math.round(x * 11 - z * 3));
     skis(b, -1.25, 1.5, 0.3);
@@ -355,6 +423,11 @@ export class Places {
     for (const y of [0.45, 0.85]) b.add(boxGeo(V(-20, y, -0.03), V(-2, y + 0.07, 0.03)), col("#7a5a40"), M4(0, 0, 6.6, -0.02));
     this.flags.push(new Flag(G, b, "FIN", FIN_FLAG[0], FIN_FLAG[2], 6.2, 2.0, -0.5));
     b.build(G);
+    // the snow round the hide, close to the low cameras: crawl marks, boot and knee prints, ski tracks, wind ripples,
+    // blue shadow pools and sparkle, on a transparent layer just over the ground (off the ink pass)
+    const dm = lam("hideSnow", () => ({ map: hideSnowTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(HS.w, HS.w).rotateX(-Math.PI / 2), dm);
+    decal.position.set(HS.x, 0.004, HS.z); decal.receiveShadow = true; decal.renderOrder = 0.5; decal.layers.set(NOINK); G.add(decal);
   }
 
   private buildFront(G: THREE.Group) {

@@ -140,7 +140,7 @@ const HUD: React.FC = () => {
 
 /** the sight picture: a round view down the barrel, the rest falls to near-black (like looking through a sight tube) */
 const SightView: React.FC = () => (
-  <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 455px, rgba(4,5,8,0.55) 480px, rgba(4,5,8,0.93) 515px, rgba(4,5,8,0.97) 100%)" }} />
+  <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 488px, rgba(4,5,8,0.45) 510px, rgba(4,5,8,0.8) 535px, rgba(4,5,8,0.88) 100%)" }} />
 );
 
 export const WhiteDeathShort: React.FC = () => {

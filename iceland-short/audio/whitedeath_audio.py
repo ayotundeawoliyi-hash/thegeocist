@@ -10,6 +10,7 @@ import iceland_audio as A
 from iceland_audio import body_thud, sparkle_sfx, mx, boom
 from dsp import SR, ns, rng, pan, place, fades, dbg, integrated, true_peak, lra, hp, lp, bp, st, read_wav, write_wav, colored, tt, modal, smooth_noise
 import sfx_gen as G
+import instruments as I
 from mix import limiter, lufs, ffmpeg_ebur
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,6 +92,54 @@ def brass(r):
 
 OUTDOOR = [(0.0, 56.1), (59.0, DUR)]
 
+def thump(v=1.0):
+    """a soft low heartbeat thump"""
+    t = tt(0.4)
+    return np.sin(2 * np.pi * (46 + 34 * np.exp(-t / 0.025)) * t) * np.exp(-t / 0.12) * v + lp(colored(len(t), rng(7), 1.0), 180) * np.exp(-t / 0.03) * 0.2 * v
+
+def music_bed():
+    """the score: a quiet, tense bed. A dark D-minor string pad (Dm - Bb - Gm - A), a kantele-like plucked tick and a
+    soft heartbeat; it thins out under the shelling and the camp, tightens into March, cuts dead at the hit, turns to a
+    warm D major in the ward and resolves with a little plucked figure on "Practice." """
+    r = rng(1940); out = np.zeros((2, N)); BEAT = 60 / 84; BAR = 4 * BEAT
+    def add(x, t, g=1.0, p=0.0):
+        if np.ndim(x) == 1: x = pan(x, p)
+        place(out, x, t, g)
+    CH = [[38, 45, 50, 53], [34, 41, 46, 50], [31, 43, 46, 50], [33, 45, 49, 52]]  # Dm, Bb, Gm, A (midi)
+    HIT = 55.42
+    t, k = 0.0, 0
+    while t < HIT:
+        c = CH[k % 4]; d = min(BAR, HIT - t)
+        add(I.pad([I.m2f(m) for m in c], d + 0.05, vel=0.55, r=r, att=0.45, rel=0.25 if t + BAR >= HIT else 0.9, warm=650, detune=6), t)
+        add(I.pad([I.m2f(c[0] - 12)], d + 0.05, vel=0.35, r=r, att=0.3, rel=0.2, warm=220, detune=3), t)
+        # the plucked tick: eighths through the story, quarters at the night camp, none under the shelling or the hook
+        sec = "hook" if t < 3.7 else "shell" if 23.9 <= t < 25.9 else "camp" if 27.8 <= t < 35.5 else "march" if t >= 53.6 else "run"
+        if sec in ("run", "camp", "march"):
+            step = BEAT if sec == "camp" else BEAT / 2
+            pat = [0, 2, 3, 2, 1, 2, 3, 2]
+            for i in range(int(round(BAR / step))):
+                ti = t + i * step
+                if ti >= HIT - 0.05: break
+                m = c[pat[i % 8]] + 24 - (12 if pat[i % 8] == 0 else 0)
+                tense = min(1.0, max(0.0, (ti - 35.5) / 18.0)) if ti > 35.5 else 0.0
+                add(I.pluck(I.m2f(m), vel=(0.34 if i % 4 == 0 else 0.22) * (1 + 0.5 * tense), r=r, dur=0.9, bright=0.35), ti, 1.0, 0.25 * np.sin(i * 1.3))
+        # the heartbeat: on 1 and 3, every beat into March
+        for i in range(4 if sec == "march" else 2):
+            ti = t + i * (BEAT if sec == "march" else 2 * BEAT)
+            if ti >= HIT - 0.05 or sec == "shell": continue
+            add(thump(0.5), ti); add(thump(0.32), ti + 0.17)
+        t += BAR; k += 1
+    out[:, ns(HIT):] = 0.0
+    fl = ns(0.04); out[:, ns(HIT) - fl:ns(HIT)] *= np.linspace(1, 0, fl)[None, :]
+    # the ward: warm D major, a few soft plucks as he wakes; the peace
+    add(I.pad([I.m2f(m) for m in (50, 54, 57, 62)], 2.9, vel=0.5, r=r, att=0.9, rel=0.6, warm=900, detune=5), 56.1)
+    for i, m in enumerate([69, 66, 62, 74]): add(I.pluck(I.m2f(m), vel=0.22, r=r, dur=1.2, bright=0.3), 56.5 + i * 0.55, 1.0, -0.2 + 0.15 * i)
+    # the end: a plucked D-major figure, the last chord on "Practice."
+    add(I.pad([I.m2f(m) for m in (50, 57, 62, 66)], 4.4, vel=0.45, r=r, att=0.6, rel=0.5, warm=800, detune=5), 59.0)
+    for i, m in enumerate([62, 66, 69, 66, 62, 66, 69, 74]): add(I.pluck(I.m2f(m), vel=0.2, r=r, dur=1.0, bright=0.35), 59.2 + i * BEAT / 2, 1.0, 0.2 * np.sin(i))
+    for m in (50, 57, 62, 66, 69, 74): add(I.pluck(I.m2f(m), vel=0.3, r=r, dur=2.0, bright=0.4), 62.32, 1.0, (m - 62) / 24)
+    return fades(out, 0.5, 0.6)
+
 def build_sfx():
     r = rng(505)
     out = np.zeros((2, N)); rows = []
@@ -99,7 +148,6 @@ def build_sfx():
         place(out, x, t, dbg(g)); rows.append((t, name, g))
     for a, b in OUTDOOR: put("winter wind", wind(b - a, r), a, -18)
     put("ward room tone", room(2.95, r), 56.1, -20)
-    put("tense drone", st(drone(53.6, 49.0)), 0.0, -24)
     # 1: the hook
     for t_ in (0.0, 2.5): put("timpani", boom(0.8, 1.8), t_, -10)
     put("snow puff", crunch(r, 0.4), 2.42, -12, 0.2)
@@ -175,7 +223,12 @@ def main():
     vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); log(f"voice {vref:.2f} LUFS")
     s, rows = build_sfx(); s *= dbg(vref - 8.0 - lufs(s)); log("sfx done")
-    mix0 = v + s; Gm = -14.0 - lufs(mix0)
+    m = music_bed(); m *= dbg(vref - 13.0 - lufs(m))
+    # duck the music a little under the voice (up to ~4 dB)
+    env = np.sqrt(lp(v[0] ** 2, 6.0, 1)).clip(0); p90 = np.percentile(env, 90) or 1.0
+    duck = lp(1.0 - 0.38 * np.clip(env / p90, 0, 1), 4.0, 1); m *= duck[None, :]
+    log(f"music {lufs(m):.2f} LUFS")
+    mix0 = v + s + m; Gm = -14.0 - lufs(mix0)
     for it in range(5):
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 14.0) < 0.03: break
@@ -183,7 +236,7 @@ def main():
     y = fades(y, 0.0, 0.004); write_wav(os.path.join(OUT, "mix_sfx.wav"), y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(OUT, "cues.md"), "w") as f:
-        f.write("# White Death short: sound cues\n\nVoice + SFX + a low tense drone.\n\n## SFX\n" + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows, key=lambda r_: r_[0])))
+        f.write("# White Death short: sound cues\n\nVoice + SFX + a quiet tense music bed (D-minor string pad, plucked tick, heartbeat; cut at the hit; D major in the ward and the end).\n\n## SFX\n" + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows, key=lambda r_: r_[0])))
         f.write("\n```\n" + ffmpeg_ebur(os.path.join(OUT, "mix_sfx.wav")) + "\n```\n")
     log(f"done in {time.time() - t0:.0f} s")
 

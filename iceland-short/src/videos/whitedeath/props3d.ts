@@ -10,7 +10,7 @@ import { NOINK } from "./ink";
 
 type V3 = [number, number, number];
 export type PropPose =
-  | { k: "rifle"; o: V3; x: V3; y: V3; len: number; wrap: boolean; scope: boolean }
+  | { k: "rifle"; o: V3; x: V3; y: V3; len: number; wrap: boolean; scope: boolean; pov?: boolean }
   | { k: "ball"; at: V3; r: number; col: string; lumpy?: boolean }
   | { k: "binoc"; at: V3; right: V3; n: V3; s: number }
   | { k: "clip"; at: V3; right: V3; up: V3; n: V3; s: number }
@@ -131,6 +131,9 @@ const RG = (() => {
     leaf: BOX(0.436, 0.497, 0.019, 0.0235, -0.0075, 0.0075),
     slideL: BOX(0.464, 0.474, 0.0235, 0.0335, 0.0019, 0.0085), slideR: BOX(0.464, 0.474, 0.0235, 0.0335, -0.0085, -0.0019),
     slideB: BOX(0.464, 0.474, 0.0235, 0.0275, -0.0019, 0.0019),
+    // the sight picture (POV): only a thin U-notch on a slim stem, so the target stays clear
+    pnL: BOX(0.466, 0.47, 0.0262, 0.0335, 0.0019, 0.0042), pnR: BOX(0.466, 0.47, 0.0262, 0.0335, -0.0042, -0.0019),
+    pnB: BOX(0.466, 0.47, 0.0262, 0.0275, -0.0019, 0.0019), pnS: BOX(0.466, 0.47, 0.012, 0.0262, -0.0016, 0.0016),
     // front sight: base, post (+ protective ears on the Finnish rifle, a hood on the Soviet sniper rifle)
     fbase: BOX(0.968, 0.99, 0.006, 0.0125, -0.0052, 0.0052),
     post: BOX(0.976, 0.982, 0.0125, 0.0325, -0.0016, 0.0016),
@@ -175,11 +178,13 @@ const WRAPS = (() => {
 
 /** the bore sits this far (x length) above the recorded grip line */
 export const RIFLE_UP = 0.022;
-type RifleObj = { g: THREE.Group; scope: THREE.Object3D[]; wraps: THREE.Object3D[]; fin: THREE.Object3D[]; sov: THREE.Object3D[] };
+type RifleObj = { g: THREE.Group; scope: THREE.Object3D[]; wraps: THREE.Object3D[]; fin: THREE.Object3D[]; sov: THREE.Object3D[]; rear: THREE.Object3D[]; pov: THREE.Object3D[] };
 const makeRifle = (): RifleObj => {
   const g = new THREE.Group(), add = (geo: THREE.BufferGeometry, m: THREE.Material) => { const me = new THREE.Mesh(geo, m); me.castShadow = true; g.add(me); return me; };
   add(RG.stock, WOOD()); add(RG.hguard, WOOD());
-  for (const k of ["butt", "receiver", "ring", "tang", "barrel", "crown", "bolt", "knobC", "rbase", "rampL", "rampR", "leaf", "slideL", "slideR", "slideB",
+  const rear = (["rbase", "rampL", "rampR", "leaf", "slideL", "slideR", "slideB"] as const).map((k) => add(RG[k], STEEL()));
+  const pov = (["pnL", "pnR", "pnB", "pnS"] as const).map((k) => add(RG[k], STEEL()));
+  for (const k of ["butt", "receiver", "ring", "tang", "barrel", "crown", "bolt", "knobC",
     "fbase", "post", "band1", "band2", "cap", "mag", "guard", "loop", "trig", "rod", "rodTip"] as const) add(RG[k], STEEL());
   add(RG.bore, BLACK()); add(RG.slot1, BLACK()); add(RG.slot2, BLACK());
   const fin = [add(RG.handle, STEEL()), add(RG.knob, STEEL()), add(RG.earL, STEEL()), add(RG.earR, STEEL())];
@@ -188,7 +193,7 @@ const makeRifle = (): RifleObj => {
     add(RG.ring1, STEEL()), add(RG.ring2, STEEL()), add(RG.mount1, STEEL()), add(RG.mount2, STEEL()), add(RG.rail, STEEL()), add(RG.lens, LENS()), add(RG.lensB, LENS())];
   const wraps = WRAPS.map((w) => add(w, CLOTH()));
   g.matrixAutoUpdate = false;
-  return { g, scope, wraps, fin, sov };
+  return { g, scope, wraps, fin, sov, rear, pov };
 };
 
 // ---------------- small things ----------------
@@ -292,9 +297,13 @@ export class Props3D {
       case "rifle": {
         if (this.ri >= this.rifles.length) { const r = makeRifle(); this.root.add(r.g); this.rifles.push(r); }
         const r = this.rifles[this.ri++];
-        r.g.visible = true; r.g.matrix.copy(this.basis(p.o, p.x, p.y, p.len)); r.g.matrix.multiply(this.sh.makeTranslation(0, RIFLE_UP, 0)); r.g.matrixWorldNeedsUpdate = true;
+        r.g.visible = true; r.g.matrix.copy(this.basis(p.o, p.x, p.y, p.len)); r.g.matrix.multiply(this.sh.makeTranslation(0, RIFLE_UP, 0));
+        if (p.pov) r.g.matrix.multiply(this.sh.makeScale(1, 1, 0.55)); // down the sights: a slimmer stock, so the target stays clear
+        r.g.matrixWorldNeedsUpdate = true;
         for (const s of r.scope) s.visible = p.scope;
-        for (const w of r.wraps) w.visible = p.wrap;
+        for (const w of r.wraps) w.visible = p.wrap && !p.pov;
+        for (const s of r.rear) s.visible = !p.pov;
+        for (const s of r.pov) s.visible = !!p.pov;
         for (const s of r.fin) s.visible = !p.scope;
         for (const s of r.sov) s.visible = p.scope;
         break;

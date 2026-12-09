@@ -1,10 +1,9 @@
 # White Death short: sound cues
 
-Voice + SFX + a low tense drone.
+Voice + SFX + a quiet tense music bed (D-minor string pad, plucked tick, heartbeat; cut at the hit; D major in the ward and the end).
 
 ## SFX
 -   0.00 s  winter wind (-18 dB)
--   0.00 s  tense drone (-24 dB)
 -   0.00 s  timpani (-10 dB)
 -   0.50 s  breath steam (-24 dB)
 -   1.40 s  breath steam (-24 dB)
@@ -110,12 +109,12 @@ Voice + SFX + a low tense drone.
 Summary:
   Integrated loudness:
     I:         -14.0 LUFS
-    Threshold: -24.3 LUFS
+    Threshold: -24.1 LUFS
   Loudness range:
-    LRA:         2.4 LU
-    Threshold: -34.2 LUFS
-    LRA low:   -15.2 LUFS
-    LRA high:  -12.8 LUFS
+    LRA:         2.3 LU
+    Threshold: -34.1 LUFS
+    LRA low:   -15.0 LUFS
+    LRA high:  -12.7 LUFS
   True peak:
     Peak:       -1.2 dBFS
 ```
