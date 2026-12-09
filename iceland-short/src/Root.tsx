@@ -8,6 +8,7 @@ import { MoonShort, MOON_FRAMES } from "./videos/moon/Moon";
 import { WaterShort, WATER_FRAMES } from "./videos/water/Water";
 import { NatoShort, NATO_FRAMES } from "./videos/nato/Nato";
 import { PeleShort, PELE_FRAMES } from "./videos/pele/Pele";
+import { WhiteDeathShort, WHITEDEATH_FRAMES } from "./videos/whitedeath/WhiteDeath";
 import { AppleShort, APPLE_FRAMES } from "./videos/apple/Apple";
 import { BallsShort, BALLS_FRAMES } from "./videos/balls/Balls";
 import { LuxShort, LUX_FRAMES } from "./videos/lux/Lux";
@@ -28,6 +29,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="AppleShort" component={AppleShort} durationInFrames={APPLE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BallsShort" component={BallsShort} durationInFrames={BALLS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="NatoShort" component={NatoShort} durationInFrames={NATO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="WhiteDeathShort" component={WhiteDeathShort} durationInFrames={WHITEDEATH_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PeleShort" component={PeleShort} durationInFrames={PELE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GravityShort" component={GravityShort} durationInFrames={GRAVITY_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="HKShort" component={HKShort} durationInFrames={HK_FRAMES} fps={30} width={1080} height={1920} />
