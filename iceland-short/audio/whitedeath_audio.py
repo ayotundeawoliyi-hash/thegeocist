@@ -1,7 +1,7 @@
 # Sound for "The White Death": voice + SFX + a sparse tense pulse (low drone + timpani hits), mixed to -14 LUFS.
 # Winter wind in every outdoor shot, a forest hush, marching boots for the Red Army column, rifle cracks, pings,
 # shell bursts, the camp fire, the scope glint shimmer, snow crunch / packing, breath puffs, the hospital room tone,
-# HUD pops on the numbers and tags.
+# bullet whizzes, hat hits and falls into the snow, calendar page tears, the thermometer zoom, brass in the snow.
 # Voice: whitedeath-short/voice/voice_raw.wav (Kokoro am_michael, 24 kHz -> 48 kHz), word times in words.json.
 import os, time
 import numpy as np
@@ -68,6 +68,27 @@ def drone(dur, f0=55.0):
     y = sum(np.sin(2 * np.pi * f * t + k) * g for k, (f, g) in enumerate([(f0, 0.5), (f0 * 1.5, 0.22), (f0 * 2.003, 0.18)]))
     return y * env * (0.75 + 0.25 * np.sin(2 * np.pi * 0.25 * t))
 
+def tear(r, dur=0.24):
+    """a calendar page torn off the pad: a dry papery rip of tiny crackles"""
+    t = tt(dur); y = np.zeros(len(t))
+    for _ in range(int(dur * 260)):
+        k = int(r.uniform(0, len(t) - ns(0.003))); y[k:k + ns(0.002)] += r.standard_normal(ns(0.002)) * r.uniform(0.2, 1)
+    return bp(y + r.standard_normal(len(t)) * 0.08, 1500, 8000) * np.sin(np.pi * t / dur) ** 0.6 * 0.8
+def whizz(r):
+    """a bullet passing: a short high tearing whoosh"""
+    t = tt(0.22); env = np.exp(-((t - 0.07) / 0.045) ** 2)
+    return bp(r.standard_normal(len(t)), 2500, 7500) * env * 0.7
+def hat_hit(r):
+    """a bullet through a felt cap: a dull slap and cloth flutter"""
+    t = tt(0.4)
+    return lp(r.standard_normal(len(t)), 1800) * np.exp(-t / 0.03) * 0.9 + bp(r.standard_normal(len(t)), 400, 2500) * np.exp(-t / 0.12) * 0.25
+def brass(r):
+    """an empty case dropping into packed snow: two tiny brass tinks"""
+    y = np.zeros(ns(0.4))
+    for d, g in ((0.0, 1.0), (0.09, 0.45)):
+        m = modal(0.25, [(4300, 1.0, 0.05), (6900, 0.5, 0.03)], r) * g * 0.4; k = ns(d); y[k:k + len(m)] += m[: len(y) - k]
+    return y
+
 OUTDOOR = [(0.0, 56.1), (59.0, DUR)]
 
 def build_sfx():
@@ -79,57 +100,71 @@ def build_sfx():
     for a, b in OUTDOOR: put("winter wind", wind(b - a, r), a, -18)
     put("ward room tone", room(2.95, r), 56.1, -20)
     put("tense drone", st(drone(53.6, 49.0)), 0.0, -24)
-    for t_ in (0.0, EV_HOOK := 2.5): put("timpani", boom(0.8, 1.8), t_, -10)
+    # 1: the hook
+    for t_ in (0.0, 2.5): put("timpani", boom(0.8, 1.8), t_, -10)
     put("snow puff", crunch(r, 0.4), 2.42, -12, 0.2)
     for i, t_ in enumerate((0.5, 1.4, 2.2)): put("breath steam", breath(r), t_, -24, (i - 1) * 0.4)
-    # 1939: the column marches
     put("transition whoosh", G.whoosh(0.7, r, peak=0.38, f_lo=300, f_hi=1700, tail=0.3), 3.4, -16)
-    t = 3.8
-    while t < 10.1:
+    # 2: the calendar page tears off (29 -> 30 November), the Red Army marches
+    put("calendar tear", tear(r), 4.02, -12, -0.2)
+    t = 5.0
+    while t < 10.0:
         x, pre = G.column_stomp(r, 0.7); put("march", x * 0.5, t - pre, -14); t += 0.5
-    put("1939 pop", ding(r, 1320), 4.06, -14); put("450,000 hit", boom(0.9, 1.6), 8.0, -9); put("pop", ding(r, 1568), 8.0, -14)
-    # Finland, Simo
+    put("450,000 hit", boom(0.9, 1.6), 8.0, -9)
     put("transition whoosh", G.whoosh(0.7, r, peak=0.38, f_lo=300, f_hi=1700, tail=0.3), 9.8, -16)
-    put("tag pop", ding(r, 1175), 12.0, -14); put("rifle rattle", G.rattle(0.3, r, 40), 13.45, -14)
-    put("name sting", sparkle_sfx(r, 6), 14.75, -14); put("white sparkle", sparkle_sfx(r, 5), 16.1, -16)
-    put("-40 pop", ding(r, 1760), 18.26, -12); put("cold wind gust", wind(2.2, r, 1.6), 18.3, -16)
-    # the snipers
-    for k in range(6): put("crawl crunch", crunch(r), 20.3 + k * 0.42, -14, -0.2 + 0.1 * k)
-    put("shot", crack(r, 1.6), 22.66, -6); put("ping", ping(r), 22.76, -8, -0.3); put("flop", body_thud(r), 23.0, -12)
-    put("shot", crack(r, 1.6), 23.16, -8); put("ping", ping(r), 23.26, -10, 0.3); put("flop", body_thud(r), 23.45, -12)
-    # shelling
-    for t_, p_ in ((EV_SH := 24.32, -0.4), (24.6, 0.5), (24.9, 0.2), (25.45, -0.2)): put("shell", shell(r), t_ - 0.9, -4 + (0 if t_ == EV_SH else -2), p_)
-    # next morning
+    # 3: the farmer and his rifle
+    put("rifle rattle", G.rattle(0.3, r, 40), 13.45, -14); put("name sting", sparkle_sfx(r, 6), 14.75, -16)
+    # 4: lying in the snow; zoom to the thermometer, the mercury sinks to -40, back to him
+    put("snow settle", crunch(r, 0.5), 17.5, -16, -0.2)
+    put("zoom in", G.whoosh(0.45, r, peak=0.3, f_lo=500, f_hi=2600, tail=0.15), 17.95, -15)
+    put("cold wind gust", wind(2.2, r, 1.6), 18.3, -15)
+    for k in range(5): put("frost crackle", hp(crunch(r, 0.08), 2500), 18.3 + k * 0.11, -20, 0.3)
+    put("zoom out", G.whoosh(0.45, r, peak=0.2, f_lo=400, f_hi=1800, tail=0.2), 19.1, -17)
+    # 5: the snipers creep in; down his iron sights; two shots, two hats, two falls
+    for k in range(4): put("crawl crunch", crunch(r), 20.3 + k * 0.42, -15, -0.2 + 0.1 * k)
+    put("held breath", breath(r, 0.5), 21.62, -20)
+    for tf, p_ in ((22.5, -0.3), (22.96, 0.3)):
+        put("shot", crack(r, 1.2), tf - 0.42, -5); put("bullet whizz", whizz(r), tf - 0.2, -14, p_)
+        put("hat hit", hat_hit(r), tf, -9, p_); put("rifle drops", crunch(r, 0.25), tf + 0.45, -16, p_)
+        put("body falls in snow", mx(body_thud(r) * 0.8, crunch(r, 0.5)), tf + 0.55, -10, p_)
+    put("bolt + brass", G.clink(r, 900), 22.75, -16); put("brass in snow", brass(r), 23.2, -20, 0.2)
+    # 6: the shelling
+    for t_, p_ in ((24.32, -0.4), (24.6, 0.5), (24.9, 0.2), (25.45, -0.2)): put("shell", shell(r), t_ - 0.9, -4 + (0 if t_ == 24.32 else -2), p_)
+    # 7: morning ... a shot, a helmet rings
     put("morning birds", G.bird_chirps(1.6, r, 0.4), 25.95, -22); put("yawn", breath(r, 1.0), 26.2, -18)
-    put("shot", crack(r, 1.2), 27.48, -5); put("timpani", boom(1.0, 1.6), 27.5, -10)
-    # the camp at night
+    put("shot", crack(r, 1.4), 27.0, -6); put("bullet whizz", whizz(r), 27.22, -15, 0.2)
+    put("helmet ping", ping(r), 27.42, -8, 0.2); put("body falls in snow", body_thud(r) * 0.8, 27.97, -11, 0.3); put("timpani", boom(1.0, 1.6), 27.5, -12)
+    # 8: the camp at night
     put("camp fire", fire(7.7, r), 27.8, -14)
-    for k in range(10): put("count tick", ding(r, 1320 + 40 * k) * 0.6, 28.56 + k * 0.27, -18)
-    put("505 hit", boom(0.9, 1.6), 31.24, -8); put("505 pop", ding(r, 1975), 31.2, -12)
-    put("record pop", ding(r, 1568), 32.0, -14)
+    put("505 hit", boom(0.9, 1.6), 31.24, -10)
     put("WHITE DEATH hit", boom(1.2, 2.2), 34.3, -6); put("low swell", st(drone(1.3, 41.0)), 33.2, -14)
-    # scope glint
+    # 9-10: the officer's binoculars; the sun on the scope lens
     put("transition whoosh", G.whoosh(0.7, r, peak=0.38, f_lo=300, f_hi=1700, tail=0.3), 35.2, -16)
-    put("binocular creak", G.creak(0.4, r), 36.0, -20); put("tag pop", ding(r, 1320), 38.0, -12)
+    put("binocular creak", G.creak(0.4, r), 36.0, -20)
     put("glint shimmer", sparkle_sfx(r, 10), 41.2, -8); put("glint ding", ding(r, 2637), 41.86, -10)
     put("shot", crack(r, 1.4), 43.3, -6)
-    # iron sights, packing snow, snow in the mouth, steam
-    put("bolt", G.clink(r, 900), 44.6, -12); put("no scope pop", ding(r, 1175), 44.5, -14); put("iron pop", ding(r, 1568), 45.82, -14)
-    for k in range(4): put("pat", crunch(r, 0.25), 47.85 + k * 0.45, -10)
-    put("shot (no powder)", crack(r, 1.0), 49.6, -5); put("tag pop", ding(r, 1320), 49.72, -14)
+    # 11-13: iron sights; packing the snow; the shot that raises no powder; snow in the mouth
+    put("bolt", G.clink(r, 900), 44.6, -12)
+    for t_ in (47.88, 48.44, 49.0): put("pat", crunch(r, 0.25), t_, -10)
+    put("shot (no powder)", crack(r, 1.0), 49.6, -5)
+    put("bolt + brass", G.clink(r, 900), 50.0, -14); put("brass in snow", brass(r), 50.45, -18, 0.3)
     put("snowball crunch", crunch(r, 0.35), 51.4, -10); put("munch", crunch(r, 0.2), 51.9, -14)
-    for t_ in (52.3, 52.36, 53.1): put("breath", breath(r, 0.7), t_, -12)
-    put("steam pop", ding(r, 1175), 52.72, -14)
-    # March 1940
-    put("night wind", wind(2.5, r, 1.3), 53.6, -18); put("tag pop", ding(r, 1175), 53.6, -14)
-    put("shot", crack(r, 0.9), 55.42, -3); put("hit", boom(1.2, 2.0), 55.5, -6)
-    put("ringing", modal(2.0, [(3600, 1.0, 1.6)], r) * 0.08, 55.6, -14)
-    # hospital: waking, peace
-    put("bed creak", G.creak(0.6, r), 56.3, -18); put("peace chime", sparkle_sfx(r, 8), 58.3, -10); put("peace pop", ding(r, 1760), 58.2, -12)
-    # the farm: "Practice."
+    # 14: the breath steams ... down the sights, the shot, a helmet rings
+    for t_ in (52.3, 52.36): put("breath", breath(r, 0.7), t_, -12)
+    put("shot", crack(r, 1.0), 52.7, -5); put("helmet ping", ping(r), 53.05, -9, -0.3)
+    # 15: March, the calendar runs down to the 6th ... the bullet
+    put("night wind", wind(2.5, r, 1.3), 53.6, -18)
+    for k in range(5): put("calendar tear", tear(r, 0.12), 53.66 + k * 0.13, -15, -0.2)
+    put("shot", crack(r, 0.9), 55.0, -6); put("bullet whizz", whizz(r), 55.3, -12, 0.3)
+    put("hit", boom(1.2, 2.0), 55.5, -6); put("ringing", modal(2.0, [(3600, 1.0, 1.6)], r) * 0.08, 55.6, -14)
+    put("rifle drops", crunch(r, 0.3), 55.8, -14)
+    # 16: the ward: wakes up, the calendar tears to the 13th: peace
+    put("bed creak", G.creak(0.6, r), 56.3, -18); put("calendar tear", tear(r), 58.08, -12)
+    put("peace chime", sparkle_sfx(r, 8), 58.3, -10)
+    # 17: "Practice."
     put("transition whoosh", G.whoosh(0.7, r, peak=0.38, f_lo=300, f_hi=1700, tail=0.3), 58.7, -16)
     put("pencil scratch", hp(colored(ns(0.6), r, 0.5), 2500) * 0.15, 60.2, -18)
-    put("practice pop", ding(r, 1975), 62.3, -10); put("final timpani", boom(0.8, 1.8), 62.32, -12)
+    put("final timpani", boom(0.8, 1.8), 62.32, -12)
     return out, rows
 
 def main():

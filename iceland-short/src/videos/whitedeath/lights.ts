@@ -16,11 +16,11 @@ export type LightName = "day" | "golden" | "night" | "moon";
 export const LIGHTS: Record<LightName, LightPreset> = {
   day: {
     az: 75, el: 48,
-    lit: [1.42, 1.36, 1.24], shade: [0.46, 0.48, 0.58], lift: [0.04, 0.05, 0.08], lambert: 1.0, sideK: 0.72, term: 0.75,
-    charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
+    lit: [1.5, 1.34, 1.1], shade: [0.42, 0.47, 0.64], lift: [0.04, 0.05, 0.09], lambert: 1.0, sideK: 0.72, term: 0.75,
+    charTint: [1.0, 0.93, 0.86], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
     blob: [0.62, 0.58, 0.58], actorShadow: false,
-    top: "#3e7fd2", hor: "#b8d0ec", skyCurve: [0.0, 0.5, 0.6], fog: "#b8d0ec", fogNear: 25, fogFar: 300, sunDisc: "#000000",
-    sunCol: "#fff3e0", sunI: 2.8, sky: "#dcecff", ground: "#b49a78", hemiI: 0.55,
+    top: "#5f8bd0", hor: "#f2dcbc", skyCurve: [0.0, 0.5, 0.6], fog: "#e4dcd2", fogNear: 25, fogFar: 300, sunDisc: "#000000",
+    sunCol: "#ffe2b8", sunI: 2.8, sky: "#dcecff", ground: "#b49a78", hemiI: 0.55,
     bias: -0.00025, normalBias: 0.015,
   },
   golden: {
@@ -62,22 +62,26 @@ export type WorldLook = {
   bounce: C3;                                                 // shade.ts uBounce: albedo x bounce on shaded faces turned to the lens
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
+  clouds: { cov: number; k: number; glow: string };   // sky-shader cumulus: coverage threshold, opacity, sun glow (linear)
 };
 export const LOOK: Record<LightName, WorldLook> = {
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
-    sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
+    // a low Finnish winter sun: creamy gold haze on the horizon, soft blue overhead
+    sky: { c: ["#f2dcbc", "#e6d6cc", "#bccbe2", "#8fb0de", "#5f8bd0"], e: [0, 3, 10, 22, 55] },
     water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
-    cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
+    cloud: { lit: "#fff3e0", mid: "#e1e5f3", shade: "#9aa3c2" },
+    clouds: { cov: 0.5, k: 0.95, glow: "#5a3a18" },
     bounce: [0.03, 0.03, 0.02],
-    sat: 0.9,
+    sat: 0.95,
   },
   golden: {
     // sunset, not dusk: #ffd08a horizon, peach/orange through ~10 deg, warm rose at 20, muted warm mauve only near the top
     // (the golden grade adds ~+11/255 blue to shadows/mids, so these lean warm)
     sky: { c: ["#ffc47c", "#f7ae78", "#e8967c", "#c4848e", "#8a6f8a"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
-    cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
+    cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#8f7aac" },
+    clouds: { cov: 0.48, k: 0.95, glow: "#9a5a20" },
     bounce: [0.04, 0.02, 0.0],
     sat: 1.1,
   },
@@ -85,6 +89,7 @@ export const LOOK: Record<LightName, WorldLook> = {
     sky: { c: ["#0d0f18", "#080a12", "#05060c", "#030409", "#020205"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#203f74", far: "#2b3160", crest: "#4a6aa8", trough: "#142a52", glint: "#c8d8ff", shade: [0.5, 0.5, 0.7] },
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
+    clouds: { cov: 1, k: 0, glow: "#000000" },
     bounce: [0, 0, 0],
     sat: 1.08,
   },
@@ -92,6 +97,7 @@ export const LOOK: Record<LightName, WorldLook> = {
     sky: { c: ["#26306a", "#1c2452", "#141b40", "#0e1430", "#080c22"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#203f74", far: "#2b3160", crest: "#4a6aa8", trough: "#142a52", glint: "#c8d8ff", shade: [0.5, 0.5, 0.7] },
     cloud: { lit: "#4a4f80", mid: "#3a3f6a", shade: "#2a2e55" },
+    clouds: { cov: 0.62, k: 0, glow: "#000000" },
     bounce: [0, 0, 0],
     sat: 1.1,
   },

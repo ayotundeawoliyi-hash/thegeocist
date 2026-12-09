@@ -66,30 +66,8 @@ export type Hud = {
   tag?: { s: string; sub?: string; pop: number; red?: boolean };
   big?: { v: string; sub?: string; pop: number; red?: boolean };
 };
-const sinceP = (t: number, t0: number) => clamp01((t - t0) / 0.25);
-export const hudAt = (f: number): Hud => {
-  const t = f / FPS, id = shotAt(f).id, h: Hud = {};
-  if (id === 2 && t > EV.y1939 - 0.2 && t < EV.half - 0.3) h.tag = { s: "1939", sub: "THE SOVIET UNION INVADES FINLAND", pop: sinceP(t, EV.y1939 - 0.2) };
-  if (id === 2 && t > EV.half - 0.3) h.big = { v: "~450,000", sub: "SOVIET SOLDIERS", pop: sinceP(t, EV.half - 0.3), red: true };
-  if (id === 3 && t > EV.farmer - 0.3) h.tag = { s: "5 FT 3 IN", sub: "FARMER · OLD RIFLE", pop: sinceP(t, EV.farmer - 0.3) };
-  if (id === 4 && t > EV.simo - 0.2 && t < EV.forty - 0.3) h.tag = { s: "SIMO HÄYHÄ", sub: "FINLAND", pop: sinceP(t, EV.simo - 0.2) };
-  if (id === 4 && t > EV.forty - 0.3) h.big = { v: "−40°", sub: "FORTY BELOW", pop: sinceP(t, EV.forty - 0.3) };
-  if (id === 8) {
-    const k = clamp01((t - EV.days) / (EV.kills - EV.days)), n = Math.round(505 * (1 - (1 - k) ** 2));
-    h.counter = { label: "CREDITED KILLS", v: String(n), pop: sinceP(t, 28.0) };
-    if (t > EV.days - 0.2 && t < EV.record - 0.2) h.tag = { s: "~100 DAYS", pop: sinceP(t, EV.days - 0.2) };
-    if (t > EV.record - 0.2 && t < EV.called) h.tag = { s: "SNIPER RECORD", pop: sinceP(t, EV.record - 0.2) };
-    if (t > EV.wd - 0.25) h.big = { v: "WHITE DEATH", sub: "БЕЛАЯ СМЕРТЬ", pop: sinceP(t, EV.wd - 0.25), red: true };
-  }
-  if (id === 9 && t > EV.glint - 0.25) h.tag = { s: "SCOPE GLINT", pop: sinceP(t, EV.glint - 0.25) };
-  if (id === 11 && t > EV.noscope - 0.4 && t < EV.iron - 0.2) h.tag = { s: "NO SCOPE", pop: sinceP(t, EV.noscope - 0.4), red: true };
-  if (id === 11 && t > EV.iron - 0.2) h.tag = { s: "IRON SIGHTS", pop: sinceP(t, EV.iron - 0.2) };
-  if (id === 12 && t > EV.powder - 0.3) h.tag = { s: "NO SNOW PUFF", pop: sinceP(t, EV.powder - 0.3) };
-  if (id === 14 && t > EV.steam - 0.2) h.tag = { s: "STEAM = SPOTTED", sub: "SIMO: NO STEAM", pop: sinceP(t, EV.steam - 0.2) };
-  if (id === 15 && t > EV.march - 0.1) h.tag = { s: "6 MARCH 1940", pop: sinceP(t, EV.march - 0.1) };
-  if (id === 16 && t > EV.ended - 0.3) h.big = { v: "PEACE", sub: "13 MARCH 1940 · THE WAR ENDS", pop: sinceP(t, EV.ended - 0.3) };
-  return h;
-};
+/** no on-screen text tags: dates and numbers live on real things in the world (calendars, a thermometer) */
+export const hudAt = (_f: number): Hud => ({});
 
 // ---------------- camera ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
@@ -118,29 +96,51 @@ const dolly = (pl: PlaceName, pos: V3, look: V3, k: number, rest: Partial<Cam> =
 
 /** where people stand per shot (place-relative) */
 export const SOV1: V3[] = [[0.2, 0, -21], [-1.0, 0, -22.4], [1.5, 0, -23.2]];
-export const SNIPER: V3[] = [[-0.5, 0, -14.9], [1.3, 0, -16.0]];
+export const SNIPER: V3[] = [[-0.1, 0, -12.6], [1.4, 0, -13.4]];
 export const SNIPER10: V3 = [0.8, 0, -14];
 export const OFFICER: V3 = [0, 0, 9];
 export const MORNING: V3[] = [[0.0, 0, -19], [1.2, 0, -20.2], [2.3, 0, -19.4]];
 export const STEAMER: V3 = [0.6, 0, -18];
+/** the frost thermometer by Simo's hide; the tear-off calendars (front notice post, by the hide, the ward wall) */
+export const THERMO: V3 = [-3.3, 1.2, 1.55]; // on a post behind the hide, above Simo from the low side camera
+export const CAL2: V3 = [-3.6, 1.07 + 0.21, 9.4];
+export const CAL15: V3 = [2.2, 0.74 + 0.21, -0.9];
+export const CAL16: V3 = [-4.13, 1.95, -1.55];
+/** Simo's eye behind his iron sights, and where he aims (the sniper's chest; the steaming soldier) */
+export const POV_E: V3 = [0.06, 0.38, -0.34];
+export const POV5_T: V3 = [-0.1, 1.3, -11.6];
+export const POV14_T: V3 = [0.6, 1.3, -18];
+export const FIRE5 = 22.08, FIRE14 = 52.7;
+/** the frames seen down Simo's sights (WhiteDeath.tsx darkens everything outside a round sight picture) */
+export const POV_WIN: [number, number][] = [[21.7, 22.17], [52.6, 52.98]];
+export const povAt = (f: number) => POV_WIN.some(([a, b]) => f >= Math.round(a * FPS) && f < Math.round(b * FPS));
 
 const CAMS: Record<number, Key[]> = {
   // 1: low in the snow at the edge of the forest, the soldiers stare at the white
   1: [{ f: 0, s: (f) => dolly(FO, [1.6, 1.45, -14.4], [0.3, 1.15, -22.2], pushK(f, 0, 0.003), { fov: 44 }) }],
   // 2: the column marches past the red flag; crane in on the flag then on the men
   2: [
-    { f: F(3.7), s: (f) => dolly(FR, [-6, 3.2, 13], [3, 3.0, -3], pushK(f, F(3.7), 0.0012), { fov: 46 }) },
+    { f: F(3.7), s: (f) => dolly(FR, [-3.35, 1.42, 10.35], [-3.6, 1.27, 9.4], pushK(f, F(3.7), 0.004), { fov: 40 }) },
+    { f: F(5.0), dur: 34, s: (f) => dolly(FR, [-6, 3.2, 13], [3, 3.0, -3], pushK(f, F(5.0), 0.0012), { fov: 46 }) },
     { f: F(7.9), dur: 40, s: (f) => dolly(FR, [-1.5, 1.7, 9], [2, 1.6, 0], pushK(f, F(7.9), 0.0015), { fov: 44 }) },
   ],
   // 3: the farm, a tiny farmer with an old rifle
   3: [{ f: F(10.1), s: (f) => dolly(FO, [-3.6, 1.25, 4.0], [-6.6, 1.5, 10.6], pushK(f, F(10.1), 0.0035), { fov: 42 }) }],
   // 4: a white forest ... the snow moves: Simo is in it. Lower and closer for the -40 and the wait
   4: [
-    { f: F(14.3), s: (f) => dolly(FO, [4.8, 1.3, -3.6], [0, 0.5, 0], pushK(f, F(14.3), 0.0015), { fov: 40 }) },
-    { f: F(17.5), dur: 34, s: (f) => dolly(FO, [2.4, 0.55, -1.7], [0, 0.55, 0], pushK(f, F(17.5), 0.0025), { fov: 38 }) },
+    { f: F(14.3), s: (f) => dolly(FO, [4.0, 1.65, -2.2], [0, 0.25, 0.3], pushK(f, F(14.3), 0.0015), { fov: 40 }) },
+    { f: F(17.0), dur: 30, s: (f) => dolly(FO, [2.5, 0.6, -0.9], [0, 0.32, 0.2], pushK(f, F(17.0), 0.0025), { fov: 38 }) },
+    // zoom in to the thermometer behind him (-40) ... and back out to the sniper
+    { f: F(18.05), dur: 14, s: () => dolly(FO, [2.5, 0.6, -0.9], [THERMO[0], THERMO[1] + 0.33, THERMO[2]], 1, { fov: 5.5 }) },
+    { f: F(19.15), dur: 16, s: (f) => dolly(FO, [2.5, 0.62, -0.9], [0, 0.32, 0.2], pushK(f, F(19.15), 0.003), { fov: 38 }) },
   ],
   // 5: the snipers creep in from the Soviet side
-  5: [{ f: F(20.1), s: (f) => dolly(FO, [1.5, 1.45, -6.4], [0.6, 0.85, -15.3], pushK(f, F(20.1), 0.002), { fov: 42 }) }],
+  5: [
+    { f: F(20.1), s: (f) => dolly(FO, [1.3, 1.5, -6.2], [0.6, 0.85, -15.3], pushK(f, F(20.1), 0.002), { fov: 50 }) },
+    // down Simo's iron sights onto the first sniper ... the shot
+    { f: F(21.7), cut: true, s: () => dolly(FO, POV_E, [POV5_T[0], POV5_T[1] + 0.75, POV5_T[2]], 1, { fov: 28 }) },
+    { f: F(22.17), cut: true, s: (f) => dolly(FO, [1.3, 1.5, -6.2], [0.6, 0.85, -15.3], pushK(f, F(20.1), 0.002), { fov: 50 }) },
+  ],
   // 6: dusk shelling, wide over the forest
   6: [{ f: F(23.9), s: (f) => dolly(FO, [-4, 3.4, 9], [0, 2.0, -6], pushK(f, F(23.9), 0.0015), { fov: 50, roll: -0.03 }) }],
   // 7: morning, the men relax ... a shot rings out
@@ -155,15 +155,22 @@ const CAMS: Record<number, Key[]> = {
   // 10: close on a Soviet sniper's scope, the sun behind the camera's shoulder
   10: [{ f: F(39.4), s: (f) => dolly(FO, [3.6, 1.5, -11.3], [0.6, 1.35, -14], pushK(f, F(39.4), 0.002), { fov: 40 }) }],
   // 11: Simo close, iron sights
-  11: [{ f: F(43.9), s: (f) => dolly(FO, [2.2, 0.95, -1.5], [0, 0.55, -0.1], pushK(f, F(43.9), 0.003), { fov: 38 }) }],
+  11: [{ f: F(43.9), s: (f) => dolly(FO, [1.25, 0.48, -0.95], [0.05, 0.36, -0.4], pushK(f, F(43.9), 0.003), { fov: 38 }) }],
   // 12: he packs the snow down in front of the muzzle
-  12: [{ f: F(47.6), s: (f) => dolly(FO, [2.2, 1.5, -2.6], [0, 0.45, -0.3], pushK(f, F(47.6), 0.002), { fov: 42 }) }],
+  12: [{ f: F(47.6), s: (f) => dolly(FO, [1.9, 0.85, -1.6], [0.05, 0.2, -0.55], pushK(f, F(47.6), 0.002), { fov: 40 }) }],
   // 13: snow in his mouth
-  13: [{ f: F(50.6), s: (f) => dolly(FO, [1.5, 0.6, -1.15], [0, 0.6, 0], pushK(f, F(50.6), 0.004), { fov: 36 }) }],
+  13: [{ f: F(50.6), s: (f) => dolly(FO, [0.95, 0.44, -0.55], [0.05, 0.36, -0.28], pushK(f, F(50.6), 0.004), { fov: 36 }) }],
   // 14: a Soviet soldier's breath steams in the cold
-  14: [{ f: F(52.3), s: (f) => dolly(FO, [1.6, 1.55, -15.6], [0.6, 1.5, -18], pushK(f, F(52.3), 0.004), { fov: 38 }) }],
+  14: [
+    { f: F(52.3), s: (f) => dolly(FO, [1.6, 1.55, -15.6], [0.6, 1.5, -18], pushK(f, F(52.3), 0.004), { fov: 38 }) },
+    { f: F(52.6), cut: true, s: () => dolly(FO, POV_E, [POV14_T[0], POV14_T[1] + 0.95, POV14_T[2]], 1, { fov: 24 }) },
+    { f: F(52.98), cut: true, s: (f) => dolly(FO, [1.6, 1.55, -15.6], [0.6, 1.5, -18], pushK(f, F(52.3), 0.004), { fov: 38 }) },
+  ],
   // 15: night, March
-  15: [{ f: F(53.6), s: (f) => dolly(FO, [2.6, 0.8, -1.9], [0, 0.6, 0], pushK(f, F(53.6), 0.003), { fov: 40, roll: -0.02 }) }],
+  15: [
+    { f: F(53.6), s: (f) => dolly(FO, [2.52, 1.02, -1.8], [2.2, 0.95, -0.9], pushK(f, F(53.6), 0.004), { fov: 40 }) },
+    { f: F(54.6), dur: 14, s: (f) => dolly(FO, [2.3, 0.7, -1.3], [0.05, 0.3, 0.05], pushK(f, F(54.6), 0.003), { fov: 40, roll: -0.02 }) },
+  ],
   // 16: the field hospital
   16: [{ f: F(56.1), s: (f) => dolly(WD, [2.0, 1.45, 1.3], [-0.35, 1.05, 0], pushK(f, F(56.1), 0.0025), { fov: 42 }) }],
   // 17: years later at the farm: the reporter and old Simo
@@ -171,7 +178,7 @@ const CAMS: Record<number, Key[]> = {
 };
 
 // impact kicks: image offset flips sign every frame, decays to 0 in 7 f
-const KICKS: [number, number][] = [[EV.found, 0.6], [EV.shelled, 1.2], [24.9, 1.0], [25.45, 1.2], [EV.again, 0.7], [EV.jaw, 1.0]];
+const KICKS: [number, number][] = [[22.08, 1.6], [52.7, 1.6], [EV.found, 0.6], [EV.shelled, 1.2], [24.9, 1.0], [25.45, 1.2], [EV.again, 0.7], [EV.jaw, 1.0]];
 export const kickAt = (t: number) => {
   let a = 0;
   for (const [t0, g] of KICKS) {
@@ -191,6 +198,7 @@ export const camAt = (id: number, f: number): Cam => {
 export const KICK_TIMES = KICKS;
 
 // ---------------- lens: a soft background in the close-ups ----------------
-const DOF_ON: Record<number, number> = { 3: 2, 4: 2, 10: 3, 11: 3, 12: 2, 13: 3, 14: 3, 16: 2, 17: 2 };
-export const dofAt = (f: number) => ({ cInf: DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
+const DOF_ON: Record<number, number> = { 3: 2, 4: 2, 10: 3, 11: 3, 12: 2, 13: 3, 14: 3, 16: 0.7, 17: 2 };
+/** down the sights: focus on the target, so the rear-sight notch is a soft dark shape and the front post just soft */
+export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.45 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
 export { off as placeOff };

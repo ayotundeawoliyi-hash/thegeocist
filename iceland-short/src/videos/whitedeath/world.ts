@@ -4,13 +4,13 @@
 // cards / effect cards from cast.ts.
 import * as THREE from "three";
 import { V } from "./build";
-import { cloudHD } from "./paint";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Places } from "./places";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, ShotDef, ORIGIN, PlaceName } from "./story";
+import { Props3D } from "./props3d";
+import { FPS, SHOTS, camAt, ShotDef, PlaceName } from "./story";
 
 const FOG: Partial<Record<PlaceName, [number, number]>> = { ward: [200, 600] };
 
@@ -24,25 +24,49 @@ export class World {
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunCache = new Map<number, THREE.Vector3>();
-  private cloudMaps: Record<"day" | "golden" | "night" | "moon", THREE.Texture[]>;
   private stars: THREE.Points;
-  private clouds: THREE.Mesh[] = [];
+  private props: Props3D;
+  private flakes: THREE.Points; private flakeSeed: Float32Array;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
   constructor() {
     const R = this.root;
+    // sky dome: elevation gradient + sun glow + painted-looking cumulus (fbm on a cloud plane, lit from the sun side)
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
-        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() },
+        sunD: { value: new THREE.Vector3(0, 1, 0) }, cLit: { value: new THREE.Color() }, cShade: { value: new THREE.Color() }, glow: { value: new THREE.Color() },
+        cov: { value: 0.5 }, ck: { value: 1 }, tm: { value: 0 }, seed: { value: new THREE.Vector2() } },
       vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
-        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4, cLit, cShade, glow, sunD; uniform vec4 e; uniform float cov, ck, tm; uniform vec2 seed; varying vec3 vP;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+        float fbm(vec2 p){ float a = 0.5, s = 0.0; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+          for (int i = 0; i < 6; i++){ s += a * vn(p); p = m * p + 3.1; a *= 0.5; } return s; }
+        void main(){
+          vec3 d = normalize(vP); float el = asin(clamp(d.y, -1.0, 1.0));
           vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
           c = mix(c, c2, smoothstep(e.x, e.y, el));
           c = mix(c, c3, smoothstep(e.y, e.z, el));
           c = mix(c, c4, smoothstep(e.z, e.w, el));
-          gl_FragColor = vec4(c, 1.0); }`,
+          float sd = max(dot(d, sunD), 0.0);
+          c += glow * (0.3 * pow(sd, 4.0) + 0.7 * pow(sd, 40.0));
+          if (ck > 0.0 && d.y > 0.0) {
+            vec2 uv = d.xz / (d.y + 0.11) * 1.15 + seed + vec2(tm * 0.012, tm * 0.004);
+            float n = fbm(uv);
+            float dens = smoothstep(cov, cov + 0.2, n), thick = smoothstep(cov, cov + 0.42, n);
+            vec2 sdir = normalize(sunD.xz + vec2(1e-4));
+            float n2 = fbm(uv + sdir * 0.085);
+            float sh = clamp(0.45 + (n2 - n) * 5.5, 0.0, 1.0);
+            vec3 cc = mix(cLit, cShade, clamp(sh * 0.75 + thick * 0.4, 0.0, 1.0));
+            cc += glow * pow(sd, 5.0) * (1.0 - thick) * 0.9;
+            float fade = smoothstep(0.012, 0.22, d.y);
+            c = mix(c, cc, dens * fade * ck);
+          }
+          gl_FragColor = vec4(c, 1.0);
+        }`,
       side: THREE.BackSide, depthWrite: false, fog: false,
     });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 48, 24), this.skyMat);
@@ -53,13 +77,6 @@ export class World {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
-    this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)), night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)), moon: [] as THREE.Texture[] };
-    this.cloudMaps.moon = this.cloudMaps.day;
-    for (let i = 0; i < 12; i++) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }));
-      m.layers.set(NOINK); m.frustumCulled = false;
-      this.clouds.push(m); R.add(m);
-    }
     { // night stars on the sky dome
       const n = 1800, pos = new Float32Array(n * 3), colr = new Float32Array(n * 3);
       let sd = 77; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
@@ -73,6 +90,32 @@ export class World {
       this.stars.renderOrder = -0.9; this.stars.frustumCulled = false; this.stars.layers.set(NOINK); this.sky.add(this.stars);
     }
     this.places = new Places(R);
+    this.props = new Props3D(R);
+    { // falling snow: flakes in a box that travels with the camera (positions are a pure function of t)
+      const n = 2600, pos = new Float32Array(n * 3);
+      this.flakeSeed = new Float32Array(n * 4);
+      let sd = 991; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let i = 0; i < n * 4; i++) this.flakeSeed[i] = rnd();
+      const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const cv = document.createElement("canvas"); cv.width = cv.height = 32;
+      const g = cv.getContext("2d")!, gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,0.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      this.flakes = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.022, map: tex, transparent: true, depthWrite: false, sizeAttenuation: true }));
+      this.flakes.frustumCulled = false; this.flakes.layers.set(NOINK); this.flakes.renderOrder = 2; R.add(this.flakes);
+    }
+  }
+  private poseFlakes(t: number, cam: THREE.Vector3, col: string) {
+    const p = this.flakes.geometry.attributes.position as THREE.BufferAttribute, S = this.flakeSeed, B = 16, H = 8;
+    const wrap = (v: number, c: number, w: number) => c + ((((v - c + w / 2) % w) + w) % w) - w / 2;
+    for (let i = 0; i < p.count; i++) {
+      const a = S[i * 4], b = S[i * 4 + 1], c = S[i * 4 + 2], d = S[i * 4 + 3], fall = 0.35 + 0.35 * d;
+      const x = a * B + t * 0.28 + 0.22 * Math.sin(t * (0.7 + d) + c * 9), y = b * H - t * fall, z = c * B + 0.18 * Math.cos(t * (0.6 + a) + d * 7);
+      p.setXYZ(i, wrap(x, cam.x, B), wrap(y, cam.y + 1.5, H), wrap(z, cam.z, B));
+    }
+    p.needsUpdate = true;
+    (this.flakes.material as THREE.PointsMaterial).color.set(col);
   }
 
   /** camera-relative sun, frozen per shot: the shot's mean view direction turned by az toward screen right, lifted by el */
@@ -127,16 +170,13 @@ export class World {
     const fr = FOG[s.place];
     untone(L.fog, this.fog.color); this.fog.near = fr ? fr[0] : L.fogNear; this.fog.far = fr ? fr[1] : L.fogFar;
     scene.fog = this.fog; scene.background = null;
-    const outdoor = s.place !== "ward", o0 = ORIGIN[s.place];
+    const outdoor = s.place !== "ward";
     this.stars.visible = outdoor && s.light === "night";
-    for (let i = 0; i < this.clouds.length; i++) {
-      const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
-      const a = (i / this.clouds.length) * Math.PI * 2 + 0.4, d = 760 + (i % 3) * 90, w = 110 + (i % 4) * 34;
-      m.visible = outdoor && s.light !== "night";
-      m.position.set(o0[0] + Math.cos(a) * d + t * 0.8, 110 + (i % 4) * 40, o0[2] + Math.sin(a) * d); m.scale.set(w, w / 2, 1);
-      m.lookAt(cam.position.x, m.position.y, cam.position.z);
-      mat.map = this.cloudMaps[s.light][i % 4];
-    }
+    su.sunD.value.copy(sunDir); untone(K.cloud.lit, su.cLit.value); untone(K.cloud.shade, su.cShade.value);
+    su.glow.value.set(K.clouds.glow); su.cov.value = K.clouds.cov; su.ck.value = outdoor ? K.clouds.k : 0; su.tm.value = t;
+    su.seed.value.set((id * 3.7) % 11, (id * 5.3) % 7);
+    this.flakes.visible = outdoor;
+    if (outdoor) this.poseFlakes(t, cam.position, s.light === "night" ? "#8a98c8" : s.light === "golden" ? "#ffeedd" : "#ffffff");
     // ---- dynamic set pieces ----
     const P = this.places;
     for (const fl of P.flags) fl.pose(t);
@@ -145,8 +185,11 @@ export class World {
     P.fireLight.intensity = fireOn ? 9 * (0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3)) : 0;
     if (fireOn) { P.fireMesh.scale.set(1, 0.9 + 0.15 * Math.sin(t * 11), 1); }
     // ---- cast + effects ----
-    const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
-    const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
+    const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), fwd = cam.getWorldDirection(V(0, 0, 0));
+    const st = stage(id, t, { pos: cam.position, right, fwd, sun: sunDir });
+    this.props.begin();
+    for (const pp of st.props) this.props.add(pp);
+    this.props.end();
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;
     const used: Actor[] = [];
@@ -159,6 +202,7 @@ export class World {
       a.mesh.visible = true;
       a.mesh.position.set(p.x, p.y, p.z);
       a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      (a.mat.userData.uFlat as { value: number }).value = Math.abs(p.roll ?? 0) > 1 ? 1 : 0;
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
       a.mesh.castShadow = L.actorShadow;
       used.push(a);

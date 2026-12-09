@@ -14,7 +14,7 @@ import { World } from "./world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensPass } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
-import { TOTAL, SHOTS, layersAt, dofAt, FPS, hudAt, Hud } from "./story";
+import { TOTAL, SHOTS, layersAt, dofAt, FPS, hudAt, Hud, povAt } from "./story";
 import { CAPS } from "./captions";
 
 export const WHITEDEATH_FRAMES = TOTAL;
@@ -138,11 +138,17 @@ const HUD: React.FC = () => {
   );
 };
 
+/** the sight picture: a round view down the barrel, the rest falls to near-black (like looking through a sight tube) */
+const SightView: React.FC = () => (
+  <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 455px, rgba(4,5,8,0.55) 480px, rgba(4,5,8,0.93) 515px, rgba(4,5,8,0.97) 100%)" }} />
+);
+
 export const WhiteDeathShort: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#05060a" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} alpha={l.alpha} />)}
+      {povAt(f) ? <SightView /> : null}
       {(getInputProps() as { hud?: boolean }).hud === false ? null : <HUD />}
       {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
     </AbsoluteFill>

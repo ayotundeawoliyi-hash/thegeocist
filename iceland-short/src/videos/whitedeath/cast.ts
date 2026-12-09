@@ -4,10 +4,13 @@
 // puffs, breath steam, the scope glint, shell bursts.
 import * as THREE from "three";
 import {
-  Pen, bodyFront, bodySide, fxBurst, fxContact, fxShadow, fxConfetti, fxSparkle, fxShout, fxPuff,
-  Outfit, Expr, FrontOpts, SideOpts, ArmPose,
+  Pen, bodyFront, bodySide, bodyProne, ProneOpts, proneHeadAt, fxContact, fxShadow, fxConfetti, fxSparkle,
+  Outfit, Expr, FrontOpts, SideOpts, ArmPose, PROPS, PropRec, hatOnly, headInfo, INK,
 } from "./toon";
-import { FPS, SHOTS, V3, smooth, clamp01, EV, placeOff, PlaceName, HIDE, SIMO_FARM, FIRE, SOV1, SNIPER, SNIPER10, OFFICER, MORNING, STEAMER } from "./story";
+import { FPS, SHOTS, V3, smooth, clamp01, EV, placeOff, PlaceName, HIDE, SIMO_FARM, FIRE, SOV1, SNIPER, SNIPER10, OFFICER, MORNING, STEAMER, THERMO, CAL2, CAL15, CAL16, POV_E, POV5_T, POV14_T, FIRE5, FIRE14 } from "./story";
+import { PropPose, calPage, RIFLE_UP } from "./props3d";
+
+PROPS.on = true; // rifles, scopes, binoculars, snowball, clipboard are real 3D models (props3d.ts), not painted
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -112,8 +115,8 @@ export type Place = {
   scale?: number; mirror?: boolean; yaw?: number; roll?: number; size?: [number, number, number];
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean };
-export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; sun: THREE.Vector3 };
-export type Stage = { places: Place[]; fx: FxPlace[] };
+export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; fwd: THREE.Vector3; sun: THREE.Vector3 };
+export type Stage = { places: Place[]; fx: FxPlace[]; props: PropPose[] };
 
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const q = (v: number, n = 120) => Math.round(v * n) / n;
@@ -148,13 +151,238 @@ const lidAt = (t: number, i: number) => {
 };
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 
+// ---------------- 3D props held by the cards ----------------
+type P2 = [number, number];
+const recMemo = new Map<string, PropRec[]>();
+let recCv: HTMLCanvasElement | null = null;
+/** the toon's recorded grips for a card (drawn once, tiny, on a scratch canvas) */
+const recsOf = (key: string, draw: (p: Pen) => void): PropRec[] => {
+  let r = recMemo.get(key);
+  if (!r) {
+    if (!recCv) { recCv = document.createElement("canvas"); recCv.width = 30; recCv.height = 50; }
+    const g = recCv.getContext("2d")!; g.setTransform(0.05, 0, 0, 0.05, 0, 0);
+    PROPS.recs = []; draw(new Pen(g)); r = PROPS.recs.slice(); recMemo.set(key, r);
+  }
+  return r;
+};
+type Frame = { o: THREE.Vector3; r: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; sx: number; sc: number };
+const frameOf = (pl: Place, cam: CamInfo): Frame => {
+  const yaw = pl.yaw ?? Math.atan2(cam.pos.x - pl.x, cam.pos.z - pl.z), sc = pl.scale ?? 1;
+  const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, pl.roll ?? 0, "YXZ"));
+  return { o: new THREE.Vector3(pl.x, pl.y, pl.z), r: new THREE.Vector3(1, 0, 0).applyQuaternion(qq), u: new THREE.Vector3(0, 1, 0).applyQuaternion(qq),
+    n: new THREE.Vector3(0, 0, 1).applyQuaternion(qq), sx: pl.mirror ? -sc : sc, sc };
+};
+/** design point (600 x 1000 card, soles at 975) -> world, dz metres toward the camera */
+const W3 = (F: Frame, d: P2, dz = 0) => F.o.clone().addScaledVector(F.r, (d[0] - 300) * SU * F.sx).addScaledVector(F.u, (975 - d[1]) * SU * F.sc).addScaledVector(F.n, dz);
+const arr = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
+let lastMuzzle: V3 = [0, 0, 0], lastLens: V3 = [0, 0, 0];
+const propsFor = (out: Stage, cam: CamInfo, pl: Place, recs: PropRec[], o: Outfit) => {
+  if (!recs.length) return;
+  const F = frameOf(pl, cam);
+  for (const R of recs) {
+    const U = R.u * SU * F.sc, hr = (o.gloves ? 10.5 : 5.5) * U, hc = o.gloves ?? INK;
+    if (R.kind === "aim" || R.kind === "hold" || R.kind === "order" || R.kind === "side") {
+      const dz = (R.front ? 0.05 : -0.05) * F.sc;
+      const A = W3(F, R.a, dz), B = W3(F, R.b!, dz), X0 = B.clone().sub(A), len = X0.length(); X0.normalize();
+      const tilt = R.kind === "aim" ? (o.wrap ? 0.42 : 0.28) : R.kind === "hold" ? 0.18 : 0;
+      const X = X0.clone().addScaledVector(F.n, Math.tan(tilt)).normalize();
+      const Y = new THREE.Vector3().crossVectors(F.n, X).normalize();
+      if (Math.abs(Y.y) > 0.25 ? Y.y < 0 : Y.dot(F.r) * (R.a[0] - 300) * F.sx < 0) Y.negate();
+      out.props.push({ k: "rifle", o: arr(A), x: arr(X), y: arr(Y), len, wrap: !!R.wrap, scope: !!R.scope });
+      lastMuzzle = arr(A.clone().addScaledVector(X, len).addScaledVector(Y, RIFLE_UP * len)); lastLens = arr(A.clone().addScaledVector(X, 0.546 * len).addScaledVector(Y, (0.058 + RIFLE_UP) * len));
+      const dx = R.b![0] - R.a[0], dy = R.b![1] - R.a[1], L2 = dx * dx + dy * dy || 1;
+      for (const h of R.hands) {
+        const s = ((h[0] - R.a[0]) * dx + (h[1] - R.a[1]) * dy) / L2;
+        const delta = W3(F, h, dz).sub(A.clone().addScaledVector(X0, s * len));
+        const P = A.clone().addScaledVector(X, s * len).add(delta).addScaledVector(F.n, 0.03 * len + hr * 0.6);
+        out.props.push({ k: "ball", at: arr(P), r: hr, col: hc });
+      }
+    } else if (R.kind === "snowball") {
+      out.props.push({ k: "ball", at: arr(W3(F, R.a, 0.06 * F.sc)), r: 10.5 * U, col: "#fbfdff", lumpy: true });
+    } else if (R.kind === "binoc") {
+      out.props.push({ k: "binoc", at: arr(W3(F, R.a, 0.05 * F.sc + 14 * U)), right: arr(F.r), n: arr(F.n), s: 9 * U });
+      for (const h of R.hands) out.props.push({ k: "ball", at: arr(W3(F, h, 0.05 * F.sc + 24 * U)), r: hr, col: hc });
+    } else if (R.kind === "clipboard") {
+      const up = F.u.clone().addScaledVector(F.n, -0.28).normalize(), n = new THREE.Vector3().crossVectors(F.r, up);
+      out.props.push({ k: "clip", at: arr(W3(F, R.a, 0.05 * F.sc)), right: arr(F.r), up: arr(up), n: arr(n), s: 52 * U });
+      out.props.push({ k: "ball", at: arr(W3(F, R.hands[0], 0.05 * F.sc + 6 * U)), r: hr, col: hc });
+    }
+  }
+};
+
+// ---------------- real-looking effects (soft gradients, no outlines) ----------------
+/** soft powder snow / breath / smoke: overlapping radial-gradient puffs */
+const fxPowder = (p: Pen, t: number, cw: number, seed: number, rgb: string, up: number) => {
+  const g = p.g;
+  for (let i = 0; i < 9; i++) {
+    const a = hh(i, seed) * Math.PI * 2, d = (0.06 + 0.26 * t) * cw * (0.4 + 0.6 * hh(i, seed + 1));
+    const x = cw / 2 + Math.cos(a) * d, y = cw / 2 + Math.sin(a) * d * 0.6 - up * t * cw * 0.22;
+    const r = cw * (0.1 + 0.15 * t) * (0.6 + 0.6 * hh(i, seed + 2)), al = 0.6 * (1 - t) ** 1.4;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(${rgb},${al.toFixed(3)})`); gr.addColorStop(0.55, `rgba(${rgb},${(al * 0.55).toFixed(3)})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+};
+/** muzzle / shell flash: hot core + uneven spikes */
+const fxFlash = (p: Pen, t: number, cw: number) => {
+  const g = p.g, c = cw / 2, k = 1 - t;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.3 + hh(i, 4), L = c * (0.55 + 0.45 * hh(i, 5)) * (0.6 + 0.4 * k), w = c * 0.08;
+    g.save(); g.translate(c, c); g.rotate(a);
+    const gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, `rgba(255,250,220,${k})`); gr.addColorStop(1, "rgba(255,140,40,0)");
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -w); g.lineTo(L, 0); g.lineTo(0, w); g.fill(); g.restore();
+  }
+  const gr = g.createRadialGradient(c, c, 0, c, c, c * 0.55);
+  gr.addColorStop(0, `rgba(255,255,245,${k})`); gr.addColorStop(0.3, `rgba(255,222,130,${0.9 * k})`); gr.addColorStop(1, "rgba(255,120,30,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(c, c, c * 0.55, 0, Math.PI * 2); g.fill();
+};
+/** metal hit: a white-hot pop and sparks streaking out, falling */
+const fxSparks = (p: Pen, t: number, cw: number) => {
+  const g = p.g, c = cw / 2; g.lineCap = "round";
+  for (let i = 0; i < 18; i++) {
+    const a = hh(i, 41) * Math.PI * 2, d0 = c * (0.05 + 0.8 * t) * (0.5 + 0.5 * hh(i, 42)), L = c * 0.18 * (1 - t);
+    const x0 = c + Math.cos(a) * d0, y0 = c + Math.sin(a) * d0 + c * 0.45 * t * t;
+    g.strokeStyle = `rgba(255,${(200 + 55 * hh(i, 43)) | 0},120,${(1 - t).toFixed(3)})`; g.lineWidth = cw * 0.013;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 - Math.cos(a) * L, y0 - Math.sin(a) * L); g.stroke();
+  }
+  if (t < 0.35) {
+    const k = 1 - t / 0.35, gr = g.createRadialGradient(c, c, 0, c, c, c * 0.35);
+    gr.addColorStop(0, `rgba(255,255,240,${k})`); gr.addColorStop(1, "rgba(255,200,100,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(c, c, c * 0.35, 0, Math.PI * 2); g.fill();
+  }
+};
+/** sun on a scope lens: bloom + anamorphic streak + cross */
+const fxGlint = (p: Pen, cw: number, k: number) => {
+  const g = p.g, c = cw / 2;
+  const gr = g.createRadialGradient(c, c, 0, c, c, c);
+  gr.addColorStop(0, `rgba(255,255,250,${k})`); gr.addColorStop(0.07, `rgba(255,250,220,${0.95 * k})`); gr.addColorStop(0.3, `rgba(255,220,150,${0.25 * k})`); gr.addColorStop(1, "rgba(255,200,120,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, cw, cw);
+  for (const [a, L, w] of [[0, 1, 0.022], [Math.PI / 2, 0.6, 0.016], [Math.PI / 4, 0.3, 0.01], [-Math.PI / 4, 0.3, 0.01]]) {
+    g.save(); g.translate(c, c); g.rotate(a);
+    const lg = g.createLinearGradient(-c * L, 0, c * L, 0);
+    lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(0.5, `rgba(255,255,250,${k})`); lg.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = lg; g.fillRect(-c * L, -cw * w, 2 * c * L, 2 * cw * w); g.restore();
+  }
+};
+const softFx = (out: Stage, key: string, cw: number, draw: (p: Pen) => void, at: V3, w: number, rot = 0) =>
+  out.fx.push({ key, cw, ch: cw, draw, x: at[0], y: at[1], z: at[2], w, h: w, rot, soft: true });
+const powder = (out: Stage, at: V3, t: number, t0: number, dur: number, s: number, seed = 1, rgb = "250,252,255", up = 0) => {
+  const u = (t - t0) / dur;
+  if (u < 0 || u >= 1) return;
+  const uq = q(u, 24);
+  softFx(out, `pow${seed}|${rgb}|${up}|${uq}`, 256, (p) => fxPowder(p, uq, 256, seed, rgb, up), at, s * (0.55 + 0.65 * uq));
+};
+const flash = (out: Stage, at: V3, t: number, t0: number, dur: number, s: number) => {
+  const u = (t - t0) / dur;
+  if (u < 0 || u >= 1) return;
+  const uq = q(u, 12);
+  softFx(out, `flash${uq}`, 256, (p) => fxFlash(p, uq, 256), at, s, hh(Math.round(t0 * 10), 3) * 6);
+};
+const sparks = (out: Stage, at: V3, t: number, t0: number, s = 0.9) => {
+  const u = (t - t0) / 0.45;
+  if (u < 0 || u >= 1) return;
+  const uq = q(u, 20);
+  softFx(out, `sparks${uq}`, 256, (p) => fxSparks(p, uq, 256), at, s);
+};
+/** 3D debris: snow clods / earth / felt bits thrown out, falling under gravity, settling into the snow */
+const spray = (out: Stage, at: V3, t: number, t0: number, n: number, spd: number, cols: string[], r0: number, seed = 1, up = 1) => {
+  const a = t - t0;
+  if (a < 0 || a > 2) return;
+  for (let i = 0; i < n; i++) {
+    const ang = hh(i, seed) * Math.PI * 2, el = 0.35 + 0.9 * hh(i, seed + 1) * up, v = spd * (0.35 + 0.65 * hh(i, seed + 2));
+    const vh = v * Math.cos(el), vy = v * Math.sin(el) * 1.3, h0 = Math.max(0, at[1] - 0.02);
+    const tl = (vy + Math.sqrt(vy * vy + 19.6 * h0)) / 9.8, ta = Math.min(a, tl);
+    if (a > tl + 0.5) continue;
+    const y = Math.max(0.02, at[1] + vy * ta - 4.9 * ta * ta), shrink = a > tl ? 1 - (a - tl) / 0.5 : 1;
+    out.props.push({ k: "chunk", at: [at[0] + Math.cos(ang) * vh * ta, y, at[2] + Math.sin(ang) * vh * ta], r: r0 * (0.4 + 0.9 * hh(i, seed + 3)) * shrink, col: cols[i % cols.length], rot: i + ta * 9 });
+  }
+};
+/** a shell landing in the snow: flash, a fountain of snow and earth, white powder, dark smoke climbing */
+const shell = (out: Stage, at: V3, t: number, t0: number, s = 1) => {
+  flash(out, [at[0], at[1] + 0.6 * s, at[2]], t, t0, 0.16, 4.2 * s);
+  spray(out, [at[0], 0.2, at[2]], t, t0, 60, 7.5 * s, ["#f4f7fb", "#e6edf5", "#3b2e26", "#55463a"], 0.09 * s, Math.round(t0 * 7));
+  powder(out, [at[0], 1.2 * s, at[2]], t, t0 + 0.03, 1.3, 6 * s, 2);
+  powder(out, [at[0], 2.2 * s, at[2]], t, t0 + 0.12, 1.8, 5 * s, 5, "74,68,62", 1);
+};
+/** a bullet in flight (slow motion): from beside the lens (or `from`) to `to`, arriving at t1 */
+const bulletAt = (out: Stage, cam: CamInfo, to: V3, t: number, t1: number, dur = 0.42, from?: V3) => {
+  const u = (t - (t1 - dur)) / dur;
+  if (u < 0 || u >= 1) return;
+  const S: V3 = from ?? [cam.pos.x + cam.fwd.x * 0.9 + cam.right.x * 0.22, cam.pos.y + cam.fwd.y * 0.9 - 0.2, cam.pos.z + cam.fwd.z * 0.9 + cam.right.z * 0.22];
+  const d: V3 = [to[0] - S[0], to[1] - S[1], to[2] - S[2]], L = Math.hypot(...d);
+  out.props.push({ k: "bullet", at: [S[0] + d[0] * u, S[1] + d[1] * u, S[2] + d[2] * u], dir: d, len: 0.42, trail: Math.min(2.6, L * u + 0.1) });
+};
+/** the hat shot off a head: the same drawn hat, spinning up and away, landing in the snow */
+const flyHat = (out: Stage, cam: CamInfo, who: Who, at: V3, a: number, side: number, size: number) => {
+  if (a < 0 || a > 2.2) return;
+  const vx = -side * 1.2, vy = 3.3, vz = 0.9, tl = (vy + Math.sqrt(vy * vy + 19.6 * Math.max(0, at[1] - 0.08))) / 9.8, ta = Math.min(a, tl);
+  const x = at[0] + cam.right.x * vx * ta + cam.fwd.x * vz * ta, z = at[2] + cam.right.z * vx * ta + cam.fwd.z * vz * ta;
+  const y = Math.max(0.08, at[1] + vy * ta - 4.9 * ta * ta), rot = side * 10 * ta;
+  out.fx.push({ key: `hat|F|${who.okey}`, cw: 256, ch: 256, draw: (p) => hatOnly(p, who.o, 256, seedOf(who.i)), x, y, z, w: size, h: size, rot });
+};
+/** a rifle dropped by a falling man: tumbles in the screen plane, lands flat */
+const rifleDrop = (out: Stage, cam: CamInfo, base: V3, a: number, side: number, sc: number, wrap: boolean, scope: boolean) => {
+  const T0 = 0.5, ta = Math.min(a, T0), len = 0.8 * sc;
+  const y = Math.max(0.07, base[1] + 1.0 * sc + 1.0 * ta - 4.9 * ta * ta);
+  const ang = side * (0.2 + 3.6 * ta), up = new THREE.Vector3(0, 1, 0), n = cam.fwd.clone().negate();
+  const X = cam.right.clone().multiplyScalar(Math.cos(ang)).addScaledVector(up, a >= T0 ? 0 : Math.sin(ang)).normalize();
+  const c = new THREE.Vector3(base[0], y, base[2]).addScaledVector(cam.right, -side * 0.6 * sc * (ta / T0)).addScaledVector(n, 0.2);
+  const Y = new THREE.Vector3().crossVectors(n, X).normalize();
+  if (Y.y < 0) Y.negate();
+  out.props.push({ k: "rifle", o: arr(c.addScaledVector(X, -len / 2)), x: arr(X), y: arr(Y), len, wrap, scope });
+};
+/** first person down Simo's iron sights (M/28-30: U-notch, front blade between the "spitz ears"), the recoil and flash */
+const ironPOV = (out: Stage, t: number, tFire: number, E: V3, Tg: V3) => {
+  // prone: the eye sits on the comb ~30 cm behind the rear-sight notch; notch, front post and target line up
+  const len = 1.16, SL = (0.0325 + RIFLE_UP) * len, D = new THREE.Vector3(Tg[0] - E[0], Tg[1] - E[1], Tg[2] - E[2]).normalize();
+  const X = D.clone(), Y = new THREE.Vector3(0, 1, 0).addScaledVector(X, -X.y).normalize();
+  const r = t >= tFire ? Math.exp(-(t - tFire) * 12) * Math.min(1, (t - tFire) * 40) : 0;
+  const Xr = X.clone().addScaledVector(Y, 0.1 * r).normalize();
+  const O = new THREE.Vector3(...E).addScaledVector(X, -(0.465 * len - 0.3) - 0.05 * r).addScaledVector(Y, -SL - 0.02 * r);
+  out.props.push({ k: "rifle", o: arr(O), x: arr(Xr), y: arr(Y), len, wrap: true, scope: false });
+  out.props.push({ k: "ball", at: arr(O.clone().addScaledVector(Xr, 0.6 * len).addScaledVector(Y, -0.035).addScaledVector(new THREE.Vector3().crossVectors(Xr, Y), -0.01)), r: 0.05, col: "#f4f7fa" });
+  const M = arr(O.clone().addScaledVector(Xr, len * 1.005).addScaledVector(Y, RIFLE_UP * len));
+  flash(out, M, t, tFire, 0.1, 0.5);
+  powder(out, M, t, tFire + 0.02, 0.9, 0.4, 9, "215,218,222", 1);
+};
+/** an empty brass case kicked out of the action (bolt worked after the shot), tumbling into the snow */
+const ejectCase = (out: Stage, at: V3, t: number, t0: number) => {
+  const a = t - t0;
+  if (a < 0) return;
+  const tl = Math.min(a, 0.45), y = Math.max(0.012, at[1] + 1.6 * tl - 4.9 * tl * tl);
+  out.props.push({ k: "case", at: [at[0] + 0.9 * tl, y, at[2] + 0.25 * tl], dir: [Math.cos(a * 18), Math.sin(Math.min(a, 0.45) * 22) * 0.6, Math.sin(a * 18)], s: 1 });
+};
+type Snipe = { who: Who; bare: Who; base: V3; tf: number; side: 1 | -1; pre: FrontOpts; scale?: number; metal?: boolean; gun?: { wrap: boolean; scope: boolean }; dur?: number };
+/** the full hit: the bullet flies in, the hat spins off, the man jerks, topples sideways into the snow and lies still */
+const sniped = (out: Stage, cam: CamInfo, s: Snipe) => {
+  const a = T - s.tf, sc = s.scale ?? 1, hi = headInfo(s.who.o, seedOf(s.who.i));
+  const hatAt: V3 = [s.base[0], s.base[1] + (975 - hi.hat) * SU * sc, s.base[2]];
+  if (a < 0) { front(out, cam, s.who, s.base, s.pre, { scale: sc, blob: false }); bulletAt(out, cam, hatAt, T, s.tf, s.dur ?? 0.42); return; }
+  const LAND = 0.55, k = clamp01((a - 0.08) / (LAND - 0.08));
+  let roll = a < 0.08 ? -s.side * 0.18 * (a / 0.08) : s.side * (-0.18 + 1.65 * k * k);
+  if (a >= LAND) roll = s.side * (1.47 + 0.09 * Math.exp(-(a - LAND) * 8) * Math.cos((a - LAND) * 30));
+  const fo: FrontOpts = a < 0.08 ? { mode: "stand", expr: "shock", facing: 0, arms: { kind: "up", k: 0.6 } }
+    : { mode: "fall", expr: a < LAND + 0.25 ? "pained" : "neutral", blink: a < LAND + 0.25 ? 0 : 1, facing: 0 };
+  front(out, cam, s.bare, [s.base[0], s.base[1] - 0.1 * k, s.base[2]], fo, { scale: sc, roll, blob: false });
+  flyHat(out, cam, s.who, hatAt, a, s.side, hi.W * 1.5 * SU * sc);
+  if (s.metal) sparks(out, hatAt, T, s.tf, 0.9 * sc);
+  else spray(out, hatAt, T, s.tf, 14, 1.6, ["#6f6a52", "#8a8466", "#f4f7fb"], 0.02, 11);
+  powder(out, hatAt, T, s.tf, 0.6, 0.6 * sc, 4, s.metal ? "255,250,235" : "190,186,160");
+  if (s.gun) rifleDrop(out, cam, s.base, a, s.side, sc, s.gun.wrap, s.gun.scope);
+  const land: V3 = [s.base[0] - cam.right.x * s.side * 1.1 * sc, 0.15, s.base[2] - cam.right.z * s.side * 1.1 * sc];
+  spray(out, land, T, s.tf + LAND, 30, 2.4, ["#f6f9fc", "#e4ebf4"], 0.035, 7);
+  powder(out, land, T, s.tf + LAND - 0.02, 1.0, 1.8, 3);
+};
+
 type Who = { i: number; o: Outfit; okey: string };
 /** front-view character (yaw billboard) */
 const front = (out: Stage, cam: CamInfo, who: Who, p: V3, fo: FrontOpts, ex: { scale?: number; roll?: number; blob?: boolean } = {}) => {
   const sc = ex.scale ?? 1, d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 1.2 * sc, p[2])) / sc;
   const [w, h, k] = tier(d), light = light2D(cam, false), seed = seedOf(who.i);
   const f2: FrontOpts = { blink: lidAt(T, who.i), ...fo, light, seed };
-  out.places.push({ key: `F|${who.okey}|${fkey(f2)}`, x: p[0], y: p[1], z: p[2], scale: sc, roll: ex.roll, size: [w, h, k], draw: (pp) => bodyFront(pp, who.o, f2) });
+  const pl: Place = { key: `F|${who.okey}|${fkey(f2)}`, x: p[0], y: p[1], z: p[2], scale: sc, roll: ex.roll, size: [w, h, k], draw: (pp) => bodyFront(pp, who.o, f2) };
+  out.places.push(pl);
+  if (f2.prop || who.o.rifle) propsFor(out, cam, pl, recsOf(pl.key, pl.draw), who.o);
   if (ex.blob !== false) blob(out, p[0], groundAt(p), p[2], sc);
 };
 /** side-view character walking / kicking toward (dx, dz) */
@@ -162,8 +390,27 @@ const side = (out: Stage, cam: CamInfo, who: Who, p: V3, dir: [number, number], 
   const sc = ex.scale ?? 1, d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 1.2 * sc, p[2])) / sc;
   const [w, h, k] = tier(d), mirror = mirrorOf(cam, dir[0], dir[1]), light = light2D(cam, mirror), seed = seedOf(who.i);
   const s2: SideOpts = { blink: lidAt(T, who.i), ...so, light, seed };
-  out.places.push({ key: `S|${who.okey}|${fkey(s2)}`, x: p[0], y: p[1], z: p[2], scale: sc, mirror, roll: ex.roll, size: [w, h, k], draw: (pp) => bodySide(pp, who.o, s2) });
+  const pl: Place = { key: `S|${who.okey}|${fkey(s2)}`, x: p[0], y: p[1], z: p[2], scale: sc, mirror, roll: ex.roll, size: [w, h, k], draw: (pp) => bodySide(pp, who.o, s2) };
+  out.places.push(pl);
+  if (who.o.rifle) propsFor(out, cam, pl, recsOf(pl.key, pl.draw), who.o);
   if (ex.blob !== false) blob(out, p[0], groundAt(p), p[2], sc);
+};
+/** prone rifleman lying in the snow facing world -z, feet at p: a side card rolled flat, turned a little toward the camera.
+ *  Returns the head / eye in the world and a mapper from design points. */
+const prone = (out: Stage, cam: CamInfo, who: Who, p: V3, po: ProneOpts, ex: { scale?: number } = {}) => {
+  const sc = ex.scale ?? 1;
+  let dy = Math.atan2(cam.pos.x - p[0], cam.pos.z - p[2]) - Math.PI / 2; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  const yaw = Math.PI / 2 + 0.45 * Math.max(-0.9, Math.min(0.9, dy)), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const d = cam.pos.distanceTo(tmp.set(p[0] + r.x * 1.2 * sc, p[1] + 0.3 * sc, p[2] + r.z * 1.2 * sc)) / sc;
+  const [w, h, k] = tier(d), light = light2D(cam, false) - Math.PI / 2, seed = seedOf(who.i);
+  const p2: ProneOpts = { blink: lidAt(T, who.i), ...po, light, seed };
+  const pl: Place = { key: `S|P|${who.okey}|${fkey(p2)}`, x: p[0], y: p[1], z: p[2], scale: sc, yaw, roll: -Math.PI / 2, size: [w, h, k], draw: (pp) => bodyProne(pp, who.o, p2) };
+  out.places.push(pl);
+  propsFor(out, cam, pl, recsOf(pl.key, pl.draw), who.o);
+  const c = new THREE.Vector3(p[0], 0, p[2]).addScaledVector(r, 0.85 * sc), cc = hexOf(CONTACT[LNAME], 1);
+  out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (pp) => fxContact(pp, cc), x: c.x, y: GROUND + 0.022, z: c.z, w: 0.8 * sc, h: 2.1 * sc, flat: true, rot: Math.atan2(-r.x, -r.z) });
+  const F = frameOf(pl, cam), ph = proneHeadAt(who.o, seed);
+  return { head: arr(W3(F, ph.head)), eye: arr(W3(F, ph.eye)), at: (d2: [number, number], dz = 0) => arr(W3(F, d2, dz)), ph };
 };
 let GROUND = 0;
 const groundAt = (p: V3) => (p[1] > GROUND + 0.05 && p[1] < GROUND + 0.8 ? GROUND : p[1]);
@@ -212,16 +459,11 @@ const sparkle = (out: Stage, at: V3, t: number, t0: number, dur = 0.45, s = 0.45
   if (u < 0 || u >= 1) return;
   out.fx.push({ key: `spark${q(u, 20)}${col ?? ""}`, cw: 256, ch: 256, draw: (p) => fxSparkle(p, q(u, 20), col), x: at[0], y: at[1], z: at[2], w: s, h: s });
 };
-const burst = (out: Stage, at: V3, t: number, t0: number, dur = 0.25, s = 1.0, col = "#fff3b0") => {
-  const u = (t - t0) / dur;
-  if (u < 0 || u >= 1) return;
-  out.fx.push({ key: `burst${q(u, 20)}${col}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, q(u, 20), col), x: at[0], y: at[1], z: at[2], w: s, h: s });
-};
 /** image card from a cached canvas texture */
 const card = (out: Stage, key: string, img: () => THREE.Texture, cw: number, ch: number, at: V3, w: number, h: number, rot = 0, soft = true) =>
   out.fx.push({ key, cw, ch, draw: (p) => p.g.drawImage(img().image as CanvasImageSource, 0, 0, cw, ch), x: at[0], y: at[1], z: at[2], w, h, rot, soft });
 
-const speechTag = (out: Stage, txt: string, at: V3, w: number) => out.fx.push({ key: `tag${txt}`, cw: 512, ch: 200, draw: (p) => {
+const speechTagUnused = (out: Stage, txt: string, at: V3, w: number) => out.fx.push({ key: `tag${txt}`, cw: 512, ch: 200, draw: (p) => {
   const g = p.g; g.fillStyle = "#16161c"; g.beginPath(); g.roundRect(8, 8, 496, 150, 40); g.fill(); g.fillStyle = "#ffd23a"; g.beginPath(); g.roundRect(18, 18, 476, 130, 32); g.fill();
   g.fillStyle = "#16161c"; g.beginPath(); g.moveTo(220, 156); g.lineTo(256, 196); g.lineTo(292, 156); g.fill();
   p.text(txt, 256, 86, 92, "#16161c", 0);
@@ -239,50 +481,46 @@ const RED = (v: number): Outfit => ({ jacket: ["#857b52", "#7d7550", "#8a8058"][
 const BUD = (v: number): Outfit => ({ jacket: "#8a7f58", pants: "#5e5a44", boots: "#2e2a24", hat: "budenovka", belt: "#4a3a26", skin: SK[(v + 2) % SK.length], scope: true });
 const OFF: Outfit = { jacket: "#6f6a48", pants: "#3f3d33", boots: "#1e1b18", hat: "furazhka", belt: "#3b2a1a", buttons: "#e8c45a", moustache: "#4a3020", skin: SK[1], build: "stout" };
 
-/** white snow puff (or breath steam), 300 x 300; t in 0..1 */
-const fxSnow = (p: Pen, t: number, steam = false) => {
-  const n = steam ? 4 : 6;
-  for (let i = 0; i < n; i++) {
-    const a = ((steam ? -20 : 180) + i * (steam ? 18 : 36)) * (Math.PI / 180), d = (steam ? 30 : 30) + (steam ? 110 : 80) * t, r = (steam ? 26 + 14 * t : 34 + 18 * (i % 2)) * (1 - (steam ? 0 : 0.5) * t);
-    const al = (steam ? 0.85 : 1) * (1 - t);
-    p.ell(150 + d * Math.cos(a) * (steam ? 1 : 1), (steam ? 160 : 190) + d * (steam ? 0.5 : 0.5) * Math.sin(a), r, r * 0.8, `rgba(250,252,255,${al.toFixed(3)})`, 0);
-  }
+const BARE = (o: Outfit, hair: string): Outfit => ({ ...o, hat: "hair", hair, rifle: false, scope: false });
+const snowPuff = (out: Stage, at: V3, t: number, t0: number, dur = 0.6, s = 1.0) => powder(out, at, t, t0, dur, s, 1);
+const steam = (out: Stage, at: V3, t: number, t0: number, dur = 0.9, s = 0.5) => powder(out, at, t, t0, dur, s, 6, "246,248,252", 1);
+const P = (kday: string, day: string, wd: string, month = "MARCH", fi = "MAALISKUU", year = "1940", mark = false) => calPage(kday, { day, month, year, wd, fi, mark });
+const MAR = ["", "FRIDAY", "SATURDAY", "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY"].map((wd, d) => (d ? P("m" + d, String(d), wd) : ""));
+const NOV29 = P("n29", "29", "WEDNESDAY", "NOVEMBER", "MARRASKUU", "1939"), NOV30 = P("n30", "30", "THURSDAY", "NOVEMBER", "MARRASKUU", "1939");
+const MAR12 = P("m12", "12", "TUESDAY"), MAR13 = P("m13", "13", "WEDNESDAY", "MARCH", "MAALISKUU", "1940", true);
+/** tear-off pages: page index at time t over [t0, t0 + n * step] */
+const flip = (t: number, t0: number, step: number, pages: string[]) => {
+  const k = (t - t0) / step, i = Math.max(0, Math.min(pages.length - 1, Math.floor(k) + 1));
+  const tear = k >= 0 && k < pages.length - 1 ? { page: pages[Math.floor(k)], u: q(k - Math.floor(k), 20) } : undefined;
+  return { page: pages[k < 0 ? 0 : i], tear };
 };
-const snowPuff = (out: Stage, at: V3, t: number, t0: number, dur = 0.6, s = 1.0) => {
-  const u = (t - t0) / dur;
-  if (u < 0 || u >= 1) return;
-  out.fx.push({ key: `snow${q(u, 20)}`, cw: 300, ch: 300, draw: (p) => fxSnow(p, q(u, 20)), x: at[0], y: at[1], z: at[2], w: s, h: s, soft: true });
-};
-const steam = (out: Stage, at: V3, t: number, t0: number, dur = 0.9, s = 0.5) => {
-  const u = (t - t0) / dur;
-  if (u < 0 || u >= 1) return;
-  out.fx.push({ key: `steam${q(u, 20)}`, cw: 300, ch: 300, draw: (p) => fxSnow(p, q(u, 20), true), x: at[0], y: at[1], z: at[2], w: s, h: s, soft: true });
-};
-const ping = (out: Stage, at: V3, t: number, t0: number, s = 0.7) => {
-  const u = (t - t0) / 0.35;
-  if (u < 0 || u >= 1) return;
-  out.fx.push({ key: `ping${q(u, 20)}`, cw: 512, ch: 512, draw: (p) => fxShout(p, q(u, 20) * 3), x: at[0], y: at[1], z: at[2], w: s, h: s });
-};
+const yawTo = (from: V3, to: V3) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 
 // ---------------- per shot ----------------
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
-  const out: Stage = { places: [], fx: [] };
+  const out: Stage = { places: [], fx: [], props: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light; T = t; SUN.copy(cam.sun).normalize();
   GROUND = 0;
   const FO = (v: V3) => placeOff("forest", v), FR = (v: V3) => placeOff("front", v), WD = (v: V3) => placeOff("ward", v);
   const simo = W(100, SIMO, "simo"), simoM = W(100, SIMO_MASK, "simoM"), SS = 0.86; // Simo is small: 5 ft 3
-  /** Simo lying in the snow: sunk so only the hood, shoulders and rifle show above the berm */
-  const hidden = (fo: FrontOpts, mask = true, sink = 0.98) => front(out, cam, mask ? simoM : simo, FO([HIDE[0], HIDE[1] - sink * SS, HIDE[2]]), { mode: "stand", facing: 1, ...fo }, { scale: SS, blob: false });
+  /** Simo lying prone in the snow behind a low lip, rifle forward (feet 1 m behind the hide) */
+  const PF: V3 = [HIDE[0] + 0.05, 0.1, HIDE[2] + 1.0];
+  const lying = (po: ProneOpts, mask = true) => prone(out, cam, mask ? simoM : simo, FO(PF), po, { scale: SS });
+  /** spent brass by his right elbow */
+  const brass = () => { for (const [x, z, a] of [[0.42, -0.05, 0.4], [0.5, 0.12, 2.1], [0.36, 0.3, 1.2]]) out.props.push({ k: "case", at: FO([x, 0.012, z]), dir: [Math.cos(a), -0.05, Math.sin(a)], s: 1 }); };
   switch (id) {
     case 1: { // the hook: three Soviet riflemen stare at the snow; a drift puffs and they jump
       const jump = after(t, EV.snow);
       SOV1.forEach((p, i) => front(out, cam, W(10 + i, RED(i), "red" + i), FO(p), { mode: "stand", expr: jump ? "shock" : "nervous", look: i === 1 ? 0.4 : -0.3, facing: 0 }, {}));
-      snowPuff(out, FO([1.4, 0.15, -17.6]), t, EV.snow - 0.1, 0.7, 1.2);
+      snowPuff(out, FO([1.4, 0.3, -17.6]), t, EV.snow - 0.1, 0.9, 1.6);
+      spray(out, FO([1.4, 0.15, -17.6]), t, EV.snow - 0.1, 22, 1.8, ["#f6f9fc", "#e4ebf4"], 0.035, 3);
       for (let i = 0; i < 3; i++) steam(out, FO([SOV1[i][0] + 0.12, 1.62, SOV1[i][2] + 0.25]), t, 0.3 + i * 0.7 + (t > 2 ? 1.4 : 0), 1.0, 0.45);
       break;
     }
-    case 2: { // the Red Army marches past its flag
+    case 2: { // 30 November 1939: the calendar on the camp notice post, then the Red Army marches past its flag
+      const c = flip(t, 4.0, 0.32, [NOV29, NOV30]);
+      out.props.push({ k: "calendar", at: FR([CAL2[0], CAL2[1], CAL2[2]]), yaw: CAL2Y, s: 0.3, page: c.page, tear: c.tear, post: 1.07 });
       const v = 1.25, ph = q((t * 2) % 1, 12);
       for (let r = 0; r < 3; r++) for (let i = 0; i < 12; i++) {
         const x = -13 + i * 1.5 + ((t - 3.7) * v) - r * 0.5, z = -1.2 + r * 1.4;
@@ -296,40 +534,37 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (after(t, EV.farmer)) sparkle(out, FO([SIMO_FARM[0] + 0.5, 1.75, SIMO_FARM[2]]), t, EV.farmer, 0.5, 0.4);
       break;
     }
-    case 4: { // dressed in white, lying in the snow at forty below, waiting
-      hidden({ prop: "aim", expr: "stern", blink: after(t, EV.waited) && t < EV.waited + 0.15 ? 1 : lidAt(t, 100) });
-      if (after(t, EV.white)) sparkle(out, FO([0.35, 0.75, -0.2]), t, EV.white, 0.5, 0.5);
+    case 4: { // dressed in white, lying in the snow ... the thermometer by the hide drops to forty below ... and he waits
+      lying({ act: "aim", expr: "stern", blink: after(t, EV.waited) && t < EV.waited + 0.15 ? 1 : lidAt(t, 100) });
+      brass();
+      const temp = -22 - 18 * smooth((t - 18.3) / 0.55);
+      out.props.push({ k: "thermo", at: FO(THERMO), yaw: THERMO_Y, s: 0.6, temp, post: THERMO[1] });
       break;
     }
-    case 5: { // Soviet snipers creep in ... he found them first (a ping, and they flop behind the berm)
+    case 5: { // Soviet snipers creep in ... down his iron sights ... he found them first: hats shot off, they topple into the snow
+      const tfs = [FIRE5 + 0.42, EV.found + 0.2];
+      if (t >= 21.7 && t < 22.17) ironPOV(out, t, FIRE5, FO(POV_E), FO(POV5_T));
       SNIPER.forEach((p, i) => {
-        const tf = EV.found + i * 0.5, who = W(40 + i, BUD(i), "bud" + i);
-        const z = p[2] + 0.55 * Math.max(0, Math.min(t, tf) - 20.1);
-        if (!after(t, tf)) front(out, cam, who, FO([p[0], -0.3, z]), { mode: "march", phase: q((t * 0.8 + i * 0.3) % 1, 12), prop: "hold", facing: i ? -1 : 1, expr: i === 1 && after(t, EV.found) ? "shock" : "stern", lift: 30 }, { blob: false });
-        else {
-          const d = ramp(t, tf, tf + 0.35);
-          front(out, cam, who, FO([p[0], -0.3 - 0.9 * d, z]), { mode: "fall", expr: "dazed" }, { roll: -1.2 * d, blob: false });
-          ping(out, FO([p[0], 1.5, z]), t, tf, 0.8);
-          snowPuff(out, FO([p[0], 0.2, z + 0.4]), t, tf + 0.2, 0.6, 1.3);
-        }
+        const tf = tfs[i], who = W(40 + i, BUD(i), "bud" + i), z = p[2] + 0.55 * (Math.min(t, tf) - 20.1);
+        sniped(out, cam, { who, bare: W(40 + i, BARE(BUD(i), ["#4a3424", "#2e2620"][i]), "budB" + i), base: FO([p[0], 0, z]), tf, side: i ? 1 : -1,
+          pre: { mode: "march", phase: q((t * 0.8 + i * 0.3) % 1, 12), prop: "hold", facing: i ? -1 : 1, expr: i === 1 && t > tfs[0] ? "shock" : "stern", lift: 30 },
+          gun: { wrap: false, scope: true } });
       });
       break;
     }
-    case 6: { // the shelling: shell bursts in the trees
-      for (const [x, z, t0] of [[-4, -6, EV.shelled], [5, -2, 24.9], [-1, -11, 25.45], [7, -9, 24.6]] as V3[]) {
-        burst(out, FO([x, 1.6, z]), t, t0, 0.3, 4.0, "#ffb347");
-        snowPuff(out, FO([x, 1.0, z]), t, t0 + 0.05, 1.0, 5.0);
-      }
+    case 6: { // the shelling: shells land in the trees
+      for (const [x, z, t0] of [[-4, -6, EV.shelled], [5, -2, 24.9], [-1, -11, 25.45], [7, -9, 24.6]] as V3[]) shell(out, FO([x, 0, z]), t, t0, 1.1);
       break;
     }
     case 7: { // next morning: the men stretch ... and the shots start again
       const duck = after(t, EV.again);
       MORNING.forEach((p, i) => {
         const who = W(50 + i, RED(i + 1), "redM" + i);
-        if (!duck) front(out, cam, who, FO(p), i === 1 ? { mode: "stand", expr: "yawn", arms: { kind: "up", k: 0.9 } } : { mode: "stand", expr: "relief", look: 0.3 });
+        if (i === 1) { sniped(out, cam, { who, bare: W(50 + i, BARE(RED(i + 1), "#3a2a1c"), "redMB"), base: FO(p), tf: EV.again - 0.12, side: 1, metal: true,
+          pre: { mode: "stand", expr: "yawn", arms: { kind: "up", k: 0.9 } }, gun: { wrap: false, scope: false } }); return; }
+        if (!duck) front(out, cam, who, FO(p), { mode: "stand", expr: "relief", look: 0.3 });
         else front(out, cam, who, FO([p[0], -0.35 * ramp(t, EV.again, EV.again + 0.2), p[2]]), { mode: "stand", expr: "shock", arms: { kind: "up", k: 1 } });
       });
-      if (duck) ping(out, FO([MORNING[1][0], 2.0, MORNING[1][2]]), t, EV.again, 0.9);
       break;
     }
     case 8: { // the camp at night: men huddle at the fire, afraid
@@ -337,6 +572,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       ([[-1.3, -13.6], [1.4, -13.4], [0, -11.7], [-0.6, -14.4]] as [number, number][]).forEach(([x, z], i) =>
         front(out, cam, W(60 + i, RED(i), "redC" + i), FR([x, 0.05, z]), { mode: "sit", expr: scared ? "shock" : i % 2 ? "nervous" : "sad", look: i % 2 ? 0.5 : -0.5 }));
       for (let i = 0; i < 3; i++) sparkle(out, FR([FIRE[0] + (i - 1) * 0.15, 0.9 + ((t * 1.5 + i * 0.33) % 1) * 1.2, FIRE[2]]), (t * 1.5 + i * 0.33) % 1, 0, 1, 0.12, "#ffcf6a");
+      for (let i = 0; i < 3; i++) powder(out, FR([FIRE[0], 1.6 + i * 0.5, FIRE[2]]), (t + i * 0.6) % 1.8, 0, 1.8, 1.2, 8 + i, "60,58,66", 1);
       break;
     }
     case 9: { // the officer scans the snow
@@ -344,40 +580,56 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let i = 0; i < 2; i++) front(out, cam, W(71 + i, RED(i), "redO" + i), FR([OFFICER[0] + (i ? 2.4 : -2.2), 0, OFFICER[2] - 2.5]), { mode: "stand", expr: "nervous" });
       break;
     }
-    case 10: { // the scope flashes in the sun
+    case 10: { // the sun flashes off the sniper's scope lens
       front(out, cam, W(80, BUD(0), "bud0"), FO(SNIPER10), { mode: "stand", prop: "aim", facing: -1, expr: after(t, EV.flashes) ? "shock" : "stern" }, { scale: 1 });
-      const g = ramp(t, EV.sun - 0.3, EV.mirror) * (1 - ramp(t, 43.2, 43.8));
-      if (g > 0.01) out.fx.push({ key: `glint${q(g, 10)}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, 0.35, "#fffbe0", 12, 30, 240), x: placeOff("forest", SNIPER10)[0] - cam.right.x * 0.52, y: 1.52, z: placeOff("forest", SNIPER10)[2] - cam.right.z * 0.52, w: 1.6 * g + 0.5 * g * Math.sin(t * 20), h: 1.6 * g + 0.5 * g * Math.sin(t * 20) });
-      break;
-    }
-    case 11: hidden({ prop: "aim", expr: after(t, EV.iron) ? "cool" : "stern" }, true, 0.8); break; // iron sights
-    case 12: { // he packs the snow down; the shot raises no powder
-      const fire = after(t, 49.6);
-      if (!fire) {
-        const pat = Math.abs(Math.sin((t - 47.6) * 7));
-        hidden({ arms: { kind: "clap", k: q(0.4 + 0.5 * pat, 6) }, expr: "stern" }, true, 0.5);
-        for (const t0 of [47.85, 48.3, 48.75, 49.2]) snowPuff(out, FO([0.1, 0.35, -0.55]), t, t0, 0.35, 0.45);
-      } else {
-        hidden({ prop: "aim", expr: "stern" }, true, 0.84);
-        burst(out, FO([0.05, 0.42, -1.25]), t, 49.6, 0.18, 0.5, "#fff3b0");
+      const g = ramp(t, EV.sun - 0.3, EV.mirror) * (1 - ramp(t, 43.2, 43.8)), L = lastLens;
+      if (g > 0.01) {
+        const k = q(Math.min(1, g * (0.85 + 0.15 * Math.sin(t * 23))), 12);
+        softFx(out, `glint${k}`, 512, (p) => fxGlint(p, 512, k), [L[0] + (cam.pos.x - L[0]) * 0.06, L[1] + (cam.pos.y - L[1]) * 0.06, L[2] + (cam.pos.z - L[2]) * 0.06], 1.5);
       }
       break;
     }
-    case 13: hidden({ prop: after(t, EV.mouth + 0.2) ? null : "snowball", expr: after(t, EV.mouth + 0.2) ? "whistle" : "neutral", facing: 1 }, false, 0.82); break;
-    case 14: { // a Soviet soldier's breath steams
-      front(out, cam, W(90, RED(2), "redS"), FO(STEAMER), { mode: "stand", expr: "neutral", look: -0.4 });
-      for (const t0 of [52.3, EV.breath, 53.1]) steam(out, FO([STEAMER[0] + 0.14, 1.55, STEAMER[2] + 0.3]), t, t0, 0.8, 0.6);
+    case 11: lying({ act: "aim", expr: after(t, EV.iron) ? "cool" : "stern" }); brass(); break; // iron sights, cheek on the stock
+    case 12: { // he packs the snow down; the shot raises no powder
+      const fire = after(t, 49.6);
+      brass();
+      if (!fire) {
+        const pat = Math.abs(Math.sin((t - 47.6) * 5.6));
+        const L = lying({ act: "pat", k: q(pat, 6), expr: "stern" });
+        const at = L.at([352, L.ph.chin - 0.95 * L.ph.HH], 0.1);
+        for (const t0 of [47.88, 48.44, 49.0]) { snowPuff(out, at, t, t0, 0.35, 0.35); spray(out, at, t, t0, 6, 0.7, ["#f6f9fc"], 0.016, Math.round(t0 * 10)); }
+      } else {
+        lying({ act: "aim", expr: "stern" });
+        const M = lastMuzzle;
+        flash(out, M, t, 49.6, 0.12, 0.7);
+        powder(out, [M[0], M[1] + 0.03, M[2]], t, 49.62, 1.0, 0.35, 9, "200,200,205", 1); // a wisp of smoke, no snow
+        ejectCase(out, FO([0.3, 0.32, -0.05]), t, 50.05);
+      }
       break;
     }
-    case 15: { // March: hit
-      const hit = after(t, EV.jaw);
-      if (!hit) hidden({ prop: "aim", expr: "stern" });
-      else { const d = ramp(t, EV.jaw, EV.jaw + 0.3); front(out, cam, simoM, FO([0, -0.98 * SS - 0.25 * d, 0]), { mode: "fall", expr: "dazed" }, { scale: SS, roll: 0.9 * d, blob: false }); }
-      burst(out, FO([0.15, 1.0, -0.1]), t, EV.jaw, 0.25, 1.6, "#ffffff");
+    case 13: lying(after(t, EV.mouth + 0.2) ? { act: "aim", expr: "whistle" } : { act: "snowball", expr: "neutral" }, false); break;
+    case 14: { // a Soviet soldier's breath steams ... and gives him away
+      const who = W(90, RED(2), "redS");
+      sniped(out, cam, { who, bare: W(90, BARE(RED(2), "#4a3424"), "redSB"), base: FO(STEAMER), tf: FIRE14 + 0.35, side: -1, metal: true, dur: 0.35,
+        pre: { mode: "stand", expr: "neutral", look: -0.4 }, gun: { wrap: false, scope: false } });
+      for (const t0 of [52.3, 52.62]) steam(out, FO([STEAMER[0] + 0.14, 1.55, STEAMER[2] + 0.3]), t, t0, 0.8, 0.6);
+      if (t >= 52.6 && t < 52.98) ironPOV(out, t, FIRE14, FO(POV_E), FO(POV14_T));
       break;
     }
-    case 16: { // a week later he wakes, the war is over
-      const awake = after(t, EV.woke + 0.2);
+    case 15: { // 6 March 1940: the calendar by the hide tears down to the 6th ... then the bullet finds Simo
+      const c = flip(t, 53.66, 0.13, MAR.slice(1));
+      out.props.push({ k: "calendar", at: FO(CAL15), yaw: CAL15Y, s: 0.3, page: c.page, tear: c.tear, post: 0.74 });
+      const hit = after(t, EV.jaw), d = ramp(t, EV.jaw, EV.jaw + 0.35);
+      const L = hit ? lying({ act: "slump", k: q(d, 12), expr: d < 1 ? "pained" : "neutral", blink: d < 0.6 ? 0 : 1 }) : lying({ act: "aim", expr: "stern" });
+      const head = L.head;
+      if (!hit) bulletAt(out, cam, head, t, EV.jaw, 0.3, FO([0.9, 1.1, -9]));
+      powder(out, head, t, EV.jaw, 0.9, 1.1, 5);
+      spray(out, head, t, EV.jaw, 26, 2.0, ["#f6f9fc", "#e4ebf4"], 0.03, 13);
+      break;
+    }
+    case 16: { // a week later he wakes, the war is over: the ward calendar tears from the 12th to the 13th
+      const awake = after(t, EV.woke + 0.2), c = flip(t, EV.ended - 0.35, 0.34, [MAR12, MAR13]);
+      out.props.push({ k: "calendar", at: WD(CAL16), yaw: Math.PI / 2, s: 0.42, page: c.page, tear: c.tear });
       front(out, cam, W(101, SIMO_BED, "simoBed"), WD([-0.45, 0.32, 0]), { mode: "sit", expr: after(t, EV.ended) ? "relief" : awake ? "dazed" : "neutral", blink: awake ? lidAt(t, 101) : 1, arms: after(t, EV.ended) ? { kind: "up", k: 0.5 } : undefined }, { scale: SS, blob: false });
       if (after(t, EV.ended)) sparkle(out, WD([-0.2, 1.75, 0.3]), t, EV.ended, 0.5, 0.5);
       break;
@@ -386,10 +638,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const said = after(t, EV.practice);
       front(out, cam, W(102, OLD_SIMO, "oldSimo"), FO([SIMO_FARM[0] + 0.1, 0, SIMO_FARM[2]]), { mode: "stand", expr: said ? "grin" : after(t, EV.oneword) ? "smile_closed" : "smile", look: 0.4 }, { scale: SS });
       front(out, cam, W(103, REPORTER, "rep"), FO([SIMO_FARM[0] + 1.55, 0, SIMO_FARM[2] - 0.5]), { mode: "stand", prop: "clipboard", facing: -1, expr: said ? "shock" : "neutral" });
-      if (said) { const hp = FO(SIMO_FARM); speechTag(out, "Practice.", [hp[0] - cam.right.x * 0.25, 2.0, hp[2] - cam.right.z * 0.25], 1.3); }
       break;
     }
   }
   return out;
 };
+const THERMO_Y = yawTo(THERMO, [2.5, 0, -0.9]), CAL2Y = yawTo(CAL2, [-3.35, 0, 10.35]), CAL15Y = yawTo(CAL15, [2.52, 0, -1.8]);
+void HIDE; void card; void confetti; void hop; void speechTagUnused;
 export type { ArmPose, Expr, SideOpts };

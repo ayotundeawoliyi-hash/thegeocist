@@ -50,10 +50,10 @@ const snowTex = () => ctex("snowHD", 1024, 1024, (g, r) => {
     g.fillStyle = `rgba(${150 + r() * 30},${172 + r() * 30},${205 + r() * 30},${0.05 + r() * 0.08})`;
     g.beginPath(); g.ellipse(x, y, w, h, r() * 0.4 - 0.2, 0, Math.PI * 2); g.fill();
   }
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 90; i++) { // soft wind ripples
     const x = r() * 1024, y = r() * 1024;
-    g.strokeStyle = `rgba(255,255,255,${0.35 + r() * 0.4})`; g.lineWidth = 2 + r() * 3;
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 40, y - 8 + r() * 16, x + 80 + r() * 60, y + r() * 6); g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${0.12 + r() * 0.18})`; g.lineWidth = 3 + r() * 5;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 40, y - 6 + r() * 12, x + 80 + r() * 60, y + r() * 5); g.stroke();
   }
   for (let i = 0; i < 1600; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.9)" : "rgba(170,195,230,0.35)"; g.fillRect(r() * 1024, r() * 1024, 2, 2); }
 });
@@ -97,22 +97,76 @@ const winTex = () => ctex("wardWindow", 256, 320, (g) => {
   g.fillStyle = "#f4f1ea"; g.fillRect(0, 0, 256, 12); g.fillRect(0, 308, 256, 12); g.fillRect(0, 0, 12, 320); g.fillRect(244, 0, 12, 320); g.fillRect(122, 0, 12, 320); g.fillRect(0, 154, 256, 12);
 });
 
+const burlapTex = () => ctex("burlap", 256, 256, (g, r) => {
+  g.fillStyle = "#a99670"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 256; i += 3) { g.fillStyle = `rgba(70,55,30,${0.12 + r() * 0.1})`; g.fillRect(0, i, 256, 1); g.fillRect(i, 0, 1, 256); }
+  for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(${r() > 0.5 ? "60,48,30" : "230,225,210"},${0.06 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, 10 + r() * 30, 6 + r() * 16, r() * 3, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = "rgba(60,45,25,0.5)"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
+});
+const plankTex = () => ctex("planks", 256, 256, (g, r) => {
+  for (let k = 0; k < 4; k++) {
+    const y = k * 64, l = 40 + r() * 10;
+    const gr = g.createLinearGradient(0, y, 0, y + 64); gr.addColorStop(0, `hsl(30,38%,${l + 6}%)`); gr.addColorStop(1, `hsl(28,40%,${l - 6}%)`);
+    g.fillStyle = gr; g.fillRect(0, y, 256, 64);
+    for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(60,35,18,${0.15 + r() * 0.2})`; g.lineWidth = 1 + r(); const yy = y + 4 + r() * 56; g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(80, yy + r() * 6 - 3, 170, yy + r() * 6 - 3, 256, yy); g.stroke(); }
+    g.fillStyle = "rgba(30,18,10,0.7)"; g.fillRect(0, y, 256, 3);
+    g.fillStyle = "#3a3030"; for (const x of [14, 242]) { g.beginPath(); g.arc(x, y + 32, 3, 0, Math.PI * 2); g.fill(); }
+  }
+});
+const staveTex = () => ctex("staves", 256, 256, (g, r) => {
+  for (let x = 0; x < 256; x += 21) { g.fillStyle = `hsl(28,${36 + r() * 10}%,${30 + r() * 9}%)`; g.fillRect(x, 0, 21, 256); g.fillStyle = "rgba(20,12,6,0.6)"; g.fillRect(x, 0, 2, 256); }
+  for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(40,22,10,${0.1 + r() * 0.15})`; g.beginPath(); const x = r() * 256; g.moveTo(x, 0); g.lineTo(x + r() * 4, 256); g.stroke(); }
+});
+const birchTex = () => ctex("birchBark", 128, 512, (g, r) => {
+  g.fillStyle = "#eeece4"; g.fillRect(0, 0, 128, 512);
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(30,26,24,${0.5 + r() * 0.4})`; const y = r() * 512, w = 6 + r() * 34; g.beginPath(); g.ellipse(r() * 128, y, w, 1.5 + r() * 3, 0, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(180,170,150,${0.2 + r() * 0.2})`; g.fillRect(r() * 128, r() * 512, 1 + r() * 3, 20 + r() * 50); }
+  const gr = g.createLinearGradient(0, 380, 0, 512); gr.addColorStop(0, "rgba(40,34,30,0)"); gr.addColorStop(1, "rgba(40,34,30,0.75)"); g.fillStyle = gr; g.fillRect(0, 380, 128, 132);
+});
+const needleTex = (i: number) => {
+  const t = ctex("needles" + i, 256, 256, (g, r) => {
+    g.fillStyle = ["#1f4532", "#244d38", "#1b3d2c"][i]; g.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 900; k++) {
+      const x = r() * 256, y = r() * 256, L = 6 + r() * 12, a = Math.PI / 2 + (r() - 0.5) * 1.2;
+      g.strokeStyle = r() > 0.55 ? `rgba(70,120,80,${0.35 + r() * 0.4})` : `rgba(8,24,16,${0.4 + r() * 0.4})`; g.lineWidth = 1.2 + r();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
+    }
+  });
+  t.repeat.set(3, 1);
+  return t;
+};
+
 // ---------------- pieces ----------------
 /** a snowy spruce: trunk + stacked drooping tiers, each with a snow cap */
 const pine = (b: Batch, x: number, z: number, h: number, seed: number) => {
-  const dark = col(["#244a35", "#2b5540", "#1f4230"][seed % 3]), snow = col("#f3f7fb");
+  const dark = lam("needles" + (seed % 3), () => ({ map: needleTex(seed % 3) })), snow = col("#f3f7fb");
   b.add(cyl(0.09 * h / 6, 0.14 * h / 6, h * 0.3, 7), lam("bark", () => ({ map: barkTex() })), M4(x, 0, z));
   const tiers = 5;
   for (let i = 0; i < tiers; i++) {
     const k = i / tiers, r = (0.36 - 0.27 * k) * h * (0.9 + 0.2 * hh(seed, i)), y = h * (0.18 + 0.15 * i), th = h * 0.27;
     const yaw = hh(seed, i + 9) * 6;
-    b.add(new THREE.ConeGeometry(r, th, 9, 1, true).translate(0, th / 2, 0), dark, M4(x, y, z, yaw));
+    b.add(new THREE.ConeGeometry(r, th, 12, 1, true).translate(0, th / 2, 0), dark, M4(x, y, z, yaw));
     b.add(new THREE.ConeGeometry(r * 0.72, th * 0.55, 9, 1).translate(0, th * 0.725, 0), snow, M4(x + 0.02, y + th * 0.06, z, yaw + 0.3));
   }
 };
 /** a soft snow drift: a flattened sphere sunk into the ground */
+/** wind-blown drift: a smooth, gently lumpy dome (no UV pinch: the drift texture is fine grain only) */
+const DRIFT_GEO = (() => {
+  const g = new THREE.SphereGeometry(1, 48, 18, 0, Math.PI * 2, 0, Math.PI / 2), pa = g.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
+  for (let i = 0; i < pa.count; i++) {
+    v.fromBufferAttribute(pa, i); const k = 1 + 0.07 * Math.sin(v.x * 3.1 + 1.3) * Math.cos(v.z * 2.7 + 0.4) + 0.04 * Math.sin(v.x * 7 + v.z * 5);
+    pa.setXYZ(i, v.x * k, Math.max(0, v.y * (k + 0.05 * Math.sin(v.z * 4))), v.z * k);
+  }
+  g.computeVertexNormals(); return g;
+})();
+const driftTex = () => ctex("driftHD", 512, 512, (g, r) => {
+  g.fillStyle = "#f1f5f9"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 60; i++) { const x = r() * 512, y = r() * 512, R = 30 + r() * 90, gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, `rgba(176,196,226,${0.05 + r() * 0.05})`); gr.addColorStop(1, "rgba(176,196,226,0)"); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+  for (let i = 0; i < 2200; i++) { g.fillStyle = r() > 0.55 ? "rgba(255,255,255,0.95)" : "rgba(160,186,224,0.3)"; g.fillRect(r() * 512, r() * 512, 1.5, 1.5); }
+});
 const drift = (b: Batch, x: number, z: number, rx: number, ry: number, rz: number, yaw = 0) =>
-  b.add(new THREE.SphereGeometry(1, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), lam("drift", () => ({ map: snowTex() })), M4(x, 0, z, yaw, 0, 0, [rx, ry, rz]));
+  b.add(DRIFT_GEO, lam("drift2", () => { const t = driftTex(); t.repeat.set(6, 2); return { map: t }; }), M4(x, 0, z, yaw, 0, 0, [rx, ry, rz]));
 const boulder = (b: Batch, x: number, z: number, s: number) => {
   b.add(new THREE.DodecahedronGeometry(s, 0), col("#7d8590"), M4(x, s * 0.35, z, s * 3, 0.3, 0.2, [1.2, 0.7, 1]));
   b.add(new THREE.SphereGeometry(s * 0.95, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2.6), col("#f3f7fb"), M4(x, s * 0.55, z, 0, 0, 0, [1.25, 0.5, 1.05]));
@@ -176,6 +230,63 @@ const wirePosts = (b: Batch, x0: number, x1: number, z: number) => {
   for (const y of [0.45, 0.8, 1.1]) b.add(boxGeo(V(x0, y - 0.01, z - 0.01), V(x1, y + 0.01, z + 0.01)), col("#4a4a4e"));
 };
 
+/** a burlap sandbag wall: n bags per row, staggered rows, along the yaw direction */
+const sandbags = (b: Batch, x: number, z: number, yaw: number, n: number, rows: number, snowTop = true) => {
+  const bag = new THREE.SphereGeometry(1, 12, 8), m = lam("burlap", () => ({ map: burlapTex() }));
+  for (let r = 0; r < rows; r++) for (let i = 0; i < n - (r % 2); i++) {
+    const u = (i - (n - 1) / 2 + (r % 2) * 0.5) * 0.58, j = hh(i * 7 + r, 3);
+    b.add(bag, m, M4(x + Math.cos(yaw) * u, 0.1 + r * 0.19, z - Math.sin(yaw) * u, yaw + (j - 0.5) * 0.12, (j - 0.5) * 0.1, 0, [0.31, 0.12, 0.19]));
+    if (snowTop && r === rows - 1 && j > 0.35) b.add(new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), col("#f3f7fb"), M4(x + Math.cos(yaw) * u, 0.1 + r * 0.19 + 0.06, z - Math.sin(yaw) * u, yaw, 0, 0, [0.24, 0.06, 0.15]));
+  }
+};
+const barrel = (b: Batch, x: number, z: number, s = 1, tipped = 0) => {
+  const prof = [0, 0.26, 0.29, 0.31, 0.29, 0.26, 0].map((r, i) => new THREE.Vector2(r * s, [0, 0, 0.2, 0.42, 0.64, 0.84, 0.84][i] * s));
+  const R = tipped ? M4(x, 0.31 * s, z, tipped, 0, Math.PI / 2) : M4(x, 0, z, hh(x, z) * 6);
+  b.add(new THREE.LatheGeometry(prof, 18), lam("staves", () => ({ map: staveTex() })), R);
+  for (const y of [0.13, 0.71]) b.add(new THREE.CylinderGeometry(0.3 * s, 0.3 * s, 0.04 * s, 18, 1, true).translate(0, y * s, 0), col("#2e2a2a"), R);
+  if (!tipped) b.add(new THREE.SphereGeometry(0.25 * s, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), col("#f3f7fb"), M4(x, 0.83 * s, z, 0, 0, 0, [1, 0.3, 1]));
+};
+/** a wooden supply crate: plank faces, dark corner battens, snow on the lid; `tint` greens it into an ammo box */
+const crate2 = (b: Batch, x: number, z: number, yaw: number, w = 0.9, h = 0.55, d = 0.6, y = 0, tint = "#ffffff") => {
+  const m = lam("plank" + tint, () => ({ map: plankTex(), color: tint })), dk = col("#3a2a1c");
+  b.add(boxGeo(V(-w / 2, 0, -d / 2), V(w / 2, h, d / 2), 0.6), m, M4(x, y, z, yaw));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(boxGeo(V(sx * w / 2 - 0.035, 0, sz * d / 2 - 0.035), V(sx * w / 2 + 0.035, h, sz * d / 2 + 0.035)), dk, M4(x, y, z, yaw));
+  if (y === 0 || hh(x, z) > 0.4) b.add(boxGeo(V(-w / 2 + 0.03, h, -d / 2 + 0.03), V(w / 2 - 0.03, h + 0.05, d / 2 - 0.03)), col("#f3f7fb"), M4(x, y, z, yaw));
+};
+/** a round bell tent: canvas wall, conical roof with seams, snow on the crown, a dark door with folded-back flaps */
+const bellTent = (b: Batch, x: number, z: number, s: number, yaw: number) => {
+  const cv = lam("tent", () => ({ map: canvasTex() })), R = 1.9 * s, wh = 0.6 * s, rh = 2.3 * s;
+  b.add(new THREE.CylinderGeometry(R, R * 1.02, wh, 22, 1, true).translate(0, wh / 2, 0), cv, M4(x, 0, z, yaw));
+  b.add(new THREE.ConeGeometry(R * 1.06, rh, 22, 1, true).translate(0, wh + rh / 2, 0), cv, M4(x, 0, z, yaw));
+  b.add(new THREE.ConeGeometry(R * 0.42, rh * 0.38, 16, 1).translate(0, wh + rh * 0.81 + 0.02, 0), col("#f3f7fb"), M4(x, 0, z, yaw));
+  b.add(new THREE.SphereGeometry(0.07 * s, 8, 6), col("#5a4a32"), M4(x, wh + rh + 0.02, z));
+  const door = new THREE.BufferGeometry();
+  door.setAttribute("position", new THREE.Float32BufferAttribute([-0.42 * s, 0, R * 1.03, 0.42 * s, 0, R * 1.03, 0, 1.55 * s, R * 0.62], 3)); door.computeVertexNormals();
+  b.add(door, col("#1e1a12"), M4(x, 0, z, yaw));
+  for (const sd of [-1, 1]) {
+    const fl = new THREE.BufferGeometry();
+    fl.setAttribute("position", new THREE.Float32BufferAttribute(sd > 0 ? [0.42 * s, 0, R * 1.04, 0.95 * s, 0, R * 0.95, 0, 1.55 * s, R * 0.63] : [-0.95 * s, 0, R * 0.95, -0.42 * s, 0, R * 1.04, 0, 1.55 * s, R * 0.63], 3));
+    fl.computeVertexNormals(); b.add(fl, cv, M4(x, 0, z, yaw));
+  }
+};
+/** a winter birch: white bark with black lenticels, bare branches */
+const birch = (b: Batch, x: number, z: number, h: number, seed: number) => {
+  const bark = lam("birch", () => ({ map: birchTex() })), lean = (hh(seed, 1) - 0.5) * 0.12, yaw = hh(seed, 2) * 6;
+  b.add(cyl(0.07 * h / 8, 0.12 * h / 8, h, 9), bark, M4(x, 0, z, yaw, lean, 0));
+  for (let i = 0; i < 7; i++) {
+    const y = h * (0.45 + 0.07 * i), L = h * (0.3 - 0.025 * i), a = yaw + i * 2.4;
+    b.add(cyl(0.012 * h / 8, 0.035 * h / 8, L, 5), col("#3a302c"), M4(x + Math.sin(a) * 0.05, y, z + Math.cos(a) * 0.05, a, 0.75 + 0.2 * hh(seed, i), 0));
+  }
+};
+/** skis and poles stuck upright in the snow (the Finnish ski troops) */
+const skis = (b: Batch, x: number, z: number, yaw: number) => {
+  for (const [dx, tilt] of [[-0.09, -0.08], [0.09, 0.06]]) {
+    b.add(boxGeo(V(-0.04, 0, -0.012), V(0.04, 1.9, 0.012)), col("#8a5a34"), M4(x + dx, -0.15, z, yaw, 0.08, tilt));
+    b.add(boxGeo(V(-0.04, 1.85, -0.012), V(0.04, 1.95, 0.05)), col("#8a5a34"), M4(x + dx, -0.15, z, yaw, 0.08, tilt));
+  }
+  for (const dx of [-0.28, 0.3]) { b.add(cyl(0.012, 0.012, 1.35, 6), col("#6a4a30"), M4(x + dx, -0.1, z + 0.12, yaw, -0.1, dx * 0.3)); b.add(new THREE.TorusGeometry(0.07, 0.01, 5, 12).rotateX(Math.PI / 2), col("#3a2a1c"), M4(x + dx, 0.1, z + 0.12)); }
+};
+
 export class Places {
   groups: Record<PlaceName, THREE.Group>;
   flags: Flag[] = [];
@@ -200,15 +311,16 @@ export class Places {
     const b = new Batch();
     this.snowGround(b, 260);
     // the hide: a packed berm in front (toward -z) and a low drift behind
-    drift(b, 0, -0.75, 1.9, 0.52, 0.85, 0.1);
+    drift(b, 0, -1.3, 1.9, 0.36, 0.72, 0.1);
     drift(b, -1.6, 0.3, 1.2, 0.35, 1.0, 0.4);
     drift(b, 1.9, 0.6, 1.4, 0.4, 1.1, -0.3);
     // a berm the snipers crawl behind, and drifts around the forest edge
-    drift(b, 0.6, -13.4, 3.6, 0.55, 1.1, 0.05);
+    drift(b, 0.6, -15.6, 3.6, 0.5, 1.1, 0.05);
     for (let i = 0; i < 40; i++) {
       const a = hh(i, 2) * Math.PI * 2, r = 6 + hh(i, 3) * 40;
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (Math.abs(x) < 3 && z > -3 && z < 3) continue;
+      if (Math.abs(x - 0.8) < 6 && z < -4 && z > -40) continue; // keep the lane flat: nobody's feet in a drift
       drift(b, x, z, 1 + hh(i, 4) * 2.5, 0.2 + hh(i, 5) * 0.4, 0.8 + hh(i, 6) * 1.6, hh(i, 7) * 3);
     }
     for (const [x, z, s] of [[3.2, -2.5, 0.6], [-3.5, -5, 0.9], [4.5, -17, 0.8], [-4, -18, 0.6], [-9, 6, 1.0]] as [number, number, number][]) boulder(b, x, z, s);
@@ -218,11 +330,23 @@ export class Places {
       const x = gx + (hh(n, 1) - 0.5) * 3, z = gz + (hh(n, 2) - 0.5) * 3; n++;
       if (Math.hypot(x, z) < 5.5) continue;                                   // around the hide (a few trees stay close behind)
       if (x > -22 && x < -1 && z > 3 && z < 26) continue;                     // the farm yard
-      if (Math.abs(x - 0.8) < 5 && z < -4 && z > -27) continue;               // the Soviet approach lane
+      if (Math.abs(x - 0.8) < (z < -26 ? 9 : 5) && z < -4 && z > -40) continue; // the Soviet approach lane and their outpost
       if (hh(n, 3) < 0.35) continue;
-      pine(b, x, z, 5.5 + hh(n, 4) * 6, n);
+      if (hh(n, 5) < 0.2) birch(b, x, z, 7 + hh(n, 6) * 5, n); else pine(b, x, z, 5.5 + hh(n, 4) * 6, n);
     }
-    for (const [x, z, h] of [[-3.8, 3.2, 6.5], [4.2, 2.8, 7.5], [-5, -2.6, 8], [5.6, -1.6, 6.2], [3.8, -8, 8.5], [-3.2, -10, 7.4], [-4.3, -23, 9], [5.8, -21, 8.2]] as V3[]) pine(b, x, z, h, Math.round(x * 7 + z));
+    for (const [x, z, h] of [[-8.2, 5.2, 6.5], [5.4, 3.8, 7.5], [-5, -2.6, 8], [7.4, -0.4, 6.2], [3.8, -8, 8.5], [-3.2, -10, 7.4], [-4.3, -23, 9], [5.8, -21, 8.2]] as V3[]) pine(b, x, z, h, Math.round(x * 7 + z));
+    for (const [x, z, h] of [[3.0, 1.9, 8], [-2.7, -3.6, 9], [6.5, -12, 9], [-5.5, -15, 8.5], [-6.5, 2, 7.5]] as V3[]) birch(b, x, z, h, Math.round(x * 13 + z));
+    // a screen of spruces behind the hide: from Simo's position you see forest, not the farmyard (behind the farm-shot cameras)
+    for (const [x, z, h] of [[-7.9, 1.9, 8.2], [-8.8, 2.4, 7.2], [-0.2, 5.6, 7.8], [1.6, 6.3, 8.4], [-11, 3.6, 8]] as V3[]) pine(b, x, z, h, Math.round(x * 11 - z * 3));
+    skis(b, -1.25, 1.5, 0.3);
+    // the Soviet forward outpost at the far end of the lane: bell tents, sandbags, crates, barrels, ammo boxes
+    bellTent(b, -2.2, -32, 1.0, 0.3); bellTent(b, 4.2, -34.5, 1.1, -0.4); bellTent(b, 9, -31, 0.95, -0.9);
+    sandbags(b, -0.8, -26.8, 0.05, 6, 3); sandbags(b, 4.4, -27.3, -0.15, 5, 3);
+    for (const [x, z, y] of [[1.2, -29.5, 0.4], [2.1, -29.9, -0.2], [1.6, -29.7, 0.1]] as V3[]) crate2(b, x, z, y);
+    crate2(b, 1.6, -29.7, 0.15, 0.85, 0.5, 0.58, 0.55);
+    crate2(b, -4.6, -29.2, 0.5, 0.7, 0.32, 0.4, 0, "#8fa070"); crate2(b, -4.4, -29.3, 0.4, 0.7, 0.32, 0.4, 0.32, "#8fa070");
+    for (const [x, z] of [[6.2, -29.6], [6.75, -29.9], [6.45, -30.4]]) barrel(b, x, z);
+    barrel(b, -0.5, -30.4, 1, 1.2);
     // the farm
     farmhouse(b, FARM[0], FARM[2], 8, 5.5, 2.9, 0.15);
     for (let i = 0; i < 6; i++) b.add(cyl(0.17, 0.17, 1.4, 8).rotateZ(Math.PI / 2), lam("bark", () => ({ map: barkTex() })), M4(-9.6, 0.2 + (i % 3) * 0.34, 12.0 + Math.floor(i / 3) * 0.36, 0.15)); // woodpile
@@ -239,10 +363,18 @@ export class Places {
     // the Soviet flag on a tall pole
     this.flags.push(new Flag(G, b, "URS", URS_FLAG[0], URS_FLAG[2], 7.5, 2.8, 0.3));
     // camp: tent rows behind (-z), field guns, crates, the fire
-    for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) tent(b, -15 + i * 5.2 + (j % 2) * 2.4, -17 - j * 6, 1 + hh(i, j) * 0.15, (hh(i, j + 4) - 0.5) * 0.3);
-    tent(b, -3.6, -12.2, 1.0, 0.4); tent(b, 3.8, -11.6, 1.05, -0.3);
-    for (const [x, z, yaw] of [[-8, -4, 0.2], [-12.5, -6, 0.1], [11, -6.5, -0.2]] as V3[]) fieldGun(b, x, z, yaw);
-    for (const [x, z, s, y] of [[-2.3, -14.6, 1, 0.3], [2.6, -14.8, 0.9, -0.4], [6.8, -9, 1, 0.1], [-6.2, -9.5, 1.1, 0.8]] as [number, number, number, number][]) crate(b, x, z, s, y);
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) bellTent(b, -15 + i * 5.2 + (j % 2) * 2.4, -17 - j * 6, 1 + hh(i, j) * 0.15, (hh(i, j + 4) - 0.5) * 0.3);
+    bellTent(b, -3.6, -12.2, 1.0, 0.4); bellTent(b, 3.8, -11.6, 1.05, -0.3);
+    void tent;
+    for (const [x, z, yaw] of [[-8, -4, 0.2], [-12.5, -6, 0.1], [11, -6.5, -0.2]] as V3[]) { fieldGun(b, x, z, yaw); sandbags(b, x + Math.sin(yaw) * 2.6, z + Math.cos(yaw) * 2.6, yaw, 7, 3); }
+    for (const [x, z] of [[-5.2, -10.6], [-4.7, -10.9], [-5.0, -11.4], [5.6, -9.8], [6.1, -10.1]]) barrel(b, x, z);
+    barrel(b, 2.0, -9.4, 1, 0.7);
+    for (const [x, z, y] of [[-6.6, -8.4, 0.3], [-7.5, -8.6, -0.2]] as V3[]) crate2(b, x, z, y);
+    crate2(b, -7.0, -8.5, 0.1, 0.85, 0.5, 0.58, 0.55);
+    for (let i = 0; i < 4; i++) crate2(b, 8.2 + (i % 2) * 0.75, -12.6, 0.1, 0.7, 0.32, 0.4, Math.floor(i / 2) * 0.32, "#8fa070");
+    sandbags(b, -1.0, 6.5, 0, 9, 3); sandbags(b, 6.5, 6.2, -0.2, 7, 3);
+    for (const [x, z, , y] of [[-2.3, -14.6, 1, 0.3], [2.6, -14.8, 0.9, -0.4], [6.8, -9, 1, 0.1], [-6.2, -9.5, 1.1, 0.8]] as [number, number, number, number][]) crate2(b, x, z, y);
+    void crate;
     // the fire: ring of stones + logs; the glowing core is a dynamic mesh
     for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; b.add(new THREE.DodecahedronGeometry(0.16, 0), col("#5c5e66"), M4(FIRE[0] + Math.cos(a) * 0.55, 0.08, FIRE[2] + Math.sin(a) * 0.55, a)); }
     for (let i = 0; i < 4; i++) b.add(cyl(0.07, 0.07, 1.0, 6).rotateZ(Math.PI / 2), col("#4a3020"), M4(FIRE[0], 0.12, FIRE[2], (i * Math.PI) / 4));
@@ -252,7 +384,7 @@ export class Places {
     let n = 0;
     for (let gx = -160; gx <= 160; gx += 3.6) for (let k = 0; k < 4; k++) { const z = 34 + k * 4 + hh(n, 1) * 3; n++; if (hh(n, 2) < 0.25) continue; pine(b, gx + hh(n, 3) * 2, z, 6 + hh(n, 4) * 6, n); }
     for (let gx = -160; gx <= 160; gx += 4.5) for (let k = 0; k < 3; k++) { const z = -32 - k * 5 - hh(n, 1) * 4; n++; if (hh(n, 2) < 0.4) continue; pine(b, gx + hh(n, 3) * 2, z, 6 + hh(n, 4) * 6, n); }
-    for (let i = 0; i < 26; i++) drift(b, (hh(i, 8) - 0.5) * 60, (hh(i, 9) - 0.5) * 50, 1 + hh(i, 4) * 2.5, 0.2 + hh(i, 5) * 0.35, 0.8 + hh(i, 6) * 1.6, hh(i, 7) * 3);
+    for (let i = 0; i < 26; i++) if (Math.abs((hh(i, 9) - 0.5) * 50) > 5 && Math.hypot((hh(i, 8) - 0.5) * 60 - FIRE[0], (hh(i, 9) - 0.5) * 50 - FIRE[2]) > 6) drift(b, (hh(i, 8) - 0.5) * 60, (hh(i, 9) - 0.5) * 50, 1 + hh(i, 4) * 2.5, 0.2 + hh(i, 5) * 0.35, 0.8 + hh(i, 6) * 1.6, hh(i, 7) * 3);
     b.build(G);
     this.fire = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.6, 0.4), transparent: true, opacity: 0.95, depthWrite: false });
     const flame = new THREE.Group();

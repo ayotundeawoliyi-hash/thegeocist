@@ -419,7 +419,7 @@ const helmetOn = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, ow: number
 
 /** soft 3D toy look for the round head: a bright highlight up-left, a gentle core shadow and a bounce rim down-right */
 const sphereShade = (p: Pen, hp: P2[], cx: number, hc: number, a: number) => {
-  const g = p.g, [px, py] = p.P(cx, hc), [qx] = p.P(cx + a, hc), R = Math.abs(qx - px) || a;
+  const g = p.g, [px, py] = p.P(cx, hc), [qx, qy] = p.P(cx + a, hc), R = Math.hypot(qx - px, qy - py) || a;
   g.save(); p.path(hp, true); g.clip();
   const hi = g.createRadialGradient(px - R * 0.38, py - R * 0.45, R * 0.05, px - R * 0.2, py - R * 0.25, R * 1.25);
   hi.addColorStop(0, "rgba(255,255,255,0.95)"); hi.addColorStop(0.35, "rgba(255,255,255,0.15)"); hi.addColorStop(0.7, "rgba(120,125,150,0.18)"); hi.addColorStop(1, "rgba(80,85,115,0.42)");
@@ -803,6 +803,26 @@ export const rifleArt = (p: Pen, a: P2, b: P2, u: number, wrap: boolean, scope: 
   }
 };
 
+/** 3D props: with PROPS.on the 2D rifle / scope / binoculars / snowball / clipboard are left off the card and their
+ *  design-space placement is recorded instead (cast.ts turns it into real 3D models held by the card) */
+export type PropRec = { kind: "aim" | "hold" | "order" | "side" | "snowball" | "binoc" | "clipboard"; a: P2; b?: P2; hands: P2[]; u: number;
+  wrap?: boolean; scope?: boolean; gloves?: string; front: boolean };
+export const PROPS = { on: false, recs: [] as PropRec[] };
+
+/** the hat alone, centred in a size x size canvas (a hat shot off a head); same geometry as bodyFront's head */
+export const hatOnly = (p: Pen, o: Outfit, size: number, seed = 1, light = DEF_LIGHT) => {
+  const Bd = BUILD[o.build ?? "adult"], H = headBlob(seed, Bd.a, 0), W = 2 * H.a, sc = size / (1.5 * W), g = p.g;
+  g.save(); g.translate(size / 2, size / 2); g.scale(sc, sc); g.translate(-300, 1.05 * H.b);
+  extraHat(p, o, blobPts(300, 0, H), H, 300, 0, light, 0, false);
+  g.restore();
+};
+/** design-space head of a standing front-view character: centre y, crown y, hat-card centre y, head width */
+export const headInfo = (o: Outfit, seed = 1) => {
+  const Bd = BUILD[o.build ?? "adult"], H = headBlob(seed, Bd.a, 0), HH = 2 * H.b;
+  const chin = 975 - Bd.legs * HH - Bd.torso * HH, hc = chin - H.b;
+  return { hc, crown: hc - H.b, hat: hc - 1.05 * H.b, W: 2 * H.a, HH };
+};
+
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number; arms?: ArmPose; tuck?: number; back?: boolean;
@@ -818,6 +838,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
     light = DEF_LIGHT, facing = 0, seed = 1, arms: armPose, tuck = 0 } = opts;
+  PROPS.recs = [];
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? WHITE_HEAD, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -965,7 +986,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     hand(p, a.pts[2], u, o.gloves);
   };
   // behind the body: rifle, sword, arms
-  if (rifle) {
+  if (rifle && PROPS.on) PROPS.recs.push({ kind: "order", a: R0, b: R1, hands: [], u, wrap: !!o.wrap, scope: !!o.scope, front: false });
+  else if (rifle) {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(R0, R1, 0.6), R1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
@@ -1017,9 +1039,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const ga = a0.pts[2], gb = a1.pts[2], dx = gb[0] - ga[0], dy = gb[1] - ga[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
     const butt: P2 = prop === "aim" ? [ga[0] - ux * 40 * u, ga[1] - uy * 40 * u + 4 * u] : [ga[0] - ux * 30 * u, ga[1] - uy * 30 * u];
     const muz: P2 = [gb[0] + ux * (prop === "aim" ? 120 : 90) * u, gb[1] + uy * (prop === "aim" ? 120 : 90) * u];
-    for (const a of arms) drawArm(a);
-    rifleArt(p, butt, muz, u, !!o.wrap, !!o.scope, s);
-    for (const a of arms) hand(p, a.pts[2], u, o.gloves);
+    if (PROPS.on) {
+      for (const a of arms) p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
+      PROPS.recs.push({ kind: prop, a: butt, b: muz, hands: arms.map((a) => a.pts[2]), u, wrap: !!o.wrap, scope: !!o.scope, gloves: o.gloves, front: true });
+    } else {
+      for (const a of arms) drawArm(a);
+      rifleArt(p, butt, muz, u, !!o.wrap, !!o.scope, s);
+      for (const a of arms) hand(p, a.pts[2], u, o.gloves);
+    }
   }
   // in front of the body: hands holding props
   for (const a of arms) if (a.front && prop !== "aim" && prop !== "hold" && prop !== "binoc") {
@@ -1029,6 +1056,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u);
       p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u);
       p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "clipboard" && PROPS.on) {
+      PROPS.recs.push({ kind: "clipboard", a: [hx, hy - 5 * u], hands: [[hx, hy + 18 * u]], u, gloves: o.gloves, front: true });
     } else if (typeof prop === "string") {
       heldProp(p, prop, hx, hy, u);
       if (prop !== "clipboard") hand(p, [hx, hy], u, o.gloves);
@@ -1086,14 +1115,20 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   if (prop === "snowball") { // a hand bringing a snowball up to the mouth
     const s = facing || 1, S = sh(s), Hd: P2 = [300 + 10 * u * s, hc + 0.58 * H.b];
     p.stroke(curve(S, [tcx + s * (1.2 * T.a + 10 * u), S[1] + 0.25 * HH], Hd), 5.2 * u, armCol);
-    p.ell(Hd[0] + 4 * u * s, Hd[1] - 7 * u, 11 * u, 10 * u, "#ffffff", 2.2 * u); p.ell(Hd[0] + 1 * u * s, Hd[1] - 10 * u, 3 * u, 3 * u, "#d6e4f2", 0);
+    if (PROPS.on) PROPS.recs.push({ kind: "snowball", a: [Hd[0] + 4 * u * s, Hd[1] - 7 * u], hands: [[Hd[0] - 4 * u * s, Hd[1] + 2 * u]], u, gloves: o.gloves, front: true });
+    else { p.ell(Hd[0] + 4 * u * s, Hd[1] - 7 * u, 11 * u, 10 * u, "#ffffff", 2.2 * u); p.ell(Hd[0] + 1 * u * s, Hd[1] - 10 * u, 3 * u, 3 * u, "#d6e4f2", 0); }
     hand(p, [Hd[0] - 4 * u * s, Hd[1] + 2 * u], u, o.gloves);
   }
   if (prop === "binoc") { // binoculars up to the eyes
     const ey = hc - 0.02 * HH, bx = 300 + 7 * u * (facing || 0);
-    for (const sd of [-1, 1]) p.poly(rrect(bx + sd * 13 * u - 10 * u, ey - 10 * u, bx + sd * 13 * u + 10 * u, ey + 14 * u, 5 * u), "#2b2d33", 2.4 * u);
-    p.band([[bx - 4 * u, ey + 2 * u], [bx + 4 * u, ey + 2 * u]], "#2b2d33", 5 * u, 1.2 * u);
-    for (const a of arms) { p.stroke(a.pts, 5.2 * u, armCol); hand(p, a.pts[2], u, o.gloves); }
+    if (PROPS.on) {
+      for (const a of arms) p.stroke(a.pts, 5.2 * u, armCol);
+      PROPS.recs.push({ kind: "binoc", a: [bx, ey + 2 * u], hands: arms.map((a) => a.pts[2]), u, gloves: o.gloves, front: true });
+    } else {
+      for (const sd of [-1, 1]) p.poly(rrect(bx + sd * 13 * u - 10 * u, ey - 10 * u, bx + sd * 13 * u + 10 * u, ey + 14 * u, 5 * u), "#2b2d33", 2.4 * u);
+      p.band([[bx - 4 * u, ey + 2 * u], [bx + 4 * u, ey + 2 * u]], "#2b2d33", 5 * u, 1.2 * u);
+      for (const a of arms) { p.stroke(a.pts, 5.2 * u, armCol); hand(p, a.pts[2], u, o.gloves); }
+    }
   }
   helmetOn(p, o, H, 300, hc, ow);
   if (prop === "vuvuzela") { // a long plastic horn from the mouth up to the right, flared bell
@@ -1131,6 +1166,7 @@ const SWING_HIP = 733;
  *  The stance foot is planted: it slides back at exactly the walking speed while the hip rises and falls over it. */
 export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", blink = false, stomp = 1, pose = 0, stride = 1, light = DEF_LIGHT, seed = 1 } = opts;
+  PROPS.recs = [];
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? WHITE_HEAD, two = Math.PI * 2, lid = lidOf(blink);
   const H: Blob = { ...headBlob(seed, Bd.a, 1), asym: 0.12, rot: rad(3 + 3 * (rnd(seed, 7) - 0.5)) };
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, ankY = sole - 4 * u;
@@ -1247,7 +1283,8 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     if (!o.dress && !o.shorts && !o.yoke) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
   p.inkRing(tp, ow, thick);
-  if (rifle) {
+  if (rifle && PROPS.on) PROPS.recs.push({ kind: "side", a: B0, b: B1, hands: [B0], u, wrap: !!o.wrap, scope: !!o.scope, gloves: o.gloves, front: true });
+  else if (rifle) {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
@@ -1265,6 +1302,97 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   faceExtras(p, o, hx, hc, W, 1, true);
   helmetOn(p, o, H, hx, hc, ow);
   p.rot = null;
+};
+
+export type ProneOpts = {
+  expr?: Expr; blink?: boolean | number; light?: number; seed?: number;
+  /** aim: cheek on the stock, both hands on the rifle; pat: the near hand packs the snow ahead (k: 0 raised .. 1 down);
+   *  snowball: the near hand holds snow at the mouth; slump: hit (k 0 .. 1: the head drops, the muzzle dips) */
+  act?: "aim" | "pat" | "snowball" | "slump"; k?: number;
+};
+/** design layout of the prone card: rifle line x, butt y, rifle length (design units), head centre */
+export const PRONE = { rifleX: 194, butt: 440, len: 565, headX: 138 };
+/** design-space head centre and eye of the prone card (act "aim") */
+export const proneHeadAt = (o: Outfit, seed = 1) => {
+  const Bd = BUILD[o.build ?? "adult"], H = headBlob(seed, Bd.a, 1), W = 2 * H.a, HH = 2 * H.b, u = W / 100, ankY = 975 - 4 * u;
+  const legLen = (Bd.legs + 0.12) * HH - 4 * u, chin = ankY - legLen * 0.995 + 0.12 * HH - Bd.torso * HH, hy = chin - 0.36 * HH, th = rad(-84);
+  return { head: [PRONE.headX, hy] as P2, eye: [PRONE.headX + 27 * u * Math.cos(th), hy + 27 * u * Math.sin(th)] as P2, HH, chin };
+};
+/** a prone rifleman drawn "standing" on the card with design +x = world DOWN and design -y = world FORWARD (toward the
+ *  target); cast.ts rolls the card -90 deg so the body lies flat in the snow. The head is drawn turned on its own so the
+ *  face looks along the sights; the 3D rifle and gloved hands are recorded (PROPS) like the other poses. */
+export const bodyProne = (p: Pen, o: Outfit, opts: ProneOpts) => {
+  const { expr = "stern", blink = false, light = DEF_LIGHT, seed = 1, act = "aim", k = 0 } = opts;
+  PROPS.recs = [];
+  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? WHITE_HEAD, lid = lidOf(blink);
+  const H: Blob = { ...headBlob(seed, Bd.a, 1), asym: 0.12, rot: rad(3) };
+  const W = 2 * H.a, HH = 2 * H.b, u = W / 100, ankY = 975 - 4 * u;
+  const thick = thickAngle(light), ow = 3.4 * u;
+  const legLen = (Bd.legs + 0.12) * HH - 4 * u, hipY = ankY - legLen * 0.995;
+  const torsoBot = hipY + 0.12 * HH, chin = torsoBot - Bd.torso * HH;
+  const nearCol = mix(o.pants, INK, 0.55), farCol = mix(o.pants, INK, 0.75), footCol = o.boots ?? "#f2f2ee";
+  p.rot = null;
+  // legs stretched out behind, lying on the snow (design x ~ 340 = a hand above the ground), toes dug in
+  for (const [dx, near] of [[30, false], [44, true]] as const) {
+    const hp0: P2 = [300 + (near ? 4 : -4) * u, hipY], ank: P2 = [300 + dx, ankY - 8 * u], knee: P2 = [300 + dx * 0.75 + 5 * u, (hipY + ankY) / 2];
+    p.stroke([hp0, knee, ank], 5.8 * u, near ? nearCol : farCol);
+    footStroke(p, [ank[0] - 3 * u, ank[1] + 2 * u], [ank[0] + 13 * u, ank[1] + 5 * u], 7.5 * u, near ? footCol : shade(footCol, 0.82));
+  }
+  const T: Blob = { a: (o.build === "stout" ? 0.36 : 0.31) * W, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.5, egg: 0.06, asym: 0.04,
+    rot: rad(-3), noise: 0.006, seed: seed + 7 };
+  const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
+  const armCol = mix(o.jacket, INK, 0.5), farArm = mix(o.jacket, INK, 0.68);
+  const S: P2 = [tcx + 0.02 * T.a, chin + 0.12 * HH], Sf: P2 = [S[0] - 6 * u, S[1] - 6 * u];
+  // the rifle line (dips into the snow when he is hit)
+  const dip = act === "slump" ? 120 * k : 0;
+  const butt: P2 = [PRONE.rifleX + 0.25 * dip, PRONE.butt], muz: P2 = [PRONE.rifleX + dip, PRONE.butt - PRONE.len];
+  const onR = (s: number, d = 0): P2 => [butt[0] + (muz[0] - butt[0]) * s + d, butt[1] + (muz[1] - butt[1]) * s];
+  const ground = 362;
+  const hFar = onR(0.5, 14), eFar: P2 = [ground - 8 * u, chin - 0.3 * HH];
+  let hNear = onR(0.25, 9), eNear: P2 = [ground - 6 * u, chin + 0.02 * HH];
+  // head: centre, turn (face along the sights = -90 deg) and the transform used to draw it
+  const hx0 = 300 + 4 * u, hc0 = chin - H.b;
+  let hx = PRONE.headX, hy = chin - 0.36 * HH, th = rad(-84);
+  if (act === "pat") { th = rad(-62); hx += 10; }
+  if (act === "snowball") th = rad(-80);
+  if (act === "slump") { th = rad(-84 + 66 * k); hx += 70 * k; hy -= 30 * k; }
+  const headRot = [th, hx0, hc0, hx - hx0, hy - hc0];
+  const HP = (x: number, y: number) => { p.rot = headRot; const r = p.P(x, y); p.rot = null; return r; };
+  const mouthAt = HP(hx0 + 35 * u, hc0 + 21 * u);
+  if (act === "pat") { const lift = 1 - k; hNear = [ground - 4 * u - 70 * lift, chin - 0.95 * HH]; eNear = [ground - 10 * u - 30 * lift, chin - 0.35 * HH]; }
+  if (act === "snowball") { hNear = [mouthAt[0] + 6 * u, mouthAt[1] - 4 * u]; eNear = [ground - 8 * u, chin - 0.12 * HH]; }
+  const arm = (s: P2, e: P2, h: P2, col: string) => { p.stroke(curve(s, e, h), 5.2 * u, col); hand(p, h, u, o.gloves); };
+  arm(Sf, eFar, hFar, farArm);
+  p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
+  p.clip(tp, () => { if (o.belt) p.band([[tcx - 1.3 * T.a, torsoBot - 0.1 * HH], [tcx + 1.3 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u); });
+  p.inkRing(tp, ow, thick);
+  if (PROPS.on) {
+    PROPS.recs.push({ kind: "side", a: butt, b: muz, hands: [hNear, hFar], u, wrap: !!o.wrap, scope: !!o.scope, gloves: o.gloves, front: true });
+    if (act === "snowball") PROPS.recs.push({ kind: "snowball", a: [mouthAt[0] + 4 * u, mouthAt[1] - 8 * u], hands: [], u, front: true });
+  } else rifleArt(p, butt, muz, u, !!o.wrap, !!o.scope);
+  // ---- head (turned to look along the rifle) ----
+  p.rot = headRot;
+  hatBehind(p, o, H, hx0, hc0, light, thick, ow, true);
+  const hp = blobPts(hx0, hc0, H);
+  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  sphereShade(p, hp, hx0, hc0, H.a);
+  p.inkRing(hp, ow, thick);
+  hatOn(p, o, hp, H, hx0, hc0, light, seed, 1, true);
+  faceSide(p, hx0, hc0, W, expr, lid, false, skin, o.moustache, o.build === "stout");
+  faceExtras(p, o, hx0, hc0, W, 1, true);
+  if (o.mask && act !== "snowball") { // the white scarf over the nose and mouth, seen from the side
+    const top = hc0 + 0.18 * H.b, low = hp.filter(([x, y]) => y > top && x > hx0 - 0.35 * H.a).map(([x, y]) => [hx0 + (x - hx0) * 1.04, hc0 + (y - hc0) * 1.04] as P2);
+    if (low.length > 3) {
+      low.sort((a2, b2) => Math.atan2(a2[1] - hc0, a2[0] - hx0) - Math.atan2(b2[1] - hc0, b2[0] - hx0));
+      const sc: P2[] = [...low]; const [x0, y0] = sc[sc.length - 1], [x1, y1] = sc[0];
+      for (let i = 1; i < 8; i++) sc.push([x0 + ((x1 - x0) * i) / 8, y0 + ((y1 - y0) * i) / 8 - 3 * u * Math.sin((i / 8) * Math.PI)]);
+      p.shadedFill(sc, o.mask, mul(o.mask, SH_CLOTH), light, H.a, 0.3); p.poly(sc, null, ow * 0.85);
+      for (const k2 of [0.45, 0.7]) p.stroke([[hx0 - 0.1 * W, hc0 + k2 * H.b], [hx0 + 0.45 * W, hc0 + (k2 + 0.04) * H.b]], 1.8 * u, mul(o.mask, SH_CLOTH));
+    }
+  }
+  p.rot = null;
+  // the near (trigger) arm over the body and the stock
+  arm(S, eNear, hNear, armCol);
 };
 
 /** rope + seat + seated kid on a 700 x 2300 canvas; the pivot is design (350, 20); kid drawn at 0.92 scale */
