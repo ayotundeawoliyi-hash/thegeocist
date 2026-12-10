@@ -1,7 +1,8 @@
 // The Yahoo town for the look test: HQ plaza (aerial + street views), the billboard street, the boardroom interior.
 import * as THREE from "three";
 import { drawLogo, drawBannerLogo, FONT, rr, LogoName } from "./logos";
-import { Char3, Pose3 } from "./chars3d";
+import { Pose3 } from "./chars3d";
+import { card, Act } from "./cast2d";
 import { Look } from "./people";
 import {
   TEX, patch, box, townHall, house, shop, tower, lampPost, tree, bench, planter, fountain, stringLights, billboard, signBoard, flag,
@@ -31,7 +32,15 @@ const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
 const put = (root: THREE.Object3D, o: THREE.Object3D, x: number, y: number, z: number, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); root.add(o); return o; };
-export const person = (root: THREE.Object3D, look: Look, pose: Pose3, x: number, z: number, ry = 0, y = 0) => { const c = new Char3(look, pose); put(root, c.root, x, y, z, ry); return c; };
+// our flat 2D cast (Kosovo-short painter) as camera-facing cards; the 3D-model poses map onto the 2D arm poses
+export const person = (root: THREE.Object3D, look: Look, pose: Pose3, x: number, z: number, _ry = 0, y = 0) => {
+  const key = Object.keys(CAST).find((k) => CAST[k] === look) ?? "y1";
+  const a: Act = {};
+  if (pose.arms === "up" || pose.arms === "fist") a.arms = "up"; else if (pose.arms === "shrug") a.arms = "shrug"; else if (pose.arms === "wave") a.wave = true;
+  if (pose.prop === "check") a.cheque = pose.propText ?? "$44.6B"; else if (pose.prop === "phone") a.prop = "clipboard";
+  if (pose.headYaw) a.look = Math.sign(pose.headYaw);
+  const c = card(key, a); c.position.set(x, y, z); root.add(c); return c;
+};
 
 export function buildLook(root: THREE.Object3D) {
   root.add(skyDome("#5d9ce2", "#92c4ef", "#d3e9f7"));
