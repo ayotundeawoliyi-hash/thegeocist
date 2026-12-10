@@ -311,10 +311,14 @@ export function tree(seed = 1, s = 1, col = "#5cb04a") {
   cyl(g, 0.11 * s, 0.15 * s, 1.3 * s, "#7a5235", 0, 0, 0, 8);
   const n = 3 + Math.floor(r() * 2);
   for (let i = 0; i < n; i++) {
-    const geo = new THREE.IcosahedronGeometry(0.75 * s * (0.8 + r() * 0.45), 1), p = geo.attributes.position as THREE.BufferAttribute;
-    for (let k = 0; k < p.count; k++) p.setXYZ(k, p.getX(k) * (0.92 + r() * 0.16), p.getY(k) * (0.92 + r() * 0.16), p.getZ(k) * (0.92 + r() * 0.16));
+    // smooth round blob (indexed sphere, one gentle low-frequency bulge): no cracks, no facet lines
+    const geo = new THREE.SphereGeometry(0.75 * s * (0.8 + r() * 0.45), 24, 16), p = geo.attributes.position as THREE.BufferAttribute;
+    const f1 = r() * 6, f2 = r() * 6;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), L = Math.hypot(x, y, z) || 1;
+      const w = 1 + 0.06 * Math.sin((x / L) * 2.2 + f1) * Math.cos((z / L) * 2.0 + f2) + 0.04 * Math.sin((y / L) * 2.5 + f2);
+      p.setXYZ(k, x * w, y * w * 0.92, z * w); }
     geo.computeVertexNormals();
-    const b = mesh(geo, lam(i % 2 ? col : shade(col, 0.88), { flat: true })), a = (i / n) * Math.PI * 2;
+    const b = mesh(geo, lam(i % 2 ? col : shade(col, 0.9))), a = (i / n) * Math.PI * 2;
     b.position.set(i === 0 ? 0 : Math.cos(a) * 0.5 * s, (1.6 + (i === 0 ? 0.55 : r() * 0.4)) * s, i === 0 ? 0 : Math.sin(a) * 0.5 * s); g.add(b);
   }
   return g;
