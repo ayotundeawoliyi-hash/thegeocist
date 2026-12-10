@@ -161,18 +161,18 @@ export function buildLook(root: THREE.Object3D) {
   patch(E, TEX.slabs(), 0, 5.6, 40, 1.2, 4, 0.01); patch(E, TEX.asphalt(), 0, 8.1, 60, 3.8, 6, 0.0); patch(E, TEX.slabs(), 0, 10.6, 40, 1.2, 4, 0.01);
   box(E, 40, 0.14, 0.2, "#cfcac0", 0, 0, 6.2); box(E, 40, 0.14, 0.2, "#cfcac0", 0, 0, 10.0);
   put(E, townHall({ wall: "#f2ddb0", roof: PURPLE, door: "#3b8f4a", logo: "yahoo", rank: "#1" }), 0, 0, -9.6);
-  put(E, shop({ w: 7, d: 8, h: 10.5, wall: "#7b2fd0", awning: ["#ffd84a", "#e8505b"] }, 3), 11.2, 0, -5.5, -Math.PI / 2);
-  put(E, shop({ w: 6, d: 7, h: 8.2, wall: "#8a3fd8", awning: ["#ffd84a", "#ffffff"] }, 7), 10.8, 0, 2.2, -Math.PI / 2);
-  put(E, shop({ w: 7, d: 6, h: 5.4, wall: "#c33b8a", awning: ["#ffd84a", "#e8505b"], lit: true }, 5), -10.6, 0, 1.6, Math.PI / 2);
-  put(E, shop({ w: 7, d: 6, h: 6.2, wall: "#f1eadf", awning: ["#5ab8ff", "#ffffff"] }, 9), -10.8, 0, -6.5, Math.PI / 2);
-  const wt = new THREE.Group(); cyl(wt, 0.9, 0.9, 1.4, "#8a5a3a", 0, 1.2); for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) box(wt, 0.1, 1.2, 0.1, "#5a3a2a", x, 0, z); put(E, wt, 12, 10.7, -7.5);
+  // open layout like the reference: grass + trees between the HQ and the side blocks
+  put(E, shop({ w: 6, d: 7, h: 9.5, wall: "#7b2fd0", awning: ["#ffd84a", "#e8505b"] }, 3), 11.8, 0, 2.2, -Math.PI / 2);
+  put(E, shop({ w: 6, d: 7, h: 11, wall: "#8a3fd8" }, 7), 12.6, 0, -9.8, -Math.PI / 2);
+  put(E, shop({ w: 6, d: 6, h: 5.2, wall: "#c33b8a", awning: ["#ffd84a", "#e8505b"], lit: true }, 5), -11.6, 0, 2.2, Math.PI / 2);
+  const wt = new THREE.Group(); cyl(wt, 0.9, 0.9, 1.4, "#8a5a3a", 0, 1.2); for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) box(wt, 0.1, 1.2, 0.1, "#5a3a2a", x, 0, z); put(E, wt, 13.2, 11.2, -11);
   // across the road: flat white roofs right under the camera (blurred), an alley between them
   put(E, shop({ w: 8, d: 12, h: 5.2, wall: "#7b2fd0", trim: "#f5e08a" }, 11), -5.2, 0, 17.5, Math.PI);
   put(E, shop({ w: 8, d: 12, h: 4.6, wall: "#8a3fd8", trim: "#f5e08a" }, 13), 4.6, 0, 17.5, Math.PI);
   // plaza furniture + trees in purple planters by the portico
   put(E, bench(), -4.2, 0, 0.2, 0.25); put(E, planter("#7b2fd0", false, 3), 3.2, 0, 3.0);
   put(E, planter("#7b2fd0", true, 5), -5.8, 0, -3.6); put(E, planter("#7b2fd0", true, 6), 5.8, 0, -3.6);
-  for (const [x, z, sc] of [[-8.5, -4.5, 1.3], [-9, -13, 1.6], [8.6, -14, 1.5], [-3, -16, 1.4], [4, -17, 1.6], [-14, -2, 1.4], [15, 4, 1.3]] as [number, number, number][]) put(E, tree(Math.round(x * 3 + z), sc), x, 0, z);
+  for (const [x, z, sc] of [[-9.6, -4.2, 1.3], [-12.5, -9, 1.6], [9.8, -4.5, 1.4], [11, -15, 1.6], [-6, -16, 1.5], [4.5, -17, 1.6], [-16, -4, 1.4], [-10.5, 7.5, 1.2], [10.5, 8, 1.2], [-1, -19, 1.7]] as [number, number, number][]) put(E, tree(Math.round(x * 3 + z), sc), x, 0, z);
   person(E, CAST.y1, { arms: "down", legs: "stand" }, -3.6, 0.9, 0.2); person(E, CAST.y2, { arms: "front", legs: "stand" }, -0.6, 0.1, -0.2); person(E, CAST.y3, { arms: "down", legs: "walkA" }, -2.2, 4.2, 0.1);
 
   // ---------- clouds: big thick ones high over each area (cameras mostly look toward -z) ----------
