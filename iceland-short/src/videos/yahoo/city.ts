@@ -27,17 +27,31 @@ export class LiveTex {
 export type FacadeStyle = { wall: string; win?: "grid" | "tall" | "ribbon" | "arch" | "square"; frame?: string; glass?: string; lit?: number; shutter?: string; brick?: boolean; balcony?: boolean; bays?: number };
 const LITC = "#ffe39a", DARKG = "#2f3d52";
 /** 4 bays x 4 floors of facade (each bay 3 m x 3 m), with a seeded mix of lit / dark windows */
-export const facadeTex = (s: FacadeStyle, seed = 1) => ctex(`fac|${JSON.stringify(s)}|${seed}`, 512, 512, (g, r0) => {
-  const r = rng(seed * 13 + 5); void r0;
-  g.fillStyle = s.wall; g.fillRect(0, 0, 512, 512);
-  if (s.brick) { for (let j = 0; j < 64; j++) for (let i = -1; i < 17; i++) { g.fillStyle = r() < 0.5 ? shade(s.wall, 0.92) : shade(s.wall, 1.04); g.fillRect(i * 32 + (j % 2) * 16 + 1, j * 8 + 1, 30, 6); } }
-  else { for (let k = 0; k < 900; k++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)"; g.fillRect(r() * 512, r() * 512, 3, 3); } }
+/** painter shared by the facade and its glow map: glow = true paints only the lit windows (black elsewhere) while
+ *  drawing the same random numbers, so the glow lands exactly on the warm windows of the colour map */
+const paintFacade = (g: CanvasRenderingContext2D, s: FacadeStyle, seed: number, glow: boolean) => {
+  const r = rng(seed * 13 + 5);
+  g.fillStyle = glow ? "#000000" : s.wall; g.fillRect(0, 0, 512, 512);
+  if (s.brick) { for (let j = 0; j < 64; j++) for (let i = -1; i < 17; i++) { const c = r() < 0.5 ? shade(s.wall, 0.92) : shade(s.wall, 1.04); if (!glow) { g.fillStyle = c; g.fillRect(i * 32 + (j % 2) * 16 + 1, j * 8 + 1, 30, 6); } } }
+  else { for (let k = 0; k < 900; k++) { const c = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)", x = r() * 512, y = r() * 512; if (!glow) { g.fillStyle = c; g.fillRect(x, y, 3, 3); } } }
   const fr = s.frame ?? "#ffffff", B = 128;
   for (let fy = 0; fy < 4; fy++) {
-    g.fillStyle = shade(s.wall, 0.86); g.fillRect(0, fy * B + B - 6, 512, 6); // floor line
+    if (!glow) { g.fillStyle = shade(s.wall, 0.86); g.fillRect(0, fy * B + B - 6, 512, 6); } // floor line
     for (let bx = 0; bx < 4; bx++) {
       const x0 = bx * B, y0 = fy * B, lit = r() < (s.lit ?? 0.35), gl = lit ? LITC : (s.glass ?? DARKG);
       const kind = s.win ?? "grid";
+      if (glow) { // warm light behind the lit panes, the mullions stay dark
+        if (!lit) continue;
+        const wc = ["#ffcf7a", "#ffd98f", "#ffc36a", "#fff0c0"][(bx * 3 + fy * 5 + seed) % 4];
+        g.fillStyle = wc;
+        if (kind === "ribbon") { g.fillRect(x0, y0 + 36, B - 4, 54); continue; }
+        const ww = kind === "tall" ? 46 : kind === "square" ? 62 : 56, wh = kind === "tall" ? 88 : kind === "square" ? 62 : 70;
+        const wx = x0 + (B - ww) / 2, wy = y0 + (kind === "tall" ? 18 : 26);
+        if (kind === "arch") { g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx, wy + 20); g.arc(wx + ww / 2, wy + 20, ww / 2, Math.PI, 0); g.lineTo(wx + ww, wy + wh); g.fill(); }
+        else g.fillRect(wx, wy, ww, wh);
+        g.fillStyle = "#000000"; g.fillRect(wx + ww / 2 - 2, wy, 4, wh); if (kind !== "tall") g.fillRect(wx, wy + wh * 0.45, ww, 4);
+        continue;
+      }
       if (kind === "ribbon") { g.fillStyle = gl; g.fillRect(x0, y0 + 34, B, 58); g.fillStyle = fr; g.fillRect(x0, y0 + 30, B, 6); g.fillRect(x0, y0 + 90, B, 6); g.fillRect(x0 + B - 4, y0 + 34, 4, 58); continue; }
       const ww = kind === "tall" ? 46 : kind === "square" ? 62 : 56, wh = kind === "tall" ? 88 : kind === "square" ? 62 : 70;
       const wx = x0 + (B - ww) / 2, wy = y0 + (kind === "tall" ? 18 : 26);
@@ -51,7 +65,30 @@ export const facadeTex = (s: FacadeStyle, seed = 1) => ctex(`fac|${JSON.stringif
       if (s.balcony && fy % 2 === 1 && bx % 2 === 0) { g.fillStyle = "#3a3236"; g.fillRect(x0 + 6, wy + wh - 26, B - 12, 4); for (let k = 0; k < 10; k++) g.fillRect(x0 + 8 + k * 12, wy + wh - 26, 3, 32); g.fillRect(x0 + 6, wy + wh + 4, B - 12, 5); }
     }
   }
-});
+};
+export const facadeTex = (s: FacadeStyle, seed = 1) => ctex(`fac|${JSON.stringify(s)}|${seed}`, 512, 512, (g) => paintFacade(g, s, seed, false));
+export const facadeGlow = (s: FacadeStyle, seed = 1) => ctex(`facglow|${JSON.stringify(s)}|${seed}`, 512, 512, (g) => paintFacade(g, s, seed, true));
+/** a lit-at-dusk material: colour map + a glow map whose strength the world sets per shot (userData.glow = base) */
+export const glowMat = (map: THREE.Texture, glowMap: THREE.Texture, base = 1, color = "#ffffff") => {
+  const m = new THREE.MeshLambertMaterial({ map, emissive: color, emissiveMap: glowMap, emissiveIntensity: 0 }); m.userData.glow = base; return m;
+};
+/** neon / sign material: emissive strength set per shot (userData.neon = [day, dusk, night]) */
+export const neon = (m: THREE.MeshLambertMaterial, day: number, dusk: number, night: number) => { m.userData.neon = [day, dusk, night]; return m; };
+const NEONS = new Map<string, THREE.MeshLambertMaterial>();
+/** a neon tube colour: dull by day, blazing at dusk / night (bloom picks it up) */
+export const neonMat = (col: string, day = 0.25, dusk = 2.2, night = 2.6) => {
+  const k = `${col}|${day}|${dusk}|${night}`; let m = NEONS.get(k);
+  if (!m) { m = neon(new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: day }), day, dusk, night); NEONS.set(k, m); }
+  return m;
+};
+const BULB_GEO = new THREE.SphereGeometry(0.055, 8, 6);
+/** a row of marquee bulbs from (x0, y) to (x1, y) at depth z, as one instanced mesh */
+export function bulbs(p: THREE.Object3D, x0: number, x1: number, y: number, z: number, gap = 0.3, col = "#ffe7a0") {
+  const n = Math.max(2, Math.round(Math.abs(x1 - x0) / gap) + 1), im = new THREE.InstancedMesh(BULB_GEO, neonMat(col, 0.5, 2.4, 2.8), n), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { o.position.set(x0 + ((x1 - x0) * i) / (n - 1), y, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+  im.castShadow = false; im.receiveShadow = false; im.layers.set(3); p.add(im); return im;
+}
+export const NEON_COLS = ["#ff4fd8", "#3ae0ff", "#ffd23a", "#8a5cff", "#4dff9a", "#ff6a3a"];
 /** ground-floor shopfronts: big windows, a door, a coloured awning band */
 export const storeTex = (wall: string, awn: string, seed = 1) => ctex(`store|${wall}|${awn}|${seed}`, 512, 128, (g) => {
   const r = rng(seed * 7 + 3);
@@ -64,6 +101,22 @@ export const storeTex = (wall: string, awn: string, seed = 1) => ctex(`store|${w
   }
   g.fillStyle = shade(awn, 0.75); g.fillRect(0, 32, 512, 4);
 });
+/** the shop windows' glow (same random draws as storeTex); the awning band glows faintly too */
+export const storeGlow = (wall: string, awn: string, seed = 1) => ctex(`storeglow|${wall}|${awn}|${seed}`, 512, 128, (g) => {
+  const r = rng(seed * 7 + 3);
+  g.fillStyle = "#000000"; g.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 4; i++) {
+    const x0 = i * 128;
+    if (r() < 0.3) { g.fillStyle = "#6a4a20"; g.fillRect(x0 + 48, 48, 32, 80); }
+    else { g.fillStyle = r() < 0.6 ? "#ffe2a0" : "#bfe6ff"; g.fillRect(x0 + 16, 46, 96, 68); }
+  }
+});
+/** lit office floors behind a glass curtain wall: seeded panes in warm white */
+export const glassGlow = (tint: string, seed = 1) => ctex(`glassglow|${tint}|${seed}`, 512, 512, (g) => {
+  const r = rng(seed * 31 + 7);
+  g.fillStyle = "#000000"; g.fillRect(0, 0, 512, 512);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (r() < 0.5) { g.fillStyle = r() < 0.75 ? "#ffe6b0" : "#d8ecff"; g.fillRect(i * 128 + 5, j * 128 + 4, 118, 120); }
+});
 export const glassTex = (tint: string, frame = "#eef3f6") => ctex(`glass|${tint}|${frame}`, 512, 512, (g) => {
   const gr = g.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, shade(tint, 1.35)); gr.addColorStop(1, tint);
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
@@ -74,13 +127,13 @@ export const glassTex = (tint: string, frame = "#eef3f6") => ctex(`glass|${tint}
 /** a block with facade textures on 4 sides (repeat by metres), flat roof with parapet + rooftop clutter */
 export function block(o: { w: number; d: number; h: number; style: FacadeStyle; store?: [string, string]; roof?: "flat" | "hip" | "garden" | "none"; roofCol?: string; seed?: number; sign?: [string, string, string] }) {
   const g = new THREE.Group(), s = o.seed ?? 1, sh = o.store ? 3.2 : 0;
-  const mat = (len: number, hh: number) => new THREE.MeshLambertMaterial({ map: repTex(facadeTex(o.style, s), len / 12, hh / 12) });
+  const mat = (len: number, hh: number) => glowMat(repTex(facadeTex(o.style, s), len / 12, hh / 12), repTex(facadeGlow(o.style, s), len / 12, hh / 12));
   const top = lam(shade(o.style.wall, 0.82));
   const hh = o.h - sh;
   const m = mesh(new THREE.BoxGeometry(o.w, hh, o.d), [mat(o.d, hh), mat(o.d, hh), top, top, mat(o.w, hh), mat(o.w, hh)]);
   m.position.y = sh + hh / 2; g.add(m);
   if (o.store) {
-    const st = (len: number) => new THREE.MeshLambertMaterial({ map: repTex(storeTex(o.store![0], o.store![1], s), len / 12, 1) });
+    const st = (len: number) => glowMat(repTex(storeTex(o.store![0], o.store![1], s), len / 12, 1), repTex(storeGlow(o.store![0], o.store![1], s), len / 12, 1), 1.2);
     const sm = mesh(new THREE.BoxGeometry(o.w, sh, o.d), [st(o.d), st(o.d), top, top, st(o.w), st(o.w)]); sm.position.y = sh / 2; g.add(sm);
     box(g, o.w + 0.2, 0.2, o.d + 0.2, "#f4f1ea", 0, sh, 0);
     if (o.sign) { const sw = Math.min(o.w * 0.72, 1.4 + o.sign[0].length * 0.42); const b = signBoard(o.sign[0], o.sign[1], o.sign[2], sw, 0.95); b.position.set(0, sh + 0.3, o.d / 2 + 0.12); g.add(b); }
@@ -89,6 +142,9 @@ export function block(o: { w: number; d: number; h: number; style: FacadeStyle; 
   if (roof === "hip") { const hr = hipRoof(o.w, o.d, Math.min(3, o.w * 0.3), o.roofCol ?? "#c9343c"); hr.position.y = o.h; g.add(hr); }
   else if (roof !== "none") {
     box(g, o.w + 0.3, 0.45, o.d + 0.3, "#f4f1ea", 0, o.h, 0); box(g, o.w - 0.3, 0.1, o.d - 0.3, roof === "garden" ? "#5cb04a" : "#b9b4ad", 0, o.h + 0.05, 0, false);
+    const rn = rng(s * 17 + 11); // neon trim along the parapet (front + sides) on about half the blocks
+    if (rn() < 0.55) { const nm = neonMat(NEON_COLS[Math.floor(rn() * NEON_COLS.length)]); box(g, o.w + 0.36, 0.09, 0.09, nm, 0, o.h + 0.18, o.d / 2 + 0.19, false); for (const sx of [-1, 1]) box(g, 0.09, 0.09, o.d + 0.36, nm, sx * (o.w / 2 + 0.19), o.h + 0.18, 0, false);
+      if (rn() < 0.5) for (const sx of [-1, 1]) box(g, 0.09, o.h - sh - 0.4, 0.09, nm, sx * (o.w / 2 + 0.06), sh + 0.2, o.d / 2 + 0.06, false); }
     if (roof === "garden") { for (let i = 0; i < 3; i++) { const t = tree(s * 5 + i, 0.6); t.position.set((r() - 0.5) * o.w * 0.6, o.h + 0.1, (r() - 0.5) * o.d * 0.6); g.add(t); } }
     else {
       for (let i = 0; i < 2; i++) box(g, 1.4, 0.9, 1.0, "#d9dde2", (r() - 0.5) * (o.w - 2), o.h + 0.1, (r() - 0.5) * (o.d - 2));
@@ -104,7 +160,7 @@ export function glassTower(o: { w: number; d: number; h: number; tint: string; b
   box(g, o.w + 0.6, 1.2, o.d + 0.6, base, 0, 0, 0);
   let y = 1.2, w = o.w, d = o.d;
   for (let i = 0; i < n; i++) {
-    const hh = (o.h / n) * (i === 0 ? 1.15 : 0.85 - i * 0.05), gm = (len: number) => new THREE.MeshLambertMaterial({ map: repTex(glassTex(o.tint), len / 5, hh / 5), emissive: o.tint, emissiveIntensity: 0.06 });
+    const hh = (o.h / n) * (i === 0 ? 1.15 : 0.85 - i * 0.05), gm = (len: number) => glowMat(repTex(glassTex(o.tint), len / 5, hh / 5), repTex(glassGlow(o.tint, i + Math.round(o.h)), len / 5, hh / 5), 0.9);
     const top = lam(base);
     const m = mesh(new THREE.BoxGeometry(w, hh, d), [gm(d), gm(d), top, top, gm(w), gm(w)]); m.position.y = y + hh / 2; g.add(m);
     y += hh; box(g, w + 0.25, 0.35, d + 0.25, base, 0, y, 0); y += 0.35;
@@ -123,7 +179,7 @@ export function glassTower(o: { w: number; d: number; h: number; tint: string; b
 export function roundTower(o: { r: number; h: number; style: FacadeStyle; dome?: string; seed?: number }) {
   const g = new THREE.Group();
   const t = repTex(facadeTex(o.style, o.seed ?? 1), (2 * Math.PI * o.r) / 12, o.h / 12);
-  const m = mesh(new THREE.CylinderGeometry(o.r, o.r, o.h, 32, 1, true), new THREE.MeshLambertMaterial({ map: t })); m.position.y = o.h / 2; g.add(m);
+  const m = mesh(new THREE.CylinderGeometry(o.r, o.r, o.h, 32, 1, true), glowMat(t, repTex(facadeGlow(o.style, o.seed ?? 1), (2 * Math.PI * o.r) / 12, o.h / 12))); m.position.y = o.h / 2; g.add(m);
   cyl(g, o.r + 0.3, o.r + 0.3, 0.4, "#f4f1ea", 0, o.h, 0, 32);
   if (o.dome) { const d = mesh(new THREE.SphereGeometry(o.r * 0.9, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), o.dome); d.position.y = o.h + 0.4; g.add(d); cyl(g, 0.08, 0.08, 2.0, "#e8c04a", 0, o.h + 0.4 + o.r * 0.9, 0, 6); }
   else cyl(g, o.r, o.r, 0.1, "#b9b4ad", 0, o.h + 0.4, 0, 32);
@@ -200,7 +256,7 @@ export function msTower() {
   box(g, 2 * W + 1, 1.2, 2 * W + 1, "#e9e6df", 0, 0, 0);
   for (let i = 0; i < 4; i++) {
     const x = (i % 2 ? 1 : -1) * (W / 2 + 0.1), z = (i < 2 ? -1 : 1) * (W / 2 + 0.1), hh = H - (i === 1 ? 4 : i === 2 ? 2 : 0);
-    const gm = new THREE.MeshLambertMaterial({ map: repTex(glassTex(cols[i]), W / 5, hh / 5), emissive: cols[i], emissiveIntensity: 0.08 });
+    const gm = glowMat(repTex(glassTex(cols[i]), W / 5, hh / 5), repTex(glassGlow(cols[i], 40 + i), W / 5, hh / 5), 0.9);
     const m = mesh(new THREE.BoxGeometry(W, hh, W), gm); m.position.set(x, 1.2 + hh / 2, z); g.add(m);
   }
   box(g, 2 * W + 0.6, 0.5, 2 * W + 0.6, "#ffffff", 0, H + 1.2, 0);
@@ -211,7 +267,7 @@ export function msTower() {
 }
 export function fbTower() {
   const g = new THREE.Group(), r = 7, H = 30;
-  const m = mesh(new THREE.CylinderGeometry(r, r, H, 40, 1, true), new THREE.MeshLambertMaterial({ map: repTex(glassTex("#1877f2"), (2 * Math.PI * r) / 5, H / 5), emissive: "#1877f2", emissiveIntensity: 0.08 }));
+  const m = mesh(new THREE.CylinderGeometry(r, r, H, 40, 1, true), glowMat(repTex(glassTex("#1877f2"), (2 * Math.PI * r) / 5, H / 5), repTex(glassGlow("#1877f2", 77), (2 * Math.PI * r) / 5, H / 5), 0.9));
   m.position.y = 1.2 + H / 2; g.add(m); cyl(g, r + 0.8, r + 0.8, 1.2, "#e9e6df", 0, 0, 0, 40);
   cyl(g, r + 0.3, r + 0.3, 0.5, "#ffffff", 0, H + 1.2, 0, 40);
   const lg = new THREE.Mesh(new THREE.CircleGeometry(3.2, 40), new THREE.MeshLambertMaterial({ map: canvasTex(512, 512, (c) => drawLogo(c, "facebook", 0, 0, 512, 512)), transparent: true, alphaTest: 0.3, emissive: "#ffffff", emissiveIntensity: 0.3 }));
@@ -344,7 +400,9 @@ export function signBoard(txt: string, bg: string, fg: string, w: number, h: num
   const t = canvasTex(W, H, (c) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = Math.max(6, H * 0.05); rr(c, H * 0.07, H * 0.07, W - H * 0.14, H - H * 0.14, H * 0.12); c.stroke();
     c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle"; let fs = Math.min(H * (sub ? 0.46 : 0.6), (W * 0.86) / Math.max(3, txt.length * 0.62)); c.font = FONT(900, fs);
     c.fillText(txt, W / 2, H * (sub ? 0.4 : 0.53)); if (sub) { fs = Math.min(H * 0.22, (W * 0.8) / Math.max(4, sub.length * 0.6)); c.font = FONT(800, fs); c.fillText(sub, W / 2, H * 0.76); } });
-  panel(g, w, h, t, 0, h / 2, 0.0, 0.55); return g;
+  const pm = panel(g, w, h, t, 0, h / 2, 0.0, 0.55); neon(pm.material as THREE.MeshLambertMaterial, 0.55, 0.95, 1.05);
+  bulbs(g, -w / 2 - 0.02, w / 2 + 0.02, h + 0.07, 0.03, 0.3); bulbs(g, -w / 2 - 0.02, w / 2 + 0.02, -0.07, 0.03, 0.3);
+  return g;
 }
 export function hydrant() { const g = new THREE.Group(); cyl(g, 0.12, 0.15, 0.55, "#e23d3d", 0, 0, 0, 12); const c = mesh(new THREE.SphereGeometry(0.13, 12, 8), "#e23d3d"); c.position.y = 0.55; g.add(c); box(g, 0.42, 0.09, 0.09, "#c42f2f", 0, 0.34, 0); return g; }
 export function bin(col = "#2f7a4a") { const g = new THREE.Group(); cyl(g, 0.24, 0.2, 0.82, col, 0, 0, 0, 14); cyl(g, 0.27, 0.27, 0.07, shade(col, 0.8), 0, 0.82, 0, 14); return g; }

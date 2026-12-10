@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { Pen, fxBurst, fxPuff, fxStars, fxSparkle, fxMoney, fxShout } from "./toon";
 import { drawLogo, drawBannerLogo, FONT, rr } from "./logos";
-import { TEX, patch, skyDome, cloud, planter, house, stringLights, signMat, shade as shadeHex } from "./town";
+import { TEX, patch, skyDome, cloud, planter, house, stringLights, signMat, repTex, shade as shadeHex } from "./town";
 import {
   canvasTex, LiveTex, block, glassTower, roundTower, stepTower, yahooHQ, bang, googleHQ, msTower, fbTower, geoBuilding, tumblrShop, exchange, dorm,
   garageHouse, car, road, crosswalk, tree, lampPost, bench, box, cyl, lam, mesh, panel, PURPLE,
@@ -70,6 +70,7 @@ export class World {
   geoB: THREE.Object3D; rubble: THREE.Object3D; soldBanner: THREE.Object3D; sticker: THREE.Object3D; yard: THREE.Object3D;
   pedestals: THREE.Object3D; tagG: THREE.Object3D; tagY: THREE.Object3D; slide: THREE.Object3D; kiosk: THREE.Object3D; gantry: THREE.Object3D;
   lamps: THREE.Mesh[] = []; slidePts: V3[] = []; amb: Amb[] = [];
+  glows: THREE.MeshLambertMaterial[] = []; neons: THREE.MeshLambertMaterial[] = []; pools = new THREE.Group();
   constructor() {
     const R = this.root;
     this.sky = skyDome("#5d9ce2", "#92c4ef", "#d3e9f7"); R.add(this.sky);
@@ -98,21 +99,32 @@ export class World {
       const c = cloud(cs++, w); c.position.set(x, y, z); c.lookAt(0, y, 200); this.clouds.add(c);
     }
     R.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.MeshLambertMaterial).emissiveIntensity === 1.6 && !this.lamps.some((x) => x.material === m.material)) this.lamps.push(m); });
+    // dusk / night: lit windows (userData.glow) and neon (userData.neon) are driven per shot from light()
+    const gs = new Set<THREE.MeshLambertMaterial>(), ns = new Set<THREE.MeshLambertMaterial>();
+    R.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshLambertMaterial[]) { if (mt.userData.glow !== undefined) gs.add(mt); if (mt.userData.neon) ns.add(mt); } });
+    this.glows = [...gs]; this.neons = [...ns];
+    // warm pools of light on the pavement under the avenue lamps
+    const pt = canvasTex(256, 256, (c) => { const gr = c.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,214,150,0.85)"); gr.addColorStop(0.45, "rgba(255,190,120,0.35)"); gr.addColorStop(1, "rgba(255,170,100,0)"); c.fillStyle = gr; c.fillRect(0, 0, 256, 256); });
+    const pm = new THREE.MeshBasicMaterial({ map: pt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const pg = new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2);
+    for (const [x, z] of this.lampSpots) { const m = new THREE.Mesh(pg, pm); m.position.set(x, 0.03, z); m.layers.set(NOINK); m.renderOrder = 1; this.pools.add(m); }
+    R.add(this.pools);
   }
+  private lampSpots: [number, number][] = [];
 
   // ---------------- city ----------------
   private buildCity(R: THREE.Object3D) {
     // ground: paved blocks between the roads
     for (const [x, z, w, d, col] of [[0, -11, 52, 50, "#efe6d8"], [48, -11, 28, 50, "#e8e2d8"], [85, -11, 30, 50, "#e8e2d8"], [-48, -11, 28, 50, "#ece4dc"], [-85, -11, 30, 50, "#e8e2d8"],
       [0, 35, 200, 26, "#e4ded4"], [0, -58, 200, 48, "#e4ded4"]] as [number, number, number, number, string][]) patch(R, TEX.slabs(), x, z, w, d, 3, 0.004, col);
-    patch(R, TEX.tiles(), 0, 0, 40, 17, 6, 0.012, "#f3d9c9"); // the HQ plaza
+    patch(R, TEX.ornate(), 0, 0, 40, 17, 5, 0.012, "#ffffff"); // the HQ plaza: decorative paving
     for (const [x, z] of [[-16, 2], [16, 2]] as [number, number][]) patch(R, TEX.grass(), x, z, 9, 10, 3, 0.014, "#d8f0c4");
     road(R, 0, 15, 240, true); road(R, 0, -30, 240, true);
     for (const x of [-30, 30, -66, 66]) { road(R, x, -7.5, 37, false); road(R, x, 36, 34, false); road(R, x, -60, 52, false); }
     for (const x of [-30, 30, -66, 66]) for (const z of [15, -30]) { crosswalk(R, x - 6, z, true); crosswalk(R, x + 6, z, true); }
     // avenue trees + lamps
     for (let x = -105; x <= 105; x += 15) { if ([-30, 30, -66, 66].some((c) => Math.abs(x - c) < 7)) continue; if (Math.abs(x) > 26) put(R, tree(Math.round(x * 3 + 7), 1.25), x, 0, 9.4); put(R, tree(Math.round(x * 5 + 3), 1.2), x + 7, 0, 20.6); }
-    for (let x = -100; x <= 100; x += 20) { if ([-30, 30, -66, 66].some((c) => Math.abs(x - c) < 6)) continue; const l = lampPost(); if (Math.abs(x + 3.5) > 24) put(R, l, x + 3.5, 0, 9.2); const l2 = lampPost(); put(R, l2, x - 4, 0, 20.8); }
+    for (let x = -100; x <= 100; x += 20) { if ([-30, 30, -66, 66].some((c) => Math.abs(x - c) < 6)) continue; const l = lampPost(); if (Math.abs(x + 3.5) > 24) { put(R, l, x + 3.5, 0, 9.2); this.lampSpots.push([x + 3.5, 9.6]); } const l2 = lampPost(); put(R, l2, x - 4, 0, 20.8); this.lampSpots.push([x - 4, 20.4]); }
     // the skyline: our own mix of blocks and towers (seeded), avoiding the landmark plots
     const F: [number, number, number, number, number, string][] = [ // x, z, w, d, h, kind
       [-14, -52, 12, 12, 30, "step"], [16, -50, 7, 0, 26, "round"], [52, -52, 0, 0, 0, "ms"], [-50, -52, 0, 0, 0, "fb"], [84, -50, 12, 12, 40, "glass"], [-84, -50, 12, 12, 34, "glassg"],
@@ -328,16 +340,33 @@ export class World {
   }
   private buildRoom(R: THREE.Object3D) {
     const C = new THREE.Group(); C.position.set(...ROOM); R.add(C);
-    const wall = "#efe8f7", RH = 3.6;
-    box(C, 12, 0.1, 14, "#c9bfae", 0, -0.1, 0);
-    patch(C, TEX.tiles(), 0, 0, 12, 14, 2, 0.002, "#d9cfe8");
-    box(C, 12, RH, 0.2, wall, 0, 0, -5); box(C, 12, 0.9, 0.06, "#6a1fd6", 0, 0, -4.88); box(C, 12, 0.07, 0.08, "#ffd84a", 0, 0.9, -4.87);
-    for (const s of [-1, 1]) box(C, 0.2, RH, 14, wall, s * 5.2, 0, 0);
-    box(C, 12, 0.12, 14, "#f6f3fb", 0, RH, 0);
-    for (const [x, z] of [[-2, -2.5], [2, -2.5], [-2, 1], [2, 1]] as [number, number][]) box(C, 1.6, 0.04, 0.9, lam("#ffffff", { emissive: "#fffbea", ei: 1.0 }), x, RH - 0.04, z, false);
-    // a city window on the right wall
-    panel(C, 6, 2.2, canvasTex(1500, 550, (c) => { const gr = c.createLinearGradient(0, 0, 0, 550); gr.addColorStop(0, "#6fa8e8"); gr.addColorStop(1, "#cfe6fa"); c.fillStyle = gr; c.fillRect(0, 0, 1500, 550); const r = (s: number) => hh(s, 9);
-      for (let i = 0; i < 26; i++) { const w = 40 + r(i) * 70, h = 120 + r(i + 50) * 330, x = i * 60 - 20; c.fillStyle = ["#8fa3c8", "#a7b6d6", "#7d8fb8", "#b8c4de"][i % 4]; c.fillRect(x, 550 - h, w, h); c.fillStyle = "rgba(255,240,200,0.6)"; for (let k = 0; k < h / 26; k++) for (let m = 0; m < w / 18; m++) if (r(i * 100 + k * 7 + m) < 0.4) c.fillRect(x + 4 + m * 18, 550 - h + 8 + k * 26, 8, 12); }
+    const RH = 3.6;
+    box(C, 12, 0.1, 14, "#5a1820", 0, -0.1, 0);
+    patch(C, TEX.carpet(), 0, 0, 12, 14, 2.4, 0.002, "#ffffff");
+    // wallpapered walls over dark wood wainscot with a gold rail
+    const pap = (len: number) => new THREE.MeshLambertMaterial({ map: repTex(TEX.paper(), len / 1.4, RH / 1.4) });
+    box(C, 12, RH, 0.2, pap(12), 0, 0, -5); box(C, 12, 1.1, 0.08, "#4a2618", 0, 0, -4.86); box(C, 12, 0.08, 0.12, "#d9a441", 0, 1.1, -4.84); box(C, 12, 0.12, 0.1, "#d9a441", 0, RH - 0.3, -4.85);
+    for (const s of [-1, 1]) { box(C, 0.2, RH, 14, pap(14), s * 5.2, 0, 0); box(C, 0.08, 1.1, 14, "#4a2618", s * 5.06, 0, 0); box(C, 0.12, 0.08, 14, "#d9a441", s * 5.04, 1.1, 0); }
+    // coffered ceiling: gold frames + rosettes on deep green
+    const ceil = canvasTex(512, 512, (c) => { c.fillStyle = "#1d4a36"; c.fillRect(0, 0, 512, 512); c.fillStyle = "#c9962e"; c.fillRect(0, 0, 512, 34); c.fillRect(0, 0, 34, 512); c.fillStyle = "#e9be5a"; c.fillRect(0, 34, 512, 8); c.fillRect(34, 0, 8, 512);
+      c.strokeStyle = "#d9a441"; c.lineWidth = 10; c.strokeRect(90, 90, 366, 366); for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5; c.fillStyle = k % 2 ? "#c98a2e" : "#f0c860"; c.beginPath(); c.ellipse(273 + Math.cos(a) * 46, 273 + Math.sin(a) * 46, 44, 18, a, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = "#7c1f2c"; c.beginPath(); c.arc(273, 273, 26, 0, Math.PI * 2); c.fill(); c.fillStyle = "#f3d27a"; c.beginPath(); c.arc(273, 273, 10, 0, Math.PI * 2); c.fill(); });
+    const cm = new THREE.Mesh(new THREE.PlaneGeometry(12, 14), new THREE.MeshLambertMaterial({ map: repTex(ceil, 12 / 2.2, 14 / 2.2), emissive: "#ffffff", emissiveMap: repTex(ceil, 12 / 2.2, 14 / 2.2), emissiveIntensity: 0.25 }));
+    cm.rotation.x = Math.PI / 2; cm.position.set(0, RH - 0.01, 0); C.add(cm); box(C, 12, 0.12, 14, "#1d4a36", 0, RH, 0);
+    // two crystal chandeliers over the table + wall sconces
+    const bulbM = lam("#fff6d8", { emissive: "#ffd98a", ei: 2.6 }), gold = lam("#d9a441", { emissive: "#6a4a10", ei: 0.3 }), bg = new THREE.SphereGeometry(0.06, 8, 6), dg = new THREE.ConeGeometry(0.035, 0.16, 5);
+    for (const [x, z] of [[0, -1.9], [-1.7, 0.4], [1.7, 0.4]] as [number, number][]) {
+      const ch = new THREE.Group(); ch.position.set(x, RH - 0.5, z); C.add(ch);
+      cyl(ch, 0.015, 0.015, 0.5, gold, 0, 0, 0, 6);
+      for (const [rr2, y, n] of [[0.55, 0, 10], [0.34, 0.28, 7]] as [number, number, number][]) {
+        const tr = mesh(new THREE.TorusGeometry(rr2, 0.025, 6, 32), gold, false); tr.rotation.x = Math.PI / 2; tr.position.y = y; ch.add(tr);
+        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, b = mesh(bg, bulbM, false); b.position.set(Math.cos(a) * rr2, y + 0.07, Math.sin(a) * rr2); ch.add(b); const d = mesh(dg, lam("#f4f8ff", { emissive: "#bcd8ff", ei: 0.6 }), false); d.rotation.x = Math.PI; d.position.set(Math.cos(a + 0.3) * rr2, y - 0.1, Math.sin(a + 0.3) * rr2); ch.add(d); }
+      }
+    }
+    for (const x of [-4, -2.4, 2.4, 4]) { box(C, 0.16, 0.3, 0.1, gold, x, 2.25, -4.86, false); const b = mesh(new THREE.SphereGeometry(0.1, 10, 8), bulbM, false); b.position.set(x, 2.62, -4.78); C.add(b); }
+    // a city window on the right wall (dusk skyline, lit windows)
+    panel(C, 6, 2.2, canvasTex(1500, 550, (c) => { const gr = c.createLinearGradient(0, 0, 0, 550); gr.addColorStop(0, "#2a1f64"); gr.addColorStop(0.6, "#8a4a96"); gr.addColorStop(1, "#ff9a78"); c.fillStyle = gr; c.fillRect(0, 0, 1500, 550); const r = (s: number) => hh(s, 9);
+      for (let i = 0; i < 26; i++) { const w = 40 + r(i) * 70, h = 120 + r(i + 50) * 330, x = i * 60 - 20; c.fillStyle = ["#2e2650", "#3a2e5e", "#262046", "#42345e"][i % 4]; c.fillRect(x, 550 - h, w, h); c.fillStyle = "rgba(255,214,140,0.95)"; for (let k = 0; k < h / 26; k++) for (let m = 0; m < w / 18; m++) if (r(i * 100 + k * 7 + m) < 0.4) c.fillRect(x + 4 + m * 18, 550 - h + 8 + k * 26, 8, 12); }
       c.fillStyle = "#ffffff"; for (let i = 1; i < 4; i++) c.fillRect(i * 375 - 6, 0, 12, 550); c.fillRect(0, 0, 1500, 14); c.fillRect(0, 536, 1500, 14); }), 5.08, 1.9, -0.5, 0.9, -Math.PI / 2);
     // the screen on the back wall
     const SW = 3.6, SH = 2.1;
@@ -422,11 +451,18 @@ export class World {
       this.fog.color.set(fogc); this.fog.near = fn; this.fog.far = ff;
     };
     if (L === "day") set("#5d9ce2", "#92c4ef", "#d3e9f7", "#e3f0ff", "#b8a888", 1.45, "#fff1dc", 2.5, [0.45, 1, 0.75], "#d3e9f7", 110, 560);
-    else if (L === "golden") set("#7a6aa8", "#e79a7c", "#ffd29a", "#ffe2c8", "#a08070", 1.25, "#ffb36b", 3.0, [-0.9, 0.45, 0.55], "#f2c2a0", 90, 480);
-    else if (L === "night") set("#0b1230", "#1c2a5c", "#33406e", "#5a6aa8", "#2a2440", 0.75, "#a8c0ff", 0.9, [0.4, 1, 0.6], "#1c2550", 50, 260);
-    else set("#5d9ce2", "#92c4ef", "#d3e9f7", "#fbfaf6", "#efe9df", 2.0, "#fff1dc", 0.6, [0.3, 1, 0.8], "#efe9df", 200, 900);
+    else if (L === "dusk") set("#221a5a", "#7a4596", "#ff9e78", "#eadcf2", "#a07a5c", 1.5, "#ffc28c", 2.5, [-0.75, 0.5, 0.65], "#9a6a90", 70, 430);
+    else if (L === "golden") set("#3e2f82", "#d8708c", "#ffb46e", "#ffd6c0", "#8a5a62", 1.2, "#ffa45a", 3.0, [-0.9, 0.42, 0.55], "#e0907e", 80, 460);
+    else if (L === "night") set("#0e0c30", "#2c2266", "#6a4286", "#b0ace8", "#6a5060", 1.2, "#d0d6ff", 1.0, [0.4, 1, 0.6], "#2a2054", 50, 320);
+    else set("#5d9ce2", "#92c4ef", "#d3e9f7", "#ffe8cc", "#8a5a4a", 1.55, "#ffd9a8", 0.7, [0.3, 1, 0.8], "#efe9df", 200, 900);
     this.clouds.visible = L !== "night" && L !== "room";
-    for (const m of this.lamps) (m.material as THREE.MeshLambertMaterial).emissiveIntensity = L === "night" ? 2.6 : L === "golden" ? 2.0 : 1.6;
+    for (const m of this.lamps) (m.material as THREE.MeshLambertMaterial).emissiveIntensity = L === "night" ? 2.8 : L === "dusk" ? 2.6 : L === "golden" ? 2.0 : 1.6;
+    const gk = L === "dusk" ? 1.0 : L === "night" ? 1.3 : L === "golden" ? 0.45 : 0;
+    for (const m of this.glows) m.emissiveIntensity = (m.userData.glow as number) * gk;
+    for (const m of this.neons) { const v = m.userData.neon as number[]; m.emissiveIntensity = L === "night" ? v[2] : L === "dusk" ? v[1] : L === "golden" ? v[1] * 0.8 : v[0]; }
+    this.pools.visible = L === "dusk" || L === "night";
+    (this.pools.children[0] as THREE.Mesh | undefined)?.material && (((this.pools.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = L === "night" ? 0.9 : 0.6);
+    this.cards.glow = L === "night" ? 0.8 : L === "dusk" ? 0.64 : 0.55;
   }
 
   // ---------------- per frame ----------------

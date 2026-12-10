@@ -40,6 +40,47 @@ export const panel = (p: THREE.Object3D, w: number, h: number, t: THREE.Texture,
 
 // ---------------- textures ----------------
 export const TEX = {
+  /** decorative plaza paving: a terracotta diamond lattice on sandstone, gold rosettes at the centres */
+  ornate: () => ctex("y_ornate", 1024, 1024, (g, r) => {
+    g.fillStyle = "#e6cfae"; g.fillRect(0, 0, 1024, 1024);
+    const C = 256;
+    for (let j = -1; j <= 4; j++) for (let i = -1; i <= 4; i++) {
+      const cx = i * C + C / 2, cy = j * C + C / 2, alt = (i + j) % 2 === 0;
+      g.fillStyle = alt ? "#efdcbf" : "#dcbb92"; g.beginPath(); g.moveTo(cx, cy - C / 2 + 10); g.lineTo(cx + C / 2 - 10, cy); g.lineTo(cx, cy + C / 2 - 10); g.lineTo(cx - C / 2 + 10, cy); g.closePath(); g.fill();
+      g.strokeStyle = "#a9533a"; g.lineWidth = 9; g.beginPath(); g.moveTo(cx, cy - C / 2 + 22); g.lineTo(cx + C / 2 - 22, cy); g.lineTo(cx, cy + C / 2 - 22); g.lineTo(cx - C / 2 + 22, cy); g.closePath(); g.stroke();
+      // rosette
+      const pr = alt ? 46 : 34;
+      for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; g.fillStyle = k % 2 ? "#c98a2e" : "#e0aa44"; g.beginPath(); g.ellipse(cx + Math.cos(a) * pr * 0.55, cy + Math.sin(a) * pr * 0.55, pr * 0.42, pr * 0.2, a, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = "#a9533a"; g.beginPath(); g.arc(cx, cy, pr * 0.28, 0, Math.PI * 2); g.fill(); g.fillStyle = "#f3d27a"; g.beginPath(); g.arc(cx, cy, pr * 0.12, 0, Math.PI * 2); g.fill();
+    }
+    // corner dots where the diamonds meet + faint wear
+    for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { g.fillStyle = "#8a3f2c"; g.beginPath(); g.arc(i * C, j * C, 16, 0, Math.PI * 2); g.fill(); g.fillStyle = "#e0aa44"; g.beginPath(); g.arc(i * C, j * C, 7, 0, Math.PI * 2); g.fill(); }
+    for (let k = 0; k < 1400; k++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(60,30,10,0.05)"; g.fillRect(r() * 1024, r() * 1024, 4, 4); }
+  }),
+  /** casino-style carpet: wine red, gold lattice, cream flowers */
+  carpet: () => ctex("y_carpet", 1024, 1024, (g) => {
+    g.fillStyle = "#7c1f2c"; g.fillRect(0, 0, 1024, 1024);
+    const C = 128;
+    g.strokeStyle = "#d9a441"; g.lineWidth = 6;
+    for (let k = -8; k <= 16; k++) { g.beginPath(); g.moveTo(k * C, 0); g.lineTo(k * C + 1024, 1024); g.stroke(); g.beginPath(); g.moveTo(k * C, 1024); g.lineTo(k * C + 1024, 0); g.stroke(); }
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+      const cx = i * C + C / 2, cy = j * C;
+      for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; g.fillStyle = "#f0d48a"; g.beginPath(); g.ellipse(cx + Math.cos(a) * 13, cy + Math.sin(a) * 13, 12, 7, a, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = "#3a8a5a"; g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#a83444"; g.beginPath(); g.arc(i * C, j * C + C / 2, 9, 0, Math.PI * 2); g.fill();
+    }
+  }),
+  /** damask-ish wallpaper: deep purple, gold diamonds + fleurs */
+  paper: () => ctex("y_paper", 512, 512, (g) => {
+    g.fillStyle = "#4b2170"; g.fillRect(0, 0, 512, 512);
+    for (let k = 0; k < 4; k++) { g.fillStyle = "rgba(255,255,255,0.035)"; g.fillRect(k * 128 + 58, 0, 12, 512); }
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+      const cx = i * 128 + (j % 2) * 64 + 32, cy = j * 128 + 64;
+      g.fillStyle = "#d9a441"; g.beginPath(); g.moveTo(cx, cy - 34); g.lineTo(cx + 16, cy); g.lineTo(cx, cy + 34); g.lineTo(cx - 16, cy); g.closePath(); g.fill();
+      g.fillStyle = "#4b2170"; g.beginPath(); g.moveTo(cx, cy - 20); g.lineTo(cx + 8, cy); g.lineTo(cx, cy + 20); g.lineTo(cx - 8, cy); g.closePath(); g.fill();
+      g.fillStyle = "#e9be5a"; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * 22, cy - 10, 9, 4, sx * 0.7, 0, Math.PI * 2); g.fill(); }
+    }
+  }),
   tiles: () => ctex("y_tiles", 1024, 1024, (g, r) => {
     g.fillStyle = "#c9bba5"; g.fillRect(0, 0, 1024, 1024);
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {

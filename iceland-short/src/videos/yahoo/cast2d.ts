@@ -167,6 +167,8 @@ export class CardPool {
   private cache = new Map<string, Entry>();
   private meshes: THREE.Mesh[] = [];
   private frame = 0;
+  /** self-light of the cards (raised at dusk / night so the cast stays readable) */
+  glow = 0.55;
   private get(key: string, k: number, draw: (g: CanvasRenderingContext2D) => void) {
     let e = this.cache.get(key);
     if (!e) {
@@ -203,7 +205,7 @@ export class CardPool {
       const key = `${u.who}|${k}|${fkey(u.a)}|${light}`;
       const tex = this.get(key, k, (g) => paintWho(g, u.who, u.a, light || undefined));
       const m = this.mesh(i++); m.visible = true;
-      (m.material as THREE.MeshLambertMaterial).map = tex; (m.material as THREE.MeshLambertMaterial).emissiveMap = tex; (m.customDepthMaterial as THREE.MeshDepthMaterial).map = tex;
+      (m.material as THREE.MeshLambertMaterial).map = tex; (m.material as THREE.MeshLambertMaterial).emissiveMap = tex; (m.material as THREE.MeshLambertMaterial).emissiveIntensity = this.glow; (m.customDepthMaterial as THREE.MeshDepthMaterial).map = tex;
       m.castShadow = !u.noShadow;
       m.position.set(...u.p); m.scale.set(mirror ? -sc : sc, sc * (u.sq ?? 1), sc);
       m.rotation.set(0, Math.atan2(cam.position.x - u.p[0], cam.position.z - u.p[2]), u.roll ?? 0, "YXZ");

@@ -10,7 +10,9 @@ const inputProps = process.env.PROPS ? JSON.parse(process.env.PROPS) : {};
 const composition = await selectComposition({ serveUrl, id: comp, inputProps, browserExecutable, chromiumOptions, timeoutInMilliseconds: 600000 });
 const t0 = Date.now();
 let last = -1;
-await renderMedia({ composition, serveUrl, inputProps, codec: "h264", crf: 16, outputLocation: out, scale: Number(scale), concurrency: Number(conc),
+await renderMedia({ composition, serveUrl, inputProps, codec: "h264", crf: Number(process.env.CRF || 16),
+  ...(process.env.IMG === "png" ? { imageFormat: "png" } : process.env.JPEGQ ? { jpegQuality: Number(process.env.JPEGQ) } : {}),
+  ...(process.env.PRESET ? { x264Preset: process.env.PRESET } : {}), outputLocation: out, scale: Number(scale), concurrency: Number(conc),
   browserExecutable, chromiumOptions, timeoutInMilliseconds: 600000, muted: true,
   frameRange: range ? range.split("-").map(Number) : undefined,
   onProgress: ({ renderedFrames }) => { if (renderedFrames !== last && renderedFrames % 10 === 0) { last = renderedFrames; console.log("frames", renderedFrames, ((Date.now() - t0) / 1000).toFixed(0) + "s"); } } });

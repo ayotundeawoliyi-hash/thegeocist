@@ -24,42 +24,42 @@ export const ROOM: V3 = [0, 0, -400];
 export const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // ---------------- shots ----------------
-export type Light = "day" | "golden" | "night" | "room";
+export type Light = "day" | "dusk" | "golden" | "night" | "room";
 export type ShotDef = { id: number; a: number; b: number; light: Light; focus: V3; R: number };
 const S = (id: number, a: number, b: number, light: Light, focus: V3, R = 16): ShotDef => ({ id, a: F(a), b: F(b), light, focus, R });
 export const SHOTS: ShotDef[] = [
-  S(1, 0, 1.25, "day", [0, 0, -6], 60),                  // aerial: the city, Yahoo HQ in the middle
-  S(2, 1.25, 7.0, "day", [0, 0, 0]),                      // the suitors line up: Google + Facebook for sale, Microsoft's cheque
-  S(3, 7.0, 9.1, "day", [0, 0, 0]),                       // it said no to all three
-  S(4, 9.1, 13.2, "day", [0, 0, -4], 26),                 // 1998: Yahoo was the internet (crowd, crane up to the roof letters)
-  S(5, 13.2, 18.4, "day", [0, 0, -2]),                    // everyone wanted a deal: the queue at the door
-  S(6, 18.4, 23.5, "day", add(BILL, [0, 0, 3])),          // the billboard: how much did Yahoo say no to?
-  S(7, 23.5, 26.65, "day", add(GARAGE, [3.6, 0, 2]), 14), // two students, a tiny search engine (the garage)
-  S(8, 26.65, 29.75, "day", [0, 0, -2]),                  // they offer it for one million dollars
-  S(9, 29.75, 31.45, "day", [0, 0, -2]),                  // Yahoo said no
-  S(10, 31.45, 36.55, "day", [6, 0, 2]),                  // it worked too well: people found what they wanted and left
-  S(11, 36.55, 38.5, "day", add(GOOG, [0, 0, 8]), 30),    // that search engine was Google
-  S(12, 38.5, 45.05, "day", add(GEO, [0, 0, 10]), 20),    // GeoCities: 3.6 billion ... shut it down
-  S(13, 45.05, 50.3, "day", add(GOOG, [0, 0, 12])),       // four years later: now five billion
-  S(14, 50.3, 52.5, "day", add(GOOG, [0, 0, 12])),        // said no again. Too expensive
-  S(15, 52.5, 58.75, "day", add(DORM, [0, 0, 9])),        // 2006: one billion for a college website
-  S(16, 58.75, 60.4, "day", add(EXCH, [0, 0, 4]), 22),    // Yahoo's stock dropped
-  S(17, 60.4, 67.3, "day", add(DORM, [0, 0, 9])),         // lowered the offer ... the founder walked away
-  S(18, 67.3, 68.2, "day", add(DORM, [0, 0, 9])),         // Crazy.
-  S(19, 68.2, 72.95, "day", [0, 0, -2]),                  // 2008: Microsoft knocked with 44 billion
-  S(20, 72.95, 76.1, "day", add(EXCH, [0, 0, 4]), 22),    // way more than Yahoo was worth
+  S(1, 0, 1.25, "dusk", [0, 0, -6], 60),                  // aerial: the city, Yahoo HQ in the middle
+  S(2, 1.25, 7.0, "dusk", [0, 0, 0]),                      // the suitors line up: Google + Facebook for sale, Microsoft's cheque
+  S(3, 7.0, 9.1, "dusk", [0, 0, 0]),                       // it said no to all three
+  S(4, 9.1, 13.2, "dusk", [0, 0, -4], 26),                 // 1998: Yahoo was the internet (crowd, crane up to the roof letters)
+  S(5, 13.2, 18.4, "dusk", [0, 0, -2]),                    // everyone wanted a deal: the queue at the door
+  S(6, 18.4, 23.5, "dusk", add(BILL, [0, 0, 3])),          // the billboard: how much did Yahoo say no to?
+  S(7, 23.5, 26.65, "night", add(GARAGE, [3.6, 0, 2]), 14), // two students, a tiny search engine (the garage)
+  S(8, 26.65, 29.75, "dusk", [0, 0, -2]),                  // they offer it for one million dollars
+  S(9, 29.75, 31.45, "dusk", [0, 0, -2]),                  // Yahoo said no
+  S(10, 31.45, 36.55, "dusk", [6, 0, 2]),                  // it worked too well: people found what they wanted and left
+  S(11, 36.55, 38.5, "dusk", add(GOOG, [0, 0, 8]), 30),    // that search engine was Google
+  S(12, 38.5, 45.05, "dusk", add(GEO, [0, 0, 10]), 20),    // GeoCities: 3.6 billion ... shut it down
+  S(13, 45.05, 50.3, "dusk", add(GOOG, [0, 0, 12])),       // four years later: now five billion
+  S(14, 50.3, 52.5, "dusk", add(GOOG, [0, 0, 12])),        // said no again. Too expensive
+  S(15, 52.5, 58.75, "night", add(DORM, [0, 0, 9])),        // 2006: one billion for a college website
+  S(16, 58.75, 60.4, "night", add(EXCH, [0, 0, 4]), 22),    // Yahoo's stock dropped
+  S(17, 60.4, 67.3, "night", add(DORM, [0, 0, 9])),         // lowered the offer ... the founder walked away
+  S(18, 67.3, 68.2, "night", add(DORM, [0, 0, 9])),         // Crazy.
+  S(19, 68.2, 72.95, "dusk", [0, 0, -2]),                  // 2008: Microsoft knocked with 44 billion
+  S(20, 72.95, 76.1, "night", add(EXCH, [0, 0, 4]), 22),    // way more than Yahoo was worth
   S(21, 76.1, 78.6, "room", add(ROOM, [0, 0, -2]), 8),    // the board said it was too low
-  S(22, 78.6, 80.3, "day", [0, 0, -2]),                   // Microsoft raised the offer
-  S(23, 80.3, 84.2, "day", [0, 0, -1]),                   // Yahoo wanted more, so Microsoft left
+  S(22, 78.6, 80.3, "dusk", [0, 0, -2]),                   // Microsoft raised the offer
+  S(23, 80.3, 84.2, "dusk", [0, 0, -1]),                   // Yahoo wanted more, so Microsoft left
   S(24, 84.2, 88.45, "golden", add(GANTRY, [10, 0, 0]), 30), // why? the endowment effect (sign over the avenue)
   S(25, 88.45, 92.0, "golden", [0, 0, 2]),                // we value what we own
   S(26, 92.0, 97.7, "golden", [0, 0, 2]),                 // Google looked cheap, Yahoo looked priceless
-  S(27, 97.7, 99.8, "day", [0, 0, 1]),                    // all downhill
-  S(28, 99.8, 105.2, "day", add(TUMB, [0, 0, 9])),        // Tumblr: 1.1 billion ... sold for 3 million
+  S(27, 97.7, 99.8, "dusk", [0, 0, 1]),                    // all downhill
+  S(28, 99.8, 105.2, "dusk", add(TUMB, [0, 0, 9])),        // Tumblr: 1.1 billion ... sold for 3 million
   S(29, 105.2, 110.8, "night", [0, 0, -3], 22),           // hackers broke in: 3 billion accounts
-  S(30, 110.8, 117.2, "day", [0, 0, -3], 26),             // 2017: sold to Verizon
-  S(31, 117.2, 122.7, "day", [0, 0, -3], 26),             // the 350 million discount
-  S(32, 122.7, 125.55, "day", [0, 0, 0]),                 // a discount on itself
+  S(30, 110.8, 117.2, "dusk", [0, 0, -3], 26),             // 2017: sold to Verizon
+  S(31, 117.2, 122.7, "dusk", [0, 0, -3], 26),             // the 350 million discount
+  S(32, 122.7, 125.55, "dusk", [0, 0, 0]),                 // a discount on itself
   S(33, 125.55, 129.9, "golden", [0, 0, 0]),              // so Yahoo was right ... the wrong price
   S(34, 129.9, 132.0, "golden", [0, 0, 0]),               // off by about 40 billion
   S(35, 132.0, 137.7, "golden", [0, 0, -20], 90),         // which giant today is about to pull a Yahoo?
