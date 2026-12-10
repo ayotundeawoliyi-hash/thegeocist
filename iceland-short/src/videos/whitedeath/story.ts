@@ -22,28 +22,28 @@ export const URS_FLAG: V3 = [5.5, 0, -5];
 export const FIRE: V3 = [0, 0, -13];
 
 // ---------------- shots ----------------
-export type Light = "day" | "golden" | "night" | "moon";
+export type Light = "day" | "golden" | "night" | "moon" | "winter";
 export type ShotDef = { id: number; a: number; b: number; light: Light; place: PlaceName; sunAz?: number; sunEl?: number };
 const F = (t: number) => Math.round(t * FPS);
 const FO = "forest" as PlaceName, FR = "front" as PlaceName, WD = "ward" as PlaceName;
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: F(3.7), light: "day", place: FO, sunAz: 120, sunEl: 24 },             // hook: Soviet soldiers afraid of the snow
-  { id: 2, a: F(3.7), b: F(10.1), light: "day", place: FR, sunAz: 130, sunEl: 26 },        // 1939: the Red Army marches past the flag
-  { id: 3, a: F(10.1), b: F(14.3), light: "day", place: FO, sunAz: 120, sunEl: 26 },       // Finland's answer: a tiny farmer, old rifle
-  { id: 4, a: F(14.3), b: F(20.1), light: "day", place: FO, sunAz: 110, sunEl: 22 },       // Simo in white, hidden in the snow, -40
-  { id: 5, a: F(20.1), b: F(23.9), light: "day", place: FO, sunAz: 120, sunEl: 22 },       // Soviet snipers creep in; he found them first
-  { id: 6, a: F(23.9), b: F(25.9), light: "day", place: FO, sunAz: 150, sunEl: 18 },     // they shell the forest
+  { id: 1, a: 0, b: F(3.7), light: "winter", place: FO, sunAz: 70, sunEl: 12 },             // hook: Soviet soldiers afraid of the snow
+  { id: 2, a: F(3.7), b: F(10.1), light: "winter", place: FR, sunAz: 75, sunEl: 13 },        // 1939: the Red Army marches past the flag
+  { id: 3, a: F(10.1), b: F(14.3), light: "winter", place: FO, sunAz: 65, sunEl: 12 },       // Finland's answer: a tiny farmer, old rifle
+  { id: 4, a: F(14.3), b: F(20.1), light: "winter", place: FO, sunAz: 80, sunEl: 11 },       // Simo in white, hidden in the snow, -40
+  { id: 5, a: F(20.1), b: F(23.9), light: "winter", place: FO, sunAz: 70, sunEl: 12 },       // Soviet snipers creep in; he found them first
+  { id: 6, a: F(23.9), b: F(25.9), light: "winter", place: FO, sunAz: 60, sunEl: 10 },     // they shell the forest
   { id: 7, a: F(25.9), b: F(27.8), light: "golden", place: FO, sunAz: 40, sunEl: 10 },     // next morning: the shots start again
   { id: 8, a: F(27.8), b: F(35.5), light: "night", place: FR, sunAz: 140, sunEl: 40 },     // the camp: 505, the White Death
-  { id: 9, a: F(35.5), b: F(39.4), light: "day", place: FR, sunAz: 120, sunEl: 26 },       // officer scans the snow; scope glint
-  { id: 10, a: F(39.4), b: F(43.9), light: "day", place: FO, sunAz: 10, sunEl: 18 },       // the scope flashes in the sun
-  { id: 11, a: F(43.9), b: F(47.6), light: "day", place: FO, sunAz: 120, sunEl: 22 },      // no scope: iron sights
-  { id: 12, a: F(47.6), b: F(50.6), light: "day", place: FO, sunAz: 120, sunEl: 22 },      // packs the snow: no powder
-  { id: 13, a: F(50.6), b: F(52.3), light: "day", place: FO, sunAz: 120, sunEl: 22 },      // snow in his mouth
-  { id: 14, a: F(52.3), b: F(53.6), light: "day", place: FO, sunAz: 120, sunEl: 22 },      // a Soviet soldier's breath steams
+  { id: 9, a: F(35.5), b: F(39.4), light: "winter", place: FR, sunAz: 70, sunEl: 13 },       // officer scans the snow; scope glint
+  { id: 10, a: F(39.4), b: F(43.9), light: "winter", place: FO, sunAz: 10, sunEl: 13 },       // the scope flashes in the sun
+  { id: 11, a: F(43.9), b: F(47.6), light: "winter", place: FO, sunAz: 80, sunEl: 11 },      // no scope: iron sights
+  { id: 12, a: F(47.6), b: F(50.6), light: "winter", place: FO, sunAz: 80, sunEl: 11 },      // packs the snow: no powder
+  { id: 13, a: F(50.6), b: F(52.3), light: "winter", place: FO, sunAz: 80, sunEl: 11 },      // snow in his mouth
+  { id: 14, a: F(52.3), b: F(53.6), light: "winter", place: FO, sunAz: 70, sunEl: 12 },      // a Soviet soldier's breath steams
   { id: 15, a: F(53.6), b: F(56.1), light: "night", place: FO, sunAz: 140, sunEl: 40 },    // March: hit in the jaw
   { id: 16, a: F(56.1), b: F(59.0), light: "day", place: WD, sunAz: 120, sunEl: 30 },      // wakes a week later; peace
-  { id: 17, a: F(59.0), b: TOTAL, light: "day", place: FO, sunAz: 130, sunEl: 26 },       // old Simo: "Practice."
+  { id: 17, a: F(59.0), b: TOTAL, light: "winter", place: FO, sunAz: 65, sunEl: 12 },       // old Simo: "Practice."
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: shotAt(f).id, alpha: 1 }];
@@ -107,12 +107,16 @@ export const CAL2: V3 = [-3.6, 1.07 + 0.21, 9.4];
 export const CAL15: V3 = [2.2, 0.74 + 0.21, -0.9];
 export const CAL16: V3 = [-4.13, 1.95, -1.55];
 /** Simo's eye behind his iron sights, and where he aims (the sniper's chest; the steaming soldier) */
+export const BRASS_AT: V3 = [0.86, 0.03, -0.26], BRASS_CAM: V3 = [1.3, 0.45, -0.55];
 export const POV_E: V3 = [0.06, 0.38, -0.34];
 export const POV5_T: V3 = [-0.1, 1.3, -11.6];
 export const POV14_T: V3 = [0.6, 1.3, -18];
 export const FIRE5 = 22.08, FIRE14 = 52.7;
 /** the frames seen down Simo's sights (WhiteDeath.tsx darkens everything outside a round sight picture) */
 export const POV_WIN: [number, number][] = [[21.7, 22.17], [52.6, 52.98]];
+/** the macro inserts (Yarnhub-style cut-ins): the bolt worked after the shot, the empty case landing in the snow */
+export const INSERTS: [number, number][] = [[44.45, 45.3], [50.08, 50.6]];
+export const insertAt = (f: number) => INSERTS.some(([a, b]) => f >= Math.round(a * FPS) && f < Math.round(b * FPS));
 export const povAt = (f: number) => POV_WIN.some(([a, b]) => f >= Math.round(a * FPS) && f < Math.round(b * FPS));
 
 const CAMS: Record<number, Key[]> = {
@@ -156,9 +160,18 @@ const CAMS: Record<number, Key[]> = {
   // 10: close on a Soviet sniper's scope, the sun behind the camera's shoulder
   10: [{ f: F(39.4), s: (f) => dolly(FO, [3.6, 1.5, -11.3], [0.6, 1.35, -14], pushK(f, F(39.4), 0.002), { fov: 40 }) }],
   // 11: iron sights: low from the front quarter, the whole of him behind the rifle
-  11: [{ f: F(43.9), s: (f) => dolly(FO, [3.6, 0.7, -2.6], [0, 0.25, -0.35], pushK(f, F(43.9), 0.002), { fov: 40 }) }],
+  11: [
+    { f: F(43.9), s: (f) => dolly(FO, [3.6, 0.7, -2.6], [0, 0.25, -0.35], pushK(f, F(43.9), 0.002), { fov: 40 }) },
+    // insert: macro on the receiver as he works the bolt (no scope on top: iron sights only)
+    { f: F(INSERTS[0][0]), cut: true, s: (f) => dolly(FO, [1.0, 0.55, -1.0], [0.12, 0.33, -0.25], pushK(f, F(INSERTS[0][0]), 0.004), { fov: 30 }) },
+    { f: F(INSERTS[0][1]), cut: true, s: (f) => dolly(FO, [3.6, 0.7, -2.6], [0, 0.25, -0.35], pushK(f, F(43.9), 0.002), { fov: 40 }) },
+  ],
   // 12: he packs the snow down in front of the muzzle: low side, the whole body
-  12: [{ f: F(47.6), s: (f) => dolly(FO, [4.8, 0.6, -0.6], [0, 0.2, -0.2], pushK(f, F(47.6), 0.0018), { fov: 42 }) }],
+  12: [
+    { f: F(47.6), s: (f) => dolly(FO, [4.8, 0.6, -0.6], [0, 0.2, -0.2], pushK(f, F(47.6), 0.0018), { fov: 42 }) },
+    // insert: down in the snow as the empty case drops among the others
+    { f: F(INSERTS[1][0]), cut: true, s: (f) => dolly(FO, BRASS_CAM, BRASS_AT, pushK(f, F(INSERTS[1][0]), 0.004), { fov: 32 }) },
+  ],
   // 13: snow in his mouth: low from the front quarter
   13: [{ f: F(50.6), s: (f) => dolly(FO, [3.5, 0.5, -1.75], [0.05, 0.28, -0.25], pushK(f, F(50.6), 0.003), { fov: 38 }) }],
   // 14: a Soviet soldier's breath steams in the cold
@@ -201,5 +214,5 @@ export const KICK_TIMES = KICKS;
 // ---------------- lens: a soft background in the close-ups ----------------
 const DOF_ON: Record<number, number> = { 3: 2, 4: 1.2, 10: 3, 11: 1.6, 12: 1.2, 13: 1.8, 14: 3, 16: 0.7, 17: 2 };
 /** down the sights: focus on the target, so the rear-sight notch is a soft dark shape and the front post just soft */
-export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.24 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
+export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.24 : insertAt(f) ? 3.5 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
 export { off as placeOff };

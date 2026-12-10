@@ -40,7 +40,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     // INNER warm rim, golden only: the outermost ~2 px (at 1080 wide) of the HEAD skin / TORSO silhouette on the
     // sun-facing edge. No offset copy: we only test whether the next pixels toward the sun are outside the card.
     // Hats, legs, rifles and other thin parts are skipped (inner sample must be skin, or torso at least ~40 units thick).
-    float warm = smoothstep( 0.2, 0.4, 1.0 - uCharTint.b );
+    float warm = max( smoothstep( 0.2, 0.4, 1.0 - uCharTint.b ), uRim );            // uRim: the winter sun's rim on white heads
     float sl = length( sunV.xy );
     vec2 d2 = sunV.xy / max( sl, 1e-4 );
     vec2 duv = 2.0 * uPx * ( d2.x * dFdx( vMapUv ) + d2.y * dFdy( vMapUv ) );
@@ -48,10 +48,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     vec2 dirU = normalize( duv + vec2( 1e-9 ) );
     vec4 c1 = texture2D( map, vMapUv - dirU * vec2( 0.027, 0.016 ) );   // ~16 design units inward (past the ink line)
     vec4 c2 = texture2D( map, vMapUv - dirU * vec2( 0.067, 0.04 ) );    // ~40 units inward: thick parts only
-    float skin = step( 0.5, c1.a ) * step( 0.3, c1.r ) * step( c1.b + 0.12, c1.r ) * step( c1.g, c1.r + 0.02 );
+    float skin = step( 0.5, c1.a ) * max( step( 0.3, c1.r ) * step( c1.b + 0.12, c1.r ) * step( c1.g, c1.r + 0.02 ), step( 0.78, min( c1.r, min( c1.g, c1.b ) ) ) ); // peach or white heads
     float torso = step( 0.27, vMapUv.y ) * step( vMapUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
     float rim = warm * smoothstep( 0.1, 0.4, sl ) * edge * max( skin * head, torso ) * mix( 0.6, 1.0, sunVis );
-    outgoingLight += vec3( 0.95, 0.52, 0.16 ) * rim;
+    outgoingLight += mix( vec3( 0.95, 0.52, 0.16 ), vec3( 1.0, 0.7, 0.36 ), step( 0.5, uRim ) ) * rim;
   }
   #endif
 }
@@ -59,7 +59,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
 `;
 
 const DECL = "#include <common>\nuniform vec3 uCharTint; uniform float uCharShade; uniform float uGrad; uniform float uBodyGrad; uniform vec3 uSideTint;"
-  + " uniform float uGradK; uniform float uGradKB; uniform float uTintK; uniform float uNorm; uniform float uGain; uniform float uPx; uniform float uFlat;";
+  + " uniform float uGradK; uniform float uGradKB; uniform float uTintK; uniform float uNorm; uniform float uGain; uniform float uPx; uniform float uFlat; uniform float uRim;";
 /** card-only constants (not per light): gradient share, tint share, overall gain (calibrated: faces ~.93 V) */
 export const CARD_K = { uGradK: { value: GRAD_K }, uGradKB: { value: GRAD_KB }, uTintK: { value: TINT_K }, uNorm: { value: 0.7 }, uGain: { value: 1.03 }, uPx: { value: 0.5 } }; // uPx = render height / 1920 (set per draw in cast.ts)
 
@@ -74,7 +74,7 @@ export function cardShade(m: THREE.MeshLambertMaterial) {
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
   };
-  m.customProgramCacheKey = () => "card9";
+  m.customProgramCacheKey = () => "card10";
   return m;
 }
 

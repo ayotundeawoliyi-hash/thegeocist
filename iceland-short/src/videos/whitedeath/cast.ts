@@ -7,8 +7,8 @@ import {
   Pen, bodyFront, bodySide, bodyProne, ProneOpts, proneHeadAt, fxContact, fxShadow, fxConfetti, fxSparkle,
   Outfit, Expr, FrontOpts, SideOpts, ArmPose, PROPS, PropRec, hatOnly, headInfo, INK,
 } from "./toon";
-import { FPS, SHOTS, V3, smooth, clamp01, EV, placeOff, PlaceName, HIDE, SIMO_FARM, FIRE, SOV1, SNIPER, SNIPER10, OFFICER, MORNING, STEAMER, THERMO, CAL2, CAL15, CAL16, POV_E, POV5_T, POV14_T, FIRE5, FIRE14 } from "./story";
-import { PropPose, calPage, RIFLE_UP } from "./props3d";
+import { FPS, SHOTS, V3, smooth, clamp01, EV, placeOff, PlaceName, HIDE, SIMO_FARM, FIRE, SOV1, SNIPER, SNIPER10, OFFICER, MORNING, STEAMER, THERMO, CAL2, CAL15, CAL16, POV_E, POV5_T, POV14_T, FIRE5, FIRE14, INSERTS, BRASS_AT } from "./story";
+import { PropPose, calPage, RIFLE_UP, boltPhase, BOLT_LIFT, BOLT_DRAW } from "./props3d";
 
 PROPS.on = true; // rifles, scopes, binoculars, snowball, clipboard are real 3D models (props3d.ts), not painted
 import { NOINK } from "./ink";
@@ -127,7 +127,7 @@ const tier = (d: number): [number, number, number] =>
 
 const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
 const tmp = new THREE.Vector3();
-let LNAME: "day" | "golden" | "night" | "moon" = "day";
+let LNAME: "day" | "golden" | "night" | "moon" | "winter" = "day";
 /** canvas angle the sun comes FROM on an upright card facing the camera, in 45-degree steps */
 const light2D = (cam: CamInfo, mirror: boolean) => {
   const sx = SUN.dot(cam.right) * (mirror ? -1 : 1), sy = -SUN.y;
@@ -176,6 +176,14 @@ const frameOf = (pl: Place, cam: CamInfo): Frame => {
 const W3 = (F: Frame, d: P2, dz = 0) => F.o.clone().addScaledVector(F.r, (d[0] - 300) * SU * F.sx).addScaledVector(F.u, (975 - d[1]) * SU * F.sc).addScaledVector(F.n, dz);
 const arr = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 let lastMuzzle: V3 = [0, 0, 0], lastLens: V3 = [0, 0, 0];
+/** the bolt stroke (0..1) for the next aimed rifle drawn, and that rifle's frame (for the knob, the port) */
+let BOLT = 0;
+const B11 = 44.55, B12 = 49.8; // bolt strokes: after the iron-sight shot (shot 11 cut-in) and after the packed-snow shot
+let lastRifle = { A: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, 1), len: 1 };
+const onRifle = (lx: number, ly: number, lz: number) => { const L = lastRifle; return L.A.clone().addScaledVector(L.X, lx * L.len).addScaledVector(L.Y, (ly + RIFLE_UP) * L.len).addScaledVector(L.Z, lz * L.len); };
+const knobAt = (b: number) => { const bp = boltPhase(b), th = bp.lift * BOLT_LIFT; return onRifle(0.31 - BOLT_DRAW * bp.back, 0.0015 + 0.068 * Math.sin(th), 0.068 * Math.cos(th)); };
+/** the bolt stroke from t0: lift + draw (0.25 s), hold at the back (0.08 s), push home + turn down (0.27 s) */
+const boltAt = (t: number, t0: number) => { const a = t - t0; if (a <= 0 || a >= 0.6) return 0; return a < 0.25 ? 0.5 * a / 0.25 : a < 0.33 ? 0.5 : Math.min(0.999, 0.5 + 0.5 * (a - 0.33) / 0.27); };
 const propsFor = (out: Stage, cam: CamInfo, pl: Place, recs: PropRec[], o: Outfit) => {
   if (!recs.length) return;
   const F = frameOf(pl, cam);
@@ -188,11 +196,15 @@ const propsFor = (out: Stage, cam: CamInfo, pl: Place, recs: PropRec[], o: Outfi
       const X = X0.clone().addScaledVector(F.n, Math.tan(tilt)).normalize();
       const Y = new THREE.Vector3().crossVectors(F.n, X).normalize();
       if (Math.abs(Y.y) > 0.25 ? Y.y < 0 : Y.dot(F.r) * (R.a[0] - 300) * F.sx < 0) Y.negate();
-      out.props.push({ k: "rifle", o: arr(A), x: arr(X), y: arr(Y), len, wrap: !!R.wrap, scope: !!R.scope });
+      const bolt = R.kind === "aim" || R.kind === "side" ? BOLT : 0;
+      out.props.push({ k: "rifle", o: arr(A), x: arr(X), y: arr(Y), len, wrap: !!R.wrap, scope: !!R.scope, bolt: bolt || undefined });
+      lastRifle = { A: A.clone(), X: X.clone(), Y: Y.clone(), Z: new THREE.Vector3().crossVectors(X, Y), len };
       lastMuzzle = arr(A.clone().addScaledVector(X, len).addScaledVector(Y, RIFLE_UP * len)); lastLens = arr(A.clone().addScaledVector(X, 0.546 * len).addScaledVector(Y, (0.058 + RIFLE_UP) * len));
       const dx = R.b![0] - R.a[0], dy = R.b![1] - R.a[1], L2 = dx * dx + dy * dy || 1;
+      const sOf = (h: P2) => ((h[0] - R.a[0]) * dx + (h[1] - R.a[1]) * dy) / L2, sMin = Math.min(...R.hands.map(sOf));
       for (const h of R.hands) {
-        const s = ((h[0] - R.a[0]) * dx + (h[1] - R.a[1]) * dy) / L2;
+        const s = sOf(h);
+        if (bolt && s === sMin) { out.props.push({ k: "ball", at: arr(knobAt(bolt).addScaledVector(lastRifle.Z, hr * 0.7)), r: hr, col: hc }); continue; } // the trigger hand works the bolt
         const delta = W3(F, h, dz).sub(A.clone().addScaledVector(X0, s * len));
         const P = A.clone().addScaledVector(X, s * len).add(delta).addScaledVector(F.n, 0.03 * len + hr * 0.6);
         out.props.push({ k: "ball", at: arr(P), r: hr, col: hc });
@@ -364,11 +376,13 @@ const fxTwinkle = (p: Pen, k: number) => {
   for (const [w, h] of [[30, 1.6], [1.6, 30]]) { const lg = g.createLinearGradient(c - w, c - h, c + w, c + h); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(0.5, `rgba(255,255,255,${k})`); lg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = lg; g.fillRect(c - w, c - h, 2 * w, 2 * h); }
 };
 /** an empty brass case kicked out of the action (bolt worked after the shot), tumbling into the snow */
-const ejectCase = (out: Stage, at: V3, t: number, t0: number) => {
+const ejectCase = (out: Stage, at: V3, t: number, t0: number, to?: V3) => {
   const a = t - t0;
   if (a < 0) return;
-  const tl = Math.min(a, 0.45), y = Math.max(0.012, at[1] + 1.6 * tl - 4.9 * tl * tl);
-  out.props.push({ k: "case", at: [at[0] + 0.9 * tl, y, at[2] + 0.25 * tl], dir: [Math.cos(a * 18), Math.sin(Math.min(a, 0.45) * 22) * 0.6, Math.sin(a * 18)], s: 1 });
+  const land = (1.6 + Math.sqrt(2.56 + 19.6 * Math.max(0, at[1] - 0.012))) / 9.8, v = to ? [(to[0] - at[0]) / land, (to[2] - at[2]) / land] : [0.9, 0.25], tl = Math.min(a, land), y = Math.max(0.012, at[1] + 1.6 * tl - 4.9 * tl * tl);
+  const p: V3 = [at[0] + v[0] * tl, y, at[2] + v[1] * tl], sp = tl * 18;
+  out.props.push({ k: "case", at: p, dir: a < land ? [Math.cos(sp), Math.sin(tl * 22) * 0.6, Math.sin(sp)] : [Math.cos(sp), -0.05, Math.sin(sp)], s: 1 });
+  if (a >= land) spray(out, p, t, t0 + land, 5, 0.45, ["#f6f9fc"], 0.01, Math.round(t0 * 10), 0.6); // a pinch of snow where it lands
 };
 type Snipe = { who: Who; bare: Who; base: V3; tf: number; side: 1 | -1; pre: FrontOpts; scale?: number; metal?: boolean; gun?: { wrap: boolean; scope: boolean }; dur?: number };
 /** the full hit: the bullet flies in, the hat spins off, the man jerks, topples sideways into the snow and lies still */
@@ -415,10 +429,13 @@ const side = (out: Stage, cam: CamInfo, who: Who, p: V3, dir: [number, number], 
 };
 /** prone rifleman lying in the snow facing world -z, feet at p: a side card rolled flat, turned a little toward the camera.
  *  Returns the head / eye in the world and a mapper from design points. */
-const prone = (out: Stage, cam: CamInfo, who: Who, p: V3, po: ProneOpts, ex: { scale?: number } = {}) => {
+const proneYaw = (cx: number, cz: number, p: V3) => {
+  let dy = Math.atan2(cx - p[0], cz - p[2]) - Math.PI / 2; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  return Math.PI / 2 + 0.45 * Math.max(-0.9, Math.min(0.9, dy));
+};
+const prone = (out: Stage, cam: CamInfo, who: Who, p: V3, po: ProneOpts, ex: { scale?: number; yaw?: number } = {}) => {
   const sc = ex.scale ?? 1;
-  let dy = Math.atan2(cam.pos.x - p[0], cam.pos.z - p[2]) - Math.PI / 2; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  const yaw = Math.PI / 2 + 0.45 * Math.max(-0.9, Math.min(0.9, dy)), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const yaw = ex.yaw ?? proneYaw(cam.pos.x, cam.pos.z, p), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   const d = cam.pos.distanceTo(tmp.set(p[0] + r.x * 1.2 * sc, p[1] + 0.3 * sc, p[2] + r.z * 1.2 * sc)) / sc;
   const [w, h, k] = tier(d), light = light2D(cam, false) - Math.PI / 2, seed = seedOf(who.i);
   const p2: ProneOpts = { blink: lidAt(T, who.i), ...po, light, seed };
@@ -434,7 +451,7 @@ let GROUND = 0;
 const groundAt = (p: V3) => (p[1] > GROUND + 0.05 && p[1] < GROUND + 0.8 ? GROUND : p[1]);
 
 /** ground shadow: tight contact pool + (day) a soft tail away from the sun */
-const CONTACT: Record<"day" | "golden" | "night" | "moon", [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], night: [0.18, 0.18, 0.3], moon: [0.08, 0.08, 0.1] };
+const CONTACT: Record<"day" | "golden" | "night" | "moon" | "winter", [number, number, number]> = { winter: [0.3, 0.36, 0.6], day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], night: [0.18, 0.18, 0.3], moon: [0.08, 0.08, 0.1] };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
@@ -489,12 +506,12 @@ const speechTagUnused = (out: Stage, txt: string, at: V3, w: number) => out.fx.p
 
 // ---------------- the roster ----------------
 const W = (i: number, o: Outfit, okey: string): Who => ({ i, o, okey });
-const SK = ["#f3c9a4", "#e9b98f", "#f5d2b4", "#d9a27a", "#c99067", "#ecd0b6"];
-const SIMO: Outfit = { jacket: "#eef2f6", pants: "#e3e9ef", boots: "#dfe5ea", hat: "hood", cap: "#f4f7fa", wrap: true, skin: "#f3c9a4", gloves: "#858e99" }; // grey wool mitts
+const SK = ["#f7f5f0", "#f6f4ef", "#f8f6f2", "#f5f3ee", "#f7f5f0", "#f6f4ef"]; // white heads (Ricks Clips)
+const SIMO: Outfit = { jacket: "#eef2f6", pants: "#e3e9ef", boots: "#dfe5ea", hat: "hood", cap: "#f4f7fa", wrap: true, skin: "#f7f5f0", gloves: "#858e99" }; // grey wool mitts
 const SIMO_MASK: Outfit = { ...SIMO, mask: "#fbfbf7" };
-const SIMO_BED: Outfit = { jacket: "#f6f6f1", pants: "#f6f6f1", boots: "#f6f6f1", hat: "hair", hair: "#a8794a", skin: "#f3c9a4", bandage: true };
-const OLD_SIMO: Outfit = { jacket: "#5a4636", pants: "#3d3a36", boots: "#2a2420", hat: "hair", hair: "#d4d2cc", skin: "#eec3a0", buttons: "#c9b89a", collar: "#e9e4d8" };
-const REPORTER: Outfit = { jacket: "#3b4a6a", pants: "#2c3446", boots: "#1e1b18", hat: "hair", hair: "#3a2a20", skin: "#f5d2b4", glasses: "round", collar: "#f4f1ea" } as unknown as Outfit;
+const SIMO_BED: Outfit = { jacket: "#f6f6f1", pants: "#f6f6f1", boots: "#f6f6f1", hat: "hair", hair: "#a8794a", skin: "#f7f5f0", bandage: true };
+const OLD_SIMO: Outfit = { jacket: "#5a4636", pants: "#3d3a36", boots: "#2a2420", hat: "hair", hair: "#d4d2cc", skin: "#f5f3ee", buttons: "#c9b89a", collar: "#e9e4d8" };
+const REPORTER: Outfit = { jacket: "#3b4a6a", pants: "#2c3446", boots: "#1e1b18", hat: "hair", hair: "#3a2a20", skin: "#f7f5f0", glasses: "round", collar: "#f4f1ea" } as unknown as Outfit;
 const RED = (v: number): Outfit => ({ jacket: ["#857b52", "#7d7550", "#8a8058"][v % 3], pants: "#5e5a44", boots: "#2e2a24", hat: "ssh", belt: "#4a3a26", skin: SK[v % SK.length], rifle: true });
 const BUD = (v: number): Outfit => ({ jacket: "#8a7f58", pants: "#5e5a44", boots: "#2e2a24", hat: "budenovka", belt: "#4a3a26", skin: SK[(v + 2) % SK.length], scope: true });
 const OFF: Outfit = { jacket: "#6f6a48", pants: "#3f3d33", boots: "#1e1b18", hat: "furazhka", belt: "#3b2a1a", buttons: "#e8c45a", moustache: "#4a3020", skin: SK[1], build: "stout" };
@@ -524,10 +541,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const simo = W(100, SIMO, "simo"), simoM = W(100, SIMO_MASK, "simoM"), SS = 0.86; // Simo is small: 5 ft 3
   /** Simo lying prone in the snow behind a low lip, rifle forward (feet 1 m behind the hide) */
   const PF: V3 = [HIDE[0] + 0.05, 0.1, HIDE[2] + 1.0];
-  const lying = (po: ProneOpts, mask = true) => prone(out, cam, mask ? simoM : simo, FO(PF), po, { scale: SS });
+  const lying = (po: ProneOpts, mask = true, yaw?: number) => prone(out, cam, mask ? simoM : simo, FO(PF), po, { scale: SS, yaw });
   /** spent brass by his right elbow */
   const glints = () => twinkles(out, cam, t, FO([2.2, 0, -0.5]), 2.6);
-  const brass = () => { glints(); for (const [x, z, a] of [[0.42, -0.05, 0.4], [0.5, 0.12, 2.1], [0.36, 0.3, 1.2]]) out.props.push({ k: "case", at: FO([x, 0.012, z]), dir: [Math.cos(a), -0.05, Math.sin(a)], s: 1 }); };
+  const brass = () => { glints(); for (const [x, z, a] of [[0.95, -0.14, 0.4], [0.74, -0.2, 2.1], [0.99, -0.38, 1.2]]) out.props.push({ k: "case", at: FO([x, 0.012, z]), dir: [Math.cos(a), -0.05, Math.sin(a)], s: 1 }); };
   switch (id) {
     case 1: { // the hook: three Soviet riflemen stare at the snow; a drift puffs and they jump
       const jump = after(t, EV.snow);
@@ -608,7 +625,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       }
       break;
     }
-    case 11: lying({ act: "aim", expr: after(t, EV.iron) ? "cool" : "stern" }); brass(); break; // iron sights, cheek on the stock
+    case 11: { // iron sights, cheek on the stock; a macro cut-in as he works the bolt (nothing on top of the receiver: no scope)
+      const ins = t >= INSERTS[0][0] && t < INSERTS[0][1];
+      BOLT = boltAt(t, B11);
+      lying({ act: "aim", expr: after(t, EV.iron) ? "cool" : "stern" }, true, ins ? Math.PI / 2 : undefined);
+      BOLT = 0;
+      if (t >= B11 + 0.25) ejectCase(out, arr(onRifle(0.35, 0.018, 0.012)), t, B11 + 0.25, FO([0.3, 0, -0.58]));
+      brass();
+      break;
+    }
     case 12: { // he packs the snow down; the shot raises no powder
       const fire = after(t, 49.6);
       brass();
@@ -618,11 +643,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const at = L.at([352, L.ph.chin - 0.95 * L.ph.HH], 0.1);
         for (const t0 of [47.88, 48.44, 49.0]) { snowPuff(out, at, t, t0, 0.35, 0.35); spray(out, at, t, t0, 6, 0.7, ["#f6f9fc"], 0.016, Math.round(t0 * 10)); }
       } else {
-        lying({ act: "aim", expr: "stern" });
+        // he works the bolt after the shot; the yaw is held at the wide camera's so the case flies on one path across the cut
+        const fp = FO(PF), wc = FO([4.8, 0, -0.6]);
+        BOLT = boltAt(t, B12); lying({ act: "aim", expr: "stern" }, true, proneYaw(wc[0], wc[2], fp)); BOLT = 0;
         const M = lastMuzzle;
+        if (t >= B12 + 0.25) ejectCase(out, arr(onRifle(0.35, 0.018, 0.012)), t, B12 + 0.25, FO([BRASS_AT[0] - 0.02, 0, BRASS_AT[2] - 0.03]));
         flash(out, M, t, 49.6, 0.12, 0.7);
         powder(out, [M[0], M[1] + 0.03, M[2]], t, 49.62, 1.0, 0.35, 9, "200,200,205", 1); // a wisp of smoke, no snow
-        ejectCase(out, FO([0.3, 0.32, -0.05]), t, 50.05);
       }
       break;
     }

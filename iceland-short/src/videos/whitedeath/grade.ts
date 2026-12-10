@@ -172,13 +172,20 @@ export const GRADE_NIGHT: GradeParams = {
   tintS: [0.03, 0.0], tintM: [0.005, 0], tintH: [-0.006, 0.004],
   vig: [0.22, 0.4],
 };
-export const GRADES: Record<"day" | "golden" | "night" | "moon", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, moon: GRADE_DAY2 };
+/** winter forest: a gentle S, cool blue lift in the shadows, warm highlights (the low sun), a soft vignette */
+export const GRADE_WINTER: GradeParams = {
+  ky: [0, 0.09, 0.26, 0.57, 0.82, 0.94, 1],
+  sat: [1.05, 1.1, 1.0],
+  tintS: [0.03, -0.004], tintM: [0.004, 0], tintH: [-0.01, 0.004],
+  vig: [0.18, 0.42],
+};
+export const GRADES: Record<"day" | "golden" | "night" | "moon" | "winter", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, moon: GRADE_DAY2, winter: GRADE_WINTER };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<"day" | "golden" | "night" | "moon", number> = { day: 0.6, golden: 1, night: 1, moon: 0.45 };
+export const GRADE_STRENGTH: Record<"day" | "golden" | "night" | "moon" | "winter", number> = { day: 0.6, golden: 1, night: 1, moon: 0.45, winter: 0.85 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
-export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "night" | "moon") {
+export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "night" | "moon" | "winter") {
   const tag = fx as unknown as { _light?: string };
   if (tag._light !== light) { fx.set(GRADES[light]); tag._light = light; }
   fx.amount = GRADE_STRENGTH[light];

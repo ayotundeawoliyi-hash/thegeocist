@@ -10,7 +10,7 @@ import { NOINK } from "./ink";
 
 type V3 = [number, number, number];
 export type PropPose =
-  | { k: "rifle"; o: V3; x: V3; y: V3; len: number; wrap: boolean; scope: boolean; pov?: boolean }
+  | { k: "rifle"; o: V3; x: V3; y: V3; len: number; wrap: boolean; scope: boolean; pov?: boolean; bolt?: number }
   | { k: "ball"; at: V3; r: number; col: string; lumpy?: boolean }
   | { k: "binoc"; at: V3; right: V3; n: V3; s: number }
   | { k: "clip"; at: V3; right: V3; up: V3; n: V3; s: number }
@@ -119,7 +119,7 @@ const RG = (() => {
     crown: ROD(0.0094, 0.0094, 0.992, 1.0015, 0.0, 0, 18),
     bore: new THREE.CircleGeometry(0.0043, 12).rotateY(Math.PI / 2).translate(1.0017, 0, 0),
     // bolt: body behind the receiver, cocking knob, the handle (straight on Simo's, bent down on the sniper rifles)
-    bolt: ROD(0.0095, 0.0095, 0.27, 0.3, 0.0015),
+    bolt: ROD(0.0095, 0.0095, 0.27, 0.39, 0.0015), // runs on inside the receiver: shows when the bolt is drawn back
     knobC: new THREE.SphereGeometry(0.0115, 14, 10).scale(1, 1, 1).translate(0.268, 0.0015, 0),
     handle: new THREE.CylinderGeometry(0.0045, 0.005, handleZ, 10).rotateX(Math.PI / 2).translate(0.31, 0.0, handleZ / 2 + 0.008),
     knob: new THREE.SphereGeometry(0.0095, 14, 10).translate(0.31, 0.0, handleZ + 0.01),
@@ -178,22 +178,31 @@ const WRAPS = (() => {
 
 /** the bore sits this far (x length) above the recorded grip line */
 export const RIFLE_UP = 0.022;
-type RifleObj = { g: THREE.Group; scope: THREE.Object3D[]; wraps: THREE.Object3D[]; fin: THREE.Object3D[]; sov: THREE.Object3D[]; rear: THREE.Object3D[]; pov: THREE.Object3D[] };
+/** working the bolt: b runs 0 -> 1 (0-0.22 lift the handle, 0.22-0.5 draw back, 0.5-0.78 push home, 0.78-1 turn down) */
+export const BOLT_LIFT = 1.45, BOLT_DRAW = 0.085;
+export const boltPhase = (b: number) => {
+  const c = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+  if (b <= 0 || b >= 1) return { lift: 0, back: 0 };
+  return b < 0.5 ? { lift: c(b / 0.22), back: c((b - 0.22) / 0.28) } : { lift: c((1 - b) / 0.22), back: c((0.78 - b) / 0.28) };
+};
+type RifleObj = { g: THREE.Group; bg: THREE.Group; scope: THREE.Object3D[]; wraps: THREE.Object3D[]; fin: THREE.Object3D[]; sov: THREE.Object3D[]; rear: THREE.Object3D[]; pov: THREE.Object3D[] };
 const makeRifle = (): RifleObj => {
-  const g = new THREE.Group(), add = (geo: THREE.BufferGeometry, m: THREE.Material) => { const me = new THREE.Mesh(geo, m); me.castShadow = true; g.add(me); return me; };
+  const g = new THREE.Group(), bg = new THREE.Group(); bg.matrixAutoUpdate = false; g.add(bg);
+  const add = (geo: THREE.BufferGeometry, m: THREE.Material, to: THREE.Group = g) => { const me = new THREE.Mesh(geo, m); me.castShadow = true; to.add(me); return me; };
   add(RG.stock, WOOD()); add(RG.hguard, WOOD());
   const rear = (["rbase", "rampL", "rampR", "leaf", "slideL", "slideR", "slideB"] as const).map((k) => add(RG[k], STEEL()));
   const pov = (["pnL", "pnR", "pnB", "pnS"] as const).map((k) => add(RG[k], STEEL()));
-  for (const k of ["butt", "receiver", "ring", "tang", "barrel", "crown", "bolt", "knobC",
+  for (const k of ["butt", "receiver", "ring", "tang", "barrel", "crown",
     "fbase", "post", "band1", "band2", "cap", "mag", "guard", "loop", "trig", "rod", "rodTip"] as const) add(RG[k], STEEL());
   add(RG.bore, BLACK()); add(RG.slot1, BLACK()); add(RG.slot2, BLACK());
-  const fin = [add(RG.handle, STEEL()), add(RG.knob, STEEL()), add(RG.earL, STEEL()), add(RG.earR, STEEL())];
-  const sov = [add(RG.handleB, STEEL()), add(RG.knobB, STEEL()), add(RG.hood, STEEL())];
+  add(RG.bolt, STEEL(), bg); add(RG.knobC, STEEL(), bg); // the bolt group turns (lift) and slides (draw) on the bore axis
+  const fin = [add(RG.handle, STEEL(), bg), add(RG.knob, STEEL(), bg), add(RG.earL, STEEL()), add(RG.earR, STEEL())];
+  const sov = [add(RG.handleB, STEEL(), bg), add(RG.knobB, STEEL(), bg), add(RG.hood, STEEL())];
   const scope = [add(RG.tube, BLACK()), add(RG.eye, BLACK()), add(RG.obj, BLACK()), add(RG.turret, BLACK()), add(RG.turret2, BLACK()),
     add(RG.ring1, STEEL()), add(RG.ring2, STEEL()), add(RG.mount1, STEEL()), add(RG.mount2, STEEL()), add(RG.rail, STEEL()), add(RG.lens, LENS()), add(RG.lensB, LENS())];
   const wraps = WRAPS.map((w) => add(w, CLOTH()));
   g.matrixAutoUpdate = false;
-  return { g, scope, wraps, fin, sov, rear, pov };
+  return { g, bg, scope, wraps, fin, sov, rear, pov };
 };
 
 // ---------------- small things ----------------
@@ -299,6 +308,8 @@ export class Props3D {
         const r = this.rifles[this.ri++];
         r.g.visible = true; r.g.matrix.copy(this.basis(p.o, p.x, p.y, p.len)); r.g.matrix.multiply(this.sh.makeTranslation(0, RIFLE_UP, 0));
         if (p.pov) r.g.matrix.multiply(this.sh.makeScale(1, 1, 0.55)); // down the sights: a slimmer stock, so the target stays clear
+        const bp = boltPhase(p.bolt ?? 0);
+        r.bg.matrix.makeRotationX(-bp.lift * BOLT_LIFT).setPosition(-bp.back * BOLT_DRAW, 0, 0);
         r.g.matrixWorldNeedsUpdate = true;
         for (const s of r.scope) s.visible = p.scope;
         for (const w of r.wraps) w.visible = p.wrap && !p.pov;

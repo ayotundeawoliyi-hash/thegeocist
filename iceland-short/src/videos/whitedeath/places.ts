@@ -131,23 +131,43 @@ const needleTex = (i: number) => {
       g.strokeStyle = r() > 0.55 ? `rgba(70,120,80,${0.35 + r() * 0.4})` : `rgba(8,24,16,${0.4 + r() * 0.4})`; g.lineWidth = 1.2 + r();
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
     }
+    for (let k = 0; k < 240; k++) { // hoar frost on the needle tips
+      const x = r() * 256, y = r() * 256, L = 3 + r() * 7, a = Math.PI / 2 + (r() - 0.5) * 1.4;
+      g.strokeStyle = `rgba(228,238,248,${0.18 + r() * 0.3})`; g.lineWidth = 0.8 + r() * 0.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
+    }
   });
   t.repeat.set(3, 1);
   return t;
 };
 
 // ---------------- pieces ----------------
-/** a snowy spruce: trunk + stacked drooping tiers, each with a snow cap */
-const pine = (b: Batch, x: number, z: number, h: number, seed: number) => {
-  const dark = lam("needles" + (seed % 3), () => ({ map: needleTex(seed % 3) })), snow = col("#f3f7fb");
-  b.add(cyl(0.09 * h / 6, 0.14 * h / 6, h * 0.3, 7), lam("bark", () => ({ map: barkTex() })), M4(x, 0, z));
-  const tiers = 5;
-  for (let i = 0; i < tiers; i++) {
-    const k = i / tiers, r = (0.36 - 0.27 * k) * h * (0.9 + 0.2 * hh(seed, i)), y = h * (0.18 + 0.15 * i), th = h * 0.27;
-    const yaw = hh(seed, i + 9) * 6;
-    b.add(new THREE.ConeGeometry(r, th, 12, 1, true).translate(0, th / 2, 0), dark, M4(x, y, z, yaw));
-    b.add(new THREE.ConeGeometry(r * 0.72, th * 0.55, 9, 1).translate(0, th * 0.725, 0), snow, M4(x + 0.02, y + th * 0.06, z, yaw + 0.3));
+/** one ragged, drooping spruce tier (open cone): the rim sags and its outline is jagged like branch tips */
+const tierGeo = (r: number, th: number, seed: number, droop: number, n = 14) => {
+  const g = new THREE.ConeGeometry(r, th, n, 2, true).translate(0, th / 2, 0), pa = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pa.count; i++) {
+    const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), rr = Math.hypot(x, z);
+    if (rr < 1e-5) continue;
+    const a = Math.atan2(z, x), k = rr / r;
+    const jag = 1 + (0.05 * Math.sin(a * 7 + seed) + 0.025 * Math.sin(a * 13 + seed * 2.3)) * k;
+    pa.setXYZ(i, x * jag, y - droop * th * k * k * (0.75 + 0.35 * Math.sin(a * 5 + seed)), z * jag);
   }
+  g.computeVertexNormals(); return g;
+};
+/** a frosted spruce (Ricks-style chunky but detailed): trunk, seven ragged drooping tiers of frosted needles, each
+ *  draped with snow (open caps: no flat white disc under them), and a snow tuft on the crown */
+const pine = (b: Batch, x: number, z: number, h: number, seed: number) => {
+  const dark = lam("needles" + (seed % 3), () => ({ map: needleTex(seed % 3) }));
+  const snow = lam("treeSnow", () => { const t = driftTex(); t.repeat.set(2, 1); return { map: t }; });
+  b.add(cyl(0.09 * h / 6, 0.14 * h / 6, h * 0.3, 7), lam("bark", () => ({ map: barkTex() })), M4(x, 0, z));
+  const tiers = 7;
+  for (let i = 0; i < tiers; i++) {
+    const k = i / tiers, r = (0.34 - 0.26 * k) * h * (0.9 + 0.2 * hh(seed, i)), y = h * (0.2 + 0.105 * i), th = h * 0.2;
+    const yaw = hh(seed, i + 9) * 6, sd = seed * 1.7 + i * 2.1;
+    b.add(tierGeo(r, th, sd, 0.2), dark, M4(x, y, z, yaw));
+    b.add(tierGeo(r * 0.8, th * 0.62, sd, 0.22, 12), snow, M4(x, y + th * 0.3, z, yaw));
+  }
+  b.add(new THREE.SphereGeometry(0.06 * h / 6, 8, 6), snow, M4(x, h * 0.98, z, 0, 0, 0, [1, 1.4, 1]));
 };
 /** a soft snow drift: a flattened sphere sunk into the ground */
 /** wind-blown drift: a smooth, gently lumpy dome (no UV pinch: the drift texture is fine grain only) */
@@ -337,9 +357,12 @@ const bellTent = (b: Batch, x: number, z: number, s: number, yaw: number) => {
 const birch = (b: Batch, x: number, z: number, h: number, seed: number) => {
   const bark = lam("birch", () => ({ map: birchTex() })), lean = (hh(seed, 1) - 0.5) * 0.12, yaw = hh(seed, 2) * 6;
   b.add(cyl(0.07 * h / 8, 0.12 * h / 8, h, 9), bark, M4(x, 0, z, yaw, lean, 0));
-  for (let i = 0; i < 7; i++) {
-    const y = h * (0.45 + 0.07 * i), L = h * (0.3 - 0.025 * i), a = yaw + i * 2.4;
-    b.add(cyl(0.012 * h / 8, 0.035 * h / 8, L, 5), col("#3a302c"), M4(x + Math.sin(a) * 0.05, y, z + Math.cos(a) * 0.05, a, 0.75 + 0.2 * hh(seed, i), 0));
+  for (let i = 0; i < 11; i++) {
+    const y = h * (0.42 + 0.05 * i), L = h * (0.3 - 0.018 * i), a = yaw + i * 2.4, tilt = 0.75 + 0.2 * hh(seed, i);
+    const bx = x + Math.sin(a) * 0.05, bz = z + Math.cos(a) * 0.05;
+    b.add(cyl(0.012 * h / 8, 0.035 * h / 8, L, 5), col("#3a302c"), M4(bx, y, bz, a, tilt, 0));
+    // a line of snow lying along the top of the branch (local -z is the branch's upper side after the tilt)
+    b.add(cyl(0.008 * h / 8, 0.024 * h / 8, L * 0.85, 5).translate(0, 0, -0.026 * h / 8), col("#f2f6fb"), M4(bx, y, bz, a, tilt, 0));
   }
 };
 /** skis and poles stuck upright in the snow (the Finnish ski troops) */
@@ -378,6 +401,10 @@ export class Places {
     drift(b, 0, -1.3, 1.9, 0.36, 0.72, 0.1);
     drift(b, -1.6, 0.3, 1.2, 0.35, 1.0, 0.4);
     drift(b, -3.0, 3.6, 1.4, 0.4, 1.1, -0.3); // (moved out of the low side cameras' line to Simo)
+    // his hollow: soft lips of snow along both sides of his body, so he lies IN the snow, not on it
+    drift(b, 0.5, 0.35, 0.17, 0.085, 0.95, 0.03);   // camera side: low, only the bottom of his body sinks behind it
+    drift(b, -0.44, 0.3, 0.24, 0.16, 1.0, -0.05);   // far side: a higher bank behind him
+    drift(b, 0.08, 1.45, 0.4, 0.09, 0.22, 0);        // the end by his boots
     // small wind drifts in the low cameras' foreground: low enough not to hide him, enough to give the snow a shape
     for (const [x, z, rx, ry, rz, yw] of [[2.5, -0.55, 0.55, 0.07, 0.28, 0.4], [3.3, 0.4, 0.8, 0.09, 0.35, -0.3], [1.7, -1.9, 0.45, 0.06, 0.25, 1.1],
       [2.2, 0.95, 0.5, 0.06, 0.3, -0.4], [6.4, 1.6, 1.1, 0.14, 0.5, 0.3], [5.6, -3.4, 1.0, 0.12, 0.45, -0.5]] as number[][])
@@ -402,7 +429,7 @@ export class Places {
       if (hh(n, 3) < 0.35) continue;
       if (hh(n, 5) < 0.2) birch(b, x, z, 7 + hh(n, 6) * 5, n); else pine(b, x, z, 5.5 + hh(n, 4) * 6, n);
     }
-    for (const [x, z, h] of [[-8.2, 5.2, 6.5], [5.4, 3.8, 7.5], [-5, -2.6, 8], [7.4, -0.4, 6.2], [3.8, -8, 8.5], [-3.2, -10, 7.4], [-4.3, -23, 9], [5.8, -21, 8.2]] as V3[]) pine(b, x, z, h, Math.round(x * 7 + z));
+    for (const [x, z, h] of [[-8.2, 5.2, 6.5], [6.6, 4.9, 7.5], [-5, -2.6, 8], [8.9, -0.8, 6.2], [3.8, -8, 8.5], [-3.2, -10, 7.4], [-4.3, -23, 9], [5.8, -21, 8.2]] as V3[]) pine(b, x, z, h, Math.round(x * 7 + z));
     for (const [x, z, h] of [[5.8, 4.6, 8], [-2.7, -3.6, 9], [6.5, -12, 9], [-5.5, -15, 8.5], [-6.5, 2, 7.5]] as V3[]) birch(b, x, z, h, Math.round(x * 13 + z));
     // a screen of spruces behind the hide: from Simo's position you see forest, not the farmyard (behind the farm-shot cameras)
     for (const [x, z, h] of [[-7.9, 1.9, 8.2], [-8.8, 2.4, 7.2], [-0.2, 5.6, 7.8], [1.6, 6.3, 8.4], [-11, 3.6, 8]] as V3[]) pine(b, x, z, h, Math.round(x * 11 - z * 3));

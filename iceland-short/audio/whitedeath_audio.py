@@ -90,6 +90,18 @@ def brass(r):
         m = modal(0.25, [(4300, 1.0, 0.05), (6900, 0.5, 0.03)], r) * g * 0.4; k = ns(d); y[k:k + len(m)] += m[: len(y) - k]
     return y
 
+def bolt_cycle(r):
+    """working a Mosin bolt (matches the 0.6 s stroke on screen): handle up, slide back, stop, slide home, handle down"""
+    y = np.zeros(ns(0.7))
+    def add(sig, at, g):
+        k = ns(at); y[k:k + len(sig)] += sig[: len(y) - k] * g
+    add(G.clink(r, 650, 0.1, 0.6), 0.03, 0.8)
+    t = tt(0.14); scrape = bp(r.standard_normal(len(t)), 1500, 6000) * np.sin(np.pi * t / 0.14) ** 0.7 * 0.35
+    add(scrape, 0.1, 1.0); add(G.clink(r, 1300, 0.08), 0.245, 0.6)
+    add(scrape[::-1].copy(), 0.33, 1.0)
+    add(G.clink(r, 900, 0.12), 0.48, 0.9); add(G.clink(r, 700, 0.1, 0.6), 0.56, 1.0)
+    return y
+
 OUTDOOR = [(0.0, 56.1), (59.0, DUR)]
 
 def thump(v=1.0):
@@ -192,10 +204,10 @@ def build_sfx():
     put("glint shimmer", sparkle_sfx(r, 10), 41.2, -8); put("glint ding", ding(r, 2637), 41.86, -10)
     put("shot", crack(r, 1.4), 43.3, -6)
     # 11-13: iron sights; packing the snow; the shot that raises no powder; snow in the mouth
-    put("bolt", G.clink(r, 900), 44.6, -12)
+    put("bolt cycle", bolt_cycle(r), 44.55, -11); put("brass in snow", brass(r), 45.27, -20, 0.3)
     for t_ in (47.88, 48.44, 49.0): put("pat", crunch(r, 0.25), t_, -10)
     put("shot (no powder)", crack(r, 1.0), 49.6, -5)
-    put("bolt + brass", G.clink(r, 900), 50.0, -14); put("brass in snow", brass(r), 50.45, -18, 0.3)
+    put("bolt cycle", bolt_cycle(r), 49.8, -12); put("brass in snow", brass(r), 50.52, -15, 0.3)
     put("snowball crunch", crunch(r, 0.35), 51.4, -10); put("munch", crunch(r, 0.2), 51.9, -14)
     # 14: the breath steams ... down the sights, the shot, a helmet rings
     for t_ in (52.3, 52.36): put("breath", breath(r, 0.7), t_, -12)

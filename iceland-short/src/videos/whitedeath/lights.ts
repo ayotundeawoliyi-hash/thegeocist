@@ -11,8 +11,9 @@ export type LightPreset = {
   top: string; hor: string; skyCurve: C3; fog: string; fogNear: number; fogFar: number; sunDisc: string; // depth.md 6.5
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
+  rim?: number;                                                                     // warm card rim strength (cardshade uRim)
 };
-export type LightName = "day" | "golden" | "night" | "moon";
+export type LightName = "day" | "golden" | "night" | "moon" | "winter";
 export const LIGHTS: Record<LightName, LightPreset> = {
   day: {
     az: 75, el: 48,
@@ -31,6 +32,18 @@ export const LIGHTS: Record<LightName, LightPreset> = {
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03,
+  },
+  // the Finnish winter forest (Yarnhub / Ricks look): a low warm sun raking across the snow, long luminous blue tree
+  // shadows, near-flat two-tone (snow stays bright at a low sun), warm character tint (turns the card rim light on),
+  // cold mist in the distance
+  winter: {
+    az: 80, el: 12,
+    lit: [1.44, 1.26, 1.0], shade: [0.5, 0.6, 0.88], lift: [0.03, 0.05, 0.1], lambert: 0.3, sideK: 0.8, term: 0.22,
+    charTint: [1.0, 0.93, 0.82], charShade: 0.9, charGrad: 0.09, bodyGrad: 0.24, sideTint: [0.82, 0.86, 1.0],
+    blob: [0.6, 0.64, 0.85], actorShadow: false,
+    top: "#4f7fc9", hor: "#ffd9a8", skyCurve: [0.02, 0.55, 0.8], fog: "#d6e0f0", fogNear: 16, fogFar: 150, sunDisc: "#fff0d0",
+    sunCol: "#ffd3a0", sunI: 3.2, sky: "#cfe0ff", ground: "#9aa8c0", hemiI: 0.5,
+    bias: -0.0006, normalBias: 0.03, rim: 0.9,
   },
   // the Moon: hard white sun, no air (no sky glow, no haze), deep shadows, a black sky
   moon: {
@@ -65,6 +78,15 @@ export type WorldLook = {
   clouds: { cov: number; k: number; glow: string };   // sky-shader cumulus: coverage threshold, opacity, sun glow (linear)
 };
 export const LOOK: Record<LightName, WorldLook> = {
+  winter: {
+    // low winter sun: a warm gold band on the horizon, cold blue overhead, big lit cumulus
+    sky: { c: ["#ffd9a8", "#f4cfb6", "#c9cde6", "#93b1de", "#4f7fc9"], e: [0, 3, 9, 20, 50] },
+    water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
+    cloud: { lit: "#fff1dc", mid: "#e3e6f4", shade: "#8e9cc4" },
+    clouds: { cov: 0.42, k: 1.0, glow: "#6a4a20" },
+    bounce: [0.04, 0.04, 0.05],
+    sat: 1.0,
+  },
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
     // a low Finnish winter sun: creamy gold haze on the horizon, soft blue overhead

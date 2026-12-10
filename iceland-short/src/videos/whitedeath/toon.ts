@@ -10,6 +10,8 @@ const MOUTH = "#5a1e28";
 const TONGUE = "#e86e78";
 type C3 = [number, number, number];
 const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin heads
+/** white (Ricks Clips) heads shade to a cool lavender-grey, peach skin to a warm rose */
+const shSk = (skin: string): C3 => { const n = parseInt(skin.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return Math.min(r, g, b) > 225 ? [0.86, 0.86, 0.92] : SH_SKIN; };
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
@@ -853,7 +855,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const leg = (pts: P2[]) => {
     if (!o.shorts) { p.stroke(pts, legW, legCol); return; }
     const cut = Math.floor(pts.length * 0.45);
-    limb(p, pts.slice(0, cut + 1), mul(skin, SH_SKIN), 6.4 * u, 2.2 * u);
+    limb(p, pts.slice(0, cut + 1), mul(skin, shSk(skin)), 6.4 * u, 2.2 * u);
     limb(p, pts.slice(cut), o.socks ?? WHITE, 7.4 * u, 2.2 * u);
     const sb = o.sockBand ?? o.trim;
     if (sb) p.stroke(pts.slice(cut, cut + 2), 7.4 * u, sb);
@@ -978,7 +980,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const pts = curve(a.pts[0], a.pts[1], a.pts[2]);
     if (o.shorts) { // short sleeve in the jersey colour, bare forearm
       const cut = Math.floor(pts.length * 0.38);
-      limb(p, pts.slice(cut), mul(skin, SH_SKIN), 5.6 * u, 2 * u);
+      limb(p, pts.slice(cut), mul(skin, shSk(skin)), 5.6 * u, 2 * u);
       limb(p, pts.slice(0, cut + 1), o.jacket, 10 * u, 2 * u);
       if (o.cuff) p.stroke(pts.slice(Math.max(0, cut - 1), cut + 1), 10 * u, o.cuff);
       if (o.armband && a.pts[0][0] > 300) p.stroke(pts.slice(Math.max(0, cut - 3), cut - 1), 10.5 * u, o.armband);
@@ -1080,7 +1082,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
-  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  p.shadedFill(hp, skin, mul(skin, shSk(skin)), light, H.a);
   sphereShade(p, hp, 300, hc, H.a);
   p.inkRing(hp, ow, thick);
   if (opts.back) {
@@ -1266,7 +1268,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   else { near = swingArm(rad(-30) * nearFwd); far = mode === "march" ? swingArm(rad(30) * nearFwd) : null; }
   const sArm = (a: [P2, P2, P2], col: string) => {
     const pts = curve(a[0], a[1], a[2]);
-    if (o.shorts) { const c = Math.floor(pts.length * 0.38); limb(p, pts.slice(c), mul(skin, SH_SKIN), 5.6 * u, 2 * u); limb(p, pts.slice(0, c + 1), col === farArm ? shade(o.jacket, 0.78) : o.jacket, 10 * u, 2 * u);
+    if (o.shorts) { const c = Math.floor(pts.length * 0.38); limb(p, pts.slice(c), mul(skin, shSk(skin)), 5.6 * u, 2 * u); limb(p, pts.slice(0, c + 1), col === farArm ? shade(o.jacket, 0.78) : o.jacket, 10 * u, 2 * u);
       if (o.cuff) p.stroke(pts.slice(Math.max(0, c - 1), c + 1), 10 * u, col === farArm ? shade(o.cuff, 0.8) : o.cuff); }
     else p.stroke(pts, 5.2 * u, col);
     hand(p, a[2], u, o.gloves);
@@ -1293,7 +1295,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const hx = 300 + 4 * u;
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
   const hp = blobPts(hx, hc, H);
-  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  p.shadedFill(hp, skin, mul(skin, shSk(skin)), light, H.a);
   sphereShade(p, hp, hx, hc, H.a);
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
@@ -1374,7 +1376,7 @@ export const bodyProne = (p: Pen, o: Outfit, opts: ProneOpts) => {
   p.rot = headRot;
   hatBehind(p, o, H, hx0, hc0, light, thick, ow, true);
   const hp = blobPts(hx0, hc0, H);
-  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  p.shadedFill(hp, skin, mul(skin, shSk(skin)), light, H.a);
   sphereShade(p, hp, hx0, hc0, H.a);
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, hx0, hc0, light, seed, 1, true);
