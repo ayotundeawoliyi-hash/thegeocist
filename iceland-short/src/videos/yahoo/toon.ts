@@ -445,7 +445,7 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
 const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number, seed: number, facing: number, side: boolean) => {
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, ow = 0.85 * 5 * u;
   if (o.hair && o.hat && o.hat !== "hair" && o.hat !== "cap") hatOn(p, { ...o, hat: "hair" }, hp, H, cx, hc, light, seed, facing, side);
-  if (o.hat === "viking" || o.hat === "headset" || o.hat === "headmirror" || o.hat === "beanie" || o.hat === "bald" || o.hat === "beret" || o.hat === "makarapa") { extraHat(p, o, hp, H, cx, hc, light, facing, side); return; }
+  if (o.hat === "viking" || o.hat === "headset" || o.hat === "headmirror" || o.hat === "beanie" || o.hat === "nightcap" || o.hat === "bald" || o.hat === "beret" || o.hat === "makarapa") { extraHat(p, o, hp, H, cx, hc, light, facing, side); return; }
   const a = H.rot + rad(4 * (rnd(seed, 20) - 0.5)); // tilt with the head, +-2 deg extra
   const R = (pts: P2[]) => rotPts(pts, a, cx, hc);
   const sag = (yb: number, wb: number): P2[] => {
@@ -519,6 +519,24 @@ const extraHat = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, 
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, ow = 0.85 * 5 * u, a = H.rot;
   const R = (pts: P2[]) => rotPts(pts, a, cx, hc);
   const s = side ? 1 : facing || 0;
+  if (o.hat === "nightcap") {
+    // a long floppy striped nightcap: dome over the crown + a tail that flops over to one side, pompom at the tip
+    const cut = crown + 0.3 * HH, k = 1.07, sd = side ? -1 : (facing || 1) * -1, col = o.cap ?? "#4f7fd8";
+    const n = hp.length, keep = (y: number) => y < cut;
+    const st = Math.max(0, hp.findIndex(([, y], i) => keep(y) && !keep(hp[(i + n - 1) % n][1])));
+    const arc = [...hp.slice(st), ...hp.slice(0, st)].filter(([, y]) => keep(y)).map(([x, y]) => [cx + (x - cx) * k, hc + (y - hc) * k] as P2);
+    if (arc.length < 3) return;
+    const tx = cx - sd * 0.1 * W, ty = crown - 0.05 * HH;
+    const tail: P2[] = [[cx - 0.42 * W, ty + 0.12 * HH], [tx - sd * 0.05 * W, crown - 0.32 * HH], [cx + sd * 0.42 * W, crown - 0.22 * HH], [cx + sd * 0.62 * W, crown + 0.05 * HH],
+      [cx + sd * 0.56 * W, crown + 0.1 * HH], [cx + sd * 0.38 * W, crown - 0.08 * HH], [cx + 0.42 * W, ty + 0.12 * HH]];
+    p.poly(R(tail), col, ow);
+    for (let i = 1; i < 4; i++) { const t = i / 4; p.stroke(R([[cx + sd * (0.05 + 0.5 * t) * W, crown - (0.3 - 0.25 * t) * HH], [cx + sd * (0.1 + 0.52 * t) * W, crown - (0.12 - 0.22 * t) * HH]]), 7 * u, "#ffffff"); }
+    p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35); p.poly(arc, null, ow);
+    for (const f of [0.28, 0.55]) { const yy = crown + f * (cut - crown); p.stroke(R([[cx - 0.46 * W * (0.6 + f * 0.5), yy], [cx + 0.46 * W * (0.6 + f * 0.5), yy]]), 6 * u, "#ffffff"); }
+    p.band(R([[cx - 0.5 * W, cut - 4 * u], [cx + 0.5 * W, cut - 4 * u]]), "#ffffff", 9 * u, 1.4 * u, "round");
+    const [px, py] = R([[cx + sd * 0.62 * W, crown + 0.12 * HH]])[0]; p.ell(px, py, 10 * u, 10 * u, "#ffffff", 2.5 * u);
+    return;
+  }
   if (o.hat === "viking" || o.hat === "beanie") {
     // dome over the crown, cut at the brow line
     const cut = crown + (o.hat === "viking" ? 0.36 : 0.33) * HH, k = o.hat === "viking" ? 1.05 : 1.07;
@@ -608,7 +626,7 @@ const faceExtras = (p: Pen, o: Outfit, cx: number, hc: number, W: number, facing
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer", number] | "drill" | "mirror" | "mic" | "clipboard" | "brush" | "megaphone" | "thumb";
+export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer", number] | "drill" | "mirror" | "mic" | "clipboard" | "brush" | "megaphone" | "thumb" | "candle" | "sack";
 /** both-arm poses: up = V over the head (k = spread), clap = hands meet over the head at k = 1, fists = bent celebration */
 export type ArmPose = { kind: "up" | "clap" | "fists" | "cross" | "shrug"; k: number };
 
@@ -658,6 +676,20 @@ const heldProp = (p: Pen, prop: string, hx: number, hy: number, u: number) => {
   } else if (prop === "thumb") {
     p.poly(rrect(hx - 8 * u, hy - 6 * u, hx + 8 * u, hy + 10 * u, 5 * u), "#ffe2c2", 2 * u);
     p.poly(rrect(hx - 4 * u, hy - 24 * u, hx + 4 * u, hy - 2 * u, 4 * u), "#ffe2c2", 2 * u);
+  } else if (prop === "candle") {
+    // a candle in a little dish holder with a ring handle, the flame with a warm glow
+    p.g.save(); const gl = p.g.createRadialGradient(hx, hy - 52 * u, 2 * u, hx, hy - 52 * u, 46 * u); gl.addColorStop(0, "rgba(255,214,120,0.75)"); gl.addColorStop(1, "rgba(255,190,90,0)");
+    p.g.fillStyle = gl; p.g.beginPath(); p.g.arc(hx, hy - 52 * u, 46 * u, 0, Math.PI * 2); p.g.fill(); p.g.restore();
+    p.ell(hx, hy + 2 * u, 20 * u, 6 * u, "#c9a24a", 2.2 * u);
+    p.poly(rrect(hx - 7 * u, hy - 38 * u, hx + 7 * u, hy, 3 * u), "#fbf6e6", 2.2 * u);
+    p.stroke([[hx, hy - 38 * u], [hx, hy - 43 * u]], 1.6 * u, INK);
+    p.poly([[hx, hy - 66 * u], [hx + 7 * u, hy - 50 * u], [hx, hy - 42 * u], [hx - 7 * u, hy - 50 * u]], "#ffb52e", 1.6 * u);
+    p.poly([[hx, hy - 58 * u], [hx + 3.5 * u, hy - 49 * u], [hx, hy - 45 * u], [hx - 3.5 * u, hy - 49 * u]], "#fff3b0", 0);
+  } else if (prop === "sack") {
+    // a loot sack over the shoulder, stuffed with envelopes (the stolen accounts)
+    p.poly([[hx - 4 * u, hy + 4 * u], [hx + 30 * u, hy - 30 * u], [hx + 62 * u, hy - 20 * u], [hx + 70 * u, hy + 22 * u], [hx + 40 * u, hy + 44 * u], [hx + 6 * u, hy + 30 * u]], "#d9c7a0", 2.6 * u);
+    for (const [ex, ey] of [[hx + 26 * u, hy - 22 * u], [hx + 44 * u, hy - 26 * u]]) { p.poly(rrect(ex - 9 * u, ey - 7 * u, ex + 9 * u, ey + 7 * u, 1.5 * u), "#ffffff", 1.6 * u); p.stroke([[ex - 8 * u, ey - 6 * u], [ex, ey + 1 * u], [ex + 8 * u, ey - 6 * u]], 1.4 * u, INK); }
+    p.text("@", hx + 38 * u, hy + 12 * u, 22 * u, "#5f01d1", 0);
   } else if (prop === "clipboard") {
     p.poly(rrect(hx - 26 * u, hy - 40 * u, hx + 26 * u, hy + 30 * u, 4 * u), "#b07a45", 2.4 * u);
     p.poly(rrect(hx - 21 * u, hy - 32 * u, hx + 21 * u, hy + 25 * u, 2 * u), "#f6f3ea", 1.4 * u);

@@ -36,7 +36,7 @@ const put = (root: THREE.Object3D, o: THREE.Object3D, x: number, y: number, z: n
 export const person = (root: THREE.Object3D, look: Look, pose: Pose3, x: number, z: number, _ry = 0, y = 0) => {
   const key = Object.keys(CAST).find((k) => CAST[k] === look) ?? "y1";
   const a: Act = {};
-  if (pose.arms === "up" || pose.arms === "fist") a.arms = "up"; else if (pose.arms === "shrug") a.arms = "shrug"; else if (pose.arms === "wave") a.wave = true;
+  if (pose.arms === "up" || pose.arms === "fist") a.arms = "up"; else if (pose.arms === "shrug") a.arms = "shrug"; else if (pose.arms === "wave") a.wave = 1;
   if (pose.prop === "check") a.cheque = pose.propText ?? "$44.6B"; else if (pose.prop === "phone") a.prop = "clipboard";
   if (pose.headYaw) a.look = Math.sign(pose.headYaw);
   const c = card(key, a); c.position.set(x, y, z); root.add(c); return c;
