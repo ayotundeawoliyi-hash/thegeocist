@@ -18,7 +18,8 @@ export type PropPose =
   | { k: "chunk"; at: V3; r: number; col: string; rot: number }
   | { k: "calendar"; at: V3; yaw: number; s: number; page: string; tear?: { page: string; u: number }; post?: number }
   | { k: "thermo"; at: V3; yaw: number; s: number; temp: number; post?: number }
-  | { k: "case"; at: V3; dir: V3; s: number };
+  | { k: "case"; at: V3; dir: V3; s: number }
+  | { k: "tube"; a: V3; b: V3; r: number; col: string };
 export type CalPage = { day: string; month: string; year: string; wd: string; fi: string; mark?: boolean };
 
 // ---------------- materials ----------------
@@ -35,22 +36,24 @@ const lamb = (key: string, p: () => THREE.MeshLambertMaterialParameters) => {
 };
 /** walnut / birch stock: warm red-brown, long grain streaks, darker figure lines */
 const woodTex = () => ctex("rifleWood2", 1024, 256, (g, r) => {
-  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#a2582a"); gr.addColorStop(0.45, "#8a4520"); gr.addColorStop(1, "#9c522a");
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#7c4526"); gr.addColorStop(0.45, "#6a3920"); gr.addColorStop(1, "#784226");
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 256);
-  for (let i = 0; i < 240; i++) { // long grain, gently waving along the stock
-    const y = r() * 256, a = 0.06 + r() * 0.2, w = 0.5 + r() * 1.6;
+  for (let i = 0; i < 9; i++) { const y = r() * 256, h = 18 + r() * 40, bg = g.createLinearGradient(0, y - h, 0, y + h); // broad soft figure bands
+    bg.addColorStop(0, "rgba(60,24,8,0)"); bg.addColorStop(0.5, `rgba(${r() > 0.5 ? "60,24,8" : "190,120,70"},${0.08 + r() * 0.07})`); bg.addColorStop(1, "rgba(60,24,8,0)"); g.fillStyle = bg; g.fillRect(0, y - h, 1024, 2 * h); }
+  for (let i = 0; i < 90; i++) { // fine grain, gently waving along the stock
+    const y = r() * 256, a = 0.03 + r() * 0.08, w = 0.5 + r() * 0.8;
     g.strokeStyle = r() > 0.3 ? `rgba(52,20,6,${a})` : `rgba(214,140,82,${a * 0.7})`; g.lineWidth = w;
     g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1024; x += 24) g.lineTo(x, y + Math.sin(x / 90 + i * 0.7) * (1.5 + r() * 2.5)); g.stroke();
   }
-  for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(48,18,6,${0.08 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * 1024, r() * 256, 30 + r() * 60, 2 + r() * 3, 0, 0, Math.PI * 2); g.fill(); }
-  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(30,12,4,${r() * 0.12})`; g.fillRect(r() * 1024, r() * 256, 2, 1); } // pores
-  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(40,16,6,${0.15 + r() * 0.2})`; g.lineWidth = 0.8; const x = r() * 1024, y = r() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 + r() * 30, y + (r() - 0.5) * 6); g.stroke(); } // dings
+  for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(48,18,6,${0.05 + r() * 0.06})`; g.beginPath(); g.ellipse(r() * 1024, r() * 256, 30 + r() * 60, 2 + r() * 3, 0, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(30,12,4,${r() * 0.06})`; g.fillRect(r() * 1024, r() * 256, 2, 1); } // pores
+  for (let i = 0; i < 0; i++) { g.strokeStyle = `rgba(40,16,6,${0.15 + r() * 0.2})`; g.lineWidth = 0.8; const x = r() * 1024, y = r() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 + r() * 30, y + (r() - 0.5) * 6); g.stroke(); } // dings
 });
 const clothTex = () => ctex("wrapCloth", 128, 128, (g, r) => {
-  g.fillStyle = "#f1f0e8"; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = "#e2dfd6"; g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 128; i += 4) { g.fillStyle = `rgba(150,150,140,${0.08 + r() * 0.08})`; g.fillRect(0, i, 128, 1.5); g.fillRect(i, 0, 1.2, 128); }
   for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(160,150,130,${0.06 + r() * 0.08})`; g.beginPath(); g.ellipse(r() * 128, r() * 128, 6 + r() * 14, 3 + r() * 6, r() * 3, 0, Math.PI * 2); g.fill(); }
-  g.strokeStyle = "rgba(120,118,108,0.45)"; g.lineWidth = 2; for (let y = 10; y < 128; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y + 14); g.stroke(); }
+  g.strokeStyle = "rgba(120,118,108,0.25)"; g.lineWidth = 1.5; for (let y = 10; y < 128; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y + 14); g.stroke(); }
 });
 const lensTex = () => ctex("scopeLens", 128, 128, (g) => {
   const gr = g.createRadialGradient(46, 42, 4, 64, 64, 64);
@@ -59,15 +62,17 @@ const lensTex = () => ctex("scopeLens", 128, 128, (g) => {
   g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(84, 88, 10, 5, -0.6, 0, Math.PI * 2); g.fill();
 });
 // guns get a fuller cosine falloff (lamb 0.8) than the flat world so they read round and real; varnish + blued steel
-const gun = (key: string, q: () => THREE.MeshPhongMaterialParameters) => { let m = mats.get(key); if (!m) { m = twoTone(new THREE.MeshPhongMaterial(q()), 1, 0.8); mats.set(key, m); } return m as THREE.MeshPhongMaterial; };
-const WOOD = () => gun("pWood2", () => ({ map: woodTex(), specular: "#6a4a34", shininess: 46 }));
-const STEEL = () => gun("pSteel2", () => ({ color: "#24282f", specular: "#b8c4d2", shininess: 95 }));
-const BRASS = () => gun("pBrass2", () => ({ color: "#c39a43", specular: "#fff0b8", shininess: 80 }));
-const CLOTH = () => lamb("pCloth", () => ({ map: clothTex() }));
+const gun = (key: string, q: () => THREE.MeshPhongMaterialParameters) => { let m = mats.get(key); if (!m) { m = twoTone(new THREE.MeshPhongMaterial(q()), 0.15, 0.8, true); mats.set(key, m); } return m as THREE.MeshPhongMaterial; };
+const WOOD = () => gun("pWood3", () => ({ map: woodTex(), specular: "#7a5638", shininess: 38 }));
+const STEEL = () => gun("pSteel3", () => ({ color: "#33373e", specular: "#d4dae2", shininess: 60 }));
+const BRASS = () => gun("pBrass3", () => ({ color: "#c69c45", specular: "#fff0b8", shininess: 70 }));
+const CLOTH = () => { let m = mats.get("pCloth3"); if (!m) { m = twoTone(new THREE.MeshLambertMaterial({ map: clothTex() }), 0.5, 0.6, true); mats.set("pCloth3", m); } return m as THREE.MeshLambertMaterial; };
 const LENS = () => { let m = mats.get("pLens"); if (!m) { m = new THREE.MeshBasicMaterial({ map: lensTex() }); mats.set("pLens", m); } return m; };
 const COPPER = () => phong("pCopper", () => ({ color: "#c7773a", specular: "#ffd6a8", shininess: 80 }));
-const BLACK = () => gun("pBlack2", () => ({ color: "#17181c", specular: "#7a8294", shininess: 70 }));
+const BLACK = () => gun("pBlack3", () => ({ color: "#1d1f24", specular: "#9aa2b0", shininess: 60 }));
 const colMat = (c: string) => lamb("pc" + c, () => ({ color: c }));
+/** hands / mitts: a soft rounded gradient (no hard two-tone split across the ball) */
+const ballMat = (c: string) => { let m = mats.get("pb" + c); if (!m) { m = twoTone(new THREE.MeshLambertMaterial({ color: c }), 0.35, 1, true); mats.set("pb" + c, m); } return m as THREE.MeshLambertMaterial; };
 
 // ---------------- the rifle (unit length along +x, butt at 0, bore axis at y = 0, top +y, width along z) ----------------
 // Mosin-Nagant 91/30 proportions (1232 mm): straight-wrist stock, receiver 0.30-0.41, tangent rear sight 0.43-0.495,
@@ -171,8 +176,8 @@ const WRAPS = (() => {
     gs.push(loft(span(x - w / 2, x + w / 2, 3), (xx) => top + 0.0016 * Math.sin(((xx - x) / w) * Math.PI), () => bot, () => hw, 2.3, 18)
       .translate(-x, 0, 0).rotateX(tw).translate(x, 0, 0));
   };
-  for (const [x, tw] of [[0.515, 0.12], [0.548, -0.1], [0.61, 0.16], [0.645, -0.12], [0.69, 0.08], [0.735, -0.1], [0.865, 0.12], [0.895, -0.1]]) wrap(x, 0.028, tw, x > 0.5 && x < 0.79);
-  for (const [x, tw] of [[0.07, 0.06], [0.105, -0.08], [0.17, 0.07]]) wrap(x, 0.03, tw, false);
+  for (const [x, w, tw] of [[0.535, 0.05, 0.1], [0.68, 0.075, -0.08], [0.88, 0.05, 0.1]]) wrap(x, w, tw, x > 0.5 && x < 0.79);
+  for (const [x, w, tw] of [[0.1, 0.07, 0.05]]) wrap(x, w, tw, false);
   return gs;
 })();
 
@@ -209,7 +214,8 @@ const makeRifle = (): RifleObj => {
 const lumpy = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i), k = 1 + 0.08 * Math.sin(v.x * 7 + v.y * 5) * Math.cos(v.z * 6); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
   g.computeVertexNormals(); return g; })();
-const SPHERE = new THREE.SphereGeometry(1, 18, 12);
+const SPHERE = new THREE.SphereGeometry(1, 32, 22);
+const TUBE = new THREE.CylinderGeometry(1, 1, 1, 20, 1).translate(0, 0.5, 0);
 const binocGeo = (() => ({
   barrel: new THREE.CylinderGeometry(1, 1.05, 2.2, 16).rotateX(Math.PI / 2), // along z (toward the camera)
   bell: new THREE.CylinderGeometry(1.18, 1.18, 0.5, 16).rotateX(Math.PI / 2).translate(0, 0, 1.15),
@@ -278,6 +284,7 @@ export class Props3D {
   private root: THREE.Group;
   private rifles: RifleObj[] = []; private ri = 0;
   private balls: THREE.Mesh[] = []; private bi = 0;
+  private tubes: THREE.Mesh[] = []; private tbi = 0;
   private binocs: THREE.Group[] = []; private ni = 0;
   private clips: THREE.Group[] = []; private ci = 0;
   private bullets: { g: THREE.Group; trail: THREE.Mesh; r1: THREE.Mesh; r2: THREE.Mesh }[] = []; private ui = 0;
@@ -295,7 +302,7 @@ export class Props3D {
     this.chunks.setColorAt(0, this.c.set("#ffffff"));
     this.root.add(this.chunks);
   }
-  begin() { this.ri = this.bi = this.ni = this.ci = this.ui = this.ki = this.ti = this.hi = this.si = 0; }
+  begin() { this.tbi = 0; this.ri = this.bi = this.ni = this.ci = this.ui = this.ki = this.ti = this.hi = this.si = 0; }
   private basis(o: V3, x: V3, y: V3, s: number) {
     this.X.set(...x).normalize(); this.Y.set(...y); this.Y.addScaledVector(this.X, -this.Y.dot(this.X)).normalize(); this.Z.crossVectors(this.X, this.Y);
     this.m.makeBasis(this.X, this.Y, this.Z).scale(this.P.set(s, s, s)).setPosition(o[0], o[1], o[2]);
@@ -319,10 +326,17 @@ export class Props3D {
         for (const s of r.sov) s.visible = p.scope;
         break;
       }
+      case "tube": { // a sleeve / arm: a rounded tube from a to b
+        if (this.tbi >= this.tubes.length) { const m = new THREE.Mesh(TUBE, ballMat("#000")); m.castShadow = true; this.root.add(m); this.tubes.push(m); }
+        const m = this.tubes[this.tbi++], A = new THREE.Vector3(...p.a), D = new THREE.Vector3(...p.b).sub(A), L = D.length();
+        m.visible = true; m.material = ballMat(p.col); m.position.copy(A);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()); m.scale.set(p.r, L, p.r);
+        break;
+      }
       case "ball": {
         if (this.bi >= this.balls.length) { const b = new THREE.Mesh(SPHERE, colMat("#000")); b.castShadow = true; this.root.add(b); this.balls.push(b); }
         const b = this.balls[this.bi++];
-        b.visible = true; b.geometry = p.lumpy ? lumpy : SPHERE; b.material = colMat(p.col);
+        b.visible = true; b.geometry = p.lumpy ? lumpy : SPHERE; b.material = p.lumpy ? colMat(p.col) : ballMat(p.col);
         b.position.set(...p.at); b.scale.setScalar(p.r); b.rotation.set(p.r * 40, p.r * 70, 0);
         break;
       }
@@ -439,6 +453,7 @@ export class Props3D {
   end() {
     for (let i = this.ri; i < this.rifles.length; i++) this.rifles[i].g.visible = false;
     for (let i = this.bi; i < this.balls.length; i++) this.balls[i].visible = false;
+    for (let i = this.tbi; i < this.tubes.length; i++) this.tubes[i].visible = false;
     for (let i = this.ni; i < this.binocs.length; i++) this.binocs[i].visible = false;
     for (let i = this.ci; i < this.clips.length; i++) this.clips[i].visible = false;
     for (let i = this.ui; i < this.bullets.length; i++) this.bullets[i].g.visible = false;

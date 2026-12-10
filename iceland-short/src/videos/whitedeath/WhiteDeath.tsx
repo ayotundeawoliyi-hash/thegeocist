@@ -41,7 +41,7 @@ const Inner: React.FC<{ id: number }> = ({ id }) => {
   const on = useMemo(toggles, []);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
-    lens: new LensPass(camera as THREE.PerspectiveCamera, { maxCoC: 24, nearScale: 1.2 }),
+    lens: new LensPass(camera as THREE.PerspectiveCamera, { maxCoC: 34, nearScale: 1.2 }),
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),

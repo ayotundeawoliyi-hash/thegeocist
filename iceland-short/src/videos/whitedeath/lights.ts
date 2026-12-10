@@ -41,7 +41,7 @@ export const LIGHTS: Record<LightName, LightPreset> = {
     lit: [1.44, 1.26, 1.0], shade: [0.5, 0.6, 0.88], lift: [0.03, 0.05, 0.1], lambert: 0.3, sideK: 0.8, term: 0.22,
     charTint: [1.0, 0.93, 0.82], charShade: 0.9, charGrad: 0.09, bodyGrad: 0.24, sideTint: [0.82, 0.86, 1.0],
     blob: [0.6, 0.64, 0.85], actorShadow: false,
-    top: "#4f7fc9", hor: "#ffd9a8", skyCurve: [0.02, 0.55, 0.8], fog: "#d6e0f0", fogNear: 16, fogFar: 150, sunDisc: "#fff0d0",
+    top: "#4f7fc9", hor: "#ffd9a8", skyCurve: [0.02, 0.55, 0.8], fog: "#e4e4ec", fogNear: 9, fogFar: 95, sunDisc: "#fff0d0",
     sunCol: "#ffd3a0", sunI: 3.2, sky: "#cfe0ff", ground: "#9aa8c0", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03, rim: 0.9,
   },

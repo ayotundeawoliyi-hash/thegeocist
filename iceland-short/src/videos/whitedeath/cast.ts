@@ -177,7 +177,7 @@ const W3 = (F: Frame, d: P2, dz = 0) => F.o.clone().addScaledVector(F.r, (d[0] -
 const arr = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 let lastMuzzle: V3 = [0, 0, 0], lastLens: V3 = [0, 0, 0];
 /** the bolt stroke (0..1) for the next aimed rifle drawn, and that rifle's frame (for the knob, the port) */
-let BOLT = 0;
+let BOLT = 0, lastHands: V3[] = [];
 const B11 = 44.55, B12 = 49.8; // bolt strokes: after the iron-sight shot (shot 11 cut-in) and after the packed-snow shot
 let lastRifle = { A: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, 1), len: 1 };
 const onRifle = (lx: number, ly: number, lz: number) => { const L = lastRifle; return L.A.clone().addScaledVector(L.X, lx * L.len).addScaledVector(L.Y, (ly + RIFLE_UP) * L.len).addScaledVector(L.Z, lz * L.len); };
@@ -204,10 +204,10 @@ const propsFor = (out: Stage, cam: CamInfo, pl: Place, recs: PropRec[], o: Outfi
       const sOf = (h: P2) => ((h[0] - R.a[0]) * dx + (h[1] - R.a[1]) * dy) / L2, sMin = Math.min(...R.hands.map(sOf));
       for (const h of R.hands) {
         const s = sOf(h);
-        if (bolt && s === sMin) { out.props.push({ k: "ball", at: arr(knobAt(bolt).addScaledVector(lastRifle.Z, hr * 0.7)), r: hr, col: hc }); continue; } // the trigger hand works the bolt
+        if (bolt && s === sMin) { const kp = arr(knobAt(bolt).addScaledVector(lastRifle.Z, hr * 0.7)); lastHands.push(kp); out.props.push({ k: "ball", at: kp, r: hr, col: hc }); continue; } // the trigger hand works the bolt
         const delta = W3(F, h, dz).sub(A.clone().addScaledVector(X0, s * len));
         const P = A.clone().addScaledVector(X, s * len).add(delta).addScaledVector(F.n, 0.03 * len + hr * 0.6);
-        out.props.push({ k: "ball", at: arr(P), r: hr, col: hc });
+        lastHands.push(arr(P)); out.props.push({ k: "ball", at: arr(P), r: hr, col: hc });
       }
     } else if (R.kind === "snowball") {
       out.props.push({ k: "ball", at: arr(W3(F, R.a, 0.06 * F.sc)), r: 10.5 * U, col: "#fbfdff", lumpy: true });
@@ -433,14 +433,15 @@ const proneYaw = (cx: number, cz: number, p: V3) => {
   let dy = Math.atan2(cx - p[0], cz - p[2]) - Math.PI / 2; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
   return Math.PI / 2 + 0.45 * Math.max(-0.9, Math.min(0.9, dy));
 };
-const prone = (out: Stage, cam: CamInfo, who: Who, p: V3, po: ProneOpts, ex: { scale?: number; yaw?: number } = {}) => {
+const prone = (out: Stage, cam: CamInfo, who: Who, p: V3, po: ProneOpts, ex: { scale?: number; yaw?: number; noCard?: boolean } = {}) => {
   const sc = ex.scale ?? 1;
   const yaw = ex.yaw ?? proneYaw(cam.pos.x, cam.pos.z, p), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   const d = cam.pos.distanceTo(tmp.set(p[0] + r.x * 1.2 * sc, p[1] + 0.3 * sc, p[2] + r.z * 1.2 * sc)) / sc;
   const [w, h, k] = tier(d), light = light2D(cam, false) - Math.PI / 2, seed = seedOf(who.i);
   const p2: ProneOpts = { blink: lidAt(T, who.i), ...po, light, seed };
   const pl: Place = { key: `S|P|${who.okey}|${fkey(p2)}`, x: p[0], y: p[1], z: p[2], scale: sc, yaw, roll: -Math.PI / 2, size: [w, h, k], draw: (pp) => bodyProne(pp, who.o, p2) };
-  out.places.push(pl);
+  if (!ex.noCard) out.places.push(pl);
+  lastHands = [];
   propsFor(out, cam, pl, recsOf(pl.key, pl.draw), who.o);
   const c = new THREE.Vector3(p[0], 0, p[2]).addScaledVector(r, 0.85 * sc), cc = hexOf(CONTACT[LNAME], 1);
   out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (pp) => fxContact(pp, cc), x: c.x, y: GROUND + 0.022, z: c.z, w: 0.8 * sc, h: 2.1 * sc, flat: true, rot: Math.atan2(-r.x, -r.z) });
@@ -541,7 +542,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const simo = W(100, SIMO, "simo"), simoM = W(100, SIMO_MASK, "simoM"), SS = 0.86; // Simo is small: 5 ft 3
   /** Simo lying prone in the snow behind a low lip, rifle forward (feet 1 m behind the hide) */
   const PF: V3 = [HIDE[0] + 0.05, 0.1, HIDE[2] + 1.0];
-  const lying = (po: ProneOpts, mask = true, yaw?: number) => prone(out, cam, mask ? simoM : simo, FO(PF), po, { scale: SS, yaw });
+  const lying = (po: ProneOpts, mask = true, yaw?: number, noCard = false) => prone(out, cam, mask ? simoM : simo, FO(PF), po, { scale: SS, yaw, noCard });
   /** spent brass by his right elbow */
   const glints = () => twinkles(out, cam, t, FO([2.2, 0, -0.5]), 2.6);
   const brass = () => { glints(); for (const [x, z, a] of [[0.95, -0.14, 0.4], [0.74, -0.2, 2.1], [0.99, -0.38, 1.2]]) out.props.push({ k: "case", at: FO([x, 0.012, z]), dir: [Math.cos(a), -0.05, Math.sin(a)], s: 1 }); };
@@ -628,8 +629,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 11: { // iron sights, cheek on the stock; a macro cut-in as he works the bolt (nothing on top of the receiver: no scope)
       const ins = t >= INSERTS[0][0] && t < INSERTS[0][1];
       BOLT = boltAt(t, B11);
-      lying({ act: "aim", expr: after(t, EV.iron) ? "cool" : "stern" }, true, ins ? Math.PI / 2 : undefined);
+      lying({ act: "aim", expr: after(t, EV.iron) ? "cool" : "stern" }, true, ins ? Math.PI / 2 : undefined, ins);
       BOLT = 0;
+      if (ins) { // the cut-in shows only the rifle, his mitts and white sleeves running back out of frame (the flat card would fill it)
+        const hs = lastHands.slice().sort((a, b) => b[2] - a[2]); // the trigger hand is nearer the butt (+z)
+        hs.forEach((h, i) => out.props.push({ k: "tube", a: h, b: [h[0] + (i ? 0.08 : 0.12), h[1] - 0.3, h[2] + (i ? 0.22 : 0.3)], r: 0.017, col: "#e4e8ed" }));
+      }
       if (t >= B11 + 0.25) ejectCase(out, arr(onRifle(0.35, 0.018, 0.012)), t, B11 + 0.25, FO([0.3, 0, -0.58]));
       brass();
       break;

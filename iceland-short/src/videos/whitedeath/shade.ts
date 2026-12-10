@@ -31,12 +31,22 @@ const TWO_TONE = /* glsl */ `
   vec3 sunV = directionalLights[ 0 ].direction;                               // view space, towards the sun
   vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
   float ndl = max( dot( geometryNormal, sunV ), 0.0 );
+#ifdef SOFT
+  float sunTerm = sunVis * smoothstep( -0.3, 0.75, dot( geometryNormal, sunV ) ); // props: a smooth sculpted gradient
+  vec3 lit = uLitCol;
+#else
   float sunTerm = sunVis * smoothstep( 0.0, uTerm, ndl );                     // 0 = cast/form shadow, 1 = lit
-  float skyK = mix( uSideK, 1.0, 0.5 + 0.5 * dot( geometryNormal, upV ) );    // up-facing a bit brighter
   vec3 lit = uLitCol * mix( 1.0, ndl, LAMB );                             // keep some cosine modelling
+#endif
+  float skyK = mix( uSideK, 1.0, 0.5 + 0.5 * dot( geometryNormal, upV ) );    // up-facing a bit brighter
   float facing = max( dot( geometryNormal, geometryViewDir ), 0.0 );        // 1 = faces the lens
   vec3 alb = max( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, uSat ), 0.0 );
-  reflectedLight.directDiffuse = alb * ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) )
+#ifdef SOFT
+  vec3 shadeC = mix( uShadeCol, vec3( dot( uShadeCol, vec3( 0.3333 ) ) ), 0.6 );     // props keep their own colour in shade
+#else
+  vec3 shadeC = uShadeCol;
+#endif
+  reflectedLight.directDiffuse = alb * ( mix( shadeC, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) )
     + uShadeLift * LIFT_K * ( 1.0 - sunTerm );
   reflectedLight.indirectDiffuse = vec3( 0.0 );                               // hemisphere/fill no longer used here
 }
@@ -45,15 +55,15 @@ const TWO_TONE = /* glsl */ `
 const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;";
 
 /** Lambert (or Phong: its specular term is kept, masked by the shadow) -> two-tone. Call once per material. */
-export function twoTone<T extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(m: T, liftK = 1, lamb?: number): T {
+export function twoTone<T extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(m: T, liftK = 1, lamb?: number, soft = false): T {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, TONE);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", DECL + `\n#define LIFT_K ${liftK.toFixed(3)}\n#define LAMB ${lamb === undefined ? "uLambert" : lamb.toFixed(3)}`)
+      .replace("#include <common>", DECL + `\n#define LIFT_K ${liftK.toFixed(3)}\n#define LAMB ${lamb === undefined ? "uLambert" : lamb.toFixed(3)}` + (soft ? "\n#define SOFT" : ""))
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE);
   };
-  m.customProgramCacheKey = () => "twoTone6_" + liftK.toFixed(3) + "_" + (lamb ?? -1);
+  m.customProgramCacheKey = () => "twoTone7_" + liftK.toFixed(3) + "_" + (lamb ?? -1) + (soft ? "s" : "");
   return m;
 }
 

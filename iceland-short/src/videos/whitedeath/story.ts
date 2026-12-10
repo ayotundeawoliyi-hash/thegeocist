@@ -163,7 +163,7 @@ const CAMS: Record<number, Key[]> = {
   11: [
     { f: F(43.9), s: (f) => dolly(FO, [3.6, 0.7, -2.6], [0, 0.25, -0.35], pushK(f, F(43.9), 0.002), { fov: 40 }) },
     // insert: macro on the receiver as he works the bolt (no scope on top: iron sights only)
-    { f: F(INSERTS[0][0]), cut: true, s: (f) => dolly(FO, [1.0, 0.55, -1.0], [0.12, 0.33, -0.25], pushK(f, F(INSERTS[0][0]), 0.004), { fov: 30 }) },
+    { f: F(INSERTS[0][0]), cut: true, s: (f) => dolly(FO, [0.6, 0.48, -0.56], [0.12, 0.34, -0.33], pushK(f, F(INSERTS[0][0]), 0.004), { fov: 36 }) },
     { f: F(INSERTS[0][1]), cut: true, s: (f) => dolly(FO, [3.6, 0.7, -2.6], [0, 0.25, -0.35], pushK(f, F(43.9), 0.002), { fov: 40 }) },
   ],
   // 12: he packs the snow down in front of the muzzle: low side, the whole body
@@ -212,7 +212,9 @@ export const camAt = (id: number, f: number): Cam => {
 export const KICK_TIMES = KICKS;
 
 // ---------------- lens: a soft background in the close-ups ----------------
-const DOF_ON: Record<number, number> = { 3: 2, 4: 1.2, 10: 3, 11: 1.6, 12: 1.2, 13: 1.8, 14: 3, 16: 0.7, 17: 2 };
+// Ricks-style: the background melts away in every medium shot (wide establishing shots stay crisper)
+// (cInf = blur radius in px at 1080x1920 of things at infinity)
+const DOF_ON: Record<number, number> = { 1: 16, 2: 6, 3: 18, 4: 30, 5: 12, 6: 14, 7: 16, 8: 16, 9: 18, 10: 20, 11: 30, 12: 30, 13: 28, 14: 20, 15: 24, 16: 12, 17: 18 };
 /** down the sights: focus on the target, so the rear-sight notch is a soft dark shape and the front post just soft */
-export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.24 : insertAt(f) ? 3.5 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
+export const dofAt = (f: number) => ({ cInf: povAt(f) ? 0.24 : insertAt(f) ? 26 : DOF_ON[shotAt(f).id] ?? 0, focus: undefined as undefined | ((f: number) => V3) });
 export { off as placeOff };
