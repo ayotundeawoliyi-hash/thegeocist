@@ -9,6 +9,7 @@ uniform float seed;
 uniform float grain;
 uniform float vig;
 uniform float ca;
+uniform float sepia;
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec2 d = uv - 0.5;
@@ -18,6 +19,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   c = mix(vec3(l), c, 1.14);
   c = (c - 0.5) * 1.07 + 0.5;
   c += vec3(0.022, 0.004, -0.016) * smoothstep(0.45, 1.0, l) + vec3(-0.012, -0.004, 0.022) * (1.0 - smoothstep(0.0, 0.35, l));
+  c = mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))) * vec3(1.12, 0.98, 0.78), sepia);
   float r = length(d * vec2(1.0, 1.18));
   c *= mix(1.0, 1.0 - vig, smoothstep(0.28, 0.78, r));
   float n = hash12(uv * resolution + seed * vec2(113.7, 71.3)) - 0.5;
@@ -30,8 +32,9 @@ export class GradeEffect extends Effect {
     super("GradeEffect", frag, {
       blendFunction: BlendFunction.NORMAL,
       attributes: EffectAttribute.CONVOLUTION,
-      uniforms: new Map<string, Uniform>([["seed", new Uniform(0)], ["grain", new Uniform(grain)], ["vig", new Uniform(vig)], ["ca", new Uniform(ca)]]),
+      uniforms: new Map<string, Uniform>([["seed", new Uniform(0)], ["grain", new Uniform(grain)], ["vig", new Uniform(vig)], ["ca", new Uniform(ca)], ["sepia", new Uniform(0)]]),
     });
   }
   set seed(v: number) { this.uniforms.get("seed")!.value = v; }
+  set sepia(v: number) { this.uniforms.get("sepia")!.value = v; }
 }

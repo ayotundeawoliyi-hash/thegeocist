@@ -2,7 +2,7 @@
 // badge on the chest; standing in the 3D city as lit camera-facing cards with a thick dark rim and a real silhouette
 // shadow. Cards are drawn on demand into cached canvases sized by how big they are on screen (CardPool below).
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, INK, BADGE, Prop } from "./toon";
+import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, INK, BADGE, Prop, FACE_MOD } from "./toon";
 export type { Expr };
 import { drawLogo, FONT, rr, LogoName } from "./logos";
 import { NOINK } from "../whitedeath/ink";
@@ -66,10 +66,16 @@ export type Act = {
   /** walking: front stroll phase, or a side view walking toward screen +x (dir 1) / -x (-1) */
   stroll?: number; side?: { phase: number; mode?: "march" | "run" | "stand" };
   tilt?: number; headTilt?: number;
+  /** talking mouth frame (0 own mouth, 1 half open, 2 open) and extra brow lift (u, - = up) */
+  talk?: number; brow?: number;
 };
 const CW = 600, CH = 1000;
 /** paint one character in design space (600 x 1000, soles at y 975) + boards / stickers */
 export function paintWho(g: CanvasRenderingContext2D, key: string, a: Act, light?: number) {
+  FACE_MOD.talk = a.talk ?? 0; FACE_MOD.brow = a.brow ?? 0;
+  try { paintWho0(g, key, a, light); } finally { FACE_MOD.talk = 0; FACE_MOD.brow = 0; }
+}
+function paintWho0(g: CanvasRenderingContext2D, key: string, a: Act, light?: number) {
   const w = CAST2[key];
   if (a.side) {
     const so: SideOpts = { phase: a.side.phase, mode: a.side.mode ?? "march", expr: a.expr ?? w.expr, seed: w.seed, blink: a.blink ?? 0 };

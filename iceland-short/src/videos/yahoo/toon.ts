@@ -309,6 +309,14 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   aah: { eye: ["lid", "lid"], brow: [-4, 3], mouth: "O" },
   wink: { eye: ["happy", "dot"], brow: [-2, -3], mouth: "smirk" },
 };
+/** per-paint face overrides (set by the card painter around one body draw): talk 0 = the expression's own mouth,
+ *  1 = half-open talking mouth, 2 = wide open; brow = extra brow lift in u (- = up) */
+export const FACE_MOD = { talk: 0, brow: 0 };
+const talkMouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) => {
+  if (FACE_MOD.talk <= 0) { mouth(p, kind, mx, my, u, k); return; }
+  if (FACE_MOD.talk === 1) { p.ell(mx, my + u, 8 * u * k, 5 * u, MOUTH, 3 * u); return; }
+  dmouth(p, mx, my - u, 11 * u * k, 10 * u, u, true);
+};
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
   lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
@@ -382,12 +390,12 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     const x = fx + side * ex;
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
     eye(p, kind, x, ey, u, side, look, skin);
-    const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
+    const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u + FACE_MOD.brow * u;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
-  mouth(p, F.mouth, mx, my, u);
+  talkMouth(p, F.mouth, mx, my, u);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
   if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
@@ -398,11 +406,11 @@ const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: nu
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin);
-  const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
+  const by = ey - (brim ? 17 : 20) * u + FACE_MOD.brow * u, [dI, dO] = F.brow;
   if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
   else taper(p, [ex + 8 * u, by + dI * u], [ex - 7 * u, by - u + dO * u], 5 * u, 2.5 * u);
   p.stroke([[hx + 44 * u, hy + 4 * u], [hx + 47.5 * u, hy + 9 * u], [hx + 43 * u, hy + 10 * u]], 3 * u);
-  mouth(p, F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62);
+  talkMouth(p, F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62);
   if (moustache) taper(p, [hx + 41 * u, hy + 13.5 * u], [hx + 25 * u, hy + (stout ? 11.5 : 16) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
   if (expr === "nervous") p.ell(hx - 30 * u, hy - 24 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
@@ -716,7 +724,7 @@ const torsoExtras = (p: Pen, o: Outfit, tcx: number, chin: number, bot: number, 
     const py = bot - 0.3 * HH;
     p.poly([[tcx - 0.55 * ta, py], [tcx + 0.55 * ta, py], [tcx + 0.7 * ta, bot - 0.05 * HH], [tcx - 0.7 * ta, bot - 0.05 * HH]], mul(o.jacket, [1.06, 1.06, 1.06]), 1.8 * u);
   }
-  if (o.print) p.text(o.print, tcx + 3 * u * facing, chin + 0.5 * HH, 0.34 * HH, o.printCol ?? INK, 0);
+  if (o.print) p.text(o.print, tcx + 3 * u * facing, chin + 0.5 * HH, 0.34 * HH * Math.min(1, 3.2 / o.print.length), o.printCol ?? INK, 0);
   if (o.logo && BADGE.draw) { // round white logo badge on the wearer's right chest (screen left)
     const bx = tcx - (o.hoodie ? 0.56 : 0.5) * ta + 2 * u * facing, by = chin + 0.27 * HH, r = 12 * u;
     p.ell(bx, by, r, r, "#ffffff", 1.8 * u);
