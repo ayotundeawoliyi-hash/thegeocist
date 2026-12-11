@@ -4,7 +4,7 @@
 import sys, subprocess, tempfile, os, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 D, SPEED, OUT = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-PITCH = {"N": 1.0, "F": 1.22, "C": 1.32, "G": 0.88, "D": 1.28}   # friend, caller, the guy (low deadpan), diner
+PITCH = {"N": 1.0, "F": 1.22, "C": 1.0, "G": 0.88, "D": 1.28}   # friend, caller (plain Michael, per the user), the guy (low deadpan), diner
 GAP = 0.14
 k = Kokoro(f"{D}/kokoro-v1.0.onnx", f"{D}/voices-v1.0.bin")
 lines = [l.split("|", 1) for l in open(os.path.join(os.path.dirname(__file__) or ".", "lines.txt")).read().splitlines() if l.strip()]
