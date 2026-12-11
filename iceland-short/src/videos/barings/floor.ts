@@ -18,9 +18,9 @@ const soil = () => tex("soil", 512, 1024, (g, w, h, r) => {
   const bands: [number, string][] = [[0, "#5a4230"], [0.06, "#6f5640"], [0.2, "#806650"], [0.33, "#957a5e"], [0.42, "#b59c7c"], [0.47, "#7e6650"], [0.62, "#6c5442"], [0.78, "#5c4636"], [0.9, "#4c3a2e"], [1, "#4c3a2e"]];
   for (let i = 0; i < bands.length - 1; i++) { const y0 = bands[i][0] * h, y1 = bands[i + 1][0] * h; const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, bands[i][1]); gr.addColorStop(1, bands[i + 1][1]); g.fillStyle = gr; g.fillRect(0, y0, w, y1 - y0 + 1); }
   for (let i = 0; i < 26000; i++) { const v = r() < 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${0.07 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); }
-  for (let i = 0; i < 260; i++) { const x = r() * w, y = h * (0.08 + r() * 0.9), s = 2 + r() * 7; g.fillStyle = ["#9a8a78", "#b8aa98", "#7a6a5a", "#c8bca8"][Math.floor(r() * 4)]; g.beginPath(); g.ellipse(x, y, s, s * 0.7, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 110; i++) { const x = r() * w, y = h * (0.08 + r() * 0.9), s = 1 + r() * 1.5; g.fillStyle = ["#9a8a78", "#b8aa98", "#7a6a5a", "#c8bca8"][Math.floor(r() * 4)]; g.beginPath(); g.ellipse(x, y, s, s * 0.7, r() * 3, 0, 7); g.fill(); }
   g.strokeStyle = "rgba(60,35,20,0.6)"; for (let i = 0; i < 30; i++) { g.lineWidth = 1 + r() * 2; g.beginPath(); let x = r() * w, y = r() * h * 0.15; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (r() - 0.5) * 20; y += 6 + r() * 10; g.lineTo(x, y); } g.stroke(); }
-}, (g, w, h, r) => { for (let i = 0; i < 260; i++) { const x = r() * w, y = h * (0.08 + r() * 0.9), s = 2 + r() * 7; g.fillStyle = "#e0e0e0"; g.beginPath(); g.ellipse(x, y, s, s * 0.7, 0, 0, 7); g.fill(); } for (let i = 0; i < 20000; i++) { const v = r() < 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${0.4 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); } }, 2.5);
+}, (g, w, h, r) => { for (let i = 0; i < 110; i++) { const x = r() * w, y = h * (0.08 + r() * 0.9), s = 1 + r() * 1.5; g.fillStyle = "#e0e0e0"; g.beginPath(); g.ellipse(x, y, s, s * 0.7, 0, 0, 7); g.fill(); } for (let i = 0; i < 20000; i++) { const v = r() < 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${0.4 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); } }, 2.5);
 
 /** LED price board (amber/green/red dot-matrix rows) */
 function priceBoard(g: CanvasRenderingContext2D, w: number, h: number, t: number, crash: number) {
@@ -131,13 +131,13 @@ export function buildFloor(): Floor {
   // ---------- Singapore outside the windows ----------
   const towers = new THREE.Group(); R.add(towers); const r = rng(77);
   const gl = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.6, envMapIntensity: 1.4 });
-  for (let i = 0; i < 18; i++) { const x = -34 - r() * 50, z = -50 + i * 4 + r() * 2, h = 20 + r() * 60, w = 5 + r() * 6;
+  for (let i = 0; i < 18; i++) { const x = -34 - r() * 50, z = -52 + i * 2.6 + r() * 1.5, h = 20 + r() * 60, w = 5 + r() * 6;
     const m = box(towers, w, h, w, gl(["#7fa6c4", "#8fb4c9", "#b8c9d4", "#6f93b0", "#d0d8de"][i % 5]), x, 0, z, 0.2, false);
     m.receiveShadow = false; if (r() < 0.5) box(towers, w * 1.04, 0.5, w * 1.04, pbr("#e8ecef"), x, h * (0.3 + r() * 0.5), z, 0.05, false); }
   for (let i = 0; i < 8; i++) { const x = -17 - r() * 6, z = -14 + i * 2.6; cyl(towers, 0.12, 0.16, 5, pbr("#8a6a4a", { rough: 0.9 }), x, 0, z, 8, false); // palms
     for (let k = 0; k < 7; k++) { const fr = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), pbr("#3f8a3a", { rough: 0.8, side: THREE.DoubleSide })); fr.position.set(x, 5, z); fr.rotation.set(-0.5, (k / 7) * Math.PI * 2, 0, "YXZ"); fr.translateX(1.1); towers.add(fr); } }
   // ---------- the ground in cross-section ----------
-  const soilM = worldUV(pbrTex(soil(), 1, 1, { rough: 1 }), 1 / 16);
+  const soilM = worldUV(pbrTex(soil(), 1, 1, { rough: 1, nScale: 0.6 }), 1 / 34);
   const E = new THREE.Group(); R.add(E);
   const DEEP = 60, L = -140, Rr = 140, ZB = -30, hx0 = HOLE_X - HOLE_W / 2, hx1 = HOLE_X + HOLE_W / 2;
   box(E, hx0 - L, DEEP, CUT_Z - ZB, soilM, (L + hx0) / 2, -DEEP - 0.5, (CUT_Z + ZB) / 2, 0, false);
@@ -152,7 +152,7 @@ export function buildFloor(): Floor {
   const sg = glowPanel(R, 3.6, 1.4, holeSign.tex, HOLE_X, -2.2, HOLE_Z0 + 0.05, 0.9); sg.name = "holeSign";
   const lanterns = new THREE.Group(); R.add(lanterns);
   const lanM = pbr("#e0262b", { emissive: "#ff3a20", ei: 1.4, rough: 0.5 }), goldM = pbr("#e0b040", { metal: 1, rough: 0.3 });
-  for (const [x, y, z] of [[HOLE_X - 1.7, -0.9, 2.2], [HOLE_X + 1.7, -1.2, 3.0], [HOLE_X - 1.5, -4.6, 1.6], [HOLE_X + 1.6, -5.0, 2.4], [HOLE_X - 1.6, -8.6, 2.0], [HOLE_X + 1.5, -9.2, 1.4], [HOLE_X, -12.5, 2.8], [HOLE_X - 1.4, -16, 2.0], [HOLE_X + 1.5, -19.6, 1.8], [HOLE_X - 1.2, -23, 2.4]]) {
+  for (const [x, y, z] of [[HOLE_X - 1.7, -0.9, 2.2], [HOLE_X + 1.7, -1.2, 3.0], [HOLE_X - 1.5, -4.6, 1.6], [HOLE_X + 1.6, -5.0, 2.4], [HOLE_X - 1.6, -8.6, 2.0], [HOLE_X + 1.5, -9.2, 1.4], [HOLE_X - 1.5, -13.4, 2.6], [HOLE_X - 1.4, -16, 2.0], [HOLE_X + 1.5, -19.6, 1.8], [HOLE_X - 1.2, -23, 2.4]]) {
     cyl(lanterns, 0.01, 0.01, 1.0, pbr("#222"), x, y, z, 4, false);
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), lanM); b.scale.y = 0.85; b.position.set(x, y - 0.1, z); lanterns.add(b);
     cyl(lanterns, 0.2, 0.2, 0.08, goldM, x, y + 0.18, z, 12, false); cyl(lanterns, 0.2, 0.2, 0.08, goldM, x, y - 0.46, z, 12, false);
@@ -162,9 +162,7 @@ export function buildFloor(): Floor {
   // trapdoor + chute from the trader's desk down into the shaft
   const trap = new THREE.Group(); R.add(trap);
   box(trap, 1.6, 0.04, 1.6, pbr("#111317", { rough: 0.9 }), HOLE_X, 0.005, 3.6, 0, false);
-  const chute = new THREE.Group(); put(trap, chute, CHUTE[0], CHUTE[1], CHUTE[2], 0); chute.rotation.z = CHUTE_A;
-  const steel = pbr("#a8adb5", { metal: 0.85, rough: 0.35 });
-  box(chute, CHUTE_L, 0.06, 1.1, steel, CHUTE_L / 2, -0.06, 0, 0.01); box(chute, CHUTE_L, 0.4, 0.05, steel, CHUTE_L / 2, -0.06, -0.55); box(chute, CHUTE_L, 0.4, 0.05, steel, CHUTE_L / 2, -0.06, 0.55);
+
   // ladder up the back of the shaft, with a QUIT sign at the top
   const quit = new THREE.Group(); R.add(quit);
   const wood = pbr("#b98a52", { rough: 0.7 });

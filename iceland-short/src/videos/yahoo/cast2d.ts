@@ -67,13 +67,13 @@ export type Act = {
   stroll?: number; side?: { phase: number; mode?: "march" | "run" | "stand" };
   tilt?: number; headTilt?: number;
   /** talking mouth frame (0 own mouth, 1 half open, 2 open) and extra brow lift (u, - = up) */
-  talk?: number; brow?: number;
+  talk?: number; brow?: number; lookY?: number;
 };
 const CW = 600, CH = 1000;
 /** paint one character in design space (600 x 1000, soles at y 975) + boards / stickers */
 export function paintWho(g: CanvasRenderingContext2D, key: string, a: Act, light?: number) {
-  FACE_MOD.talk = a.talk ?? 0; FACE_MOD.brow = a.brow ?? 0;
-  try { paintWho0(g, key, a, light); } finally { FACE_MOD.talk = 0; FACE_MOD.brow = 0; }
+  FACE_MOD.talk = a.talk ?? 0; FACE_MOD.brow = a.brow ?? 0; FACE_MOD.lookY = a.lookY ?? 0;
+  try { paintWho0(g, key, a, light); } finally { FACE_MOD.talk = 0; FACE_MOD.brow = 0; FACE_MOD.lookY = 0; }
 }
 function paintWho0(g: CanvasRenderingContext2D, key: string, a: Act, light?: number) {
   const w = CAST2[key];

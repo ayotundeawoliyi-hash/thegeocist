@@ -311,7 +311,7 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
 };
 /** per-paint face overrides (set by the card painter around one body draw): talk 0 = the expression's own mouth,
  *  1 = half-open talking mouth, 2 = wide open; brow = extra brow lift in u (- = up) */
-export const FACE_MOD = { talk: 0, brow: 0 };
+export const FACE_MOD = { talk: 0, brow: 0, lookY: 0 };
 const talkMouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) => {
   if (FACE_MOD.talk <= 0) { mouth(p, kind, mx, my, u, k); return; }
   if (FACE_MOD.talk === 1) { p.ell(mx, my + u, 8 * u * k, 5 * u, MOUTH, 3 * u); return; }
@@ -333,7 +333,7 @@ const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number,
     case "dash": p.stroke([[x - 8.5 * u, ey], [x + 8.5 * u, ey]], lw); break;
     case "squeeze": p.stroke([[x + 6 * u * side, ey - 5 * u], [x - 6 * u * side, ey], [x + 6 * u * side, ey + 5 * u]], lw); break;
     case "shock": case "shockHalf":
-      p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u); p.dot(lx - side * 1.5 * u, ey + 1.5 * u, 3 * u);
+      p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u); p.dot(x + look * 4.5 * u - side * 1.5 * u, ey + 1.5 * u + FACE_MOD.lookY * 4 * u, 3 * u);
       if (kind === "shockHalf") { p.ell(x, ey, 11 * u, 11 * u, skin, 0, 180, 360); p.stroke([[x - 11 * u, ey], [x + 11 * u, ey]], 2.6 * u); }
       break;
     default: {

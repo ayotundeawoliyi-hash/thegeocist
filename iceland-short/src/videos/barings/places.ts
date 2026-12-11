@@ -59,7 +59,7 @@ function vending(p: THREE.Object3D, x: number, z: number, ry: number, col: strin
 }
 export function buildKobe(): Kobe {
   const R = new THREE.Group();
-  plane(R, 7, 90, pbrTex(T.asphalt(), 2, 26, { rough: 0.85 }), 0, 0, -20, 0, -Math.PI / 2);
+  plane(R, 7, 90, pbrTex(T.asphalt(), 2, 26, { rough: 0.85, tint: "#c8c4be" }), 0, 0, -20, 0, -Math.PI / 2);
   for (const s of [-1, 1]) { plane(R, 1.4, 90, pbrTex(T.slabs(), 0.6, 26, { rough: 0.85 }), s * 4.2, 0.08, -20, 0, -Math.PI / 2); box(R, 0.2, 0.1, 90, pbr("#9a9890"), s * 3.5, 0, -20); }
   const lines = canvasTex(64, 512, (c) => { c.clearRect(0, 0, 64, 512); c.fillStyle = "#f2efe6"; c.fillRect(4, 0, 6, 512); c.fillRect(54, 0, 6, 512); });
   plane(R, 6.6, 90, new THREE.MeshStandardMaterial({ map: lines, transparent: true, roughness: 0.8 }), 0, 0.01, -20, 0, -Math.PI / 2);
@@ -72,7 +72,7 @@ export function buildKobe(): Kobe {
   // red paper lanterns at an izakaya
   for (const z of [-2.4, -3.6]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), pbr("#e0262b", { emissive: "#ff5a30", ei: 1.2 })); l.scale.y = 1.3; l.position.set(-3.7, 2.4, z); R.add(l); }
   // hills at the end of the street (Rokko) and a hazy dawn
-  const hill = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#7a8aa8", roughness: 1 })); hill.scale.set(2.2, 0.45, 1); hill.position.set(0, -2, -150); R.add(hill);
+  const hill = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#7a8aa8", roughness: 1 })); hill.scale.set(3.4, 0.3, 1); hill.position.set(0, -2, -230); (hill.material as THREE.MeshStandardMaterial).color.set("#8fa6b8"); R.add(hill);
   const crack = new THREE.Mesh(new THREE.PlaneGeometry(5, 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 1,
     map: canvasTex(256, 820, (c) => { c.clearRect(0, 0, 256, 820); const r = rng(21); c.strokeStyle = "#16120f"; c.lineCap = "round"; const go = (x: number, y: number, a: number, w: number, n: number) => { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); for (let i = 0; i < n; i++) { a += (r() - 0.5) * 0.8; x += Math.cos(a) * 22; y += Math.sin(a) * 22; c.lineTo(x, y); if (r() < 0.15 && w > 3) go(x, y, a + (r() - 0.5) * 2.4, w * 0.5, 8); } c.stroke(); }; go(128, 820, -Math.PI / 2, 14, 40); }) }));
   crack.position.set(0.3, 0.02, -2); crack.visible = false; R.add(crack);

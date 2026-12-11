@@ -16,5 +16,8 @@ import { CAPS } from "../captions";
     view.render(target, dofAt(f), w.sepia);
     const t = f / 30, c = CAPS.find((k) => t >= k.s - 0.04 && t < k.e); cap.textContent = c ? c.w.map((x) => x.t).join(" ") : "";
   };
+  (window as unknown as { debugCam: (f: number, pos: number[], look: number[]) => void }).debugCam = (f, pos, look) => {
+    w.update(shotAt(f).id, f, cam, scene); cam.position.set(pos[0], pos[1], pos[2]); cam.lookAt(look[0], look[1], look[2]); cam.updateMatrixWorld(); view.render(undefined, 0, 0);
+  };
   (window as unknown as { ready: boolean }).ready = true;
 })();

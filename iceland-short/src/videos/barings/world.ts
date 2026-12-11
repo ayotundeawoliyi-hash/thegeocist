@@ -10,7 +10,7 @@ import { FONT } from "../yahoo/logos";
 import "./cast";
 import { TRADERS, PASSERS } from "./cast";
 import { buildStreet, buildRoom, Street, Room } from "./london";
-import { buildFloor, Floor, nikkeiChart, HOLE_X, HOLE_Z0, CHUTE, CHUTE_A, CHUTE_L } from "./floor";
+import { buildFloor, Floor, nikkeiChart, HOLE_X, HOLE_Z0 } from "./floor";
 import { buildKobe, buildAirport, Kobe, Air, departures } from "./places";
 import { SHOTS, EV, FPS, ORIGIN, SetId, V3, camAt, clamp01, smooth, easeOut } from "./story";
 import { canvasTex } from "./real";
@@ -21,7 +21,8 @@ const blinkAt = (t: number, s: number) => { const f = Math.round(t * FPS); let b
 /** talking mouth: open / half / closed every ~3 frames, with short pauses between phrases */
 export const chatter = (t: number, s: number) => { const n = Math.floor(t * 9.5 + s * 3.1); const ph = (t * 0.7 + hh(s, 4)) % 1; if (ph > 0.8) return 0; return [2, 1, 2, 0, 1, 2, 1, 0][Math.floor(hh(n, s + 5) * 8)]; };
 /** eye glances: hold a direction 0.8-2 s, then flick */
-const glance = (t: number, s: number) => { const g = Math.floor(t / (0.9 + hh(s, 6) * 1.1) + hh(s, 7)); return [0, -0.8, 0, 0.8, 0.4, -0.4][Math.floor(hh(g, s + 8) * 6)]; };
+const glance = (t: number, s: number) => { const g = Math.floor(t / (0.55 + hh(s, 6) * 0.8) + hh(s, 7)); return [0, -1.2, 0.5, 1.2, -0.5, 0.9, -0.9][Math.floor(hh(g, s + 8) * 7)]; };
+const glanceY = (t: number, s: number) => { const g = Math.floor(t / (0.7 + hh(s, 9) * 0.6) + hh(s, 10)); return [0, -0.6, 0, 0.5, -0.3][Math.floor(hh(g, s + 11) * 5)]; };
 
 // ---------------- 2D effect sprites ----------------
 type Fx = { key: string; draw: (g: CanvasRenderingContext2D, w: number, h: number) => void; px?: number; p: V3; size: number; rot?: number; op?: number; flat?: boolean };
@@ -54,7 +55,7 @@ const RIG: Record<SetId, Rig> = {
   street: { sky: ["#3f86dc", "#86bdf0", "#dcecf8"], hemi: ["#e4f0ff", "#b8ae9c", 1.0], sun: ["#fff0dc", 3.1], dir: [0.6, 1.0, 1.1], env: "out", envI: 0.75, fog: ["#dcecf8", 90, 420], glow: 0.42 },
   floor: { sky: ["#3f86dc", "#86bdf0", "#e6f2fa"], hemi: ["#eef3ff", "#a8a092", 1.0], sun: ["#fff4e0", 2.8], dir: [-1, 0.6, -0.15], env: "in", envI: 0.55, glow: 0.42 },
   room: { sky: ["#3f86dc", "#86bdf0", "#dcecf8"], hemi: ["#fff1dc", "#9a7a5a", 0.85], sun: ["#ffe6c4", 3.0], dir: [-1, 0.62, 0.12], env: "in", envI: 0.45, glow: 0.42 },
-  kobe: { sky: ["#4a7ad0", "#a9c4e8", "#ffe2c4"], hemi: ["#fff0e0", "#9a8a80", 1.15], sun: ["#ffd0a0", 3.2], dir: [0.85, 0.5, 0.45], env: "out", envI: 0.75, fog: ["#f2dccb", 45, 220], glow: 0.42 },
+  kobe: { sky: ["#4a7ad0", "#a9c4e8", "#ffe2c4"], hemi: ["#fff0e0", "#9a8a80", 1.15], sun: ["#ffd0a0", 3.2], dir: [0.55, 0.95, 0.5], env: "out", envI: 0.8, fog: ["#f2dccb", 60, 300], glow: 0.45 },
   air: { sky: ["#4a90e0", "#9ccaf2", "#e8f4fb"], hemi: ["#f0f6ff", "#b0aa9e", 1.05], sun: ["#fff6e6", 2.6], dir: [0.35, 1, 0.15], env: "in", envI: 0.6, glow: 0.42 },
 };
 
@@ -132,6 +133,7 @@ export class World {
     if (u.a.side) { if (u.a.blink === undefined) u.a.blink = blinkAt(t, sd); return; }
     if (u.a.blink === undefined) u.a.blink = blinkAt(t, sd);
     if (u.a.look === undefined) u.a.look = glance(t, sd);
+    if (u.a.lookY === undefined) u.a.lookY = glanceY(t, sd);
     const ex = u.a.expr ?? CAST2[u.who].expr, hype = ["laugh", "grin", "yell", "aah", "shock"].includes(ex) ? 1.6 : ["bored", "sad", "cool", "stern"].includes(ex) ? 0.6 : 1;
     u.sq = (u.sq ?? 1) * (1 + 0.018 * hype * Math.sin(t * 3.2 + sd));
     u.roll = (u.roll ?? 0) + 0.03 * hype * Math.sin(t * 1.7 + sd * 1.3);
@@ -177,8 +179,8 @@ export class World {
       if (show) {
         for (let i = 0; i < Math.min(pile, 120); i++) { const col = i % 5, row = Math.floor(i / 5) % 3, lay = Math.floor(i / 15);
           e.set(0, hh(i, 1) * 0.8, 0); q4.setFromEuler(e); m4.compose(new THREE.Vector3(HOLE_X - 1.6 + col * 0.8 + hh(i, 2) * 0.1, -D + 0.4 + lay * 0.78, HOLE_Z0 + 1.6 + row * 0.85).add(o), q4, new THREE.Vector3(1, 1, 1)); Fl.crates.setMatrixAt(n++, m4); }
-        if (id === 8) for (let k = 0; k < 4; k++) { const u = ((t - 28.5) * 0.9 + k * 0.25) % 1; const along = u * CHUTE_L, dx = Math.cos(CHUTE_A) * along, dy = Math.sin(CHUTE_A) * along;
-          e.set(0, 0, CHUTE_A); q4.setFromEuler(e); m4.compose(new THREE.Vector3(CHUTE[0] + dx, CHUTE[1] + dy + 0.45, CHUTE[2]).add(o), q4, new THREE.Vector3(1, 1, 1)); Fl.crates.setMatrixAt(n++, m4); }
+        if (id === 8) for (let k = 0; k < 4; k++) { const u = ((t - 28.5) * 0.8 + k * 0.25) % 1, y = 0.4 - u * u * (D + 0.4);
+          e.set(u * 5 + k, u * 3, u * 4); q4.setFromEuler(e); m4.compose(new THREE.Vector3(HOLE_X + (k % 2 ? 0.4 : -0.4), y, 3.6 + (k > 1 ? 0.3 : -0.3)).add(o), q4, new THREE.Vector3(1, 1, 1)); Fl.crates.setMatrixAt(n++, m4); }
       }
       Fl.crates.count = n; Fl.crates.instanceMatrix.needsUpdate = true;
     }
@@ -203,7 +205,7 @@ export class World {
   // ---------------- the cast + effects, shot by shot ----------------
   private stage(id: number, t: number, set: SetId, P: Put[], X: Fx[]) {
     const O = ORIGIN[set], SC = 1.38;
-    const p = (who: string, a: Act, x: number, z: number, y = 0, ex: Partial<Put> = {}) => P.push({ who, a, p: [x + O[0], y + O[1], z + O[2]], s: SC * (ex.s ?? 1), ...{ ...ex, s: SC * (ex.s ?? 1) } });
+    const p = (who: string, a: Act, x: number, z: number, y = 0, ex: Partial<Put> = {}) => P.push({ ...ex, who, a, p: [x + O[0], y + O[1], z + O[2]], s: SC * (ex.s ?? 1) });
     const fx = (r: Fx) => X.push({ ...r, p: [r.p[0] + O[0], r.p[1] + O[1], r.p[2] + O[2]] });
     const after = (t0: number) => t >= t0 - 0.06;
     const talk = (sd: number, on = true) => (on ? chatter(t, sd) : 0);
@@ -279,7 +281,7 @@ export class World {
       }
       case 10: {
         const k = t > EV.quake - 0.1;
-        p("p2", { expr: k ? "shock" : "yawn", arms: k ? "up" : undefined, talk: talk(31, k) }, -0.9, 1.2); p("p6", { expr: k ? "aah" : "smile", arms: k ? "shrug" : undefined }, 1.3, 0.2);
+        p("p2", { expr: k ? "shock" : "yawn", arms: k ? "up" : undefined, talk: talk(31, k) }, -1.0, 1.4); p("p0", { expr: k ? "aah" : "smile", arms: k ? "shrug" : undefined }, 0.9, 0.6); p("p4", { expr: k ? "shock" : "bored" }, 2.2, -3.5);
         if (k) { dust(8, [-3.5, 3, -6], EV.hits, 4, 1.4); dust(6, [3.5, 4, -12], EV.hits + 0.2, 4, 1.4); for (let i = 0; i < 6; i++) { const u = (t - EV.hits - i * 0.12) / 0.8; if (u > 0 && u < 1) fx({ key: "tile", draw: (g, w) => { g.fillStyle = "#4a5260"; g.fillRect(w * 0.2, w * 0.35, w * 0.6, w * 0.3); }, p: [(i % 2 ? 3.6 : -3.6), 6.5 - u * u * 6.5, -2 - i * 2.4], size: 0.5, rot: u * 6 }); } }
         break;
       }
