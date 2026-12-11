@@ -31,8 +31,8 @@ export const M = {
   micro: [-2.25, 2.45] as [number, number], chefM: [-2.85, 2.6] as [number, number],
   arm: [1.8, 3.95] as [number, number], armSit: [1.8, 4.13] as [number, number], side: [1.2, 4.05] as [number, number],
   sofa: [0.3, 5.2] as [number, number], sofaL: [-0.45, 5.66] as [number, number], sofaM: [0.3, 5.66] as [number, number], sofaR: [1.05, 5.66] as [number, number], sofaGuy: [1.98, 6.02] as [number, number],
-  pole: [2.2, 1.6] as [number, number], crank: [2.8, 2.05] as [number, number], cheer1: [3.75, 2.2] as [number, number],
-  painter: [1.68, 1.5] as [number, number], proud: [-1.05, 1.55] as [number, number],
+  pole: [2.75, 0.4] as [number, number], crank: [3.2, 1.0] as [number, number], cheer1: [2.3, 1.7] as [number, number],
+  painter: [1.5, 1.5] as [number, number], proud: [-1.15, 1.7] as [number, number], chefBy: [-1.75, 2.15] as [number, number],
   // inside the shed
   photog: [-1.22, 0.0] as [number, number], crate: [-1.2, 0.35] as [number, number], easel: [1.45, 0.2] as [number, number], chalker: [0.62, 0.05] as [number, number],
   // high street
@@ -140,26 +140,26 @@ const BX = M.pole[0], BZ = M.pole[1];
 const sh = (id: number) => SHOTS[id - 1].a / FPS;
 const CAMS: Record<number, Key[]> = {
   // 1: night payoff tableau: the lit shed, the full table, the chef at his door, the queue up the lawn
-  1: [{ t: 0, s: PF(fr([0.35, 1.05, 3.0], -9.6, -6, 10, 50, 0.48), 0, 0.0028) }],
+  1: [{ t: 0, s: PF(fr([0.0, 1.0, 2.5], -10.2, -6, 20, 46, 0.55), 0, 0.0012) }],
   // 2: crane down onto the guy at his garden table, then in on the laptop as he lists it
   2: [
-    { t: sh(2), s: TF(fr([-0.3, 1.2, 2.2], -11.5, 4, 30, 46, 0.52), fr(head(M.dinerL, "sit"), 0.085, 14, 9, 40, 0.36, 0.42), sh(2), EV.backyard + 0.2, smooth) },
-    { t: EV.lists - 0.15, dur: 18, s: PF(fr([-0.62, 0.92, 3.1], 0.2, 8, 12, 38, 0.42), EV.lists, 0.003) },
+    { t: sh(2), s: TF(fr([-0.3, 1.2, 2.2], -11.5, 4, 30, 46, 0.52), fr(head(M.dinerL, "sit"), 0.085, 14, 16, 40, 0.36, 0.42), sh(2), EV.backyard + 0.2, smooth) },
+    { t: EV.lists - 0.15, dur: 18, s: PF(fr([-0.62, 0.92, 3.1], 0.2, 8, 24, 38, 0.42), EV.lists, 0.003) },
   ],
   // 3: across the empty shed: the KITCHEN lawnmower, the CHEF chair, the fridge with one lemon
   3: [
     { t: sh(3), s: PF(fr([-1.45, 0.62, -0.85], -2.6, 8, 16, 44, 0.5), sh(3), 0.003) },
-    { t: EV.chef - 0.1, dur: 9, s: PF(fr([0.0, 0.7, -0.9], -2.5, 0, 14, 44, 0.5), EV.chef, 0.003) },
-    { t: EV.food - 0.1, dur: 9, s: PF(fr([1.45, 0.55, -0.95], -2.3, -8, 14, 42, 0.5), EV.food, 0.004) },
+    { t: EV.chef - 0.27, cut: true, s: PF(fr([0.0, 0.7, -0.9], -2.5, 0, 14, 44, 0.5), EV.chef, 0.003) },
+    { t: EV.food - 0.25, cut: true, s: PF(fr([1.4, 0.47, -0.85], -2.1, -14, 12, 44, 0.48), EV.food, 0.004) },
   ],
   // 4: the photo shoot: guy behind the crate with the foam can, then in on the foam "dessert"
   4: [
-    { t: sh(4), s: PF(fr(head(M.photog), 0.1, 24, 6, 40, 0.3), sh(4), 0.0025) },
-    { t: EV.foam - 0.2, dur: 16, s: PF(fr([-1.25, 0.62, 0.3], 0.3, 18, 22, 38, 0.6), EV.foam, 0.003) },
+    { t: sh(4), s: PF(fr(head(M.photog), 0.12, 12, 6, 40, 0.32), sh(4), 0.0025) },
+    { t: EV.foam - 0.18, cut: true, s: PF(fr([-1.19, 0.64, 0.37], 0.42, 8, 16, 40, 0.5), EV.foam, 0.0025) },
   ],
   // 5: the chalk menu on the easel, the guy beside it, then in on the words
   5: [
-    { t: sh(5), s: PF(fr([1.05, 1.22, 0.12], 0.15, -20, 4, 40, 0.42), sh(5), 0.0012) },
+    { t: sh(5), s: PF(fr([1.12, 1.2, 0.12], 0.17, -18, 4, 40, 0.42), sh(5), 0.0012) },
   ],
   // 6: the mates on the sofa posting reviews, the guy cheering at the end
   6: [{ t: sh(6), s: PF(fr([0.78, 1.12, 5.75], 0.085, 6, 9, 40, 0.42, 0.5), sh(6), 0.002) }],
@@ -167,47 +167,48 @@ const CAMS: Record<number, Key[]> = {
   7: [{ t: sh(7), s: PF(fr(head(M.sofaM, "sit"), 0.125, -4, 5, 38, 0.38), sh(7), 0.003) }],
   // 8: the board on its pole, then up with it as it climbs
   8: [
-    { t: sh(8), s: PF(fr([BX + 0.55, 2.2, BZ + 0.3], 0.09, 7, -4, 42, 0.36), sh(8), 0.0015) },
-    { t: EV.climbs - 0.1, dur: 1, s: (f) => { const t = f / FPS, y = boardY(t), u = smooth((t - EV.climbs) / 3.2);
+    { t: sh(8), s: PF(fr([1.75, 2.35, 1.0], -9.6, -6, 2, 50, 0.42), sh(8), 0.0008) },
+    { t: EV.climbs - 0.1, dur: 16, s: (f) => { const t = f / FPS, y = boardY(t), u = smooth((t - EV.climbs) / 3.2);
       return cam(fr([BX, y + 0.42, BZ], 0.12 - 0.045 * u, 7 + 5 * u, -4 + 8 * u, 42, 0.36)); } },
   ],
   // 9: paints over the address board; then the APPOINTMENT ONLY sign on the door
   9: [
-    { t: sh(9), s: PF(fr([1.15, 1.0, 1.35], 0.15, 12, 7, 40, 0.42), sh(9), 0.0025) },
-    { t: EV.appointment - 0.3, dur: 16, s: PF(fr([-0.45, 1.25, 1.2], 0.2, 6, 5, 40, 0.42), EV.appointment, 0.003) },
+    { t: sh(9), s: PF(fr([1.1, 1.0, 1.35], 0.19, 12, 8, 40, 0.3), sh(9), 0.0025) },
+    { t: EV.appointment - 0.3, dur: 16, s: PF(fr([-0.3, 1.25, 1.15], 0.17, 8, 6, 40, 0.42), EV.appointment, 0.0025) },
   ],
   // 10: the phone buzzing on the side table, the guy cool in his chair
   10: [{ t: sh(10), s: PF(fr([1.5, 0.82, 4.1], 0.19, -8, 14, 40, 0.45), sh(10), 0.004) }],
   // 11: the caller on the high street
-  11: [{ t: sh(11), s: PF(fr(head(M.caller, "stand"), 0.16, 16, 3, 38, 0.36), sh(11), 0.0035) }],
+  11: [{ t: sh(11), s: PF(fr(head(M.caller, "stand"), 0.14, 16, 10, 38, 0.34), sh(11), 0.003) }],
   // 12: hard cut, the guy on the phone: fully booked
-  12: [{ t: sh(12), s: PF(fr(head(M.armSit, "sit"), 0.17, 12, 4, 38, 0.36, 0.46), sh(12), 0.0035) }],
+  12: [{ t: sh(12), s: PF(fr(head(M.armSit, "sit"), 0.17, 12, 20, 38, 0.36, 0.4), sh(12), 0.0035) }],
   // 13: the board hits #1 up in the sky, crane down to the plaque + the proud guy, drift to the empty window
   13: [
     { t: sh(13), s: PF(fr([BX, 14.2 + 0.42, BZ], 0.12, 14, -2, 42, 0.4), sh(13), 0.002) },
-    { t: EV.one + 0.35, dur: 1, s: TF(fr([BX, 14.2 + 0.42, BZ], 0.12, 14, -2, 42, 0.4), fr([-0.75, 1.2, 1.4], 0.13, 10, 6, 40, 0.42), EV.one + 0.35, EV.eighteen2 + 0.9, glide) },
-    { t: EV.nobody - 0.15, dur: 26, s: PF(fr([0.65, 1.12, 1.0], 0.2, 14, 4, 38, 0.44), EV.nobody, 0.003) },
+    { t: EV.one + 0.45, dur: 1, s: TF(fr([BX, 14.2 + 0.42, BZ], 0.12, 14, -2, 42, 0.4), fr([-0.55, 1.2, 1.4], 0.13, 10, 6, 40, 0.42), EV.one + 0.45, EV.eighteen2 + 0.35, glide) },
+    { t: EV.nobody - 0.15, dur: 26, s: PF(fr([0.65, 1.27, 1.0], 0.32, 4, 3, 38, 0.42), EV.nobody, 0.003) },
   ],
   // 14: the high street: empty GOOD FOOD vs packed SOCIAL PROOF; the passer-by copies the crowd
   14: [
-    { t: sh(14), s: TF(fr([1.5, 2.6, 1.0], -12.4, 4, 16, 48, 0.42), fr([1.5, 1.9, 1.5], -10.5, 4, 6, 44, 0.42), sh(14), EV.social, smooth) },
-    { t: EV.when - 0.15, dur: 18, s: PF(fr(head(M.passer), 0.1, 6, 4, 40, 0.38), EV.when, 0.002) },
-    { t: EV.copy - 0.1, dur: 14, s: (f) => cam(fr([passerX(f / FPS) + 0.9, 1.25, 2.5], 0.085, 6, 5, 42, 0.38, 0.5)) },
+    { t: sh(14), s: TF(fr([-4.0, 2.3, 1.0], -11.5, 0, 10, 48, 0.4), fr([4.0, 2.4, 1.0], -11.5, 0, 10, 48, 0.4), EV.happening - 0.1, EV.social + 0.1, smooth) },
+    { t: EV.when - 0.15, dur: 18, s: PF(fr(head(M.passer), 0.16, 6, 8, 40, 0.38), EV.when, 0.002) },
+    { t: EV.copy - 0.1, dur: 14, s: (f) => cam(fr([passerX(f / FPS) + 0.6, 1.25, 2.6], 0.13, 6, 9, 42, 0.38, 0.5)) },
   ],
   // 15: a phone full of five-star "stranger" reviews, pull out to the mates in disguise
   15: [
-    { t: sh(15), s: PF(fr([0.39, 0.584, 5.7], 2.0, 0, 2, 36, 0.4), sh(15), 0.0012) },
-    { t: EV.strangers + 0.2, dur: 1, s: TF(fr([0.39, 0.584, 5.7], 2.0, 0, 2, 36, 0.4), fr(head(M.sofaM, "sit"), 0.11, 4, 7, 38, 0.38), EV.strangers + 0.2, EV.mates - 0.1, glide) },
+    { t: sh(15), s: PF(fr([0.39, 0.584, 5.7], 2.0, 0, 24, 36, 0.4), sh(15), 0.0012) },
+    { t: EV.proof2 + 0.18, cut: true, s: PF(fr(head(M.sofaM, "sit"), 0.11, 4, 22, 38, 0.44), EV.proof2 + 0.18, 0.0025) },
   ],
   // 16: one long truck along the high street: the empty restaurant, the busy one, the queue, the waiting list
   16: [{ t: sh(16), s: (f) => {
-    const t = f / FPS, a = sh(16), x = -6.0 + 9.6 * smooth((t - a) / 2.6) + 9.5 * smooth((t - EV.waiting + 0.4) / 2.6), lift = smooth((t - EV.waiting + 0.4) / 2.6);
-    return { pos: [x - 0.4, 1.65 + 0.9 * lift, 9.2 + 1.2 * lift], look: [x + 0.5, 1.25 - 0.25 * lift, 1.2], fov: 44 };
+    // hold on the empty GOOD FOOD (whole fascia in frame), truck to the packed SOCIAL PROOF, then down the queue to the end of the line
+    const t = f / FPS, u1 = smooth((t - EV.empty - 0.1) / 1.9), u2 = smooth((t - EV.waiting + 0.4) / 2.6), x = -4 + 8 * u1 + 9 * u2;
+    return { pos: [x, 2.3 - 0.4 * u2, 12.6 - 0.6 * u2], look: [x, 2.0 - 0.7 * u2, 1.0], fov: 48 };
   } }],
   // 17: night: he opens (fairy lights on), real guests sit down, the microwave dings
   17: [
-    { t: sh(17), s: TF(fr([-0.5, 1.15, 2.2], -9.5, -4, 12, 42, 0.45), fr([-0.6, 1.1, 2.6], -6.0, -6, 9, 42, 0.42), sh(17), EV.guests + 0.4, smooth) },
-    { t: EV.serves - 0.25, dur: 18, s: PF(fr([-1.55, 1.1, 2.75], 0.082, 8, 8, 40, 0.42), EV.serves, 0.0015) },
+    { t: sh(17), s: TF(fr([-0.5, 1.15, 2.2], -9.5, -4, 12, 42, 0.45), fr([-1.5, 1.1, 2.6], -8.0, -6, 9, 42, 0.42), sh(17), EV.guests + 0.4, smooth) },
+    { t: EV.serves - 0.25, dur: 18, s: PF(fr([-1.35, 1.1, 2.75], 0.082, 8, 8, 40, 0.42), EV.serves, 0.0015) },
   ],
   // 18: at the table: terrible food; the guest leans in
   18: [{ t: sh(18), s: PF(fr([-0.1, 1.12, 3.2], 0.108, -3, 9, 40, 0.4), sh(18), 0.0018) }],

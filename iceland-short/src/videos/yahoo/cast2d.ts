@@ -169,7 +169,7 @@ export function faceCards(root: THREE.Object3D, cam: THREE.Vector3) {
 }
 
 // ---------------- the per-frame card pool (video) ----------------
-export type Put = { who: string; a: Act; p: [number, number, number]; s?: number; dir?: [number, number]; roll?: number; noShadow?: boolean; sq?: number };
+export type Put = { who: string; a: Act; p: [number, number, number]; s?: number; dir?: [number, number]; roll?: number; noShadow?: boolean; sq?: number; flip?: boolean };
 type Entry = { tex: THREE.CanvasTexture; cv: HTMLCanvasElement; used: number };
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? Math.round(v * 60) / 60 : v));
 const TIERS = [0.22, 0.4, 0.7, 1.1, 1.7, 2.4];
@@ -212,7 +212,7 @@ export class CardPool {
       const sc = u.s ?? 1, d = Math.max(0.3, cam.position.distanceTo(new THREE.Vector3(u.p[0], u.p[1] + 0.6 * sc, u.p[2])));
       const px = (CH * S * sc * fy) / d / CH; // screen px per design unit
       const k = TIERS.find((t) => t >= px * 1.15) ?? TIERS[TIERS.length - 1];
-      const mirror = u.a.side && u.dir ? u.dir[0] * right.x + u.dir[1] * right.z < 0 : false;
+      const mirror = u.flip ? true : u.a.side && u.dir ? u.dir[0] * right.x + u.dir[1] * right.z < 0 : false;
       const key = `${u.who}|${k}|${fkey(u.a)}|${light}`;
       const tex = this.get(key, k, (g) => paintWho(g, u.who, u.a, light || undefined));
       const m = this.mesh(i++); m.visible = true;

@@ -38,7 +38,7 @@ export function terrace(p: THREE.Object3D, x0: number, x1: number, z: number, se
   plane(g, w - 1.4, 2.0, GLASS(), 0, 1.5, 0.17);
   const names = ["COFFEE HOUSE", "NEWSAGENT", "TAILORS", "BOOKSHOP", "PHARMACY", "SANDWICH BAR", "WINE MERCHANT", "BUREAU DE CHANGE"];
   const nm = names[Math.floor(r() * names.length)];
-  glowPanel(g, w - 1.0, 0.55, canvasTex(512, 64, (c) => { c.fillStyle = shopCol; c.fillRect(0, 0, 512, 64); c.font = FONT(800, 34); c.fillStyle = "#f2e2b0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(nm, 256, 34); }), 0, 3.25, 0.16, 0.15);
+  glowPanel(g, w - 1.0, 0.55, canvasTex(512, 64, (c) => { c.fillStyle = shopCol; c.fillRect(0, 0, 512, 64); c.font = FONT(800, 34); c.fillStyle = "#f2e2b0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(nm, 256, 34); }), 0, 3.25, 0.16, 0.15).userData.text = nm;
   // windows
   const n = Math.max(2, Math.round(w / 2.6));
   for (let f = 0; f < floors; f++) for (let i = 0; i < n; i++) {

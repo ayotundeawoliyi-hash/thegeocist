@@ -3,10 +3,11 @@
 // PROOF (x 1..7, packed, a doorman, rope posts, a queue down the street), each with a lit room behind real glass.
 // Live parts: the neon SOCIAL PROOF sign (flicks on), the waiting list unrolling along the pavement, a passing bus.
 import * as THREE from "three";
-import { T, pbr, pbrTex, box, cyl, plane, put, canvasTex, glowPanel, windowUnit, rng } from "../barings/real";
+import { T, pbr, pbrTex, box, cyl, plane, put, canvasTex, glowPanel, windowUnit, rng, GLASS } from "../barings/real";
 import { terrace, lampPost, phoneBox, pillarBox, bus } from "../barings/london";
 import { FONT } from "../yahoo/logos";
 import { tree } from "./kit";
+import { tagT } from "./garden";
 
 export type Street = { root: THREE.Group; neon: THREE.MeshStandardMaterial; neonGlow: THREE.Mesh; list: THREE.Mesh; listMat: THREE.MeshStandardMaterial; bus: THREE.Group;
   lamps: THREE.Mesh[]; rooms: THREE.PointLight[]; windowsGlow: THREE.MeshStandardMaterial[] };
@@ -59,14 +60,14 @@ export function buildHighStreet(): Street {
   restaurant(R, -7, -1, false, rooms); restaurant(R, 1, 7, true, rooms);
   box(R, 2, 11.2, 8, pbrTex(T.brick("#8a4f3a"), 0.6, 3.5, { rough: 0.9 }), 0, 0, -4); box(R, 1.0, 2.3, 0.06, pbr("#1e1e22", { rough: 0.4 }), 0, 0, 0.01);
   // GOOD FOOD: classy gilt letters on a green fascia + a chalk A-board "TABLES AVAILABLE"
-  glowPanel(R, 5.2, 0.7, canvasTex(1040, 140, (c) => { c.fillStyle = "#2f4a3a"; c.fillRect(0, 0, 1040, 140); c.font = FONT(900, 92); c.textAlign = "center"; c.textBaseline = "middle"; const gr = c.createLinearGradient(0, 20, 0, 120); gr.addColorStop(0, "#fff0b0"); gr.addColorStop(1, "#c9a24a"); c.fillStyle = gr; c.fillText("GOOD FOOD", 520, 76); }), -4, 3.85, 0.31, 0.25);
+  tagT(glowPanel(R, 5.2, 0.7, canvasTex(1040, 140, (c) => { c.fillStyle = "#2f4a3a"; c.fillRect(0, 0, 1040, 140); c.font = FONT(900, 92); c.textAlign = "center"; c.textBaseline = "middle"; const gr = c.createLinearGradient(0, 20, 0, 120); gr.addColorStop(0, "#fff0b0"); gr.addColorStop(1, "#c9a24a"); c.fillStyle = gr; c.fillText("GOOD FOOD", 520, 76); }), -4, 3.85, 0.31, 0.25), "GOOD FOOD");
   { const ab = new THREE.Group(); put(R, ab, -2.2, 0, 1.6, 0.25); const tb = canvasTex(400, 560, (c) => { c.fillStyle = "#1e2420"; c.fillRect(0, 0, 400, 560); c.strokeStyle = "#8a6a40"; c.lineWidth = 20; c.strokeRect(0, 0, 400, 560); c.fillStyle = "#f4f2ec"; c.font = FONT(800, 58); c.textAlign = "center"; c.fillText("TABLES", 200, 180); c.fillText("AVAILABLE", 200, 260); c.font = FONT(800, 40); c.fillText("walk-ins", 200, 360); c.fillText("welcome", 200, 410); c.fillText(":)", 200, 480); });
-    for (const s of [-1, 1]) { const b = box(ab, 0.6, 0.85, 0.03, new THREE.MeshStandardMaterial({ map: tb, roughness: 0.9 }), 0, 0, s * 0.18); b.rotation.x = s * 0.2; } }
+    for (const s of [-1, 1]) { const b = tagT(box(ab, 0.6, 0.85, 0.03, new THREE.MeshStandardMaterial({ map: tb, roughness: 0.9, emissive: "#ffffff", emissiveMap: tb, emissiveIntensity: 0.45 }), 0, 0, s * 0.18), "A-BOARD"); b.rotation.x = -s * 0.2; } } // the two boards lean in and meet at the top
   // SOCIAL PROOF: neon script on a dark fascia + a striped awning
   glowPanel(R, 5.2, 0.7, canvasTex(1040, 140, (c) => { c.fillStyle = "#1d2a3a"; c.fillRect(0, 0, 1040, 140); }), 4, 3.85, 0.31, 0.05);
   const nt = canvasTex(1040, 200, (c) => { c.clearRect(0, 0, 1040, 200); c.font = FONT(900, 112); c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.strokeStyle = "#ff4fa8"; c.lineWidth = 16; c.strokeText("SOCIAL PROOF", 520, 104); c.fillStyle = "#fff0fa"; c.fillText("SOCIAL PROOF", 520, 104); });
   const neon = new THREE.MeshStandardMaterial({ map: nt, transparent: true, emissive: "#ffffff", emissiveMap: nt, emissiveIntensity: 0.2, roughness: 0.4, depthWrite: false });
-  const np = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.96), neon); np.position.set(4, 4.3, 0.34); R.add(np);
+  const np = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.96), neon); np.position.set(4, 4.3, 0.34); R.add(np); tagT(np, "SOCIAL PROOF");
   const glowT = canvasTex(256, 64, (c) => { const gr = c.createRadialGradient(128, 32, 4, 128, 32, 128); gr.addColorStop(0, "rgba(255,90,170,0.55)"); gr.addColorStop(1, "rgba(255,90,170,0)"); c.fillStyle = gr; c.fillRect(0, 0, 256, 64); });
   const neonGlow = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, toneMapped: false })); neonGlow.position.set(4, 4.25, 0.4); R.add(neonGlow);
   { const aw = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8, map: canvasTex(560, 64, (c) => { for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? "#f4f2ec" : "#1d2a3a"; c.fillRect(i * 40, 0, 40, 64); } }) })); aw.position.set(4, 3.0, 0.75); aw.rotation.x = -1.0; aw.castShadow = true; R.add(aw); }
@@ -84,12 +85,43 @@ export function buildHighStreet(): Street {
   const list = new THREE.Mesh(lg, listMat); list.rotation.x = -Math.PI / 2; list.position.set(5.5, 0.012, 1.9); list.scale.set(0.01, 1, 1); list.receiveShadow = true; R.add(list);
   // the rest of the street: terraces both sides, lamps, phone box, pillar box, bins, a tree pit
   let s = 31;
-  for (const [a, b] of [[-70, -56], [-56, -43], [-43, -30], [-30, -19], [-19, -7], [7, 19], [19, 31], [31, 44], [44, 58], [58, 70]]) terrace(R, a, b, 0, s++);
+  const windowsGlow: THREE.MeshStandardMaterial[] = [];
+  for (const [a, b] of [[-70, -56], [-56, -43], [-43, -30], [-30, -19], [-19, -7], [7, 19], [19, 31], [31, 44], [44, 58], [58, 70]]) { shopInside(R, a, b, s, windowsGlow); terrace(R, a, b, 0, s++); }
   for (const [a, b] of [[-70, -55], [-55, -41], [-41, -27], [-27, -13], [-13, 1], [1, 15], [15, 29], [29, 43], [43, 70]]) terrace(R, a, b, 16, s++, -1);
   const lamps: THREE.Mesh[] = []; for (const x of [-24, -10, 10, 24, 38, -38]) lamps.push(lampPost(R, x, 5.5)); for (const x of [-17, -3, 11, 25, 39, -31]) lamps.push(lampPost(R, x, 13.6));
   phoneBox(R, -14.5, 4.6); pillarBox(R, -8.0, 5.2);
-  tree(R, 14, 4.8, 7, 21, ["#4a7a2c", "#86ad46"]); tree(R, -20, 4.8, 7, 22, ["#3f6f2a", "#7aa63e"]);
+  tree(R, 17.5, 4.8, 7, 21, ["#4a7a2c", "#86ad46"]); tree(R, -20, 4.8, 7, 22, ["#3f6f2a", "#7aa63e"]);
   const bz = bus(R); bz.visible = false; bz.position.set(-40, 0, 11.2);
-  const windowsGlow: THREE.MeshStandardMaterial[] = [];
+  dressWindows(R, windowsGlow);
   return { root: R, neon, neonGlow, list, listMat, bus: bz, lamps, rooms, windowsGlow };
 }
+
+const SHOP_NAMES = ["COFFEE HOUSE", "NEWSAGENT", "TAILORS", "BOOKSHOP", "PHARMACY", "SANDWICH BAR", "WINE MERCHANT", "BUREAU DE CHANGE"];
+/** a lit shop interior right behind a terrace's shop glass (same seed as terrace(): same shop), so the glass is never a black hole */
+function shopInside(R: THREE.Object3D, x0: number, x1: number, seed: number, glow: THREE.MeshStandardMaterial[]) {
+  const r = rng(seed); r(); r(); r(); r(); const nm = SHOP_NAMES[Math.floor(r() * SHOP_NAMES.length)], w = x1 - x0, h = rng(seed * 7);
+  const tex = canvasTex(768, 220, (c) => {
+    const wall = nm === "BOOKSHOP" ? "#6a4a32" : nm === "COFFEE HOUSE" ? "#8a5a3a" : nm === "SANDWICH BAR" ? "#e8e2d4" : nm === "PHARMACY" ? "#e4eef0" : nm === "WINE MERCHANT" ? "#5a2a2a" : "#d8ccb4";
+    const gr = c.createLinearGradient(0, 0, 0, 220); gr.addColorStop(0, "#fff0cc"); gr.addColorStop(0.25, wall); gr.addColorStop(1, "#3a2a20"); c.fillStyle = gr; c.fillRect(0, 0, 768, 220);
+    if (nm === "SANDWICH BAR" || nm === "PHARMACY") { c.strokeStyle = "rgba(0,0,0,0.08)"; for (let x = 0; x < 768; x += 24) { c.beginPath(); c.moveTo(x, 40); c.lineTo(x, 150); c.stroke(); } for (let y = 40; y < 150; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(768, y); c.stroke(); } }
+    for (const y of [70, 110, 150]) { c.fillStyle = "rgba(60,40,25,0.9)"; c.fillRect(20, y, 728, 6);
+      for (let x = 26; x < 740; ) { const bw = nm === "BOOKSHOP" ? 7 + h() * 8 : 14 + h() * 18, bh = nm === "BOOKSHOP" ? 22 + h() * 12 : 14 + h() * 16; c.fillStyle = ["#c8342a", "#2f62c9", "#f2c230", "#2fa36b", "#f4f2ec", "#8a5ac8", "#ff8a3a"][Math.floor(h() * 7)]; c.fillRect(x, y - bh, bw, bh); x += bw + (nm === "BOOKSHOP" ? 1 : 6 + h() * 8); } }
+    c.fillStyle = "#2a1e16"; c.fillRect(0, 168, 768, 52); c.fillStyle = "rgba(255,230,180,0.25)"; c.fillRect(0, 168, 768, 4);
+    for (let i = 0; i < 3; i++) { const lx = 128 + i * 256, lg = c.createRadialGradient(lx, 10, 2, lx, 10, 90); lg.addColorStop(0, "rgba(255,240,200,0.9)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(lx - 90, 0, 180, 100); } });
+  const m = new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.4, roughness: 0.3 }); glow.push(m);
+  plane(R, w - 1.4, 2.0, m, (x0 + x1) / 2, 1.5, 0.172);
+  // a faint sheen on the glass in front of it
+  const sh = canvasTex(256, 64, (c) => { const g2 = c.createLinearGradient(0, 0, 256, 64); g2.addColorStop(0, "rgba(255,255,255,0)"); g2.addColorStop(0.45, "rgba(255,255,255,0.16)"); g2.addColorStop(0.55, "rgba(255,255,255,0)"); c.fillStyle = g2; c.fillRect(0, 0, 256, 64); });
+  plane(R, w - 1.4, 2.0, new THREE.MeshBasicMaterial({ map: sh, transparent: true, depthWrite: false }), (x0 + x1) / 2, 1.5, 0.176);
+}
+/** windowUnit puts its glass and glazing bars behind the wall face (inside the wall box): bring them to the face, and light some rooms */
+function dressWindows(R: THREE.Object3D, glow: THREE.MeshStandardMaterial[]) {
+  const roomT = canvasTex(128, 128, (c) => { const g2 = c.createLinearGradient(0, 0, 0, 128); g2.addColorStop(0, "#ffe2a8"); g2.addColorStop(1, "#c27a3c"); c.fillStyle = g2; c.fillRect(0, 0, 128, 128);
+    c.fillStyle = "#8a2a2a"; c.fillRect(0, 0, 18, 128); c.fillRect(110, 0, 18, 128); const lg = c.createRadialGradient(64, 30, 2, 64, 30, 50); lg.addColorStop(0, "rgba(255,250,230,0.9)"); lg.addColorStop(1, "rgba(255,250,230,0)"); c.fillStyle = lg; c.fillRect(0, 0, 128, 128); });
+  const lit = new THREE.MeshStandardMaterial({ map: roomT, emissive: "#ffffff", emissiveMap: roomT, emissiveIntensity: 0.3, roughness: 0.2 }); glow.push(lit);
+  const glass = GLASS(), wins: THREE.Mesh[] = [];
+  R.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.material === glass && m.position.z < -0.1 && (m.geometry as THREE.PlaneGeometry).type === "PlaneGeometry") wins.push(m); });
+  wins.forEach((m, i) => { m.position.z = -0.004; if (hh2(i) < 0.4) m.material = lit;
+    for (const sib of m.parent!.children) { const b = sib as THREE.Mesh; const p2 = (b.geometry as THREE.BoxGeometry)?.parameters; if (b.isMesh && p2 && (p2.width === 0.035 || p2.height === 0.035)) b.position.z = 0.004; } });
+}
+const hh2 = (i: number) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
