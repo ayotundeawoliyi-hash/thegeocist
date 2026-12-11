@@ -29,6 +29,16 @@ CX = BW / 2
 S = 1.30                               # adult scale (head 260 px wide in the base canvas)
 NAVY, NAVY_D, GOLD = "#26386e", "#1c2550", "#e9b949"
 
+# ---------------- one height for everyone ----------------
+# Every figure is the same size: one scale (S), and the legs are fitted so every head sits exactly as high as a
+# "regular" figure's, standing or seated. The project's "thin" build is a head taller, so narrow people use "slim":
+# narrow but no taller (added here, the generator file stays as it is).
+M.BUILDS.setdefault("slim", dict(w=0.70, h=1.04, legs=1.0, egg=0.0))
+def same_height(c, seated=False):
+    b = M.BUILDS[c.get("build", "regular")]
+    target = 1.15 + 1.55*(0.42 if seated else 1.0)            # regular torso + legs, in head heights
+    return max(0.25, (target - 1.15*b["h"]) / (1.55*b["legs"]))
+
 # ---------------- arm poses: (left side, right side), each (elbow, hand) in head widths / torso heights ----------------
 def arms_for(c, pose):
     """the generator's own per-arm poses: "near" is the arm on the side the figure faces"""
@@ -149,7 +159,7 @@ CAST = [
          poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True,
          extra_faces={"cool_smirk": M.with_overlay(face_lib2("smirk"), sunglasses), "cool_content": M.with_overlay(face_lib2("content"), sunglasses),
                       "cool_stunned": M.with_overlay(face_lib2("stunned"), sunglasses), "cool_oh": M.with_overlay(face_lib2("oh"), sunglasses)}),
-    dict(id="cond", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="thin", scale=S,
+    dict(id="cond", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
          hat=rail_cap(), torso_extra=C.crew_jacket(NAVY, -1, ep_stripes=1, chest="", whistle_cord=True, bag=True), gloves=True, eyes=M.teacher_eyes, acc=M.glasses_overlay,
          poses=["rest", "point", "seat_point"], faces=["unimpressed", "yell", "bored", "content", "oh"], talk=False),
     dict(id="guard", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
@@ -158,7 +168,7 @@ CAST = [
     dict(id="tourist", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
          hat=M.make_hair("cap", "#43a86b", 205), behind=M.make_behind("cap", "#c7772f", 205), torso_extra=C.tourist_hoodie("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
          poses=["phone", "rest"], faces=["giggle", "big_laugh", "lol", "laugh", "wow", "oh", "content"], talk=False),
-    dict(id="res1", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="thin", scale=S,
+    dict(id="res1", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
          hat=M.teacher_hair, torso_extra=C.lab_coat(1, "#7fb6e8", "#2f62c9", "#f2c230", lower=("ruler", "paper")), gloves=False, eyes=M.teacher_eyes, acc=M.glasses_overlay,
          poses=["clip", "pointup"], faces=["content", "big_laugh", "oh", "wow", "suspicious", "smirk"], talk=False),
     dict(id="res2", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
@@ -177,7 +187,7 @@ def make_crowd(n=14, seed=2027):
         hair = rnd.choice(M.HAIR_COLORS[:3] + ["#1f1a1c", "#1f1a1c"])
         fd = rnd.choice([-1, 1])
         d = dict(id=f"x{i:02d}", seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
-                 build=rnd.choice(["thin", "regular", "chubby", "stocky"]), scale=S*rnd.uniform(0.9, 1.02), gloves=False, eyes=eyes_plain,
+                 build=rnd.choice(["slim", "regular", "chubby", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
                  torso_extra=C.office_suit(col, fd, tie=rnd.choice(["#c0392b", "#2f62c9", "#43a86b", "#8e5bd0"]), tie_stripes=rnd.choice([None, "#f2c230", "#f4f1ea"]), square=rnd.choice(["#f2c230", "#f4f1ea", "#ea6fa4"])) if col in suits
                              else C.shirt_plus(M.make_pattern(rnd.choice(["stripes", "dots", "plain"]), col), col, fd, pen=rnd.random() < 0.5, lanyard=rnd.random() < 0.3),
                  poses=["rest", "both_up", "seat_rest"], faces=["bored", "content", "stunned", "scream", "oh", "wow", "unimpressed", "big_laugh"], talk=False)
@@ -193,7 +203,7 @@ def make_crowd(n=14, seed=2027):
 def body_svg(c, pose):
     seat = pose.startswith("seat_"); arm = pose[5:] if seat else pose
     cc = dict(c); cc["face"] = lambda *a: ""; cc.pop("hat", None)
-    if seat: cc["leg_len"] = 0.42
+    cc["leg_len"] = same_height(c, seat)
     cc["arms"] = arms_for(c, arm); cc["id"] = f'{c["id"]}{pose}'
     body = M.character(cc, CX, FOOT)
     extra = ""
@@ -259,7 +269,7 @@ def lineup(path, chars):
     """a check sheet: every character fully composed (rest pose, first face, hat), side by side"""
     parts = []
     for i, c in enumerate(chars):
-        x = 300 + i*420; cc = dict(c); cc["face"] = face_lib2(c["faces"][0]); acc = c.get("acc")
+        x = 300 + i*420; cc = dict(c); cc["face"] = face_lib2(c["faces"][0]); acc = c.get("acc"); cc["leg_len"] = same_height(c)
         if acc: cc["face"] = M.with_overlay(cc["face"], acc)
         cc["arms"] = arms_for(c, c["poses"][0] if not c["poses"][0].startswith("seat") else "rest"); cc["id"] = c["id"] + "L"
         parts.append(M.character(cc, x, 1030))
