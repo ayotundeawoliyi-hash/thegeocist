@@ -1,0 +1,21 @@
+N|The best restaurant in London, was a garden shed.
+N|You see, a guy lives in a tiny shed in his backyard, so he lists it online as a restaurant.
+N|No kitchen. No chef. No food.
+N|So, he snaps photos of dishes made of shaving foam and sponges.
+N|The menu? Just moods. Love. Lust. Contemplation.
+N|Then he gets his friends to post five-star reviews.
+F|Five stars? For a shed?
+N|But out of eighteen thousand restaurants, it starts dead last, then it climbs. Ten thousand. One thousand. One hundred.
+N|And now his phone won't stop ringing.
+C|Hi! Table for two, this Saturday?
+G|Sorry, we're fully booked.
+N|Six months later, the shed is number one in London, and nobody has ever eaten there.
+N|So, why does this keep happening? Well, it's called social proof.
+N|When you can't tell what's good, you copy the crowd.
+N|Ever walked past an empty restaurant, to queue at the busy one next door?
+N|To your brain, a waiting list is the longest queue in town.
+N|So he finally opens. One night. Real guests.
+N|And he serves them one-pound microwave meals.
+N|The food is terrible. Then a guest leans in.
+D|When can we come back?
+G|Sorry, we're fully booked.
