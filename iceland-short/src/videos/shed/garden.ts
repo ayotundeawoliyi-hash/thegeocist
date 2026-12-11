@@ -84,12 +84,11 @@ export type Garden = {
 };
 export function buildGarden(): Garden {
   const R = new THREE.Group(), r = rng(3);
-  // ---- ground: big grass field under everything, our striped lawn, borders, patio, stepping stones
+  // ---- ground: big grass field under everything, our striped lawn, borders, patio
   plane(R, 400, 400, pbrTex(TK.grass("#557f35"), 120, 120, { rough: 0.95, tint: "#c8d4b8" }), 0, -0.02, 0, 0, -Math.PI / 2);
   for (let i = 0; i < 16; i++) { const z0 = -2.0 + i * 0.9; plane(R, 7.4, 0.9, pbrTex(TK.grass(), 3, 0.4, { rough: 0.95, tint: i % 2 ? "#dfe9cf" : "#ffffff" }), 0, 0.0, z0 + 0.45, 0, -Math.PI / 2); }
   for (const s of [-1, 1]) { plane(R, 0.8, 15.5, pbrTex(TK.soil(), 0.5, 8, { rough: 1 }), s * 4.1, 0.005, 4.75, 0, -Math.PI / 2); box(R, 0.05, 0.08, 15.5, pbr("#9a948a"), s * 3.7, 0, 4.75); }
   plane(R, 9, 3, pbrTex(T.slabs(), 4, 1.4, { rough: 0.85 }), 0, 0.01, 14.0, 0, -Math.PI / 2);
-  for (let i = 0; i < 6; i++) { const s = cyl(R, 0.24, 0.24, 0.03, pbr("#b4aea4", { rough: 0.85 }), -0.5 + Math.sin(i) * 0.2, 0, 2.2 + i * 1.75, 16); s.receiveShadow = true; }
   // ---- fences: ours, the neighbours', the back
   for (const x of [-4.5, 4.5, -13.5, 13.5, -22.5, 22.5]) fenceRun(R, [x, -3], [x, 15.5], 1.8, ["#8a5a36", "#7a5034", "#946640"][Math.abs(x) % 3 === 0 ? 0 : 1]);
   fenceRun(R, [-27, -3], [27, -3], 1.8, "#7e5434");
@@ -191,13 +190,12 @@ export function buildGarden(): Garden {
   for (const y of [BH / 2 + 0.045, -BH / 2 - 0.045]) for (let i = 0; i < 15; i++) { const b = new THREE.Mesh(bulbG, bulbM); b.position.set(-BW / 2 + 0.05 + (i * (BW - 0.1)) / 14, y, 0.1); board.add(b); }
   cyl(board, 0.062, 0.062, 0.62, steel, 0, -1.22, -0.02, 16); box(board, 1.1, 0.1, 0.08, steel, 0, -0.3, -0.1, 0.01);
   const boardLive = new Live(1024, 576); tagT(glowPanel(board, BW - 0.1, BH - 0.1, boardLive.tex, 0, 0, 0.065, 0.5), "BOARD");
-  // ---- fairy lights: shed eaves -> apple tree -> fence -> house; the bistro table, candle, microwave corner
+  // ---- fairy lights (night only): along the shed eave, out to the apple tree and the side fence; the bistro table, candle, microwave corner
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const fairy = new Fairy(R, [
-    [V(-1.3, 2.05, 1.05), V(-3.0, 2.9, 6.0), 0.35], [V(1.3, 2.05, 1.05), V(4.45, 1.95, 4.5), 0.3], [V(-3.0, 2.9, 6.0), V(-4.45, 1.95, 10.5), 0.25],
-    [V(4.45, 1.95, 4.5), V(4.45, 1.95, 10.0), 0.2], [V(-3.0, 2.9, 6.0), V(4.45, 2.25, 10.0), 0.3], [V(-0.05, 2.64, 1.2), V(-3.0, 2.9, 6.0), 0.18], [V(-4.45, 1.95, 10.5), V(-1.5, 3.0, 15.4), 0.35], [V(4.45, 1.95, 10.0), V(1.5, 3.0, 15.4), 0.35],
+    [V(-1.3, 2.05, 1.05), V(-3.0, 2.9, 6.0), 0.35], [V(1.3, 2.05, 1.05), V(4.45, 1.95, 4.5), 0.3], [V(-1.3, 2.05, 1.06), V(1.3, 2.05, 1.06), 0.1],
   ]);
-  const table = bistroSet(R, M.table[0], M.table[1], "#24443a"); const chairs = [M.dinerL, M.dinerR].map((m) => chair(R, m[0], m[1] - 0.2, 0, "#24443a"));
+  const table = bistroSet(R, M.table[0], M.table[1], "#2f6450"); const chairs = [M.dinerL, M.dinerR].map((m) => chair(R, m[0], m[1] - 0.2, 0, "#2f6450"));
   box(table, 1.27, 0.005, 0.64, new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvasTex(256, 256, (g) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { g.fillStyle = (i + j) % 2 ? "#f4f2ec" : "#c8342a"; g.fillRect(i * 32, j * 32, 32, 32); } }) }), 0, TABLE_H, 0);
   const candle = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.4, 0.8), toneMapped: false })); candle.scale.y = 1.7; candle.position.set(0, TABLE_H + 0.15, 0.16); table.add(candle);
   cyl(table, 0.05, 0.05, 0.12, new THREE.MeshStandardMaterial({ color: "#e8f0f0", transparent: true, opacity: 0.35, roughness: 0.05 }), 0, TABLE_H, 0.16, 14, false);
@@ -211,7 +209,7 @@ export function buildGarden(): Garden {
   box(micro, 0.5, 0.29, 0.36, pbr("#e8e6e0", { rough: 0.4 }), 0, 0.62, 0, 0.02);
   const microDoor = new THREE.Group(); microDoor.position.set(-0.25, 0.63, 0.181); micro.add(microDoor); box(microDoor, 0.36, 0.27, 0.02, pbr("#1e1f22", { rough: 0.2 }), 0.18, 0, 0, 0.01);
   const microLive = new Live(256, 128); glowPanel(micro, 0.1, 0.05, microLive.tex, 0.18, 0.84, 0.182, 1.6);
-  const lead = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.95, 0.13, 1.0), V(-1.15, 0.01, 1.4), V(-1.6, 0.01, 1.9), V(-2.0, 0.01, 2.3), V(-2.05, 0.62, 2.4)]), 24, 0.008, 5), pbr("#ff7a1a", { rough: 0.5 })); R.add(lead);
+  const lead = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.95, 0.13, 1.0), V(-1.15, 0.01, 1.4), V(-1.6, 0.01, 1.9), V(-2.0, 0.01, 2.3), V(-2.05, 0.62, 2.4)]), 24, 0.008, 5), pbr("#ff7a1a", { rough: 0.5 })); R.add(lead); micro.userData.lead = lead;
   // the guy's garden chair + side table with the phone (shots 10, 12)
   const deckchair = chair(R, M.arm[0], M.arm[1], 0, "#b0743a");
   const side = new THREE.Group(); put(R, side, M.side[0], 0, M.side[1]); cyl(side, 0.22, 0.22, 0.03, pbr("#e8e4da", { rough: 0.5 }), 0, 0.42, 0, 20); cyl(side, 0.02, 0.02, 0.42, pbr("#8a8a8a", { metal: 0.7 }), 0, 0, 0, 8); cyl(side, 0.14, 0.16, 0.02, pbr("#8a8a8a", { metal: 0.7 }), 0, 0, 0, 14);
@@ -228,7 +226,7 @@ export function buildGarden(): Garden {
   const revPhone = new THREE.Group(); R.add(revPhone); box(revPhone, 0.085, 0.17, 0.01, pbr("#141416", { rough: 0.2 }), 0, -0.085, 0, 0.008);
   const revLive = new Live(400, 800); tagT(glowPanel(revPhone, 0.077, 0.155, revLive.tex, 0, 0, 0.0055, 1.1), "REVIEWS");
   // the sofa for the friends
-  const so = sofa(R, M.sofa[0], M.sofa[1], "#6a3a5a");
+  const so = sofa(R, M.sofa[0], M.sofa[1], "#5a8ab4");
   // a pile of junk next to the shed: compost bags, a wheelbarrow
   box(R, 0.6, 0.25, 0.4, pbr("#2f6b3a", { rough: 0.6 }), -1.85, 0, -0.4, 0.06); box(R, 0.55, 0.22, 0.38, pbr("#3a7a42", { rough: 0.6 }), -1.82, 0.25, -0.35, 0.06);
   // ---- distant skyline + clouds + moon
@@ -304,7 +302,7 @@ export function buildInside(): Inside {
     cyl(mw, 0.05, 0.05, 0.08, pbr("#2a2a2e"), 0.1, 0.37, 0.05, 12); }
   const card = (txt: string, sub?: string) => canvasTex(512, 300, (g) => { g.fillStyle = "#c8a070"; g.fillRect(0, 0, 512, 300); const rr = rng(txt.length); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(120,85,40,${0.15 * rr()})`; g.fillRect(rr() * 512, rr() * 300, 3, 3); }
     g.fillStyle = "#1a1612"; g.font = FONT(900, txt.length > 6 ? 96 : 120); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 256, sub ? 110 : 150); if (sub) { g.font = FONT(900, 120); g.fillText(sub, 256, 230); } });
-  { const c = tagT(plane(R, 0.5, 0.3, new THREE.MeshStandardMaterial({ map: card("KITCHEN", "↓"), roughness: 0.9 }), -1.45, 0.95, -D / 2 + 0.11), "KITCHEN"); c.rotation.z = 0.06; const tape = box(R, 0.08, 0.03, 0.005, pbr("#e8e0c0"), -1.45, 1.08, -D / 2 + 0.115); cards.push(c, tape); }
+  { const c = tagT(plane(R, 0.5, 0.3, new THREE.MeshStandardMaterial({ map: card("KITCHEN", "↓"), roughness: 0.9 }), -1.45, 1.36, -D / 2 + 0.11), "KITCHEN"); c.rotation.z = 0.06; const tape = box(R, 0.08, 0.03, 0.005, pbr("#e8e0c0"), -1.45, 1.49, -D / 2 + 0.115); cards.push(c, tape); }
   // 2) "no chef": an empty wooden chair with a CHEF sign taped on, cobwebbed to the wall
   { const ch = new THREE.Group(); put(R, ch, 0.0, 0, -0.85); const wm = pbrTex(T.wood("#8a5a34"), 1, 1, { rough: 0.6 });
     box(ch, 0.44, 0.04, 0.42, wm, 0, 0.45, 0, 0.01); for (const [x, z] of [[-0.19, 0.18], [0.19, 0.18], [-0.19, -0.18], [0.19, -0.18]]) box(ch, 0.035, 0.45, 0.035, wm, x, 0, z);

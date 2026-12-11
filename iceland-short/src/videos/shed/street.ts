@@ -43,7 +43,8 @@ function restaurant(p: THREE.Object3D, x0: number, x1: number, busy: boolean, ro
   plane(g, w - 0.7, 2.9, clearGlass(), 0, 1.9, 0.05);
   for (const xx of [-w / 4, w / 4]) box(g, 0.06, 2.9, 0.08, fm, xx, 0.45, 0.06);
   box(g, w - 0.7, 0.06, 0.1, fm, 0, 2.6, 0.06);
-  const dx = busy ? w / 2 - 1.0 : -w / 2 + 1.0; box(g, 0.9, 2.3, 0.06, pbr(busy ? "#7a1a22" : "#2a3a2e", { rough: 0.4 }), dx, 0.0, 0.0, 0.02);
+  const dx = busy ? w / 2 - 1.0 : -w / 2 + 1.0;
+  box(g, 0.9, 2.3, 0.06, pbr(busy ? "#b02c3a" : "#2a3a2e", { rough: 0.4 }), dx, 0.0, 0.0, 0.02); // the busy door a bright red: the navy-coated doorman reads against it
   box(g, 0.08, 0.02, 0.06, pbr("#c9a24a", { metal: 1, rough: 0.3 }), dx + 0.3, 1.1, 0.06);
   void r; return g;
 }
@@ -93,6 +94,8 @@ export function buildHighStreet(): Street {
   tree(R, 17.5, 4.8, 7, 21, ["#4a7a2c", "#86ad46"]); tree(R, -20, 4.8, 7, 22, ["#3f6f2a", "#7aa63e"]);
   const bz = bus(R); bz.visible = false; bz.position.set(-40, 0, 11.2);
   dressWindows(R, windowsGlow);
+  // the shop fascias light up at blue hour (the truck ends on the BOOKSHOP)
+  R.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m && SHOP_NAMES.includes(o.userData.text as string)) { m.emissiveIntensity = 0.7; } });
   return { root: R, neon, neonGlow, list, listMat, bus: bz, lamps, rooms, windowsGlow };
 }
 

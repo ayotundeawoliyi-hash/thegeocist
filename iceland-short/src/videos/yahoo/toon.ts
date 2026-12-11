@@ -645,7 +645,7 @@ const faceExtras = (p: Pen, o: Outfit, cx: number, hc: number, W: number, facing
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer", number] | "drill" | "mirror" | "mic" | "clipboard" | "brush" | "megaphone" | "thumb" | "candle" | "sack" | "phone" | "phoneEar" | "foamcan" | "chalk" | "paintbrush" | "phoneShow";
+export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer", number] | "drill" | "mirror" | "mic" | "clipboard" | "brush" | "megaphone" | "thumb" | "candle" | "sack" | "phone" | "phoneEar" | "foamcan" | "chalk" | "paintbrush" | "phoneShow" | "hold"; // hold: the hand placed as for a phone, nothing drawn (a real 3D phone goes in it)
 /** both-arm poses: up = V over the head (k = spread), clap = hands meet over the head at k = 1, fists = bent celebration */
 export type ArmPose = { kind: "up" | "clap" | "fists" | "cross" | "shrug"; k: number };
 
@@ -963,11 +963,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (wave !== undefined) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
-    } else if (prop === "drill" || prop === "mirror" || prop === "brush" || prop === "mic" || prop === "clipboard" || prop === "megaphone" || prop === "thumb" || prop === "vuvuzela" || prop === "ball" || prop === "phone" || prop === "phoneEar" || prop === "foamcan" || prop === "chalk" || prop === "paintbrush" || prop === "phoneShow") {
+    } else if (prop === "drill" || prop === "mirror" || prop === "brush" || prop === "mic" || prop === "clipboard" || prop === "megaphone" || prop === "thumb" || prop === "vuvuzela" || prop === "ball" || prop === "phone" || prop === "phoneEar" || prop === "foamcan" || prop === "chalk" || prop === "paintbrush" || prop === "phoneShow" || prop === "hold") {
       const S = sh(1);
       if (prop === "phoneEar") { arms.push({ pts: [S, [tcx + 1.25 * T.a + 12 * u, S[1] + 0.22 * HH], [300 + 0.4 * W, chin - 0.3 * HH]], front: true }); }
       else {
-      const Hd: P2 = prop === "phone" || prop === "phoneShow" ? [tcx + 0.45 * T.a, S[1] + 0.32 * HH] : prop === "foamcan" ? [tcx + 0.75 * T.a, S[1] + 0.2 * HH] : prop === "vuvuzela" ? [300 + 0.42 * W, chin - 0.55 * HH] : prop === "ball" ? [tcx + 0.2 * T.a, S[1] + 0.3 * HH] : prop === "clipboard" ? [tcx + 0.5 * T.a, S[1] + 0.42 * HH] : prop === "mic" ? [tcx + 0.3 * T.a, S[1] + 0.1 * HH]
+      const Hd: P2 = prop === "phone" || prop === "phoneShow" || prop === "hold" ? [tcx + 0.45 * T.a, S[1] + 0.32 * HH] : prop === "foamcan" ? [tcx + 0.75 * T.a, S[1] + 0.2 * HH] : prop === "vuvuzela" ? [300 + 0.42 * W, chin - 0.55 * HH] : prop === "ball" ? [tcx + 0.2 * T.a, S[1] + 0.3 * HH] : prop === "clipboard" ? [tcx + 0.5 * T.a, S[1] + 0.42 * HH] : prop === "mic" ? [tcx + 0.3 * T.a, S[1] + 0.1 * HH]
         : prop === "megaphone" ? [tcx + 0.9 * T.a + 6 * u, S[1] + 0.02 * HH] : prop === "thumb" ? [tcx + 1.15 * T.a + 14 * u, S[1] - 0.02 * HH] : [tcx + 1.1 * T.a + 12 * u, S[1] - 0.06 * HH];
       arms.push({ pts: [S, [tcx + 1.2 * T.a + 8 * u, S[1] + 0.4 * HH], Hd], front: true });
       }

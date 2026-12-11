@@ -128,7 +128,11 @@ export class World {
     cam.updateMatrixWorld();
     // shot 15: the review phone sits exactly over the middle mate's painted phone, a hair in front of his card
     if (id === 15) { const u = puts.find((q) => q.who === "f2d"); if (u) { const G = this.garden, k = (u.s ?? 1) / 1.38, yaw = Math.atan2(cam.position.x - u.p[0], cam.position.z - u.p[2]);
-      G.revPhone.position.set(u.p[0] + Math.cos(yaw) * 0.089 * k + Math.sin(yaw) * 0.03, u.p[1] + 0.584 * k, u.p[2] - Math.sin(yaw) * 0.089 * k + Math.cos(yaw) * 0.03); G.revPhone.rotation.set(-0.42, yaw, 0, "YXZ"); G.revPhone.scale.setScalar(1.22); } }
+      G.revPhone.position.set(u.p[0] + Math.cos(yaw) * 0.089 * k + Math.sin(yaw) * 0.03, u.p[1] + 0.584 * k, u.p[2] - Math.sin(yaw) * 0.089 * k + Math.cos(yaw) * 0.03); G.revPhone.rotation.set(-0.42, yaw, 0, "YXZ"); G.revPhone.scale.setScalar(1.22);
+      // the screen insert: square on to the phone in his hand, the phone filling the frame, a slow push in
+      if (t < EV.proof2 + 0.18) { G.revPhone.updateMatrixWorld(true); const mw = G.revPhone.matrixWorld, ctr = new THREE.Vector3(0.006, -0.004, 0.0055).applyMatrix4(mw); // a hair right: his cardigan buttons stay behind the phone
+        const n = new THREE.Vector3(0, 0, 1).transformDirection(mw), up = new THREE.Vector3(0, 1, 0).transformDirection(mw), d = 0.325 - 0.02 * smooth((t - s.a / FPS) / 2.6);
+        cam.position.copy(ctr).addScaledVector(n, d); cam.up.copy(up); cam.lookAt(ctr); cam.up.set(0, 1, 0); if (cam.fov !== 36) { cam.fov = 36; cam.updateProjectionMatrix(); } this.sky.position.copy(cam.position); cam.updateMatrixWorld(); } } }
     this.cards.sync(puts, cam, 0);
     this.fx.sync(fx, cam);
     this.last = { puts, fx, set: s.set };
@@ -212,7 +216,7 @@ export class World {
       const night = light === "night";
       // fairy lights: on in the hook and the ending, switched on string by string at "he finally opens"
       const k = id === 1 || id >= 18 ? 1 : id === 17 ? clamp01((t - EV.opens + 0.15) / 0.9) : 0;
-      G.fairy.set(k, night ? 5 : 3); G.fairy.root.visible = id !== 15; // shot 15 looks down on the sofa: no string across the mates' faces
+      G.fairy.set(k, night ? 5 : 3); G.fairy.root.visible = night; // strung up for the opening night only
       if (id === 17) { G.lights.fairyA.intensity *= k; G.lights.fairyB.intensity *= k; G.lights.table.intensity *= k; }
       G.door.rotation.y = id === 17 ? -1.9 * smooth((t - EV.opens + 0.3) / 0.45) : night ? -1.9 : 0; G.winInside.visible = true;
       // ranking pole + board
@@ -230,8 +234,8 @@ export class World {
       G.appt.rotation.x = id === 9 ? -1.3 * Math.exp(-6 * Math.max(0, t - EV.appointment + 0.25)) * Math.cos(14 * Math.max(0, t - EV.appointment + 0.25)) : 0;
       G.plaque.visible = id === 1 || id > 13 || (id === 13 && t > EV.one - 0.12);
       { const u2 = id === 13 ? clamp01((t - EV.one + 0.12) / 0.22) : 1, sc = id === 13 ? (u2 < 1 ? 0.2 + 1.0 * u2 : 1 + 0.12 * Math.exp(-8 * (t - EV.one - 0.1)) * Math.cos(30 * (t - EV.one))) : 1; G.plaque.scale.setScalar(sc); }
-      // the laptop on the garden table, screen to camera (shot 2)
-      G.laptop.visible = id === 2; G.laptop.position.set(M.laptop[0], TABLE_H + 0.01, M.laptop[1]); G.laptop.rotation.set(0, 0.22, 0);
+      // the laptop on the garden table in front of him, screen to him: we see its lid (shot 2)
+      G.laptop.visible = id === 2; G.laptop.position.set(M.laptop[0], TABLE_H + 0.01, M.laptop[1]); G.laptop.rotation.set(0, Math.PI + 0.12, 0);
       if (id === 2) { const q = Math.floor(t * 10) / 10; G.laptopLive.set(`l${t < EV.restaurant ? q : "done"}`, (g, w, h) => laptopDraw(g, w, h, t)); }
       // the phone on the side table (buzzing in shot 10)
       const buzz = id === 10 && Math.floor(t * 3) % 2 === 0 ? 1 : 0;
@@ -241,6 +245,7 @@ export class World {
       { const left = Math.max(0, Math.ceil(EV.microwave - t)); const done = t >= EV.microwave - 0.03 || id > 17; G.microLive.set(`m${done ? "end" : left}`, (g, w, h) => { g.fillStyle = "#061006"; g.fillRect(0, 0, w, h); g.fillStyle = "#56ff7a"; g.font = FONT(900, h * 0.7); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(done ? "End" : `0:0${Math.min(9, left)}`, w / 2, h * 0.55); });
         G.microDoor.rotation.y = id === 17 && t > EV.microwave + 0.05 ? -1.5 * easeOut((t - EV.microwave - 0.05) / 0.35) : id > 17 ? -1.5 : 0;
         G.lights.micro.intensity = id === 17 && t > EV.serves - 0.5 ? 1.5 : 0; }
+      G.micro.visible = night; (G.micro.userData.lead as THREE.Object3D).visible = night;
       G.trays.visible = id >= 18 || id === 1; G.tray.visible = id === 17 && t > EV.microwave + 0.3;
       if (G.tray.visible) G.tray.position.set(M.micro[0] + 0.05, 0.93, M.micro[1] + 0.02);
       G.candle.scale.set(1 + 0.15 * Math.sin(t * 31), 1.7 + 0.25 * Math.sin(t * 23), 1);
@@ -249,7 +254,7 @@ export class World {
       if (id === 15) { const sc = Math.floor(clamp01((t - SHOTS[14].a / FPS - 0.4) / 2.4) * 40) / 40; G.revLive.set(`v${sc}`, (g, w, h) => reviewsDraw(g, w, h, sc)); }
       G.sofa.visible = id === 6 || id === 7 || id === 15; G.deckchair.visible = id >= 2 && id <= 16 && id !== 9; G.side.visible = G.deckchair.visible;
       if (id === 9) G.phone.visible = false;
-      const tbl = !(id >= 8 && id <= 15); G.table.visible = tbl; G.chairs.forEach((c) => (c.visible = tbl));
+      const tbl = !(id >= 8 && id <= 15); G.table.visible = tbl; G.chairs.forEach((c, i) => (c.visible = tbl && !(id === 2 && i === 1)));
     }
     if (set === "inside") {
       const fl = (t0: number) => { const n = (t - t0) * FPS; return n >= 0 && n < 4 ? [1, 0.7, 0.35, 0.1][Math.floor(n)] : 0; };
@@ -294,6 +299,9 @@ export class World {
     const pop = (txt: string, col: string, at: V3, t0: number, size = 0.5, dur = 1.0) => { const u = (t - t0) / dur; if (u < 0 || u > 1) return; fx({ key: "bang" + txt + col, draw: bang(txt, col), px: 512, p: [at[0], at[1] + u * 0.12, at[2]], size: size * (u < 0.1 ? 0.6 + 4 * u : 1), op: u > 0.8 ? (1 - u) * 5 : 1 }); };
     /** stars rising from a point (a phone), drifting up and out */
     const stars = (at: V3, t0: number, n = 5, spread = 0.35, size = 0.09) => { for (let i = 0; i < n; i++) { const u = (t - t0 - i * 0.08) / 1.2; if (u < 0 || u > 1) continue; fx({ key: "star", draw: star(), p: [at[0] + (hh(i, 3) - 0.5) * spread * (0.4 + u), at[1] + u * 0.5, at[2] + 0.05], size: size * (u < 0.1 ? u * 10 : 1), rot: (hh(i, 5) - 0.5) * 2 + u * 2, op: u > 0.7 ? (1 - u) / 0.3 : 1 }); } };
+    /** sparkles twinkling on an ellipse around a sign (never over its lettering); yaw = the sign's facing */
+    const sparkRing = (at: V3, t0: number, n: number, rx: number, ry: number, yaw: number, size = 0.3) => { if (t < t0) return; for (let i = 0; i < n; i++) { const u = ((t - t0) * 0.7 + i / n) % 1, a = (i / n) * Math.PI * 2 + hh(i, 4) * 0.5, ex = Math.cos(a) * rx;
+      fx({ key: "spark", draw: spark, p: [at[0] + ex * Math.cos(yaw) + 0.12 * Math.sin(yaw), at[1] + Math.sin(a) * ry, at[2] - ex * Math.sin(yaw) + 0.12 * Math.cos(yaw)], size: size * Math.sin(u * Math.PI), op: 1 }); } };
     const sparkles = (at: V3, t0: number, n: number, r: number, size = 0.3) => { for (let i = 0; i < n; i++) { const u = ((t - t0) * 0.7 + i / n) % 1; if (t < t0) continue; fx({ key: "spark", draw: spark, p: [at[0] + (hh(i, 1) - 0.5) * r, at[1] + (hh(i, 2) - 0.5) * r * 0.6, at[2] + 0.1], size: size * Math.sin(u * Math.PI), op: 1 }); } };
     const EXTRA = (i: number) => "x" + (i % 24);
     const hs = HEAD.sit, hst = HEAD.stand;
@@ -308,7 +316,7 @@ export class World {
       }
       case 2: { // day: he lives in a tiny shed; lists it online
         sit("guy", { expr: after(EV.restaurant) ? "grin" : after(EV.lists) ? "cool" : "smile", look: after(EV.lists - 0.3) ? 0.8 : undefined }, M.dinerL);
-        pop("LISTED!", "#3ad06b", [M.laptop[0] + 0.05, TABLE_H + 0.42, M.laptop[1] + 0.05], EV.restaurant, 0.2, 0.9);
+        pop("LISTED!", "#3ad06b", [M.laptop[0] + 0.62, TABLE_H + 0.5, M.laptop[1] + 0.05], EV.restaurant, 0.3, 0.9); // beside him, clear of his face
         break;
       }
       case 3: break;
@@ -334,7 +342,7 @@ export class World {
         const cl = t > EV.climbs - 0.2;
         p("guy", { arms: "fists", armK: cl ? 0.5 + 0.5 * Math.abs(Math.sin(t * 9)) : 0.3, expr: after(EV.hundred) ? "laugh" : cl ? "grin" : after(EV.dead) ? "sad" : "nervous" }, M.crank[0], M.crank[1]);
         p("f3", { arms: cl ? "up" : undefined, armK: 0.7, expr: cl ? "laugh" : "smile", look: 0.6 }, M.cheer1[0], M.cheer1[1]);
-        if (cl) { const y = boardY(t); for (const t0 of [EV.ten - 0.1, EV.oneK - 0.1, EV.hundred - 0.1]) sparkles([POLE.x, y + 1.15, POLE.z + 0.1], t0, 4, 1.6, 0.3); }
+        if (cl) { const y = boardY(t); for (const t0 of [EV.ten - 0.1, EV.oneK - 0.1, EV.hundred - 0.1]) sparkRing([POLE.x, y + 1.02, POLE.z + 0.02], t0, 5, 1.34, 0.8, -0.25, 0.3); }
         break;
       }
       case 9: p("guy", { prop: "paintbrush", look: 0.8, expr: after(EV.appointment) ? "cool" : after(EV.address) ? "whistle" : "smile" }, M.painter[0], M.painter[1], 0, { flip: true }); break; // mirrored: the brush hand reaches toward the address board
@@ -349,14 +357,14 @@ export class World {
       }
       case 12: sit("guy", { prop: "phoneEar", expr: "cool", talk: talk("guy", 4) }, M.armSit); break;
       case 13: { // number one; nobody has ever eaten there
-        if (t < EV.eighteen2) sparkles([POLE.x, 14.2 + 1.15, POLE.z + 0.1], EV.one - 0.1, 6, 2.0, 0.35);
+        if (t < EV.eighteen2) sparkRing([POLE.x, 14.2 + 1.02, POLE.z + 0.02], EV.one - 0.1, 7, 1.36, 0.82, -0.25, 0.35);
         p("guy", { arms: after(EV.nobody) ? "cross" : "up", armK: 0.8, expr: after(EV.nobody) ? "cool" : "laugh" }, M.proud[0], M.proud[1]);
-        if (t > EV.one && t < EV.nobody) sparkles([M.plaque[0], 1.2, M.plaque[1] + 0.1], EV.one, 3, 0.45, 0.2);
+        if (t > EV.one && t < EV.nobody) { const v = new THREE.Vector3(); this.garden.plaque.getWorldPosition(v); sparkRing([v.x, v.y, v.z], EV.one, 4, 0.25, 0.25, 0, 0.18); }
         if (t > EV.nobody - 0.2) for (let i = 0; i < 10; i++) { const u = ((t - EV.nobody) * 0.15 + hh(i, 9)) % 1; fx({ key: "mote", draw: mote, px: 64, p: [0.25 + hh(i, 1) * 0.8, 0.95 + u * 0.6, 0.3 + hh(i, 2) * 0.5], size: 0.022, op: 0.8 * Math.sin(u * Math.PI) }); }
         break;
       }
       case 14: case 16: { // the high street at blue hour: empty vs busy, the queue, the waiting list
-        p("waiter", { expr: id === 16 && t > EV.empty ? "yawn" : "bored", arms: "cross", armK: 1 }, -4.6, -1.2);
+        p("waiter", { expr: id === 16 && t > EV.empty ? "yawn" : "bored", arms: "cross", armK: 1 }, -6.0, 0.5); // in his doorway, nobody to serve
         BUSY.forEach(([x, z], i) => sit(EXTRA(i), { expr: (["laugh", "grin", "smile_closed", "laugh", "grin", "smile"] as const)[i % 6] }, [x, z]));
         p("doorman", { prop: "clipboard", expr: "stern" }, 6.0, 0.62);
         const qn = id === 16 ? 16 : 8;
@@ -369,7 +377,7 @@ export class World {
       }
       case 15: { // "strangers" posting reviews ... his mates in disguise
         sit("f1d", { prop: "phone", expr: after(EV.mates) ? "wink" : "grin" }, M.sofaL);
-        sit("f2d", { prop: t < EV.proof2 + 0.18 ? "phoneShow" : "phone", expr: after(EV.mates) ? "laugh" : "smile" }, M.sofaM);
+        sit("f2d", { prop: t < EV.proof2 + 0.18 ? "hold" : "phone", expr: after(EV.mates) ? "laugh" : "smile" }, M.sofaM);
         sit("f3d", { prop: "phone", expr: "grin" }, M.sofaR);
         break;
       }
@@ -481,7 +489,7 @@ function chalkDraw(g: CanvasRenderingContext2D, w: number, h: number, wr: number
   // chalk lettering: drawn on its own layer, then grained (bits of slate show through), wiped on left to right
   const layer = document.createElement("canvas"); layer.width = w; layer.height = h; const c = layer.getContext("2d")!;
   const line = (txt: string, y: number, px: number, k: number, col: string, tilt: number) => { if (k <= 0) return; c.save(); c.font = FONT(900, px); c.textAlign = "center"; c.textBaseline = "middle";
-    const tw = Math.min(c.measureText(txt).width, w * 0.8), sc = tw / c.measureText(txt).width; c.beginPath(); c.rect(w / 2 - tw / 2 - 12, y - px, (tw + 24) * k, px * 2); c.clip();
+    const tw = Math.min(c.measureText(txt).width, w * 0.7), sc = tw / c.measureText(txt).width; c.beginPath(); c.rect(w / 2 - tw / 2 - 12, y - px, (tw + 24) * k, px * 2); c.clip();
     c.translate(w / 2, y); c.rotate(tilt); c.scale(sc, 1); c.fillStyle = col; c.fillText(txt, 0, 0); c.restore(); };
   line("MENU", h * 0.15, 96, wr[0], "#fff1d6", -0.02); line("~ moods only ~", h * 0.29, 44, wr[1], "#cfeeff", 0.01);
   line("LOVE", h * 0.46, 84, wr[2], "#ffb0d4", -0.015); line("COMFORT", h * 0.63, 84, wr[3], "#ffd08a", 0.012); line("CONTEMPLATION", h * 0.8, 66, wr[4], "#d4f4b8", -0.01);

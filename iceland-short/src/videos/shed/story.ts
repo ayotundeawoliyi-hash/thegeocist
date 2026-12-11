@@ -27,11 +27,11 @@ export const M = {
   // garden
   door: [-0.5, 1.5] as [number, number], plaque: [-0.5, 1.07] as [number, number],
   table: [-0.55, 3.45] as [number, number], dinerL: [-0.97, 3.0] as [number, number], dinerR: [-0.13, 3.0] as [number, number], chefT: [0.78, 3.4] as [number, number],
-  laptop: [-0.38, 3.3] as [number, number],
+  laptop: [-0.9, 3.36] as [number, number],
   micro: [-2.25, 2.45] as [number, number], chefM: [-2.85, 2.6] as [number, number],
   arm: [1.8, 3.95] as [number, number], armSit: [1.8, 4.13] as [number, number], side: [1.2, 4.05] as [number, number],
   sofa: [0.3, 5.2] as [number, number], sofaL: [-0.45, 5.66] as [number, number], sofaM: [0.3, 5.66] as [number, number], sofaR: [1.05, 5.66] as [number, number], sofaGuy: [1.98, 6.02] as [number, number],
-  pole: [2.75, 0.4] as [number, number], crank: [3.2, 1.0] as [number, number], cheer1: [2.3, 1.7] as [number, number],
+  pole: [2.75, 0.4] as [number, number], crank: [3.2, 1.0] as [number, number], cheer1: [1.72, 1.85] as [number, number],
   painter: [1.5, 1.5] as [number, number], proud: [-1.15, 1.7] as [number, number], chefBy: [-1.75, 2.15] as [number, number],
   // inside the shed
   photog: [-1.22, 0.0] as [number, number], crate: [-1.2, 0.35] as [number, number], easel: [1.45, 0.2] as [number, number], chalker: [0.62, 0.05] as [number, number],
@@ -140,7 +140,7 @@ const BX = M.pole[0], BZ = M.pole[1];
 const sh = (id: number) => SHOTS[id - 1].a / FPS;
 const CAMS: Record<number, Key[]> = {
   // 1: night payoff tableau: the lit shed, the full table, the chef at his door, the queue up the lawn
-  1: [{ t: 0, s: PF(fr([0.0, 1.0, 2.5], -10.2, -6, 20, 46, 0.55), 0, 0.0012) }],
+  1: [{ t: 0, s: PF(fr([-0.3, 1.0, 2.5], -11.0, -6, 20, 46, 0.55), 0, 0.0012) }],
   // 2: crane down onto the guy at his garden table, then in on the laptop as he lists it
   2: [
     { t: sh(2), s: TF(fr([-0.3, 1.2, 2.2], -11.5, 4, 30, 46, 0.52), fr(head(M.dinerL, "sit"), 0.085, 14, 16, 40, 0.36, 0.42), sh(2), EV.backyard + 0.2, smooth) },
@@ -159,7 +159,7 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 5: the chalk menu on the easel, the guy beside it, then in on the words
   5: [
-    { t: sh(5), s: PF(fr([1.12, 1.2, 0.12], 0.17, -18, 4, 40, 0.42), sh(5), 0.0012) },
+    { t: sh(5), s: PF(fr([1.12, 1.2, 0.12], 0.155, -18, 4, 40, 0.42), sh(5), 0.0012) },
   ],
   // 6: the mates on the sofa posting reviews, the guy cheering at the end
   6: [{ t: sh(6), s: PF(fr([0.78, 1.12, 5.75], 0.085, 6, 9, 40, 0.42, 0.5), sh(6), 0.002) }],
@@ -173,7 +173,7 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 9: paints over the address board; then the APPOINTMENT ONLY sign on the door
   9: [
-    { t: sh(9), s: PF(fr([1.1, 1.0, 1.35], 0.19, 12, 8, 40, 0.3), sh(9), 0.0025) },
+    { t: sh(9), s: PF(fr([1.1, 1.0, 1.35], 0.175, 12, 8, 40, 0.3, 0.46), sh(9), 0.0025) },
     { t: EV.appointment - 0.3, dur: 16, s: PF(fr([-0.3, 1.25, 1.15], 0.17, 8, 6, 40, 0.42), EV.appointment, 0.0025) },
   ],
   // 10: the phone buzzing on the side table, the guy cool in his chair
@@ -207,13 +207,13 @@ const CAMS: Record<number, Key[]> = {
   } }],
   // 17: night: he opens (fairy lights on), real guests sit down, the microwave dings
   17: [
-    { t: sh(17), s: TF(fr([-0.5, 1.15, 2.2], -9.5, -4, 12, 42, 0.45), fr([-1.5, 1.1, 2.6], -8.0, -6, 9, 42, 0.42), sh(17), EV.guests + 0.4, smooth) },
+    { t: sh(17), s: TF(fr([-0.5, 1.15, 2.2], -9.5, -4, 12, 42, 0.45), fr([-1.15, 1.1, 2.6], -8.4, -6, 9, 42, 0.42), sh(17), EV.guests + 0.4, smooth) },
     { t: EV.serves - 0.25, dur: 18, s: PF(fr([-1.35, 1.1, 2.75], 0.082, 8, 8, 40, 0.42), EV.serves, 0.0015) },
   ],
   // 18: at the table: terrible food; the guest leans in
   18: [{ t: sh(18), s: PF(fr([-0.1, 1.12, 3.2], 0.108, -3, 9, 40, 0.4), sh(18), 0.0018) }],
   // 19: hard cut, the two of them: "When can we come back?" "Sorry, we're fully booked."
-  19: [{ t: sh(19), s: PF(fr([0.42, 1.15, 3.2], 0.165, -4, 6, 38, 0.38), sh(19), 0.002) }],
+  19: [{ t: sh(19), s: PF(fr([0.36, 1.15, 3.2], 0.175, -4, 6, 38, 0.38), sh(19), 0.002) }],
 };
 export const camAt = (id: number, f: number): Cam => {
   const s = SHOTS[id - 1], o = ORIGIN[s.set];

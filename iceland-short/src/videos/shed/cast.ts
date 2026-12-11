@@ -17,5 +17,5 @@ add("caller", { o: { jacket: "#e85d9e", dress: "#c25a7a", pants: "#3b3f52", boot
 add("diner", { o: { jacket: "#f4f2ec", vest: "#3a2a4a", tie: "#c8141c", pants: "#2a2d36", boots: "#16161c", hat: "bald", hair: "#9a9590", moustache: "#9a9590", build: "stout", glasses: "round" }, expr: "smile", seed: 106 });
 add("guest", { o: { jacket: "#ffc93c", dress: "#4fb3d9", pants: "#3b3f52", boots: "#16161c", hat: "hair", hair: "#7a4a2a" }, expr: "smile", seed: 107 });
 add("waiter", { o: { jacket: "#f4f2ec", vest: "#16161c", tie: "#16161c", pants: "#16161c", boots: "#16161c", hat: "hair", hair: "#2b2426" }, expr: "bored", seed: 108 });
-add("doorman", { o: { jacket: "#16161c", pants: "#16161c", boots: "#16161c", hat: "bald", glasses: "sun", build: "stout" }, expr: "stern", seed: 109 });
+add("doorman", { o: { jacket: "#2c3a5e", pants: "#16161c", boots: "#16161c", hat: "bald", glasses: "sun", build: "stout" }, expr: "stern", seed: 109 });
 add("passer", { o: { jacket: "#4fb3d9", hoodie: true, pants: "#3b3f52", boots: "#ff6f61", hat: "beanie", cap: "#ff6f61" }, expr: "nervous", seed: 110 });
