@@ -512,6 +512,15 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
+  } else if (o.hat === "chef") { // a tall white chef's toque: puffy top over a pleated band
+    const yb = crown + 0.2 * HH, ht = 0.3 * HH, wb = 0.36 * W, col = "#fbfaf6";
+    for (const [dx, dy, rx, ry] of [[-0.25, 0.0, 0.25, 0.2], [0.25, 0.0, 0.25, 0.2], [0, -0.1, 0.3, 0.24]]) {
+      const [ex, ey] = R([[cx + dx * W, yb - ht + dy * HH - 0.06 * HH]])[0];
+      p.ell(ex, ey, rx * W, ry * HH, col, ow, 0, 360, (a * 180) / Math.PI);
+    }
+    const band = R([...sag(yb, wb).reverse(), [cx - wb * 0.95, yb - ht], [cx + wb * 0.95, yb - ht]]);
+    p.shadedFill(band, col, mul(col, SH_FELT), light, wb, 0.4); p.poly(band, null, ow);
+    for (let i = -2; i <= 2; i++) p.stroke(R([[cx + i * 0.12 * W, yb - 3 * u], [cx + i * 0.115 * W, yb - ht + 4 * u]]), 1.4 * u, "#cfcabd");
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
@@ -634,7 +643,7 @@ const faceExtras = (p: Pen, o: Outfit, cx: number, hc: number, W: number, facing
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer", number] | "drill" | "mirror" | "mic" | "clipboard" | "brush" | "megaphone" | "thumb" | "candle" | "sack";
+export type Prop = null | "vuvuzela" | "ball" | "icecream" | "shako" | ["hammer", number] | "drill" | "mirror" | "mic" | "clipboard" | "brush" | "megaphone" | "thumb" | "candle" | "sack" | "phone" | "phoneEar" | "foamcan";
 /** both-arm poses: up = V over the head (k = spread), clap = hands meet over the head at k = 1, fists = bent celebration */
 export type ArmPose = { kind: "up" | "clap" | "fists" | "cross" | "shrug"; k: number };
 
@@ -698,6 +707,16 @@ const heldProp = (p: Pen, prop: string, hx: number, hy: number, u: number) => {
     p.poly([[hx - 4 * u, hy + 4 * u], [hx + 30 * u, hy - 30 * u], [hx + 62 * u, hy - 20 * u], [hx + 70 * u, hy + 22 * u], [hx + 40 * u, hy + 44 * u], [hx + 6 * u, hy + 30 * u]], "#d9c7a0", 2.6 * u);
     for (const [ex, ey] of [[hx + 26 * u, hy - 22 * u], [hx + 44 * u, hy - 26 * u]]) { p.poly(rrect(ex - 9 * u, ey - 7 * u, ex + 9 * u, ey + 7 * u, 1.5 * u), "#ffffff", 1.6 * u); p.stroke([[ex - 8 * u, ey - 6 * u], [ex, ey + 1 * u], [ex + 8 * u, ey - 6 * u]], 1.4 * u, INK); }
     p.text("@", hx + 38 * u, hy + 12 * u, 22 * u, "#5f01d1", 0);
+  } else if (prop === "phone") { // a phone held up in front of the chest, screen lit
+    p.poly(rrect(hx - 12 * u, hy - 36 * u, hx + 12 * u, hy + 6 * u, 4 * u), "#22242e", 2.2 * u);
+    p.poly(rrect(hx - 8.5 * u, hy - 31 * u, hx + 8.5 * u, hy + 1 * u, 2 * u), "#8fd8ff", 0);
+    p.stroke([[hx - 5 * u, hy - 24 * u], [hx + 5 * u, hy - 24 * u]], 1.6 * u, "#ffffff"); p.stroke([[hx - 5 * u, hy - 17 * u], [hx + 2 * u, hy - 17 * u]], 1.6 * u, "#ffffff");
+  } else if (prop === "phoneEar") { // a phone pressed to the ear
+    p.poly(rrect(hx - 8 * u, hy - 34 * u, hx + 8 * u, hy + 8 * u, 4 * u), "#22242e", 2.2 * u);
+  } else if (prop === "foamcan") { // a can of shaving foam
+    p.poly(rrect(hx - 10 * u, hy - 36 * u, hx + 10 * u, hy + 12 * u, 3 * u), "#e9eef3", 2.2 * u);
+    p.poly(rrect(hx - 10 * u, hy - 18 * u, hx + 10 * u, hy - 6 * u, 1 * u), "#2f62c9", 0);
+    p.poly(rrect(hx - 5 * u, hy - 46 * u, hx + 5 * u, hy - 36 * u, 2 * u), "#d8343b", 1.8 * u);
   } else if (prop === "clipboard") {
     p.poly(rrect(hx - 26 * u, hy - 40 * u, hx + 26 * u, hy + 30 * u, 4 * u), "#b07a45", 2.4 * u);
     p.poly(rrect(hx - 21 * u, hy - 32 * u, hx + 21 * u, hy + 25 * u, 2 * u), "#f6f3ea", 1.4 * u);
@@ -914,11 +933,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (wave !== undefined) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
-    } else if (prop === "drill" || prop === "mirror" || prop === "brush" || prop === "mic" || prop === "clipboard" || prop === "megaphone" || prop === "thumb" || prop === "vuvuzela" || prop === "ball") {
+    } else if (prop === "drill" || prop === "mirror" || prop === "brush" || prop === "mic" || prop === "clipboard" || prop === "megaphone" || prop === "thumb" || prop === "vuvuzela" || prop === "ball" || prop === "phone" || prop === "phoneEar" || prop === "foamcan") {
       const S = sh(1);
-      const Hd: P2 = prop === "vuvuzela" ? [300 + 0.42 * W, chin - 0.55 * HH] : prop === "ball" ? [tcx + 0.2 * T.a, S[1] + 0.3 * HH] : prop === "clipboard" ? [tcx + 0.5 * T.a, S[1] + 0.42 * HH] : prop === "mic" ? [tcx + 0.3 * T.a, S[1] + 0.1 * HH]
+      if (prop === "phoneEar") { arms.push({ pts: [S, [tcx + 1.25 * T.a + 12 * u, S[1] + 0.22 * HH], [300 + 0.4 * W, chin - 0.3 * HH]], front: true }); }
+      else {
+      const Hd: P2 = prop === "phone" ? [tcx + 0.45 * T.a, S[1] + 0.32 * HH] : prop === "foamcan" ? [tcx + 0.75 * T.a, S[1] + 0.2 * HH] : prop === "vuvuzela" ? [300 + 0.42 * W, chin - 0.55 * HH] : prop === "ball" ? [tcx + 0.2 * T.a, S[1] + 0.3 * HH] : prop === "clipboard" ? [tcx + 0.5 * T.a, S[1] + 0.42 * HH] : prop === "mic" ? [tcx + 0.3 * T.a, S[1] + 0.1 * HH]
         : prop === "megaphone" ? [tcx + 0.9 * T.a + 6 * u, S[1] + 0.02 * HH] : prop === "thumb" ? [tcx + 1.15 * T.a + 14 * u, S[1] - 0.02 * HH] : [tcx + 1.1 * T.a + 12 * u, S[1] - 0.06 * HH];
       arms.push({ pts: [S, [tcx + 1.2 * T.a + 8 * u, S[1] + 0.4 * HH], Hd], front: true });
+      }
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
