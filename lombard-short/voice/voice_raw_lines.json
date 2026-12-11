@@ -1,0 +1,122 @@
+[
+ {
+  "role": "N",
+  "text": "A restaurant got twice as loud, without a single new customer walking in.",
+  "s": 0.0,
+  "e": 3.78
+ },
+ {
+  "role": "N",
+  "text": "You see, a chef runs a tiny bistro, and the only sound is a parrot by the door that copies everything it hears.",
+  "s": 4.02,
+  "e": 9.68
+ },
+ {
+  "role": "N",
+  "text": "At seven, a couple orders soup in a whisper.",
+  "s": 10.02,
+  "e": 11.82
+ },
+ {
+  "role": "N",
+  "text": "But the next table can't hear each other, so they talk a little louder.",
+  "s": 12.16,
+  "e": 15.2
+ },
+ {
+  "role": "N",
+  "text": "So the couple talks louder too. Then the next table.",
+  "s": 15.5,
+  "e": 18.16
+ },
+ {
+  "role": "N",
+  "text": "By eight, a man orders steak like he's calling a dog across a field. Even the parrot is yelling.",
+  "s": 18.44,
+  "e": 23.22
+ },
+ {
+  "role": "C",
+  "text": "Pass the salt!",
+  "s": 23.58,
+  "e": 24.06
+ },
+ {
+  "role": "N",
+  "text": "Wait, nobody new came in, so where's all this noise coming from?",
+  "s": 24.44,
+  "e": 27.52
+ },
+ {
+  "role": "N",
+  "text": "So the chef turns the music up to cover it. They shout over the music.",
+  "s": 27.52,
+  "e": 31.08
+ },
+ {
+  "role": "N",
+  "text": "He hangs a sign.",
+  "s": 31.4,
+  "e": 32.14
+ },
+ {
+  "role": "S",
+  "text": "Please speak softly.",
+  "s": 32.4,
+  "e": 33.18
+ },
+ {
+  "role": "N",
+  "text": "Nobody can hear him read it.",
+  "s": 33.58,
+  "e": 34.92
+ },
+ {
+  "role": "N",
+  "text": "Then a sound guy shows up with a meter. Same forty people as an hour ago, twice as loud.",
+  "s": 35.06,
+  "e": 39.86
+ },
+ {
+  "role": "N",
+  "text": "So, why does this keep happening? Well, it's called the Lombard effect.",
+  "s": 40.18,
+  "e": 43.24
+ },
+ {
+  "role": "N",
+  "text": "When it's noisy, your brain turns your voice up without asking. Everyone around you does the same, so the room keeps turning itself up. It even works on birds.",
+  "s": 43.54,
+  "e": 51.58
+ },
+ {
+  "role": "N",
+  "text": "So that night, the chef hangs curtains, lays a carpet and kills the music.",
+  "s": 51.96,
+  "e": 55.46
+ },
+ {
+  "role": "N",
+  "text": "The next evening, whispers.",
+  "s": 55.7,
+  "e": 56.72
+ },
+ {
+  "role": "N",
+  "text": "Until the parrot, still stuck on loud, screams,",
+  "s": 56.72,
+  "e": 59.14
+ },
+ {
+  "role": "P",
+  "text": "Pass the salt!",
+  "s": 59.58,
+  "e": 60.12
+ },
+ {
+  "role": "N",
+  "text": "Ten minutes later, same customers, twice as loud.",
+  "s": 60.46,
+  "e": 63.08
+ }
+]

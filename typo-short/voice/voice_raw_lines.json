@@ -1,0 +1,128 @@
+[
+ {
+  "role": "N",
+  "text": "A killer escaped on the fastest thing on Earth, and got caught by a machine that couldn't spell.",
+  "s": 0.0,
+  "e": 4.511
+ },
+ {
+  "role": "N",
+  "text": "You see, a man in a long brown coat and a black hat does something terrible, then runs for the station.",
+  "s": 4.651,
+  "e": 9.775
+ },
+ {
+  "role": "N",
+  "text": "He jumps on the train to London. Faster than any horse alive.",
+  "s": 9.915,
+  "e": 13.072
+ },
+ {
+  "role": "N",
+  "text": "So how do you catch the fastest thing on Earth?",
+  "s": 13.212,
+  "e": 15.286
+ },
+ {
+  "role": "N",
+  "text": "But the stationmaster saw that coat. Only Quakers dress like that.",
+  "s": 15.426,
+  "e": 18.725
+ },
+ {
+  "role": "N",
+  "text": "And on his wall sits a strange new box full of needles.",
+  "s": 18.865,
+  "e": 21.473
+ },
+ {
+  "role": "N",
+  "text": "So he taps out, a Quaker just got on the London train.",
+  "s": 21.613,
+  "e": 24.397
+ },
+ {
+  "role": "N",
+  "text": "But the box has no letter Q.",
+  "s": 24.537,
+  "e": 26.069
+ },
+ {
+  "role": "N",
+  "text": "So he spells it K, W, A, K, E, R.",
+  "s": 26.209,
+  "e": 28.64
+ },
+ {
+  "role": "N",
+  "text": "In London, a clerk stares at the needles.",
+  "s": 28.78,
+  "e": 30.693
+ },
+ {
+  "role": "C",
+  "text": "Kwaker? What's a kwaker?",
+  "s": 30.833,
+  "e": 31.945
+ },
+ {
+  "role": "N",
+  "text": "He asks again. Kwaker. And again. Kwaker.",
+  "s": 32.085,
+  "e": 34.241
+ },
+ {
+  "role": "N",
+  "text": "Meanwhile, the train gets closer.",
+  "s": 34.381,
+  "e": 35.983
+ },
+ {
+  "role": "N",
+  "text": "Then it finally clicks.",
+  "s": 36.123,
+  "e": 37.217
+ },
+ {
+  "role": "C",
+  "text": "Quaker!",
+  "s": 37.357,
+  "e": 37.919
+ },
+ {
+  "role": "N",
+  "text": "So, how can a box beat a train? Well, it's called the electric telegraph. The message rides a wire as electricity, so it reaches London in seconds.",
+  "s": 38.059,
+  "e": 46.391
+ },
+ {
+  "role": "N",
+  "text": "Then the train pulls in. A policeman in plain clothes is waiting.",
+  "s": 46.531,
+  "e": 49.75
+ },
+ {
+  "role": "N",
+  "text": "The man hops on a bus. The policeman hops on too, and sits in the conductor's seat.",
+  "s": 49.89,
+  "e": 54.044
+ },
+ {
+  "role": "N",
+  "text": "The killer never notices. He thinks it's the conductor.",
+  "s": 54.184,
+  "e": 56.866
+ },
+ {
+  "role": "N",
+  "text": "Next morning, he's arrested.",
+  "s": 57.006,
+  "e": 58.31
+ },
+ {
+  "role": "N",
+  "text": "The fastest thing on Earth, caught by a machine that couldn't spell.",
+  "s": 58.45,
+  "e": 61.477
+ }
+]
