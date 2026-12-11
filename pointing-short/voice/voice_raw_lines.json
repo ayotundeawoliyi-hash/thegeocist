@@ -3,126 +3,114 @@
   "role": "N",
   "text": "In Japan, train drivers yell at things that can't hear them, and it's the smartest thing on the train.",
   "s": 0.0,
-  "e": 4.6
+  "e": 4.96
  },
  {
   "role": "N",
   "text": "Imagine it's your first day driving a train in Tokyo.",
-  "s": 4.82,
-  "e": 7.02
+  "s": 5.56,
+  "e": 7.78
  },
  {
   "role": "N",
-  "text": "Your trainer squeezes in next to you, white gloves, perfect hat, and points at a green light.",
-  "s": 7.42,
-  "e": 11.5
+  "text": "Your trainer squeezes in next to you, and points at a green light.",
+  "s": 8.32,
+  "e": 11.48
  },
  {
   "role": "T",
   "text": "Signal, green!",
-  "s": 11.66,
-  "e": 12.28
+  "s": 11.84,
+  "e": 12.76
  },
  {
   "role": "N",
-  "text": "Nobody answers. It's just you two.",
-  "s": 12.6,
-  "e": 14.5
+  "text": "Nobody answers.",
+  "s": 13.28,
+  "e": 13.84
  },
  {
   "role": "N",
   "text": "Then he points at the speed dial.",
-  "s": 14.5,
-  "e": 15.74
+  "s": 14.42,
+  "e": 15.58
  },
  {
   "role": "T",
   "text": "Speed, sixty!",
-  "s": 16.04,
-  "e": 16.62
+  "s": 16.02,
+  "e": 17.1
  },
  {
   "role": "N",
   "text": "The clock.",
-  "s": 16.96,
-  "e": 17.28
+  "s": 17.56,
+  "e": 17.82
  },
  {
   "role": "T",
   "text": "On time!",
-  "s": 17.68,
-  "e": 18.1
+  "s": 18.32,
+  "e": 18.82
  },
  {
   "role": "N",
-  "text": "An empty platform.",
-  "s": 18.44,
-  "e": 19.32
- },
- {
-  "role": "T",
-  "text": "Platform, clear!",
-  "s": 19.64,
-  "e": 20.32
+  "text": "Wait, is he okay?",
+  "s": 19.2,
+  "e": 20.3
  },
  {
   "role": "N",
-  "text": "And you're thinking, wait, is he okay?",
-  "s": 20.62,
-  "e": 21.84
- },
- {
-  "role": "N",
-  "text": "At first, it's kind of funny. Then you notice everyone does it. The conductor at the back. Even the guy on the platform points down the track like he's seen a ghost.",
-  "s": 22.16,
-  "e": 29.48
+  "text": "Then you notice everyone does it. Even the guy on the platform points down the track like he's seen a ghost.",
+  "s": 20.78,
+  "e": 26.96
  },
  {
   "role": "N",
   "text": "So when he hands you the controls, you don't point. You just look. Way cooler.",
-  "s": 29.86,
-  "e": 33.18
+  "s": 27.22,
+  "e": 31.16
  },
  {
   "role": "N",
-  "text": "Then, at the next station, you sail right past the stop line. Two hundred passengers watch their platform roll away.",
-  "s": 33.46,
-  "e": 38.92
+  "text": "At the next station, you sail right past the stop line. Two hundred passengers watch their platform roll away.",
+  "s": 31.52,
+  "e": 37.2
  },
  {
   "role": "N",
   "text": "You looked right at it. You just didn't see it.",
-  "s": 39.16,
-  "e": 41.04
+  "s": 37.54,
+  "e": 39.56
  },
  {
   "role": "N",
   "text": "You see, when you just look, your brain runs on autopilot. But when you point, say it, and hear it, your eyes, hands, mouth and ears all have to agree.",
-  "s": 41.16,
-  "e": 48.3
+  "s": 39.8,
+  "e": 49.86
  },
  {
   "role": "N",
   "text": "Japanese researchers tested it, and mistakes dropped by about eighty-five percent.",
-  "s": 48.56,
-  "e": 52.32
+  "s": 50.2,
+  "e": 54.38
  },
  {
   "role": "N",
   "text": "So the next morning, you point at the signal.",
-  "s": 52.56,
-  "e": 54.38
+  "s": 54.66,
+  "e": 56.76
  },
  {
   "role": "D",
   "text": "Signal, green!",
-  "s": 54.68,
-  "e": 55.3
+  "s": 56.76,
+  "e": 58.2
  },
  {
   "role": "N",
   "text": "And on the platform, a tourist films the weird guy yelling at things that can't hear him.",
-  "s": 55.3,
-  "e": 59.46
+  "s": 58.74,
+  "e": 63.06
  }
 ]
