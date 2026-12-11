@@ -1,6 +1,6 @@
 # Shed short: sound cues
 
-Voice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (high-passed 120 Hz, voice -14 LU), mixed to -14 LUFS.
+Voice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech, loop-edited 3 bars longer so its final hit lands after the last line; all fades out with the picture over the last 0.95 s) + quiet SFX (high-passed 120 Hz, voice -14 LU), mixed to -14 LUFS.
 
 ## SFX
 -   0.00 s  crickets (-24 dB)
@@ -132,9 +132,9 @@ Summary:
     I:         -14.0 LUFS
     Threshold: -24.1 LUFS
   Loudness range:
-    LRA:         1.5 LU
-    Threshold: -34.1 LUFS
-    LRA low:   -14.8 LUFS
+    LRA:         1.6 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -14.7 LUFS
     LRA high:  -13.2 LUFS
   True peak:
     Peak:       -1.2 dBFS

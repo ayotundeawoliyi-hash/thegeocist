@@ -20,7 +20,7 @@ import { GravityShort, GRAVITY_FRAMES } from "./videos/gravity/Gravity";
 import { GravitySignCheck, SIGN_CHECK_FRAMES } from "./videos/gravity/SignCheck";
 import { HKShort, HK_FRAMES } from "./videos/hk/HK";
 import { DriveShort, DRIVE_FRAMES } from "./videos/drive/Drive";
-import { ShedShort, ShedHandles, SHED_FRAMES, SHED_HANDLE_FRAMES } from "./videos/shed/Shed";
+import { ShedShort, ShedHandles, ShedTail, SHED_FRAMES, SHED_HANDLE_FRAMES, SHED_TAIL_FRAMES } from "./videos/shed/Shed";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -45,6 +45,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="LuxShort" component={LuxShort} durationInFrames={LUX_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShedShort" component={ShedShort} durationInFrames={SHED_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShedHandles" component={ShedHandles} durationInFrames={SHED_HANDLE_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="ShedTail" component={ShedTail} durationInFrames={SHED_TAIL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ZimbabweShort" component={ZimbabweShort} durationInFrames={ZIM_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );

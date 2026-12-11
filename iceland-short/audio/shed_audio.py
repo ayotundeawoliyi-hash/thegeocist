@@ -33,7 +33,9 @@ EV = json.loads(re.sub(r"(\w+):", r'"\1":', re.search(r"export const EV = (\{.*?
 END = float(re.search(r"export const END = ([\d.]+);", _src).group(1))
 FPS = 30
 TOTAL = round(END * FPS)
-DUR = TOTAL / FPS
+TAIL = 51  # Shed.tsx SHED_TAIL_FRAMES: the last shot held for the music's final hit and the fade to black
+DUR = (TOTAL + TAIL) / FPS
+FADE = (DUR - 0.95, DUR)  # everything fades out with the picture
 N = ns(DUR)
 A.DUR, A.N = DUR, N
 Y.DUR, Y.N = DUR, N
@@ -179,12 +181,28 @@ def build_sfx():
 def build_music(vref):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", MUSIC, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     m0 = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)
+    m0 = extend_music(m0)
     m = np.zeros((2, N)); n = min(N, m0.shape[1]); m[:, :n] = m0[:, :n]
     words = json.load(open(os.path.join(VOICE, "words.json")))
     m *= dbg(Y.duck_env(words))[None, :]
     m[:, :ns(0.15)] *= np.linspace(0, 1, ns(0.15))[None, :]
-    fo = ns(1.6); m[:, N - fo:] *= np.linspace(1, 0, fo)[None, :] ** 1.5
     return m * dbg(vref - 10.0 - lufs(m))
+
+def extend_music(m0):
+    """Loop-edit the track 3 bars longer (one seam where two bars sound alike), so its final da-da-DUM
+    (the hit at 61.04 s in the file) lands just after the last line instead of under "The food is terrible"."""
+    t1, L = 34.551, 5.9008  # 3 bars = 12 beats of 0.4917 s (onset autocorrelation); seam where 1 s of spectrum matches 3 bars on
+    mono = m0.mean(0); a, w, lag = ns(t1), ns(0.5), ns(0.003)
+    ref = mono[a - w: a + w]
+    best = max(range(-lag, lag + 1), key=lambda k: float(np.dot(ref, mono[a + ns(L) + k - w: a + ns(L) + k + w])))
+    l = ns(L) + best
+    # quietest point in +-0.1 s, so the 40 ms crossfade sits between notes
+    e = np.convolve(mono[a - ns(0.1): a + ns(0.1)] ** 2, np.ones(ns(0.01)), "same"); s1 = a - ns(0.1) + int(np.argmin(e)); s2 = s1 + l
+    xf = ns(0.04); g = np.sin(np.linspace(0, np.pi / 2, xf)) ** 2
+    seam = m0[:, s2: s2 + xf] * (1 - g) + m0[:, s1: s1 + xf] * g
+    out = np.concatenate([m0[:, :s2], seam, m0[:, s1 + xf:]], axis=1)
+    log(f"music loop-edit: {s1 / SR:.3f} s repeats from {s2 / SR:.3f} s (+{l / SR:.3f} s), final hit at {61.04 + l / SR:.2f} s")
+    return out
 
 def main():
     t0 = time.time(); out = sys.argv[1]; os.makedirs(CUES, exist_ok=True)
@@ -201,10 +219,11 @@ def main():
         y, g3 = limiter(mix0 * dbg(Gm)); L = lufs(y)
         if abs(L + 14.0) < 0.03: break
         Gm += -14.0 - L
+    a, b = ns(FADE[0]), ns(FADE[1]); y[:, a:b] *= (np.cos(np.linspace(0, np.pi, b - a)) * 0.5 + 0.5)[None, :] ** 1.3; y[:, b:] = 0
     y = fades(y, 0.0, 0.004); write_wav(out, y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(CUES, "cues.md"), "w") as f:
-        f.write('# Shed short: sound cues\n\nVoice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (high-passed 120 Hz, voice -14 LU), mixed to -14 LUFS.\n\n## SFX\n'
+        f.write('# Shed short: sound cues\n\nVoice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech, loop-edited 3 bars longer so its final hit lands after the last line; all fades out with the picture over the last 0.95 s) + quiet SFX (high-passed 120 Hz, voice -14 LU), mixed to -14 LUFS.\n\n## SFX\n'
                 + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows, key=lambda r_: r_[0])))
         f.write("\n```\n" + ffmpeg_ebur(out) + "\n```\n")
     log(f"done in {time.time() - t0:.0f} s")

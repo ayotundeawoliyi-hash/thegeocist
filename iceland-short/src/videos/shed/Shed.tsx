@@ -19,6 +19,8 @@ import { assetsReady } from "../yahoo/logos";
 import { GradeEffect } from "../yahoo/grade";
 
 export const SHED_FRAMES = TOTAL;
+/** the closing tail after the last word: the last shot held still for the music's final hit and the fade to black (68.2 s in all) */
+export const SHED_TAIL_FRAMES = 51;
 /** the dissolves: each renders the outgoing shot for d frames from the join */
 export const HANDLES = (() => { let off = 0; return JOINS.filter((j) => j.d > 0).map((j) => { const h = { ...j, off }; off += j.d; return h; }); })();
 export const SHED_HANDLE_FRAMES = HANDLES.reduce((n, h) => n + h.d, 0);
@@ -92,3 +94,4 @@ const make = (pick: Pick, at: (frame: number) => number) => {
 };
 export const ShedShort = make((f) => ({ id: shotAt(f).id, f }), (f) => f);
 export const ShedHandles = make(handleAt, (i) => handleAt(i).f);
+export const ShedTail = make((i) => ({ id: 19, f: TOTAL + i }), (i) => TOTAL + i);
