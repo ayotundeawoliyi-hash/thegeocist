@@ -4,7 +4,7 @@
 # the error buzz, typing the account number, a gong for the luckiest number, womps for the losses, LOSS crates
 # thudding down the shaft, the earthquake, the crash, the counter ticking to 827 million, the bank sinking, a police
 # whistle, the split-flap board clattering into the concept name, the floor dropping on "bet more".
-# SFX sit 11 LU under the voice with big hits a further 5 dB down (quiet, like Ricks Clips, not booming).
+# SFX are high-passed at 120 Hz and sit 14 LU under the voice with big hits a further 5 dB down (quiet, like Ricks Clips, not booming).
 # Music: "Sneaky Snitch" Kevin MacLeod (incompetech.com), CC BY 4.0. Ducked ~3 dB under speech, bed at voice -10 LU.
 # Voice: barings-short/voice/voice_raw.wav (Kokoro am_michael, 48 kHz), word times in words.json.
 # usage: python3 barings_audio.py <out.wav>
@@ -171,7 +171,8 @@ def main():
     assert sr == SR, sr
     vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); log(f"voice {vref:.2f} LUFS")
-    s, rows = build_sfx(); s *= dbg(vref - 11.0 - lufs(s)); log(f"sfx {lufs(s):.2f} LUFS")
+    s, rows = build_sfx(); s = hp(s, 120, order=4)  # no sub boom
+    s *= dbg(vref - 14.0 - lufs(s)); log(f"sfx {lufs(s):.2f} LUFS")
     m = build_music(vref); log(f"music {lufs(m):.2f} LUFS")
     mix0 = v + s + m; Gm = -14.0 - lufs(mix0)
     for _ in range(6):
@@ -181,7 +182,7 @@ def main():
     y = fades(y, 0.0, 0.004); write_wav(out, y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(CUES, "cues.md"), "w") as f:
-        f.write('# Barings short: sound cues\n\nVoice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (voice -11 LU, big hits -5 dB), mixed to -14 LUFS.\n\n## SFX\n'
+        f.write('# Barings short: sound cues\n\nVoice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (high-passed 120 Hz, voice -14 LU, big hits -5 dB), mixed to -14 LUFS.\n\n## SFX\n'
                 + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows, key=lambda r_: r_[0])))
         f.write("\n```\n" + ffmpeg_ebur(out) + "\n```\n")
     log(f"done in {time.time() - t0:.0f} s")

@@ -1,6 +1,6 @@
 # Barings short: sound cues
 
-Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (voice -11 LU, big hits -5 dB), mixed to -14 LUFS.
+Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (high-passed 120 Hz, voice -14 LU, big hits -5 dB), mixed to -14 LUFS.
 
 ## SFX
 -   0.00 s  trading pit (-22 dB)
@@ -137,10 +137,10 @@ Summary:
     I:         -14.0 LUFS
     Threshold: -24.2 LUFS
   Loudness range:
-    LRA:         1.6 LU
-    Threshold: -34.1 LUFS
-    LRA low:   -14.9 LUFS
-    LRA high:  -13.2 LUFS
+    LRA:         1.5 LU
+    Threshold: -34.2 LUFS
+    LRA low:   -14.8 LUFS
+    LRA high:  -13.3 LUFS
   True peak:
     Peak:       -1.2 dBFS
 ```
