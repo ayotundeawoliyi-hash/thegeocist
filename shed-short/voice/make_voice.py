@@ -1,6 +1,6 @@
 # Shed short voice: Kokoro am_michael reads every line; quoted character lines are the same voice pitched
 # (formants kept), like the narrator acting the part. Gaps between lines are short (Ricks: ~0.2 s, none >= 0.5 s).
-# usage: python3 make_voice.py <kokoro_dir> <speed> <out.wav>
+# usage: python3 make_voice.py <kokoro_dir> <speed> <out.wav>   (the Shed: speed 1.31 -> ~65.8 s, 231 words, ~211 wpm)
 import sys, subprocess, tempfile, os, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 D, SPEED, OUT = sys.argv[1], float(sys.argv[2]), sys.argv[3]
