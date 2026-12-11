@@ -28,7 +28,7 @@ export const M = {
   door: [-0.5, 1.5] as [number, number], plaque: [-0.5, 1.07] as [number, number],
   table: [-0.55, 3.45] as [number, number], dinerL: [-0.97, 3.0] as [number, number], dinerR: [-0.13, 3.0] as [number, number], chefT: [0.78, 3.4] as [number, number],
   laptop: [-0.9, 3.36] as [number, number],
-  micro: [-2.25, 2.45] as [number, number], chefM: [-2.85, 2.6] as [number, number],
+  micro: [-2.25, 2.45] as [number, number], chefM: [-2.75, 2.92] as [number, number],
   arm: [1.8, 3.95] as [number, number], armSit: [1.8, 4.13] as [number, number], side: [1.2, 4.05] as [number, number],
   sofa: [0.3, 5.2] as [number, number], sofaL: [-0.45, 5.66] as [number, number], sofaM: [0.3, 5.66] as [number, number], sofaR: [1.05, 5.66] as [number, number], sofaGuy: [1.98, 6.02] as [number, number],
   pole: [2.75, 0.4] as [number, number], crank: [3.2, 1.0] as [number, number], cheer1: [1.72, 1.85] as [number, number],
@@ -207,7 +207,7 @@ const CAMS: Record<number, Key[]> = {
   } }],
   // 17: night: he opens (fairy lights on), real guests sit down, the microwave dings
   17: [
-    { t: sh(17), s: TF(fr([-0.5, 1.15, 2.2], -9.5, -4, 12, 42, 0.45), fr([-1.15, 1.1, 2.6], -8.4, -6, 9, 42, 0.42), sh(17), EV.guests + 0.4, smooth) },
+    { t: sh(17), s: TF(fr([-0.5, 1.15, 2.2], -9.5, -4, 12, 42, 0.45), fr([-1.55, 1.1, 2.6], -9.2, -6, 5, 42, 0.42), sh(17), EV.guests + 0.4, smooth) },
     { t: EV.serves - 0.25, dur: 18, s: PF(fr([-1.35, 1.1, 2.75], 0.082, 8, 8, 40, 0.42), EV.serves, 0.0015) },
   ],
   // 18: at the table: terrible food; the guest leans in

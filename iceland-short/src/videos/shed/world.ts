@@ -251,7 +251,7 @@ export class World {
       G.candle.scale.set(1 + 0.15 * Math.sin(t * 31), 1.7 + 0.25 * Math.sin(t * 23), 1);
       // the review phone (shot 15), held low in front of the middle mate
       G.revPhone.visible = id === 15 && t < EV.proof2 + 0.18; // the screen insert, then the cut to the mates typing
-      if (id === 15) { const sc = Math.floor(clamp01((t - SHOTS[14].a / FPS - 0.4) / 2.4) * 40) / 40; G.revLive.set(`v${sc}`, (g, w, h) => reviewsDraw(g, w, h, sc)); }
+      if (id === 15) G.revLive.set("still", (g, w, h) => reviewsDraw(g, w, h));
       G.sofa.visible = id === 6 || id === 7 || id === 15; G.deckchair.visible = id >= 2 && id <= 16 && id !== 9; G.side.visible = G.deckchair.visible;
       if (id === 9) G.phone.visible = false;
       const tbl = !(id >= 8 && id <= 15); G.table.visible = tbl; G.chairs.forEach((c, i) => (c.visible = tbl && !(id === 2 && i === 1)));
@@ -382,13 +382,17 @@ export class World {
         break;
       }
       case 17: { // he finally opens: lights, chef, real guests, a one-pound microwave meal
+        const CHEF_A: [number, number] = [-1.08, 2.5]; // in front of the door leaf (tip z 1.78), behind the diners' chairs (z 2.8+)
         // the door swings open, the chef steps out of the shed onto the step, arms up
         if (t < EV.night) walk("chef", { expr: "smile" }, [M.door[0], 0.45], M.door, EV.opens - 0.05, 0.5, { arms: "up", armK: 0.8, expr: "grin" });
-        else walk("chef", { expr: "whistle" }, M.door, M.chefM, EV.night, 1.1, { expr: after(EV.microwave + 0.2) ? "grin" : "whistle", arms: after(EV.microwave + 0.2) ? "up" : undefined, armK: 0.35, look: 0.8 });
+        // out of the door and forward first, so he passes in front of the open door leaf (never through it), then left
+        // along the front of the microwave cart (never behind it) to his spot beside it
+        else if (t < EV.night + 0.4) walk("chef", { expr: "whistle" }, M.door, CHEF_A, EV.night, 0.4);
+        else walk("chef", { expr: "whistle" }, CHEF_A, M.chefM, EV.night + 0.4, 0.75, { expr: after(EV.microwave + 0.2) ? "grin" : "whistle", arms: after(EV.microwave + 0.2) ? "up" : undefined, armK: 0.35, look: 0.8 });
         walk("guest", { expr: "smile" }, [3.2, 2.95], M.dinerL, EV.guests - 0.45, 1.5, { expr: "grin" }, SEAT);
         walk("diner", { expr: "smile" }, [3.2, 2.95], M.dinerR, EV.guests - 0.05, 1.2, { expr: "smile" }, SEAT);
         pop("DING!", "#ffd23a", [M.micro[0] + 0.1, 1.3, M.micro[1] + 0.1], EV.microwave, 0.3, 0.9);
-        if (t > EV.opens - 0.1 && t < EV.opens + 1.2) sparkles([M.door[0], 2.1, M.door[1]], EV.opens, 4, 0.9, 0.25);
+        if (t > EV.opens - 0.1 && t < EV.opens + 1.2) sparkRing([M.door[0], 1.0, 1.02], EV.opens, 6, 0.62, 0.85, 0, 0.24); // round the doorway, under the sign
         break;
       }
       case 18: case 19: {
@@ -457,24 +461,26 @@ function phoneDraw(g: CanvasRenderingContext2D, w: number, h: number, n: number,
   g.font = FONT(800, h * 0.05); g.fillText("Incoming call", w / 2, h * 0.32); g.font = FONT(900, h * 0.07); g.fillText("Unknown", w / 2, h * 0.41);
   g.fillStyle = "#2fbf6a"; g.beginPath(); g.arc(w * 0.7, h * 0.82, w * 0.13 * (1 + 0.1 * buzz), 0, 7); g.fill(); g.fillStyle = "#e23d3d"; g.beginPath(); g.arc(w * 0.3, h * 0.82, w * 0.13, 0, 7); g.fill();
 }
-function reviewsDraw(g: CanvasRenderingContext2D, w: number, h: number, sc: number) {
-  g.fillStyle = "#f4f6f8"; g.fillRect(0, 0, w, h); const oy = -sc * h * 0.35;
+/** the review app, laid out still for the full-frame insert: the screen band 0.69-0.80 stays empty, because that is
+ *  exactly where the narration captions land on this framing (no caption ever sits on a review) */
+function reviewsDraw(g: CanvasRenderingContext2D, w: number, h: number) {
+  g.fillStyle = "#f4f6f8"; g.fillRect(0, 0, w, h);
   const fit = (txt: string, wt: 900 | 800, px: number, maxW: number) => { g.font = FONT(wt, px); g.font = FONT(wt, px * Math.min(1, maxW / g.measureText(txt).width)); };
   g.fillStyle = "#1d2a3a"; g.fillRect(0, 0, w, h * 0.12); fit("★ TOP TABLES", 900, h * 0.04, w * 0.86); g.fillStyle = "#ffd23a"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("★ TOP TABLES", w * 0.06, h * 0.06);
-  g.save(); g.beginPath(); g.rect(0, h * 0.12, w, h * 0.88); g.clip();
-  g.fillStyle = "#16161c"; fit("The Shed", 900, h * 0.05, w * 0.88); g.fillText("The Shed", w * 0.06, h * 0.18 + oy);
-  g.fillStyle = "#e8a020"; fit("★★★★★  1,204 reviews", 900, h * 0.034, w * 0.88); g.fillText("★★★★★  1,204 reviews", w * 0.06, h * 0.235 + oy);
-  const R: [string, string][] = [["Best meal of my life.", "Gerald, 54"], ["The love course made me cry.", "Priya"], ["Worth the six-month wait!", "Dave from Leeds"], ["Ten out of ten. Eleven.", "A. Stranger"], ["I would sell my car.", "Not his mate"], ["The comfort course? Divine.", "Big Tony"]];
-  let y = h * 0.27 + oy; const lh = h * 0.036;
-  for (const [q, who] of R) {
-    g.font = FONT(800, h * 0.03); const lines = wrapLines(g, `"${q}"`, w * 0.82), cardH = h * 0.03 + h * 0.04 + lines.length * lh + h * 0.035;
+  g.fillStyle = "#16161c"; fit("The Shed", 900, h * 0.056, w * 0.88); g.fillText("The Shed", w * 0.06, h * 0.175);
+  g.fillStyle = "#e8a020"; fit("★★★★★  1,204 reviews", 900, h * 0.036, w * 0.88); g.fillText("★★★★★  1,204 reviews", w * 0.06, h * 0.233);
+  const lh = h * 0.04;
+  const card = (q: string, who: string, y: number) => {
+    g.font = FONT(800, h * 0.034); const lines = wrapLines(g, `"${q}"`, w * 0.82), cardH = h * 0.034 + h * 0.045 + lines.length * lh + h * 0.036;
     g.fillStyle = "#ffffff"; g.fillRect(w * 0.04, y, w * 0.92, cardH);
-    g.fillStyle = "#e8a020"; g.font = FONT(900, h * 0.032); g.fillText("★★★★★", w * 0.08, y + h * 0.032);
-    g.fillStyle = "#16161c"; g.font = FONT(800, h * 0.03); lines.forEach((ln, i) => g.fillText(ln, w * 0.08, y + h * 0.075 + i * lh));
-    g.fillStyle = "#6a7384"; g.font = FONT(800, h * 0.026); g.fillText("— " + who, w * 0.08, y + h * 0.075 + lines.length * lh + h * 0.008);
-    y += cardH + h * 0.016;
-  }
-  g.restore();
+    g.fillStyle = "#e8a020"; g.font = FONT(900, h * 0.034); g.fillText("★★★★★", w * 0.08, y + h * 0.036);
+    g.fillStyle = "#16161c"; g.font = FONT(800, h * 0.034); lines.forEach((ln, i) => g.fillText(ln, w * 0.08, y + h * 0.083 + i * lh));
+    g.fillStyle = "#6a7384"; g.font = FONT(800, h * 0.029); g.fillText("— " + who, w * 0.08, y + h * 0.083 + lines.length * lh + h * 0.006);
+    return y + cardH;
+  };
+  const yA = card("Best meal of my life.", "Gerald, 54", h * 0.265);
+  card("Worth the six-month wait!", "Dave from Leeds", yA + h * 0.018); // ends before 0.69: the caption band below stays clear
+  card("I would sell my car.", "Not his mate", h * 0.81);
 }
 function wrapLines(g: CanvasRenderingContext2D, s: string, mw: number) { const out: string[] = []; let line = ""; for (const wd of s.split(" ")) { const tst = line ? line + " " + wd : wd; if (g.measureText(tst).width > mw && line) { out.push(line); line = wd; } else line = tst; } out.push(line); return out; }
 function chalkDraw(g: CanvasRenderingContext2D, w: number, h: number, wr: number[]) {

@@ -159,8 +159,8 @@ def build_sfx():
     # 14: the high street: the neon hums, the passer copies the crowd
     put("neon hum", st(neon(2.2, r)), EV["social"] - 0.3, -25); put("neon buzz on", click(r), EV["social"] - 0.05, -20)
     put("footsteps", Y.steps(1.1, r, rate=3.4), EV["copy"], -22)
-    # 15: scrolling the reviews; the mates
-    for k in range(5): put("scroll tick", click(r), EV["reviews2"] - 0.2 + 0.4 * k, -28)
+    # 15: the reviews on his phone; the mates
+    # (the review list holds still on screen: no scroll ticks)
     put("wink sparkle", sparkle_sfx(r, 3), EV["mates"] + 0.1, -24, 0.2)
     # 16: crickets at the empty restaurant, the busy one, the waiting list
     put("lonely crickets", cricket_gag(r), EV["empty"] + 0.05, -20, -0.3)
