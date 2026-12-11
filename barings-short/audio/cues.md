@@ -1,10 +1,10 @@
 # Barings short: sound cues
 
-Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + SFX, mixed to -14 LUFS.
+Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech) + quiet SFX (voice -11 LU, big hits -5 dB), mixed to -14 LUFS.
 
 ## SFX
 -   0.00 s  trading pit (-22 dB)
--   0.00 s  opening hit (-11 dB)
+-   0.00 s  opening hit (-16 dB)
 -   0.15 s  money flutter (-23 dB)
 -   0.42 s  desk phone (-27 dB)
 -   0.45 s  money flutter (-23 dB)
@@ -16,7 +16,7 @@ Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), lic
 -   2.10 s  city traffic (-21 dB)
 -   2.10 s  street murmur (-28 dB)
 -   3.83 s  banner whoosh (-18 dB)
--   3.98 s  SOLD stamp (-10 dB)
+-   3.98 s  SOLD stamp (-15 dB)
 -   4.40 s  flash whoosh (-16 dB)
 -   4.50 s  coin ting (-14 dB)
 -   5.30 s  cut whoosh (-19 dB)
@@ -67,38 +67,38 @@ Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), lic
 -  33.26 s  applause (-19 dB)
 -  33.70 s  cut whoosh (-19 dB)
 -  33.90 s  dawn street (-26 dB)
--  34.40 s  quake rumble (-8 dB)
--  35.16 s  quake boom (-11 dB)
--  35.26 s  debris (-16 dB)
+-  34.40 s  quake rumble (-13 dB)
+-  35.16 s  quake boom (-16 dB)
+-  35.26 s  debris (-21 dB)
 -  36.30 s  cut whoosh (-19 dB)
 -  36.50 s  trading pit (-22 dB)
--  36.94 s  crash boom (-12 dB)
+-  36.94 s  crash boom (-17 dB)
 -  37.09 s  womp (-15 dB)
 -  37.75 s  cut whoosh (-19 dB)
 -  37.95 s  trading pit (-22 dB)
 -  38.42 s  all-in whoosh (-17 dB)
 -  38.49 s  desk phone (-27 dB)
 -  40.39 s  desk phone (-27 dB)
--  40.92 s  stamp: it doesn't (-12 dB)
+-  40.92 s  stamp: it doesn't (-17 dB)
 -  41.12 s  slide whistle (-18 dB)
 -  41.35 s  cut whoosh (-19 dB)
 -  41.55 s  shaft tone (-19 dB)
 -  41.60 s  fall whoosh (-17 dB)
 -  44.14 s  counter ticks (-19 dB)
--  46.09 s  counter stamp (-13 dB)
+-  46.09 s  counter stamp (-18 dB)
 -  46.90 s  cut whoosh (-19 dB)
 -  47.10 s  city traffic (-21 dB)
 -  47.10 s  street murmur (-28 dB)
--  47.12 s  sink rumble (-9 dB)
--  47.27 s  sink boom (-11 dB)
--  47.42 s  debris (-16 dB)
+-  47.12 s  sink rumble (-14 dB)
+-  47.27 s  sink boom (-16 dB)
+-  47.42 s  debris (-21 dB)
 -  48.65 s  cut whoosh (-19 dB)
 -  48.85 s  terminal hall (-18 dB)
 -  48.85 s  terminal murmur (-27 dB)
 -  48.90 s  running (-16 dB)
 -  49.00 s  PA chime (-20 dB)
 -  50.51 s  police whistle (-15 dB)
--  50.56 s  caught stamp (-14 dB)
+-  50.56 s  caught stamp (-19 dB)
 -  52.40 s  cut whoosh (-19 dB)
 -  52.60 s  terminal hall (-18 dB)
 -  52.60 s  terminal murmur (-27 dB)
@@ -108,9 +108,9 @@ Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), lic
 -  58.84 s  hmm (-18 dB)
 -  59.80 s  cut whoosh (-19 dB)
 -  60.00 s  shaft tone (-19 dB)
--  60.91 s  floor drop rumble (-10 dB)
--  60.96 s  floor drop boom (-12 dB)
--  61.06 s  debris (-17 dB)
+-  60.91 s  floor drop rumble (-15 dB)
+-  60.96 s  floor drop boom (-17 dB)
+-  61.06 s  debris (-22 dB)
 -  61.90 s  cut whoosh (-19 dB)
 -  62.10 s  shaft tone (-19 dB)
 -  63.46 s  wink sparkle (-19 dB)
@@ -135,12 +135,12 @@ Voice (Kokoro am_michael) + "Sneaky Snitch" Kevin MacLeod (incompetech.com), lic
 Summary:
   Integrated loudness:
     I:         -14.0 LUFS
-    Threshold: -24.1 LUFS
+    Threshold: -24.2 LUFS
   Loudness range:
-    LRA:         2.1 LU
+    LRA:         1.6 LU
     Threshold: -34.1 LUFS
-    LRA low:   -15.1 LUFS
-    LRA high:  -13.0 LUFS
+    LRA low:   -14.9 LUFS
+    LRA high:  -13.2 LUFS
   True peak:
     Peak:       -1.2 dBFS
 ```
