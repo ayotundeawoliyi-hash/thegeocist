@@ -1,8 +1,8 @@
-# Writes the dead internet short's timing for the video from the read: iceland-short/src/videos/deadnet/timing.ts (line starts/ends +
+# Writes the Japan pointing short's timing for the video from the read: iceland-short/src/videos/pointing/timing.ts (line starts/ends +
 # key-word onsets, looked up by word in captions.json) and captions.ts (the word-by-word captions, each shown a hair
 # before its word, the first from frame 0, the last held to the final frame).
 import json, re, sys
-TOTAL = float(sys.argv[1]) if len(sys.argv) > 1 else 59.7
+TOTAL = float(sys.argv[1]) if len(sys.argv) > 1 else 59.9
 LEAD = 0.06  # captions lead the voice a touch
 lines = json.load(open("voice_raw_lines.json")); cap = json.load(open("captions.json"))
 words = cap["words"]
@@ -14,20 +14,27 @@ for ln in lines:
 assert i == len(words), (i, len(words))
 # key word -> (line number 1-based, word, occurrence in that line); "^" = the line's start, "$" = its end
 KEY = {
-    "million0": (1, "million", 1), "likes0": (1, "likes", 1), "only": (1, "only", 1), "real0": (1, "real", 1), "watched": (1, "watched", 1),
-    "see": (2, "see", 1), "posts": (2, "posts", 1), "cat": (2, "cat", 1), "morning": (2, "morning", 1), "million1": (2, "million", 1), "thousand": (2, "thousand", 1), "comments": (2, "comments", 1),
-    "great1": (3, "^", 1), "inspiring1": (3, "inspiring", 1), "c1End": (3, "$", 1),
-    "replies": (4, "replies", 1), "thanks": (5, "^", 1), "part": (5, "part", 1), "kEnd": (5, "$", 1),
-    "great2": (6, "^", 1), "asks": (7, "asks", 1), "great3": (8, "^", 1),
-    "how": (9, "how", 1), "fans": (9, "fans", 1), "two": (9, "two", 1), "words": (9, "words", 1),
-    "tests": (10, "tests", 1), "uploads": (10, "uploads", 1), "black": (10, "black", 1), "nocat": (10, "cat", 1), "nosound": (10, "sound", 1), "nothing": (10, "nothing", 1), "twoM": (10, "two", 1), "likes2": (10, "likes", 1),
-    "inspiring2": (11, "^", 1),
-    "clicks": (12, "clicks", 1), "profiles": (12, "profiles", 1), "faces": (12, "faces", 1), "same": (12, "same", 1), "numbers": (12, "numbers", 1), "yesterday": (12, "yesterday", 1),
-    "weirder": (13, "weirder", 1), "three": (13, "three", 1), "accounts": (13, "accounts", 1), "replying": (13, "replying", 1), "thousands": (13, "thousands", 1), "chatting": (13, "chatting", 1), "notone": (13, "not", 1), "human": (13, "human", 1),
-    "why": (14, "why", 1), "dead": (14, "dead", 1), "theory": (14, "theory", 1), "idea": (14, "idea", 1), "bots1": (14, "bots", 1), "talking": (14, "talking", 1), "bots2": (14, "bots", 2), "liking": (14, "liking", 1), "bots3": (14, "bots", 3),
-    "crazy": (15, "crazy", 1), "right": (15, "right", 1), "bots4": (15, "bots", 1), "half": (15, "half", 1), "traffic": (15, "traffic", 1),
-    "scrolls": (16, "scrolls", 1), "fake": (16, "fake", 1), "bottom": (16, "bottom", 1), "one": (16, "one", 1), "realc": (16, "real", 1),
-    "proud": (17, "^", 1), "love": (17, "love", 1), "mom": (17, "mom", 1), "mEnd": (17, "$", 1),
+    "yell": (1, "yell", 1), "hear0": (1, "hear", 1), "smartest": (1, "smartest", 1),
+    "imagine": (2, "imagine", 1), "first": (2, "first", 1), "tokyo": (2, "tokyo", 1),
+    "trainer": (3, "trainer", 1), "squeezes": (3, "squeezes", 1), "gloves": (3, "gloves", 1), "hat": (3, "hat", 1), "points": (3, "points", 1), "green": (3, "green", 1),
+    "sig1": (4, "^", 1), "sig1e": (4, "$", 1),
+    "nobody": (5, "nobody", 1), "you2": (5, "you", 1),
+    "then1": (6, "^", 1), "dial": (6, "dial", 1),
+    "speed": (7, "^", 1), "speede": (7, "$", 1),
+    "clock": (8, "clock", 1), "ontime": (9, "^", 1), "ontimee": (9, "$", 1),
+    "empty": (10, "empty", 1), "clear": (11, "^", 1), "cleare": (11, "$", 1),
+    "thinking": (12, "thinking", 1), "okay": (12, "okay", 1),
+    "funny": (13, "funny", 1), "notice": (13, "notice", 1), "everyone": (13, "everyone", 1), "conductor": (13, "conductor", 1), "back": (13, "back", 1),
+    "guy": (13, "guy", 1), "platform2": (13, "platform", 1), "track": (13, "track", 1), "ghost": (13, "ghost", 1),
+    "hands": (14, "hands", 1), "controls": (14, "controls", 1), "dont": (14, "don't", 1), "look": (14, "look", 1), "cooler": (14, "cooler", 1),
+    "next": (15, "next", 1), "sail": (15, "sail", 1), "stop": (15, "stop", 1), "two": (15, "two", 1), "passengers": (15, "passengers", 1), "roll": (15, "roll", 1),
+    "looked": (16, "looked", 1), "didnt": (16, "didn't", 1), "see0": (16, "see", 1),
+    "see": (17, "see", 1), "autopilot": (17, "autopilot", 1), "point": (17, "point", 1), "say": (17, "say", 1), "hear": (17, "hear", 1),
+    "eyes": (17, "eyes", 1), "handsE": (17, "hands", 1), "mouth": (17, "mouth", 1), "ears": (17, "ears", 1), "agree": (17, "agree", 1),
+    "researchers": (18, "researchers", 1), "tested": (18, "tested", 1), "mistakes": (18, "mistakes", 1), "dropped": (18, "dropped", 1), "eighty": (18, "eightyfive", 1),
+    "morning": (19, "morning", 1), "point2": (19, "point", 1),
+    "sig2": (20, "^", 1), "sig2e": (20, "$", 1),
+    "tourist": (21, "tourist", 1), "films": (21, "films", 1), "weird": (21, "weird", 1), "yelling": (21, "yelling", 1), "hear2": (21, "hear", 1),
 }
 EV = {}
 for k, (ln, w, occ) in KEY.items():
@@ -37,18 +44,18 @@ for k, (ln, w, occ) in KEY.items():
     hits = [x for x in per[ln - 1] if norm(x["w"]) == w]
     assert len(hits) >= occ, (k, w, [x["w"] for x in per[ln - 1]])
     EV[k] = hits[occ - 1]["s"]
-out = "// GENERATED by deadnet-short/voice/gen_timing.py from the Michael read: line starts/ends (s) and key-word onsets (s).\n"
+out = "// GENERATED by pointing-short/voice/gen_timing.py from the voice read: line starts/ends (s) and key-word onsets (s).\n"
 out += "export const LINES: { s: number; e: number }[] = " + json.dumps([{"s": round(l["s"], 3), "e": round(l["e"], 3)} for l in lines]) + ";\n"
 out += "export const EV = " + json.dumps({k: round(v, 3) for k, v in EV.items()}).replace('"', "") + ";\n"
 out += f"export const END = {TOTAL};\n"
-open("../../iceland-short/src/videos/deadnet/timing.ts", "w").write(out)
+open("../../iceland-short/src/videos/pointing/timing.ts", "w").write(out)
 caps = cap["caps"]
 C = [{"t": c["t"], "s": round(max(0.0, c["s"] - LEAD), 3)} for c in caps]
 C[0]["s"] = 0.0
 for a, b in zip(C, C[1:]): a["e"] = b["s"]
 C[-1]["e"] = TOTAL
-hdr = ("// word-by-word captions for the dead internet short (GENERATED by deadnet-short/voice/gen_timing.py from captions.json): the script's words\n"
+hdr = ("// word-by-word captions for the Japan pointing short (GENERATED by pointing-short/voice/gen_timing.py from captions.json): the script's words\n"
        "// timed by the read, one word at a time (a short function word rides with the next), held until the next one.\n"
        "export type Cap = { t: string; s: number; e: number };\n")
-open("../../iceland-short/src/videos/deadnet/captions.ts", "w").write(hdr + "export const CAPS: Cap[] = " + json.dumps(C) + ";\n")
+open("../../iceland-short/src/videos/pointing/captions.ts", "w").write(hdr + "export const CAPS: Cap[] = " + json.dumps(C) + ";\n")
 print(len(EV), "key words,", len(C), "captions; last word ends", lines[-1]["e"], "END", TOTAL)
