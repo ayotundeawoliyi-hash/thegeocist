@@ -3,138 +3,138 @@
   "role": "N",
   "text": "The best restaurant in London, was a garden shed.",
   "s": 0.0,
-  "e": 2.492
+  "e": 2.24
  },
  {
   "role": "N",
   "text": "You see, a guy lives in a tiny shed in his backyard, so he lists it online as a restaurant.",
-  "s": 2.632,
-  "e": 7.274
+  "s": 2.62,
+  "e": 6.74
  },
  {
   "role": "N",
   "text": "No kitchen. No chef. No food.",
-  "s": 7.414,
-  "e": 9.136
+  "s": 7.02,
+  "e": 9.14
  },
  {
   "role": "N",
   "text": "So, he snaps photos of dishes made of shaving foam and sponges.",
-  "s": 9.276,
-  "e": 12.441
+  "s": 9.72,
+  "e": 12.94
  },
  {
   "role": "N",
   "text": "The menu? Just moods. Love. Lust. Contemplation.",
-  "s": 12.581,
-  "e": 15.236
+  "s": 13.24,
+  "e": 16.68
  },
  {
   "role": "N",
   "text": "Then he gets his friends to post five-star reviews.",
-  "s": 15.376,
-  "e": 17.799
+  "s": 17.0,
+  "e": 18.84
  },
  {
   "role": "F",
   "text": "Five stars? For a shed?",
-  "s": 17.939,
-  "e": 18.939
+  "s": 19.3,
+  "e": 20.66
  },
  {
   "role": "N",
   "text": "But out of eighteen thousand restaurants, it starts dead last, then it climbs. Ten thousand. One thousand. One hundred.",
-  "s": 19.079,
-  "e": 25.108
+  "s": 20.92,
+  "e": 27.16
  },
  {
   "role": "N",
   "text": "So he makes it even harder to get in. No address. Appointment only.",
-  "s": 25.248,
-  "e": 28.943
+  "s": 27.16,
+  "e": 30.14
  },
  {
   "role": "N",
   "text": "And now his phone won't stop ringing.",
-  "s": 29.083,
-  "e": 30.711
+  "s": 30.46,
+  "e": 31.68
  },
  {
   "role": "C",
   "text": "Hi! Table for two, this Saturday?",
-  "s": 30.851,
-  "e": 32.201
+  "s": 32.08,
+  "e": 33.62
  },
  {
   "role": "G",
   "text": "Sorry, we're fully booked.",
-  "s": 32.341,
-  "e": 33.348
+  "s": 34.02,
+  "e": 35.12
  },
  {
   "role": "N",
   "text": "Six months later, the shed is number one in London, out of eighteen thousand. And nobody has ever eaten there.",
-  "s": 33.488,
-  "e": 39.103
+  "s": 35.48,
+  "e": 40.26
  },
  {
   "role": "N",
   "text": "So, why does this keep happening? Well, it's called social proof.",
-  "s": 39.243,
-  "e": 42.179
+  "s": 40.48,
+  "e": 43.4
  },
  {
   "role": "N",
   "text": "When you can't tell what's good, you copy the crowd.",
-  "s": 42.319,
-  "e": 44.717
+  "s": 43.88,
+  "e": 45.74
  },
  {
   "role": "N",
   "text": "Five-star reviews from strangers feel like proof, even when the strangers are his mates.",
-  "s": 44.857,
-  "e": 49.477
+  "s": 45.74,
+  "e": 49.68
  },
  {
   "role": "N",
   "text": "Ever walked past an empty restaurant, to queue at the busy one next door?",
-  "s": 49.617,
-  "e": 53.209
+  "s": 50.08,
+  "e": 52.82
  },
  {
   "role": "N",
   "text": "To your brain, a waiting list is the longest queue in town.",
-  "s": 53.349,
-  "e": 56.245
+  "s": 53.1,
+  "e": 55.88
  },
  {
   "role": "N",
   "text": "So he finally opens. One night. Real guests.",
-  "s": 56.385,
-  "e": 58.957
+  "s": 55.88,
+  "e": 58.48
  },
  {
   "role": "N",
   "text": "And he serves them one-pound microwave meals.",
-  "s": 59.097,
-  "e": 61.528
+  "s": 58.96,
+  "e": 60.62
  },
  {
   "role": "N",
   "text": "The food is terrible. Then a guest leans in.",
-  "s": 61.668,
-  "e": 63.966
+  "s": 61.02,
+  "e": 63.3
  },
  {
   "role": "D",
   "text": "When can we come back?",
-  "s": 64.106,
-  "e": 64.965
+  "s": 63.62,
+  "e": 64.24
  },
  {
   "role": "G",
   "text": "Sorry, we're fully booked.",
-  "s": 65.105,
-  "e": 66.111
+  "s": 64.56,
+  "e": 65.62
  }
 ]
