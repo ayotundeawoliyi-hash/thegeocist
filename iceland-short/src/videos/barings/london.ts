@@ -25,7 +25,7 @@ function column(p: THREE.Object3D, x: number, y: number, z: number, h: number, r
   cyl(p, r * 1.2, r * 0.95, 0.16, m, x, y + h - 0.49, z, 28); box(p, r * 2.7, 0.33, r * 2.7, m, x, y + h - 0.33, z, 0.04);
 }
 /** a plain London terrace front: brick or stucco, 4-5 storeys of sash windows, a shopfront at street level */
-function terrace(p: THREE.Object3D, x0: number, x1: number, z: number, seed: number, face = 1) {
+export function terrace(p: THREE.Object3D, x0: number, x1: number, z: number, seed: number, face = 1) {
   const r = rng(seed), w = x1 - x0, cx = (x0 + x1) / 2, floors = 4 + Math.floor(r() * 2), fh = 3.3, H = 4.2 + floors * fh;
   const brick = r() < 0.6, col = ["#a8674a", "#9a5a3e", "#b8805a", "#8a4f3a"][Math.floor(r() * 4)];
   const wallM = brick ? pbrTex(T.brick(col), w / 4, H / 4, { rough: 0.9 }) : pbrTex(T.plaster(["#efe6d4", "#e9dcc6", "#f2ecdf"][Math.floor(r() * 3)]), w / 3, H / 3, { rough: 0.85 });
@@ -49,13 +49,13 @@ function terrace(p: THREE.Object3D, x0: number, x1: number, z: number, seed: num
   return g;
 }
 /** London street furniture */
-function lampPost(p: THREE.Object3D, x: number, z: number) {
+export function lampPost(p: THREE.Object3D, x: number, z: number) {
   const m = pbr("#1b1d22", { rough: 0.45, metal: 0.6 });
   cyl(p, 0.16, 0.2, 0.5, m, x, 0, z, 12); cyl(p, 0.07, 0.09, 4.4, m, x, 0.5, z, 12);
   const lan = box(p, 0.42, 0.6, 0.42, pbr("#fff2cf", { emissive: "#ffe2a8", ei: 0.4, rough: 0.3 }), x, 4.9, z, 0.04);
   box(p, 0.55, 0.1, 0.55, m, x, 5.5, z, 0.03); cyl(p, 0.02, 0.2, 0.22, m, x, 5.6, z, 4); return lan;
 }
-function phoneBox(p: THREE.Object3D, x: number, z: number, ry = 0) {
+export function phoneBox(p: THREE.Object3D, x: number, z: number, ry = 0) {
   const g = new THREE.Group(); put(p, g, x, 0, z, ry); const red = pbr("#c8141c", { rough: 0.35 });
   box(g, 1.05, 0.12, 1.05, red, 0, 0, 0, 0.02); box(g, 0.95, 2.4, 0.95, red, 0, 0.12, 0, 0.03);
   box(g, 1.05, 0.25, 1.05, red, 0, 2.52, 0, 0.04); cyl(g, 0.2, 0.55, 0.22, red, 0, 2.77, 0, 4);
@@ -68,12 +68,12 @@ function phoneBox(p: THREE.Object3D, x: number, z: number, ry = 0) {
   }
   return g;
 }
-function pillarBox(p: THREE.Object3D, x: number, z: number) {
+export function pillarBox(p: THREE.Object3D, x: number, z: number) {
   const red = pbr("#c8141c", { rough: 0.35 });
   cyl(p, 0.28, 0.3, 1.35, red, x, 0, z, 24); const t = new THREE.Mesh(new THREE.SphereGeometry(0.31, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), red); t.position.set(x, 1.35, z); t.castShadow = true; p.add(t);
   box(p, 0.3, 0.05, 0.04, pbr("#1b1b1b"), x, 1.05, z + 0.28);
 }
-function bus(p: THREE.Object3D) {
+export function bus(p: THREE.Object3D) {
   const g = new THREE.Group(); p.add(g); const red = pbr("#d01a20", { rough: 0.3, env: 1.2 });
   box(g, 10.5, 1.4, 2.5, red, 0, 0.35, 0, 0.12); box(g, 10.5, 1.0, 2.5, red, 0, 2.6, 0, 0.12); box(g, 10.5, 0.5, 2.5, red, 0, 4.1, 0, 0.2);
   box(g, 10.4, 0.85, 2.42, GLASS(), 0, 1.75, 0, 0.05); box(g, 10.4, 0.5, 2.42, GLASS(), 0, 3.6, 0, 0.05);

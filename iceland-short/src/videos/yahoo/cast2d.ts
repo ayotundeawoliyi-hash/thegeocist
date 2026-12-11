@@ -2,7 +2,7 @@
 // badge on the chest; standing in the 3D city as lit camera-facing cards with a thick dark rim and a real silhouette
 // shadow. Cards are drawn on demand into cached canvases sized by how big they are on screen (CardPool below).
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, INK, BADGE, Prop, FACE_MOD } from "./toon";
+import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, INK, BADGE, Prop, FACE_MOD, headMetrics } from "./toon";
 export type { Expr };
 import { drawLogo, FONT, rr, LogoName } from "./logos";
 import { NOINK } from "../whitedeath/ink";
@@ -68,6 +68,10 @@ export type Act = {
   tilt?: number; headTilt?: number;
   /** talking mouth frame (0 own mouth, 1 half open, 2 open) and extra brow lift (u, - = up) */
   talk?: number; brow?: number; lookY?: number;
+  /** sitting (on a chair, sofa or step): the card's soles stay at its foot point */
+  sit?: boolean;
+  /** with sit: the seat's height above the soles in metres at card scale `seatScale` (feet on the floor, bum on the seat) */
+  seat?: number; seatScale?: number;
 };
 const CW = 600, CH = 1000;
 /** paint one character in design space (600 x 1000, soles at y 975) + boards / stickers */
@@ -83,8 +87,9 @@ function paintWho0(g: CanvasRenderingContext2D, key: string, a: Act, light?: num
     bodySide(new Pen(g), w.o, so);
     return;
   }
-  const opts: FrontOpts = { mode: a.stroll !== undefined ? "stroll" : "stand", phase: a.stroll ?? 0, expr: a.expr ?? w.expr, seed: w.seed, look: a.look ?? 0, prop: a.prop ?? null, blink: a.blink ?? 0 };
+  const opts: FrontOpts = { mode: a.sit ? "sit" : a.stroll !== undefined ? "stroll" : "stand", phase: a.stroll ?? 0, expr: a.expr ?? w.expr, seed: w.seed, look: a.look ?? 0, prop: a.prop ?? null, blink: a.blink ?? 0 };
   if (light !== undefined) opts.light = light;
+  if (a.sit && a.seat !== undefined) opts.seat = a.seat / (su() * (a.seatScale ?? 1));
   if (a.arms) opts.arms = { kind: a.arms, k: a.armK ?? 1 };
   if (a.wave) opts.wave = a.wave;
   if (a.tilt) opts.tilt = a.tilt;
@@ -218,4 +223,12 @@ export class CardPool {
     }
     for (; i < this.meshes.length; i++) this.meshes[i].visible = false;
   }
+}
+
+/** a placed card's head in world space: centre + half extents (m) — for framing checks */
+export function headOf(u: Put) {
+  const w = CAST2[u.who], sit = !!u.a.sit && !u.a.side;
+  const seat = sit && u.a.seat !== undefined ? u.a.seat / (su() * (u.a.seatScale ?? 1)) : undefined;
+  const m = headMetrics(w.o, w.seed, sit ? "sit" : "stand", seat), k = su() * (u.s ?? 1);
+  return { c: [u.p[0], u.p[1] + m.up * k * (u.sq ?? 1), u.p[2]] as [number, number, number], rx: m.a * k, ry: m.b * k * (u.sq ?? 1) };
 }

@@ -817,6 +817,8 @@ export type FrontOpts = {
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number; arms?: ArmPose; tuck?: number; back?: boolean;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
+  /** sit mode on a real seat: seat height above the soles (design units); thighs come toward the camera, shins drop to the floor */
+  seat?: number;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -824,15 +826,21 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   p.stroke([a, b], w, col);
 };
 
+/** where a front card's head sits (design units): `up` = head centre above the soles, a / b = half width / height */
+export const headMetrics = (o: Outfit, seed: number, mode: "stand" | "sit", seat?: number) => {
+  const Bd = BUILD[o.build ?? "adult"], H = headBlob(seed, Bd.a, 0), HH = 2 * H.b;
+  const torsoBot = mode === "sit" ? 975 - (seat ?? 0.2 * HH) : 975 - Bd.legs * HH;
+  return { up: 975 - (torsoBot - Bd.torso * HH - H.b), a: H.a, b: H.b };
+};
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, arms: armPose, tuck = 0 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, arms: armPose, tuck = 0, seat } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = WHITE_HEAD, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
   const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+  const torsoBot = mode === "sit" ? sole - (seat ?? 0.2 * HH) : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 3.4 * u;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol: string = "#f2f2ee";
@@ -848,7 +856,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   };
   // ---- legs + feet (not rotated) ----
   p.rot = null;
-  if (mode === "sit") {
+  if (mode === "sit" && seat !== undefined) { // on a chair: short foreshortened thighs, knees apart, shins straight down
+    for (const side of [-1, 1]) {
+      const h: P2 = [300 + side * 14 * u, hipY], k: P2 = [300 + side * 40 * u, hipY + 0.05 * HH], f: P2 = [300 + side * 34 * u, sole - 8 * u];
+      p.stroke([h, k], legW * 1.9, legCol); // the thigh, foreshortened toward the camera
+      leg([k, [k[0] - side * 1 * u, (k[1] + f[1]) / 2], f]);
+      footStroke(p, [f[0] - side * 3 * u, f[1]], [f[0] + side * 9 * u, f[1] + 1 * u], footW, footCol);
+    }
+  } else if (mode === "sit") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
       leg(curve(h, k, f));
@@ -923,10 +938,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     else { E = [tcx + side * (T.a * 1.2 + 10 * u), S[1] + 0.3 * HH]; Hd = [tcx + side * (T.a * 1.35 + 22 * u), S[1] + 0.06 * HH - 0.06 * HH * k]; }
     arms.push({ pts: [S, E, Hd], front: armPose.kind === "cross" });
   }
-  else if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  else if (mode === "sit" && !prop) for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
-    arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
+    arms.push({ pts: mode === "sit" ? [sh(-1), [tcx - (1.1 * T.a + 6 * u), sh(-1)[1] + 0.4 * HH], [tcx - (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]] : prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
     if (rifle) {
       const G = lerp2(R0, R1, 0.1);
       arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 5 * u, sh(1)[1] + 0.45 * HH], G], front: false });
