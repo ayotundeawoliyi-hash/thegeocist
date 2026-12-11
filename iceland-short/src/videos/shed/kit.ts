@@ -100,17 +100,17 @@ export function fenceRun(p: THREE.Object3D, a: [number, number], b: [number, num
 }
 /** fairy lights: catenary strings of small warm bulbs (one InstancedMesh, per-bulb colour = on/off) and a dark wire */
 export class Fairy {
-  bulbs: THREE.InstancedMesh; order: number[] = []; private on = new THREE.Color(); private off = new THREE.Color("#6a6458");
+  root = new THREE.Group(); bulbs: THREE.InstancedMesh; order: number[] = []; private on = new THREE.Color(); private off = new THREE.Color("#6a6458");
   constructor(p: THREE.Object3D, spans: [THREE.Vector3, THREE.Vector3, number][], per = 0.32) {
-    const pts: THREE.Vector3[] = [], wire = pbr("#1c1a18", { rough: 0.6 });
+    p.add(this.root); const pts: THREE.Vector3[] = [], wire = pbr("#1c1a18", { rough: 0.6 });
     for (const [a, b, sag] of spans) {
       const L = a.distanceTo(b), n = Math.max(2, Math.round(L / per)), curve: THREE.Vector3[] = [];
       for (let i = 0; i <= n; i++) { const u = i / n, v = a.clone().lerp(b, u); v.y -= sag * 4 * u * (1 - u); curve.push(v); if (i > 0 && i < n) pts.push(v.clone().add(new THREE.Vector3(0, -0.035, 0))); }
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve), n * 2, 0.006, 4), wire); p.add(tube);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve), n * 2, 0.006, 4), wire); this.root.add(tube);
     }
     this.bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false, fog: false }), pts.length);
     const m = new THREE.Matrix4(); pts.forEach((v, i) => { m.makeScale(1, 1.35, 1).setPosition(v); this.bulbs.setMatrixAt(i, m); this.bulbs.setColorAt(i, this.off); this.order.push(i); });
-    this.bulbs.frustumCulled = false; p.add(this.bulbs);
+    this.bulbs.frustumCulled = false; this.root.add(this.bulbs);
   }
   /** k = share of bulbs lit (in string order), glow = HDR brightness of a lit bulb */
   set(k: number, glow = 5) {

@@ -28,5 +28,8 @@ import { CAPS } from "../captions";
   W.where = (f: number, name: string) => { w.update(shotAt(f).id, f, cam, scene); const out: number[][] = [];
     w.root.traverse((o) => { if (o.userData.text === name) { const v = new THREE.Vector3(); o.getWorldPosition(v); out.push([+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]); } });
     return { cam: [cam.position.x, cam.position.y, cam.position.z].map((v) => +v.toFixed(2)), out }; };
+  W.pick = (f: number, x: number, y: number) => { w.update(shotAt(f).id, f, cam, scene); cam.updateMatrixWorld(); const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), cam);
+    return rc.intersectObject(scene, true).slice(0, 4).map((h) => { const o = h.object as THREE.Mesh, m = o.material as THREE.MeshStandardMaterial; const chain: string[] = []; let q: THREE.Object3D | null = o; while (q && chain.length < 4) { chain.push(q.type + (q.name ? ":" + q.name : "")); q = q.parent; }
+      return { d: +h.distance.toFixed(2), p: [h.point.x, h.point.y, h.point.z].map((v) => +v.toFixed(2)), geo: o.geometry?.type, col: m?.color?.getHexString?.(), chain: chain.join("<"), text: o.userData.text }; }); };
   W.ready = true;
 })();

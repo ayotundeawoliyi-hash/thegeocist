@@ -171,6 +171,10 @@ export class World {
     }
     for (const r of this.last.fx) { const q = prj(new THREE.Vector3(...r.p)), d = new THREE.Vector3(...r.p).distanceTo(cam.position), half = (r.size / 2) / (2 * d * Math.tan((cam.fov * Math.PI) / 360));
       for (const A of heads) if (A.vis && A.h > 0.02 && q[0] + half * 0.5625 > A.b[0] && q[0] - half * 0.5625 < A.b[2] && q[1] + half > A.b[1] && q[1] - half < A.b[3]) { flags.push(`FX_ON_FACE ${r.key.slice(0, 12)} ${A.who}`); break; } }
+    // nothing hangs right in front of the lens (a bulb, a branch, a string): 7x7 rays, first visible hit closer than 0.6 m
+    { let near = 99; const nrc = new THREE.Raycaster(); nrc.far = 0.6;
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { nrc.setFromCamera(new THREE.Vector2(-0.95 + (i * 1.9) / 6, -0.95 + (j * 1.9) / 6), cam); const h = nrc.intersectObject(setRoot, true).find((q) => visibleChain(q.object) && blocks(q)); if (h) near = Math.min(near, h.distance); }
+      if (near < 0.6) flags.push(`NEAR_LENS ${near.toFixed(2)}m`); }
     // lettering: every sign / screen in view is whole, unblocked, not under a head, clear of the caption band
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), cl = (v: number) => Math.max(0, Math.min(1, v));
     setRoot.traverse((o) => { const m = o as THREE.Mesh, name = o.userData.text as string | undefined; if (!name || !m.isMesh || !visibleChain(m)) return;
@@ -208,7 +212,7 @@ export class World {
       const night = light === "night";
       // fairy lights: on in the hook and the ending, switched on string by string at "he finally opens"
       const k = id === 1 || id >= 18 ? 1 : id === 17 ? clamp01((t - EV.opens + 0.15) / 0.9) : 0;
-      G.fairy.set(k, night ? 5 : 3);
+      G.fairy.set(k, night ? 5 : 3); G.fairy.root.visible = id !== 15; // shot 15 looks down on the sofa: no string across the mates' faces
       if (id === 17) { G.lights.fairyA.intensity *= k; G.lights.fairyB.intensity *= k; G.lights.table.intensity *= k; }
       G.door.rotation.y = id === 17 ? -1.9 * smooth((t - EV.opens + 0.3) / 0.45) : night ? -1.9 : 0; G.winInside.visible = true;
       // ranking pole + board
@@ -245,7 +249,7 @@ export class World {
       if (id === 15) { const sc = Math.floor(clamp01((t - SHOTS[14].a / FPS - 0.4) / 2.4) * 40) / 40; G.revLive.set(`v${sc}`, (g, w, h) => reviewsDraw(g, w, h, sc)); }
       G.sofa.visible = id === 6 || id === 7 || id === 15; G.deckchair.visible = id >= 2 && id <= 16 && id !== 9; G.side.visible = G.deckchair.visible;
       if (id === 9) G.phone.visible = false;
-      const tbl = !(id >= 8 && id <= 13); G.table.visible = tbl; G.chairs.forEach((c) => (c.visible = tbl));
+      const tbl = !(id >= 8 && id <= 15); G.table.visible = tbl; G.chairs.forEach((c) => (c.visible = tbl));
     }
     if (set === "inside") {
       const fl = (t0: number) => { const n = (t - t0) * FPS; return n >= 0 && n < 4 ? [1, 0.7, 0.35, 0.1][Math.floor(n)] : 0; };

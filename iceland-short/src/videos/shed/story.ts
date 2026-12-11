@@ -185,7 +185,7 @@ const CAMS: Record<number, Key[]> = {
   // 13: the board hits #1 up in the sky, crane down to the plaque + the proud guy, drift to the empty window
   13: [
     { t: sh(13), s: PF(fr([BX, 14.2 + 0.42, BZ], 0.12, 14, -2, 42, 0.4), sh(13), 0.002) },
-    { t: EV.one + 0.45, dur: 1, s: TF(fr([BX, 14.2 + 0.42, BZ], 0.12, 14, -2, 42, 0.4), fr([-0.55, 1.2, 1.4], 0.13, 10, 6, 40, 0.42), EV.one + 0.45, EV.eighteen2 + 0.35, glide) },
+    { t: EV.one + 0.45, dur: 1, s: TF(fr([BX, 14.2 + 0.42, BZ], 0.12, 14, -2, 42, 0.4), fr([-0.62, 1.2, 1.4], 0.125, 10, 6, 40, 0.42), EV.one + 0.45, EV.eighteen2 + 0.35, glide) },
     { t: EV.nobody - 0.15, dur: 26, s: PF(fr([0.65, 1.27, 1.0], 0.32, 4, 3, 38, 0.42), EV.nobody, 0.003) },
   ],
   // 14: the high street: empty GOOD FOOD vs packed SOCIAL PROOF; the passer-by copies the crowd
