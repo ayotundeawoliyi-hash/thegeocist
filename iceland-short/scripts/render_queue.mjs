@@ -2,7 +2,7 @@
 // Finished segments are kept (seg_AAAAA-BBBBB.mp4) so a crash or container restart only loses the segment in flight;
 // re-running the same command skips what is done. A new segment starts only when enough memory is free.
 // usage: node scripts/render_queue.mjs <comp> <outDir> [workers=4] [segFrames=96] [minFreeMB=4200]
-//   env: PROPS (input props JSON), CRF, PRESET, IMG=png, ENTRY. When every segment exists, writes <outDir>/list.txt for ffmpeg concat.
+//   env: PROPS (input props JSON), CRF, PRESET, IMG=png, ENTRY, SCALE (2 = 4K from a 1080x1920 comp). When every segment exists, writes <outDir>/list.txt for ffmpeg concat.
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import fs from "node:fs";
@@ -32,7 +32,7 @@ async function worker(w) {
     log(`w${w} start ${a}-${b} (free ${availMB().toFixed(0)} MB)`);
     try {
       await renderMedia({ composition, serveUrl, inputProps, codec: "h264", crf: Number(process.env.CRF || 16),
-        ...(process.env.IMG === "png" ? { imageFormat: "png" } : {}), ...(process.env.PRESET ? { x264Preset: process.env.PRESET } : {}),
+        ...(process.env.IMG === "png" ? { imageFormat: "png" } : {}), ...(process.env.PRESET ? { x264Preset: process.env.PRESET } : {}), ...(process.env.SCALE ? { scale: Number(process.env.SCALE) } : {}),
         outputLocation: tmp, concurrency: 1, browserExecutable, chromiumOptions, timeoutInMilliseconds: 600000, muted: true, frameRange: [a, b] });
       fs.renameSync(tmp, out);
       log(`w${w} done ${a}-${b} in ${((Date.now() - t0) / 1000).toFixed(0)}s (${(((Date.now() - t0) / 1000) / (b - a + 1)).toFixed(1)} s/frame)`);
