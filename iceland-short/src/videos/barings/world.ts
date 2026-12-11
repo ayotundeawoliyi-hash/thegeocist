@@ -148,7 +148,9 @@ export class World {
       const sink = id === 14 ? easeOut((t - EV.more) / 1.2) : 0;
       S.bank.position.y = -sink * 2.6 + (id === 14 && t > EV.more - 0.1 ? Math.sin(t * 50) * 0.05 * (1 - sink) : 0); S.bank.rotation.z = sink * 0.045; S.bank.rotation.x = sink * 0.02;
       S.crack.visible = id === 14 && t > EV.more - 0.05; S.crack.scale.set(1, 1, 0.3 + 0.7 * easeOut((t - EV.more) / 0.4));
-      S.bus.visible = id === 2 || id === 21; const bu = id === 2 ? (t - 2.1) / 3.4 : (t - 68.2) / 1.9; S.bus.position.set(-30 + bu * 55, 0, 13); S.bus.rotation.y = 0;
+      // shot 2: the bus wipes across the lens and clears out before the camera pushes in (it used to drive through the camera)
+      const bu = id === 2 ? (t - 2.1) / 1.25 : (t - 68.2) / 1.9;
+      S.bus.visible = (id === 2 && bu < 1.3) || id === 21; S.bus.position.set(id === 2 ? -4 + bu * 34 : -30 + bu * 55, 0, 13); S.bus.rotation.y = 0;
       S.coin.visible = id === 21 && t > EV.pound2 - 0.6;
       if (S.coin.visible) { const u = clamp01((t - EV.pound2 + 0.6) / 0.75), y = 1.2 + Math.sin(u * Math.PI) * 0.9; S.coin.position.set(-0.1 + u * 0.3, y, 4.55); S.coin.rotation.set(t * 14, 0.3, 0); S.coin.scale.setScalar(0.32); if (u >= 1) { S.coin.rotation.set(0.25, 0.2 + (t - EV.pound2 - 0.15) * 0.8, 0); S.coin.position.set(0.2, 1.38, 4.55); } }
     }
