@@ -10,7 +10,7 @@
 # Music: "Fluffing a Duck" Kevin MacLeod (incompetech.com)
 #        Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 #        Ducked ~3 dB under speech, bed at voice -10 LU, fades out over the last 1 s.
-# Voice: pointing_voice_raw.wav in the session scratchpad (Kokoro am_michael, 48 kHz, 59.5 s from t = 0); word times in
+# Voice: pointing_voice_raw.wav in the session scratchpad (Kokoro am_michael, 48 kHz, 59.5 s from t = 0; lifted ~0.6 semitone and brightened in main()); word times in
 # pointing-short/voice/words.json, lines in voice_raw_lines.json (role T = the trainer's calls), EV and END from timing.ts.
 # usage: python3 pointing_audio.py <out.wav>
 import os, re, sys, json, time, subprocess
@@ -282,7 +282,13 @@ def build_music(vref):
 
 def main():
     t0 = time.time(); out = sys.argv[1]; os.makedirs(CUES, exist_ok=True)
-    x, sr = read_wav(VOICE_WAV)
+    # the user heard Michael a bit deep and robotic here: lift him ~0.6 semitone (formants kept, length unchanged so the
+    # lip sync and captions still match), thin the boomy low-mids, add a little presence and air
+    vfx = os.path.splitext(VOICE_WAV)[0] + "_fx.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VOICE_WAV, "-af", "rubberband=pitch=1.0353:formant=preserved:pitchq=quality,"
+                    "highpass=f=90,equalizer=f=220:t=q:w=1.0:g=-2.5,equalizer=f=3200:t=q:w=1.2:g=2.5,highshelf=f=9000:g=1.5",
+                    "-ar", str(SR), vfx], check=True)
+    x, sr = read_wav(vfx)
     v1 = x[0] if x.shape[0] == 1 else x.mean(0)
     assert sr == SR, sr
     vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
