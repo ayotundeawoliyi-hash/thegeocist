@@ -1,0 +1,104 @@
+[
+ {
+  "role": "N",
+  "text": "A kid got a million likes, and only one real person watched.",
+  "s": 0.0,
+  "e": 3.1
+ },
+ {
+  "role": "N",
+  "text": "You see, a kid posts a ten-second video of his cat. By morning, a million likes and ten thousand comments.",
+  "s": 3.4,
+  "e": 8.98
+ },
+ {
+  "role": "C",
+  "text": "Great video! So inspiring!",
+  "s": 9.36,
+  "e": 10.48
+ },
+ {
+  "role": "N",
+  "text": "So he replies to one.",
+  "s": 10.92,
+  "e": 11.96
+ },
+ {
+  "role": "K",
+  "text": "Thanks! What was your favourite part?",
+  "s": 12.2,
+  "e": 13.5
+ },
+ {
+  "role": "C",
+  "text": "Great video!",
+  "s": 13.84,
+  "e": 14.42
+ },
+ {
+  "role": "N",
+  "text": "He asks another one.",
+  "s": 14.72,
+  "e": 15.68
+ },
+ {
+  "role": "C",
+  "text": "Great video!",
+  "s": 15.96,
+  "e": 16.5
+ },
+ {
+  "role": "N",
+  "text": "So how do you get a million fans who can only say two words?",
+  "s": 16.82,
+  "e": 19.7
+ },
+ {
+  "role": "N",
+  "text": "Then he tests it. He uploads a black screen. No cat. No sound. Nothing. Two million likes.",
+  "s": 20.02,
+  "e": 24.74
+ },
+ {
+  "role": "C",
+  "text": "So inspiring!",
+  "s": 25.04,
+  "e": 25.6
+ },
+ {
+  "role": "N",
+  "text": "So he clicks the profiles. No faces. The same name with different numbers. All made yesterday.",
+  "s": 26.04,
+  "e": 31.04
+ },
+ {
+  "role": "N",
+  "text": "And it gets weirder. At three in the morning, the accounts start replying to each other. Thousands of them, chatting all night, and not one human.",
+  "s": 31.42,
+  "e": 38.2
+ },
+ {
+  "role": "N",
+  "text": "So, why does this keep happening? Well, it's called the dead internet theory. The idea that most of the internet is bots, talking to bots, liking stuff made by bots.",
+  "s": 38.48,
+  "e": 47.32
+ },
+ {
+  "role": "N",
+  "text": "And it's not that crazy. Right now, bots make up more than half of all internet traffic.",
+  "s": 47.6,
+  "e": 52.04
+ },
+ {
+  "role": "N",
+  "text": "So the kid scrolls down, past two million fake comments, to the very bottom. One real comment.",
+  "s": 52.26,
+  "e": 57.46
+ },
+ {
+  "role": "M",
+  "text": "Proud of you, sweetie. Love, Mom.",
+  "s": 57.46,
+  "e": 59.28
+ }
+]
