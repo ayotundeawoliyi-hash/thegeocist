@@ -45,9 +45,9 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
   for (const s of [-1, 1]) {
     const hx = cx + s * 84, hy = cy, ax = 104, ay = 124;
     cores.push([hx, hy, ax - 30, ay - 28]);
-    const N = 13;
+    const N = 9;
     for (let i = 0; i < N; i++) {
-      const a = (i / N) * Math.PI * 2 + (s > 0 ? 0.11 : -0.07), r = 37 + 7 * Math.sin(i * 2.7 + (s > 0 ? 1.3 : 0));
+      const a = (i / N) * Math.PI * 2 + (s > 0 ? 0.2 : -0.2), r = 50 + 4 * Math.sin(i * 2.7 + (s > 0 ? 1.3 : 0));
       lobes.push([hx + Math.cos(a) * (ax - r * 0.78) * s, hy + Math.sin(a) * (ay - r * 0.8), r]);
     }
   }
@@ -61,13 +61,7 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
   else { body.addColorStop(0, "#f6cbd9"); body.addColorStop(0.45, "#e9a0b9"); body.addColorStop(1, "#c46d8f"); }
   g.fillStyle = body; shape(0); g.fill();
   g.save(); shape(0); g.clip();
-  // bump shading: a soft light cap on every lobe, and a soft dark rim just inside the outline (deeper in the clefts between lobes)
-  for (const [x, y, r] of lobes) {
-    const sh = g.createRadialGradient(x - r * 0.3, y - r * 0.35, 0, x - r * 0.3, y - r * 0.35, r * 0.75);
-    sh.addColorStop(0, awake ? "rgba(255,238,245,0.5)" : "rgba(250,228,238,0.35)"); sh.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = sh; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  }
-  for (const [lw, al] of [[56, 0.07], [38, 0.08], [22, 0.1], [10, 0.12]]) { g.strokeStyle = `rgba(${awake ? "150,30,85" : "110,35,75"},${al})`; g.lineWidth = lw; shape(0); g.stroke(); }
+  // one soft light from the upper left (no per-lobe shading: small round patches read as holes)
   // underside in shade
   const low = g.createLinearGradient(0, cy + 20, 0, cy + 140); low.addColorStop(0, "rgba(120,30,70,0)"); low.addColorStop(1, "rgba(120,30,70,0.38)"); g.fillStyle = low; g.fillRect(0, cy + 20, 512, 200);
   // the folds (gyri): a dark groove with a light ridge beside it; kept off the face
@@ -95,7 +89,7 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
   }
   // a shine on the upper left of each half
   g.fillStyle = "rgba(255,255,255,0.55)";
-  for (const [x, y, rx, ry, a] of [[150, 196, 26, 11, -0.5], [338, 190, 18, 8, -0.3], [118, 248, 7, 5, 0]] as number[][]) { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); g.fill(); }
+  for (const [x, y, rx, ry, a] of [[150, 200, 30, 12, -0.5], [344, 196, 20, 9, -0.35]] as number[][]) { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); g.fill(); }
   g.restore();
   // the deep groove between the halves (seen above the face)
   g.strokeStyle = INK; g.lineWidth = 8; g.lineCap = "round";
