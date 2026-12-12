@@ -190,6 +190,11 @@ def character(c, ox, oy):
         ay = oy - 4*s
         kx = cx + side*torso_w*0.22 + f*7*s              # knee pushed forward -> soft visible bend
         ky = hip_y + (ay-hip_y)*0.50
+        # walking (optional): stride = {"near": (dx, lift), "far": (dx, lift)} in px at scale 1; dx moves the ankle
+        # along the way the figure faces, lift raises the foot and pushes the knee forward (the passing leg)
+        st = c.get("stride", {}).get("near" if side == f else "far", (0, 0))
+        ax += f*st[0]*s; ay -= st[1]*s
+        kx += f*(st[0]*0.5 + st[1]*0.9)*s; ky -= st[1]*0.55*s
         toe = ax + f*24*s
         # one smooth curve that passes through the knee (control = 2*knee - midpoint of hip/ankle)
         h0y = hip_y - 10*s

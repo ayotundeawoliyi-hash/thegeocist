@@ -8,8 +8,9 @@
 | 3 Camera | Cameras need rebuilding for big heads (21–35% of frame width) and foreground set pieces |
 | 4 Voice | Done: Michael, 59.9 s, timings in `iceland-short/src/videos/pointing/timing.ts` |
 | 5 Action | The shot plan below; key words in `EV` |
-| 6 Characters | **Approved** ("characters are amazing"). Same size, detailed coats; faces with straight upright oval eyes and filled mouths (characters.md §4). |
-| 7–13 | To do |
+| 6 Characters | **Approved** ("characters are amazing"), then steered to Rick's Clips proper ("love it so far"): same size, plain job clothes, black ball hands, thick brows, bold black mouths. Acting and walk poses and the smile family are built (characters.md). |
+| 7 Animation | Started: face acting (`acting.ts`), walkers and suitcases (`crowd.ts`), tried in `dev/station.ts` |
+| 8–13 | To do |
 
 ## Files
 - Voice: `pointing-short/voice/` (lines.txt, words.json, voice_raw_lines.json, captions.json and the timing scripts).
@@ -17,7 +18,9 @@
 - Video: `iceland-short/src/videos/pointing/`:
   - story.ts: 18 shots, marks, cameras
   - cards.ts, paint.ts, sprites.ts/json
-  - Pointing.tsx, dev/
+  - Pointing.tsx, dev/ (`dev/station.ts` is the station look-dev harness)
+  - station.ts + stn/ (the elevated Shinkansen station, being built) and bullet.ts (the train)
+  - acting.ts (face acting) and crowd.ts (walkers, suitcases): the skill's `scripts/` copies
 - **world.ts still imports the deleted `./cast` and `cast2d`.** Switch it to `cards.ts` (`Cards`, `loadCards`, `MAN`) before the next render.
 - **sets.ts** holds the old small cab, station and lab. Replace them with the sets below.
 
@@ -46,16 +49,16 @@ D|Signal, green!
 N|And on the platform, a tourist films the weird guy yelling at things that can't hear him.
 ```
 
-## Cast (all the same height; resting mouths in brackets)
-| id | Who | Build and clothes |
+## Cast (all the same height, black ball hands, every face kind; resting mouths in brackets)
+| id | Who | Build, clothes and extra poses |
 |---|---|---|
-| trainer | stern veteran (frown), white gloves, moustache, grey tufts | chubby; navy crew jacket with pen, pocket-watch chain, gold rail cap with chin cord |
-| rook | you, the new driver (deadpan), white gloves | regular; blue jacket, red striped tie, silver buttons and epaulettes, notebook, green-yellow beginner leaf; sunglasses faces `cool_*` for "way cooler" |
-| cond | conductor at the back (glasses) | slim; jacket with stripe, whistle cord, bag strap |
-| guard | platform guard (frown) | stocky; hi-vis vest, radio, whistle, armband |
-| tourist | films the ending (phone pose) | regular; orange hoodie with a Fuji print, backpack, green cap |
-| res1, res2 | researchers (glasses / bob hair) | lab coats with pens, rulers, lanyard, stain; clipboards |
-| x00–x13 | passengers | office suits and patterned shirts |
+| trainer | stern veteran (frown) | regular; plain navy uniform jacket, gold-banded rail cap; point_h, cross, hips, shrug, present, wave |
+| rook | you, the new driver (deadpan) | slim; blue jacket, red tie, silver buttons, beginner leaf, blue rail cap; seated poses for the cab; sunglasses faces `cool_smirk` / `cool_grin` / `cool_neutral` for "way cooler" |
+| cond | conductor at the back (deadpan) | slim; navy jacket with a bag strap, rail cap; hips, wave |
+| guard | platform guard (frown) | stocky; shirt and tie under a hi-vis vest, navy rail cap |
+| tourist | films the ending (smirk) | regular; orange tee, green cap; phone pose and the walk |
+| res1, res2 | researchers | lab coats (grey hair / black hair and a lanyard); clipboards |
+| x00–x13 | passengers | men in plain suits and shirts, hair or a cap; the walk |
 
 ## Sets (to build: dense, painted, life-size, cutaway)
 1. **Bullet-train cab (cutaway).** One side wall removed, so the camera stands outside and sees the two drivers big.
@@ -77,14 +80,14 @@ N|And on the platform, a tourist films the weird guy yelling at things that can'
 |---|---|---|
 | 1 | hook | The trainer snaps a point at the green signal; push in to him on "smartest" |
 | 2 | Imagine… Tokyo | Crane down from the skyline to you on the platform |
-| 3 | squeezes in | Two-shot in the cab; gloves, hat, point |
+| 3 | squeezes in | Two-shot in the cab; hat, point |
 | 4 | "Signal, green!" | Hard cut, trainer close, signal over the shoulder |
 | 5 | Nobody answers | From the track, two men in the tiny cab |
 | 6 | dial / clock | Long take at the desk: "Speed, sixty!", the watch, "On time!" |
 | 7–8 | empty platform / "Platform, clear!" | The platform ahead, then a hard cut on the yell |
 | 9 | is he okay? | Your `nervous` face |
 | 10 | everyone does it | Conductor, guard, the "ghost" point (long take) |
-| 11 | you just look | Sunglasses (`cool_smirk`), arms crossed |
+| 11 | you just look | Sunglasses (`cool_smirk`), arms crossed (`seat_cross`) |
 | 12 | sail past | Train overshoots the stop line; 200 `stunned` faces |
 | 13 | looked right at it | Your `stunned` face, the line behind |
 | 14 | you see… autopilot | Night-blue cab; eyes, hands, mouth, ears |
@@ -95,5 +98,7 @@ N|And on the platform, a tourist films the weird guy yelling at things that can'
 ## Lessons so far
 - **Heads and cameras.** Small heads and cameras inside walls made the first version "not even close". Frame heads big, cut away walls, and keep a foreground set piece.
 - **Skills.** Use the user's own skills, invoked through the Skill tool (ricks-clips-check, this one). The user was annoyed when a skill they had given was not used.
-- **Faces.** Plain upright oval eyes, straight with no slanted lids, and filled dark mouths. Not cute: no baby-face placement and no smiles at rest (characters.md §4).
+- **Faces.** Plain upright oval eyes, never slanted, thick brows and bold black mouths. Not cute: no baby-face placement and no smiles at rest (characters.md §4).
+- **Acting.** "Make the face move": faces change in every shot, with in-between frames and blinks, and no hand ever covers a face (characters.md §5).
+- **Crowds.** Walkers never pop in or out of view ("like on Roblox"): whole-shot straight paths from off-screen (§6).
 - **Size.** Everyone is the same height.

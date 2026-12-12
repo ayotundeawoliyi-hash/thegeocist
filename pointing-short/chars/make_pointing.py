@@ -161,7 +161,8 @@ def blink_face(eyes_y=2):
     return face
 
 ALL_FACES = ["unimpressed", "oh", "big_laugh", "yell", "bored", "smirk", "stunned", "nervous", "content",
-             "scream", "wow", "laugh", "giggle", "suspicious", "blissful", "lol", "angry"]          # the skill's library (no toothy grin)
+             "scream", "wow", "laugh", "giggle", "suspicious", "blissful", "lol", "angry",
+             "neutral", "smile", "happy", "grin"]          # the skill's library (no toothy grin)
 
 # ---------------- the cast ----------------
 GLOVE = True
@@ -173,7 +174,9 @@ CAST = [
          poses=["rest", "point", "point_h", "pointup", "front", "cross", "hips", "shrug", "present", "wave"], faces=ALL_FACES, talk=True),
     dict(id="rook", rest=(0.0, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="slim", scale=S,
          hat=rail_cap("#2e4486"), torso_extra=C.plain_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", btn=C.SILVER, mark=True, lapel=False), gloves=True, eyes=eyes_round,
-         poses=["rest", "point", "both_up", "shrug", "seat_rest", "seat_point", "seat_point_h", "seat_wheel", "seat_both_up", "seat_cross", "seat_shrug"], faces=ALL_FACES, talk=True),
+         poses=["rest", "point", "both_up", "shrug", "seat_rest", "seat_point", "seat_point_h", "seat_wheel", "seat_both_up", "seat_cross", "seat_shrug"], faces=ALL_FACES, talk=True,
+         extra_faces={"cool_smirk": M.with_overlay(R.face("smirk"), R.sunglasses), "cool_grin": M.with_overlay(R.face("grin"), R.sunglasses),
+                      "cool_neutral": M.with_overlay(R.face("neutral"), R.sunglasses)}),
     dict(id="cond", rest=(0.0, 0.0), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
          hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, -1, bag=True, lapel=False), gloves=True, eyes=M.teacher_eyes,
          poses=["rest", "point", "point_h", "hips", "wave"], faces=ALL_FACES, talk=False),
@@ -191,7 +194,7 @@ CAST = [
          poses=["clip", "both_up", "point"], faces=ALL_FACES, talk=False),
 ]
 
-def make_crowd(n=14, seed=2027):
+def make_crowd(n=30, seed=2027):
     """commuters in Rick's look: men only (their videos hardly have women), plain suits and shirts, varied builds,
     their hair caps (black, browns, grey for the older ones), a few caps and beanies with hair under them"""
     rnd = random.Random(seed); out = []
@@ -204,7 +207,7 @@ def make_crowd(n=14, seed=2027):
                  build=rnd.choice(["slim", "regular", "regular", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
                  torso_extra=C.plain_jacket(col, fd, tie=tie, btn=mix(col, INK, 0.45), n_btn=2) if col in suits
                              else C.plain_shirt(col, fd, tie=tie if rnd.random() < 0.3 else None),
-                 poses=["rest", "both_up", "seat_rest", "point", "shrug"] + WALK, faces=["bored", "content", "stunned", "scream", "oh", "wow", "unimpressed", "big_laugh", "laugh", "nervous", "smirk"], talk=False)
+                 poses=["rest", "both_up", "seat_rest", "point", "shrug"] + WALK, faces=["bored", "content", "stunned", "scream", "oh", "wow", "unimpressed", "big_laugh", "laugh", "nervous", "smirk", "neutral", "smile", "happy", "grin"], talk=False)
         hc = rnd.choice(hairs); part = rnd.choice([-1, 1]); r = rnd.random()
         style = "part" if hc == GREY else ("sweep", "bowl")[i % 2]
         if r < 0.18:
@@ -237,11 +240,17 @@ def body_inner(c, pose, cx=CX, oy=FOOT, face=None, hat=False):
             extra += f'<g transform="rotate(-6 {px:.1f} {py:.1f})"><rect x="{px-30*s:.1f}" y="{py-48*s:.1f}" width="{60*s:.1f}" height="{100*s:.1f}" rx="{9*s:.1f}" fill="#2b2f3a" stroke="{INK}" stroke-width="{5*s:.1f}"/>'
             extra += f'<circle cx="{px+14*s:.1f}" cy="{py-30*s:.1f}" r="{7*s:.1f}" fill="#141018" stroke="#6a7080" stroke-width="{2*s:.1f}"/><circle cx="{px-14*s:.1f}" cy="{py+30*s:.1f}" r="{6*s:.1f}" fill="#ff3b2f"/></g>'
         if arm == "clip" and side == -1:
-            s = cc["scale"]; px, py = hd[0] + 10*s, hd[1] - 10*s
-            extra += f'<g transform="rotate(8 {px:.1f} {py:.1f})"><rect x="{px-40*s:.1f}" y="{py-56*s:.1f}" width="{80*s:.1f}" height="{108*s:.1f}" rx="{6*s:.1f}" fill="#b07a46" stroke="{INK}" stroke-width="{5*s:.1f}"/>'
-            extra += f'<rect x="{px-32*s:.1f}" y="{py-42*s:.1f}" width="{64*s:.1f}" height="{88*s:.1f}" fill="#f6f3ea"/>'
-            extra += "".join(stroke(f"M {px-24*s:.1f} {py+(-28+k*14)*s:.1f} L {px+(18 if k % 2 else 8)*s:.1f} {py+(-28+k*14)*s:.1f}", s, 2.5, "#8a93a4") for k in range(5))
-            extra += f'<rect x="{px-14*s:.1f}" y="{py-62*s:.1f}" width="{28*s:.1f}" height="{12*s:.1f}" rx="{3*s:.1f}" fill="#c9ccd2" stroke="{INK}" stroke-width="{3*s:.1f}"/></g>'
+            s = cc["scale"]; px, py = hd[0] + 34*s, hd[1] - 10*s
+            # the board is held to read, so we see its BACK (the user: "show back, the front is unrealistic"): brown
+            # hardboard with grain, an asset sticker, the clip's hinge at the top and the paper's edge peeking over it
+            extra += f'<g transform="rotate(8 {px:.1f} {py:.1f})">'
+            extra += f'<rect x="{px-30*s:.1f}" y="{py-60*s:.1f}" width="{60*s:.1f}" height="{10*s:.1f}" fill="#f6f3ea" stroke="{INK}" stroke-width="{2.5*s:.1f}"/>'
+            extra += f'<rect x="{px-40*s:.1f}" y="{py-56*s:.1f}" width="{80*s:.1f}" height="{108*s:.1f}" rx="{6*s:.1f}" fill="#9c6634" stroke="{INK}" stroke-width="{5*s:.1f}"/>'
+            extra += "".join(stroke(f"M {px-34*s:.1f} {py+(-40+k*19)*s:.1f} Q {px:.1f} {py+(-37+k*19+(3 if k % 2 else -3))*s:.1f} {px+34*s:.1f} {py+(-41+k*19)*s:.1f}", s, 2.2, "#7d4f27") for k in range(5))
+            extra += f'<rect x="{px+6*s:.1f}" y="{py+26*s:.1f}" width="{24*s:.1f}" height="{14*s:.1f}" rx="{2*s:.1f}" fill="#eeeeea" stroke="#5a3a1c" stroke-width="{1.5*s:.1f}"/>'
+            extra += "".join(f'<rect x="{px+(9+k*3.2)*s:.1f}" y="{py+29*s:.1f}" width="{(1.4 if k % 3 else 2.2)*s:.1f}" height="{8*s:.1f}" fill="#3a3a3a"/>' for k in range(6))
+            extra += f'<rect x="{px-16*s:.1f}" y="{py-58*s:.1f}" width="{32*s:.1f}" height="{9*s:.1f}" rx="{3*s:.1f}" fill="#aeb3ba" stroke="{INK}" stroke-width="{3*s:.1f}"/>'
+            extra += f'<circle cx="{px-9*s:.1f}" cy="{py-53.5*s:.1f}" r="{2.2*s:.1f}" fill="#6c7279"/><circle cx="{px+9*s:.1f}" cy="{py-53.5*s:.1f}" r="{2.2*s:.1f}" fill="#6c7279"/></g>'
             # the hand holds it: redraw the ball hand on top
             extra += f'<circle cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" r="{11*s:.1f}" fill="{INK}"/>'
     return body + extra, geom(cc, oy, cx)
@@ -268,6 +277,8 @@ def build(c, scale, man):
     cid = c["id"]; acc = c.get("acc"); eyes = c.get("eyes", eyes_plain)
     hb = head_box(c); entry = dict(scale=scale, face_dir=c.get("face_dir", 1), head=hb, bodies={}, faces=[], hat=bool(c.get("hat")))
     for pose in c["poses"]:
+        if os.environ.get("FACES_ONLY") and cid in man and pose in man[cid]["bodies"]:
+            entry["bodies"][pose] = man[cid]["bodies"][pose]; continue
         svg, g = body_svg(c, pose); png(svg, f"{OUT}/{cid}_body_{pose}.png", scale)
         entry["bodies"][pose] = dict(hx=round(CX), hy=round(g["hcy"], 1))
     lid, tilt = c.get("rest", (0.0, 0.0)); mouth = c.get("mouth", "flat")

@@ -20,6 +20,8 @@ The project lives in `iceland-short/` in the user's repo: Remotion 4, three 0.16
 | `captions.ts` | `CAPS` (one or two words with s/e). Generated. |
 | `sprites.json` / `sprites.ts` | The cast manifest from make_cast.py. |
 | `cards.ts` | The figure cards (copy `scripts/cards.ts`; change the `./sprites` import if needed). |
+| `acting.ts` | Face tracks, in-betweens, blinks, lip flap, squash and hops (copy `scripts/acting.ts`). |
+| `crowd.ts` | Walkers and suitcases (copy `scripts/crowd.ts`). |
 | `paint.ts` | Painted canvas textures (ballast, wood, tiles, brick, quilting, signs) and `skyTex(kind)`. |
 | `sets.ts` | One builder per set, returning a root group plus live handles (signs, lamps, moving parts). |
 | `story.ts` | Shots, joins, marks, cameras, who stands where and which face is on, effects. |
@@ -27,7 +29,7 @@ The project lives in `iceland-short/` in the user's repo: Remotion 4, three 0.16
 | `<Name>.tsx` | Compositions: `<Name>Short` (main), `<Name>Handles` (dissolve handles), `<Name>Tail` (optional held end). |
 | `dev/frame.ts`, `dev/post.ts` | The dev harness: the same world outside Remotion, for fast stills. |
 
-To start a new video, copy the newest folder (`pointing/` or `shed/`). Keep `cards.ts`, `paint.ts`, `dev/` and the composition file. Rewrite `sets.ts`, `story.ts` and the timings.
+To start a new video, copy the newest folder (`pointing/` or `shed/`). Keep `cards.ts`, `acting.ts`, `crowd.ts`, `paint.ts`, `dev/` and the composition file. Rewrite `sets.ts`, `story.ts` and the timings.
 
 ## 2. Timeline (story.ts)
 **Shots.** `S(id, a, b, set, light, focus, R)` gives a shot from second a to second b, on one set, under one light. `R` is the shadow-camera half-size.
@@ -37,12 +39,16 @@ To start a new video, copy the newest folder (`pointing/` or `shed/`). Keep `car
 **Joins.** `JOINS` lists every join with its length `d`: 6 frames for dissolves, 0 for hard cuts. Hard cuts are only for quoted lines and comic snaps.
 
 **Marks.** `M` holds set-local floor marks (x, z) for each person. `head(mark, pose)` is the 3D head point:
-- standing 1.28 m, seated 1.0 m
+- head centre about 1.49 m standing, 1.15 m seated (`headLocal` in cards.ts gives the exact point)
 - the same for everyone, because everyone is the same size
 
-**Puts per frame.** Each frame lists who, pose, face, position and the extras (`flip`, `hop`, `sq`, `roll`). Faces come from a per-line table keyed to `EV`:
+**Puts per frame.** Each frame lists who, pose, face, position and the extras (`flip`, `hop`, `sq`, `roll`). Faces come from face tracks keyed to `EV` (`faceAt` in acting.ts, characters.md §5):
+- every person's face changes during the shot, with in-between frames
 - quoted lines get talk frames (`QUOTES`)
-- blinks come from a seeded schedule
+- blinks come from the seeded `blinking` schedule
+- `sq` and `hop` carry `facePop`, `squashAt` and `hopAt`
+
+**Walkers.** Background people come from `walkerAt(w, f, cam)` in crowd.ts, appended to the puts every frame. Each one exists for the whole shot on one straight path at one speed and enters from off-screen or far away (characters.md §6).
 
 **Effects.** Small sprites (sparkles, sweat drops, speed lines, `!`, stars) are placed in 3D at a time from `EV`, in about three shots out of four.
 

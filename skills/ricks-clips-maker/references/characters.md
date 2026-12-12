@@ -10,11 +10,16 @@ The steer, in their words, and what it means:
 - "ricks detail on things isnt that detailed" / "the shirt… just looking like a normal shirt… so the viewer knows
   what person that guy is": plain clothes plus the job's signature items, nothing decorative (section 2).
 - "no bald people, if old [grey hair]… no glasses… hardly any woman, just men" (section 3).
-- "the hat, the hair… look at the hands": caps sit on top of the head; hands are plain black balls, no fingers.
+- "the hat, the hair… look at the hands": caps sit on top of the head; hands are plain black balls, no fingers, no gloves.
+- "make the face move": the face does the acting. Faces change within every shot, with in-between frames and blinks,
+  and no hand ever covers the face (section 5). The body helps: lively poses, squash, hops and leans, never just
+  standing there bored.
+- "don't make them spawn like crazy, like on Roblox": walkers on continuous paths that never pop in or out (section 6).
 - "it doesnt need to be 100% it just try well": close and well made, not a copy.
 
 ## 1. The generator: `scripts/make_characters.py`
 This is the user's own ricks-clips generator from their 3D-video project. Don't edit it; extend it from outside, the way `make_cast.py` does.
+Its one addition is the optional `stride` key for walking legs (section 3).
 
 **What it draws**
 - Bean heads (white, radial shade, crescent) and plum ink `#241726`.
@@ -34,7 +39,7 @@ too tall".
 
 **A character** is a dict with these keys:
 - `id`, `seed`, `face_dir` (+1 faces right, −1 left), `torso` (colour), `pants`, `build`, `scale`, `hat`, `behind` (hair behind the head)
-- `torso_extra` (the clothes), `arms={"near": (elbow, hand), "far": (elbow, hand)}`, `leg_len`
+- `torso_extra` (the clothes), `arms={"near": (elbow, hand), "far": (elbow, hand)}`, `leg_len`, `stride` (walking legs, optional)
 
 For arms, x is in head widths from the centre, y is a fraction of torso height from the top, and negative y means raised. "near" is the arm on the facing side.
 
@@ -76,6 +81,8 @@ Copy it and replace `CAST` (main characters) and `make_crowd` (extras). Point th
 CAST_OUT=<project>/public/<video>/chars CAST_MANIFEST=<project>/src/videos/<video>/sprites.json \
 LINEUP=<scratch>/cast.png LINEUP2=<scratch>/crowd.png python3 -I make_cast.py
 ```
+Ids on the command line (`python3 -I make_cast.py trainer x0`) rebuild only those people. `FACES_ONLY=1` redraws only the face
+and hat layers and keeps every body already in the manifest: use it after a face change.
 
 **Cast-entry keys** beyond the generator's:
 - `poses`: from `POSE`. `seat_` + a pose gives the seated version.
@@ -99,8 +106,16 @@ short dark peak and one big badge, with the brim above the brows so the face is 
 **Hands** are plain black balls: no fingers (a point is the whole arm reaching out) and no gloves. Held props (phone,
 clipboard) are drawn in `body_inner`, and the ball hand is redrawn over them.
 
+**Never a hand over the face.** No facepalm, no hand fixing the cap, no chin stroke, and no layer drawn on top of the
+face: the face does the acting, and the body helps with poses, squash, hops and leans (section 5).
+
 **Poses** (`POSE` = (left arm, right arm) as screen sides):
 - `rest`, `point`, `pointup`, `front`, `both_up`, `half_up`, `phone`, `clip`, `wheel`
+- Acting: `point_h` (the arm on its way up to a point: play it a few frames before `point`), `cross` (arms folded,
+  smug), `hips`, `shrug` (palms out, "what?"), `wave`, `present` (both hands out, "ta-da").
+- Walking: `walk1`–`walk4` = contact, passing, contact, passing; the arms swing a little. The legs come from `STRIDE`:
+  per pose, `(dx, lift)` in px for the near and far leg (dx moves the ankle the way he faces, lift raises the foot and
+  bends the knee), passed to the generator as `stride`. Give walkers `poses=[...] + WALK`; the crowd has them.
 - Add new ones as (elbow, hand) pairs. `arms_for` turns them into the generator's near/far for the facing direction.
 
 **Same size**
@@ -114,7 +129,8 @@ clipboard) are drawn in `body_inner`, and the ball hand is redrawn over them.
 - `<id>_body_<pose>.png`: the body with a blank face and no hat.
 - `<id>_face_<kind>.png` and `<id>_hat.png` in a head-local box.
 - Manifest entries with the head box and the head centre per body.
-- Faces (all from ricks_eyes.py) include `blink` and, when `talk=True`, `talk_0..2`.
+- Faces (all from ricks_eyes.py) include `blink` and, when `talk=True`, `talk_0..2`. `ALL_FACES` is the 17 library
+  kinds plus the smile family (neutral, smile, happy, grin); the crowd gets a shorter list with the smile family in it.
 
 **Accessories stay on in every reaction** (drawn into every face layer via `acc`), but the cast now has none.
 
@@ -127,6 +143,7 @@ close-ups (the office boss, the worker, the smirking white head); sizes are in h
 - At rest a straight lid line cuts the top off (`REST_LID` 0.30): calm, a little unimpressed, like their adults.
 - **Happy:** thick ∩ arcs about 0.16 W wide. **Shock:** white rings with a dot pupil. **Strain:** "> <", each
   chevron pointing in toward the nose (the user: "> <", not "< >"). **Blink:** short flat lines.
+- **Grin (`cheek`):** the upright oval cut from below by a soft upward arc, as if the cheek pushed it up.
 
 **Brows on EVERY face**
 - Short THICK dark bars about 0.15 W wide, gently arched, level at rest, about one eye-height above the eye and just
@@ -138,6 +155,7 @@ close-ups (the office boss, the worker, the smirking white head); sizes are in h
 
 **Mouths: bold and SOLID BLACK**
 - a wide thin crescent smile, thickest in the middle with tapered lifted ends
+- closed smile wedges for the smile family: a small one (`smile`) and a wide thick one (`grin`)
 - a thick flat dash, a small frown, a lopsided smirk, a small "o"
 - a wide open D: solid black, no tongue and no teeth (the user: "rick clips… just have the black mouth")
 - a tall black oval for a scream
@@ -159,28 +177,67 @@ smirk for one or two cheeky characters; smiles land on the key word.
 | content | arcs, crescent smile |
 | giggle, laugh, big_laugh, blissful | arcs with black open mouths of growing size |
 | lol | "> <" with an open mouth |
-| blink / neutral | flat lines / resting eyes and the resting mouth |
+| neutral | resting lid, a short flat dash (whatever the resting mouth) |
+| smile | lid lifted a little, brows up a touch, a small closed upturned wedge |
+| grin | `cheek` eyes, brows up, a wide thick closed wedge |
+| happy | eyes fully open, brows up, a small open black D |
+| blink | flat lines and the resting mouth |
 
 - `R.talk_face(R.talk_eyes(lid, tilt), state, mouth)`: 0 = the resting mouth, 1 = a small dark oval, 2 = an open D.
-- Glasses and sunglasses exist (`R.glasses`, `R.sunglasses`) but the user said no glasses.
+- Glasses and sunglasses exist (`R.glasses`, `R.sunglasses`) but the user said no glasses. The one exception is a
+  story joke: the Japan rookie's `cool_*` faces put sunglasses over `smirk`, `grin` and `neutral` (`extra_faces`).
 
-**Teeth.** No toothy grins; gritted teeth only for strain.
+**The smile family**, calm to full: neutral → smile → grin, and happy. A face moves through these steps instead of
+cutting from deadpan to a laugh (`acting.ts` plays `smile` between them, section 5). They suit listeners, crowds and warm
+beats; the resting mouth still decides who is deadpan or grumpy.
 
-## 5. Acting
-- **Choose a face per line.** Use the face that fits the line:
-  - skeptic: `smirk` / `unimpressed`
-  - reveal: `oh` / `stunned`
-  - panic: `scream` / `nervous`
-  - joy: `big_laugh` / `content`
-- **When to swap.** On the key word, 0–3 frames early. Listeners react too.
-- **Talk frames.** Only on quoted lines; the narrator's lines get no lip flap.
-  - Cycle loosely (0-2-1-2-0-1) every 3–4 frames on the loud syllables, and hold `talk_0` in pauses.
-- **Blinks.** A blink every 0.5–2 s lasts 3–4 frames, using the `blink` layer.
-- **Body acting.** Pose changes on contact frames, a 2–4% squash or stretch on impact, a small hop of joy, and a slight breathing sway.
+**Teeth.** No toothy grins (`grin` is a closed black wedge); gritted teeth only for strain.
 
-## 6. In the 3D scene: `scripts/cards.ts`
+## 5. Acting: `scripts/acting.ts`
+The face carries the performance and the body helps. Never a frozen face, never a hand over the face.
+- **A face track per person per shot:** `faceAt([[frame, face], ...], f, seed)`; the last key at or before f wins.
+  - Choose by line: skeptic `smirk` / `unimpressed`, reveal `oh` / `stunned`, panic `scream` / `nervous`, joy
+    `happy` / `grin` / `big_laugh`, warmth `smile` / `content`.
+  - Swap on the key word, 0–3 frames early. Listeners react too.
+- **Faces change during a shot.** Everyone on screen, listeners and extras included, gets two to four keys a shot:
+  happy → neutral → grin, bored → oh → suspicious, unimpressed → yell → smirk. One face held for a whole shot reads
+  as a sticker.
+- **In-between frames.** `faceAt` plays them on every change, so the face moves instead of cutting:
+  - inside the smile family (neutral, smile, grin, happy, content, smirk) it passes through `smile` for 3 frames;
+  - other changes close the eyes (`blink`) for 2 frames;
+  - a change to or from a shut-eye face (content, giggle, laugh, big_laugh, blissful, lol) is a straight swap.
+- **Blinks.** `blinking(f, seed)`: about every 1.5–2.5 s (40–75 frames apart), 3 frames shut, and about one in four
+  a double blink (shut, open 2 frames, shut again). Give each person their own seed so nobody blinks together.
+  Shut-eye faces don't blink.
+- **Talk frames.** A `"talk"` key flaps `talk_0/1/2` in a loose pattern, a new mouth every 3–4 frames (`talk`).
+  Only on quoted lines; the narrator's lines get no lip flap.
+- **Body acting.** Multiply these into the card's `sq`, add them to `hop`, and lean with `roll`:
+  - `facePop(track, f)`: a small squash (0.965) on every change of face, so the face "lands";
+  - `squashAt(f, hit, sq0)`: a punchy squash and overshoot over about 10 frames on an action beat (sq0 0.88–0.94);
+  - `hopAt(f, start, n, h)`: a little hop of joy or surprise (0.08 m over 7 frames);
+  - a lean of a few degrees (`roll`) toward what they look at, or back in shock;
+  - pose changes on contact frames, with `point_h` a few frames before `point`.
+  - `{ face: faceAt(t, f, 1), sq: facePop(t, f) * squashAt(f, 20, 0.88), hop: hopAt(f, 18, 7, 0.08) }`
+
+## 6. Walkers and crowds: `scripts/crowd.ts`
+People go about their business around the story, but nobody appears or vanishes in view.
+- **The cycle.** `walkerAt(w, f, cam)` returns the walker's card for frame f: `walk1`–`walk4` at 5 frames a pose (a
+  20-frame stride), a 3 cm bob on the passing poses, a small side-to-side sway (`roll`), and `flip` set from the way
+  he moves on screen, so he always faces where he goes.
+- **The path.** `Walker = {who, x, z0, v, phase, faces, seed, bag}`: one straight line along the set's z at one
+  speed `v` (m/s, about 1.3 for a normal walk), never stopping, turning or changing speed. Vary `phase` so walkers
+  don't step in sync.
+- **Never spawn in view.** Every walker exists for the whole shot. Start him beyond the frame edge, behind a pillar
+  or a train, or far down the platform where he is small in the haze, and let him leave the same way. Check the
+  shot's first and last frames: nobody pops in or out.
+- **Faces.** The default track is `neutral` with blinks; give a few walkers a change (neutral → smile, a glance `oh`).
+- **Suitcases.** `bag: "<colour>"` returns `bagAt`, a point 0.55 m behind him; place a `suitcase(col)` there every
+  frame (a 3D case on wheels, shaded like the set).
+
+## 7. In the 3D scene: `scripts/cards.ts`
 - Each person is a camera-facing card. The body, face and hat layers are composed on a canvas, which is redrawn only when the (who, pose, face) key changes.
-- `CARD_H = 2.05` m for the 1000 px canvas, so an adult is about 1.78 m to the top of the head and the head is about 0.5 m wide.
+- `CARD_H = 2.34` m for the 1000 px canvas, so an adult is about 1.77 m to the top of the head and the head is about 0.6 m wide.
+- A `Put` is who, pose, face and the feet position, plus `flip`, `sq` (squash), `hop` (m), `roll` (lean, rad) and `pool`.
 - **Unlit.** Cards are `MeshBasicMaterial`, because the drawing carries its own shading. Don't light the cards; lighting them washes out the generator's shading.
 - **Shadows.** Each card casts a real shadow from its silhouette (`customDepthMaterial` with `alphaTest 0.5`). For the toilet-frame look:
   - Enable `renderer.shadowMap` with PCFSoft.
@@ -191,8 +248,9 @@ smirk for one or two cheeky characters; smiles land on the key word.
 - **Placement.** Put cards on the floor marks at feet height. In story.ts, `head()` gives the head point the camera frames.
 - **Facing.** `flip` mirrors a card to face the other way. Prefer drawing the right `face_dir`, so text on clothes reads correctly.
 
-## 7. Showing the cast to the user
+## 8. Showing the cast to the user
 - Show a lineup sheet (`LINEUP`) and a crowd sheet (`LINEUP2`), rendered at roughly 2400–3000 px wide.
 - Put their close-ups beside ours at the same size (a "Rick's Clips / Ours now" sheet): the user judges side by side.
 - For new clothes, show coat close-ups. For faces, show a reaction sheet: rows of people, columns of reactions.
+- For acting, show a strip of frames across a face change (the in-betweens) and a walker's four poses.
 - At step 6, use `step_pair.py` with the old lineup in red and the new one in green.

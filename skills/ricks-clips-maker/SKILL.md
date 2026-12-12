@@ -1,11 +1,11 @@
 ---
 name: ricks-clips-maker
-description: Make a finished 60-second Rick's Clips style YouTube Short (1080x1920, 30 fps) the way the user builds them, in 13 steps with one decision per step - story, first version, camera, voice, action, characters, animation, light, textures, sky, clean-up, small fixes, sound - using the user's ricks-clips character generator (white bean heads, plum ink, shaded barrel torsos, detailed coats), flat figures that cast real shadows in lit, painted 3D sets (Remotion + three.js), a Kokoro "Michael" voice, and the ricks-clips-check gauge at the end. Use this skill whenever the user asks to make, build, animate, render, continue or fix a Short or "vid" in the Rick's Clips / RicksClips3000 style, mentions the Japan train-pointing video, a "13 steps" build, "step N of 13", the cast, coats, characters, sets, shots or stills for such a video, even if they only say "make the video" or "next step".
+description: Make a finished 60-second Rick's Clips style YouTube Short (1080x1920, 30 fps) the way the user builds them, in 13 steps with one decision per step - story, first version, camera, voice, action, characters, animation, light, textures, sky, clean-up, small fixes, sound - using the user's ricks-clips character generator (white bean heads, plum ink, slim shaded torsos, plain job clothes, black ball hands), flat figures that cast real shadows in lit, painted 3D sets (Remotion + three.js), a Kokoro "Michael" voice, and the ricks-clips-check gauge at the end. Use this skill whenever the user asks to make, build, animate, render, continue or fix a Short or "vid" in the Rick's Clips / RicksClips3000 style, mentions the Japan train-pointing video, a "13 steps" build, "step N of 13", the cast, coats, characters, sets, shots or stills for such a video, even if they only say "make the video" or "next step".
 ---
 
 # Rick's Clips maker
 
-This skill turns a strange-but-true idea into a finished Short that looks **exactly** like Rick's Clips: flat 2D cartoon people (big round white heads, thick plum ink, shaded bean bodies with richly drawn clothes) acting inside detailed, softly lit 3D sets. They throw real shadows, and the camera never stops moving.
+This skill turns a strange-but-true idea into a finished Short that looks **exactly** like Rick's Clips: flat 2D cartoon people (big round white heads, thick plum ink, slim shaded bodies in plain clothes that say the job) acting inside detailed, softly lit 3D sets. They throw real shadows, and the camera never stops moving.
 
 The user builds in **13 steps, one decision after another**. Version 1 and version 69 of a video tell the same story with the same words. What separates them is the steps, so don't rush to a full render. At each step:
 1. Do the step.
@@ -31,10 +31,11 @@ These came from the user's feedback over many videos. Keep them unless the user 
 - **Voice:** Kokoro `am_michael` for every line, quoted lines included. The user rejected a Cartesia voice as "so ai" and does not use ElevenLabs, so don't ask for that key.
 - **Music:** "Fluffing a Duck" by Kevin MacLeod, CC BY 4.0. Credit line: `"Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0`.
 - **Characters:** only from `scripts/make_characters.py`, the user's ricks-clips generator.
-  - Clothes are our own, built the way the generator builds them (`scripts/coats.py`), with lots of detail.
+  - Clothes are our own (`scripts/coats.py`): a plain shirt or jacket plus the job's one to three signature items.
   - **Everyone is the same size.** No tall figures; every head sits at the same height.
   - Not cute: adult face proportions, deadpan or grumpy resting faces, Rick's Clips eyes and mouths (`scripts/ricks_eyes.py`).
   - No toothy grins.
+  - Hands are plain black balls: no fingers, no gloves. Never a hand over the face; the face does the acting.
   - Accessories stay on in every reaction.
 - **Sound effects:** quiet. The mix is −14 LUFS.
 - **Files:** finished videos and WAVs stay out of the git repository. Commit the code; keep renders in a scratch folder.
@@ -90,15 +91,19 @@ Read `references/characters.md`:
 1. Build each person with the generator, the clothes kit and `ricks_eyes.py` faces.
 2. Show a lineup sheet and a reaction sheet (rows of people, columns of faces).
 3. Show coat close-ups when the clothes are new.
-4. Check the faces: plain upright dark ovals (straight, no slant, no lids or brows at rest), filled mouths, features spread like an adult's, deadpan at rest. Not cute.
+4. Check the faces: plain upright black ovals under a flat resting lid (never slanted), thick brows on every face, bold solid black mouths, features spread like an adult's, deadpan at rest. Not cute.
 
-The user approved this look: detailed crew jackets, vests, hoodies and lab coats on same-size figures. Keep that density of detail: collars, lapels, buttons with thread holes, flap pockets, epaulettes, badges, pins, pens, cords, belts, buckles, stains and seams.
+The user steered the cast to Rick's Clips proper: slim pill torsos on same-size figures, plain clothes that say the job (a cap, a hi-vis vest, a lab coat), hair on everyone, black ball hands. Keep it that plain.
 
 ### 7. The animation
-- Faces are drawn states. Swap them on the key word, 0–3 frames early, and hold.
+Read characters.md §5–6 and use `scripts/acting.ts` and `scripts/crowd.ts`.
+- Faces are drawn states on a face track per person per shot. Swap them on the key word, 0–3 frames early.
+- **Faces change during every shot**, for everyone on screen: happy → neutral → grin, two to four keys a shot.
+- Changes play in-between frames: in the smile family (neutral → smile → grin, happy) the face passes through `smile` for 3 frames; other changes go through a 2-frame blink.
+- Characters blink every 1.5–2.5 s, sometimes twice in a row, each on their own seed.
 - Mouths flap (talk frames every 3–4 frames) only on quoted lines.
-- Characters blink every 0.5–2 s.
-- Add a slight breathing sway.
+- The body helps the face: a small squash whenever the face changes, punchy squashes on beats, little hops, leans, lively poses and a slight breathing sway. Never a hand over the face.
+- Walkers loop the four walk poses at 5 frames a pose on straight paths at one speed. They enter from off-screen or far away: nobody pops into view.
 - Percussive actions go from a held pose to contact in 1–4 frames, with the effect on the contact frame.
 - Most motion is the camera's. Update the camera and bodies on every frame, never animate on twos.
 
@@ -141,11 +146,13 @@ Look at every still yourself.
 
 | File | What it is |
 |---|---|
-| `scripts/make_characters.py` | The user's ricks-clips generator, unchanged. It draws bean heads, ink, torso shading, arms, legs, 17 faces, talk frames, hair and hats. |
-| `scripts/ricks_eyes.py` | The faces: plain upright oval eyes (straight, no slant), brows only for feelings, filled dark mouths, adult placement, glasses. |
-| `scripts/coats.py` | The clothes kit: crew jackets, platform vest, hoodie, lab coat, suits, shirts, plus every part (pockets, lapels, buttons, epaulettes, belts, tags, pins, cords, chains, pens, stains). |
-| `scripts/make_cast.py` | Writes each person as layers (`<id>_body_<pose>.png`, `<id>_face_<kind>.png`, `<id>_hat.png`) and a manifest (`sprites.json` / `sprites.ts`). It keeps everyone the same size. The Japan cast is the worked example. |
+| `scripts/make_characters.py` | The user's ricks-clips generator, unchanged except the optional `stride` key for walking legs. It draws bean heads, ink, torso shading, arms, legs, 17 faces, talk frames, hair and hats. |
+| `scripts/ricks_eyes.py` | The faces: plain upright oval eyes under a flat resting lid (no slant), thick brows on every face, bold solid black mouths, the smile family (neutral, smile, grin, happy), adult placement, hair. |
+| `scripts/coats.py` | The clothes kit: plain jacket, vest, tee, lab coat and shirt (use these), the parts (pockets, lapels, buttons, belts, cords), and the older busy costumes. |
+| `scripts/make_cast.py` | Writes each person as layers (`<id>_body_<pose>.png`, `<id>_face_<kind>.png`, `<id>_hat.png`) and a manifest (`sprites.json` / `sprites.ts`). It keeps everyone the same size and has the acting and walk poses; `FACES_ONLY=1` redraws just the faces. The Japan cast is the worked example. |
 | `scripts/cards.ts` | three.js runtime. It composes the layers into camera-facing cards that swap faces per frame and cast silhouette shadows. |
+| `scripts/acting.ts` | Face tracks with in-between frames, blinks (some double), lip flap, and the body pops: `facePop`, `squashAt`, `hopAt`. |
+| `scripts/crowd.ts` | Walkers on continuous straight paths (the walk cycle, bob, sway, facing), and suitcases. |
 | `scripts/step_pair.py` | The red/green before-after card for each step. |
 | `scripts/sbs_sheet.py` | Our frames beside reference frames, scaled to the same height. |
 | `scripts/make_voice.py`, `scripts/cut_take.py` | The Kokoro Michael read, and pause trimming without changing the speed. |

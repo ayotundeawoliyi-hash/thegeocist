@@ -1,19 +1,24 @@
 """Cast builder (worked example: the cast of "Why Japanese Train Drivers Point at Nothing"; replace CAST and
 make_crowd for a new video). Drawn ONLY with the ricks-clips project's make_characters.py
-(the ricks-clips-3d-video skill's generator, copied unchanged next to this file): white round bean heads, plum ink #241726, barrel torsos with the gradient /
-weave / grain / dashed hem, arms from the shoulder on the torso outline, round ball hands, thick dark legs with the
-foot bending forward, and Rick's Clips faces and hair from ricks_eyes.py (upright oval eyes, thick brows, bold mouths).
+(the ricks-clips-3d-video skill's generator, copied next to this file; its one addition is the optional "stride" key
+for walking legs): white round bean heads, plum ink #241726, pill torsos with the gradient and chin shadow, arms from
+the shoulder on the torso outline, round ball hands, thick dark legs with the foot bending forward, and Rick's Clips
+faces and hair from ricks_eyes.py (upright oval eyes, thick brows, bold mouths).
 
 Characters are added the way the project says (one dict per character: id, seed, face_dir, torso, pants, build, face,
 hat, behind, torso_extra, scale, arms with "near"/"far" poses). The clothes are our own, built like the project's
 (torso_extra layers in coats.py). Hands are plain black balls, no fingers and no gloves, like theirs.
 Seated people are the same drawing with short legs (leg_len), which is how a sitting person reads from the front.
+No pose puts a hand over the face (no facepalm, no hand on the cap or the chin): the face and the body do the acting.
+Walkers get walk1..walk4 (arms from POSE, legs from STRIDE), played at 5 frames a pose by crowd.ts.
 
 The video swaps faces every few frames, so each character is written as layers:
   <id>_body_<pose>.png  the whole character with a blank face and no hat (head centre in the manifest)
   <id>_face_<kind>.png  the face alone, in a head-local box
   <id>_hat.png          the hat / hair front, in the same head-local box
 Run:  python3 -I make_cast.py   ->  iceland-short/public/pointing/chars/*.png + src/videos/pointing/sprites.json
+      python3 -I make_cast.py trainer x0   rebuilds only the ids starting with those prefixes (manifest kept)
+      FACES_ONLY=1 python3 -I make_cast.py  redraws only the face and hat layers; bodies already in the manifest stay
 """
 import os, sys, math, random, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -60,7 +65,23 @@ POSE = {
     "phone":  (((0.46, 0.55), (0.12, 0.30)), ((0.46, 0.55), (0.16, 0.26))),   # phone held up at the chest, filming
     "clip":   (((0.46, 0.60), (0.06, 0.52)), DOWN),       # clipboard against the chest
     "wheel":  (((0.50, 0.50), (0.30, 0.42)), ((0.50, 0.50), (0.34, 0.40))),   # both hands forward on the controls
+    # acting poses (the user: lively, never just standing there bored)
+    "point_h": (DOWN, ((0.58, 0.40), (0.84, 0.30))),           # in-between: the arm on its way up to a point
+    "cross":  (((0.44, 0.58), (-0.16, 0.40)), ((0.44, 0.52), (-0.18, 0.46))),   # arms folded across the chest (smug, proud)
+    "hips":   (((0.64, 0.42), (0.34, 0.78)), ((0.64, 0.42), (0.34, 0.78))),     # hands on hips
+    "shrug":  (((0.46, 0.52), (0.78, 0.22)), ((0.46, 0.52), (0.78, 0.22))),     # palms out, "what?"
+    "wave":   (DOWN, ((0.66, -0.02), (0.80, -0.52))),           # one hand up high
+    "present": (((0.50, 0.40), (0.66, 0.12)), ((0.50, 0.40), (0.66, 0.12))),    # both hands up and out ("ta-da")
+    # a four-frame walk: contact, passing, contact, passing (legs from STRIDE), the arms swinging a little
+    "walk1":  (((0.47, 0.55), (0.42, 0.92)), ((0.47, 0.55), (0.56, 0.90))),
+    "walk2":  (DOWN, DOWN),
+    "walk3":  (((0.47, 0.55), (0.56, 0.90)), ((0.47, 0.55), (0.42, 0.92))),
+    "walk4":  (DOWN, DOWN),
 }
+STRIDE = {"walk1": {"near": (18, 0), "far": (-18, 3)}, "walk2": {"near": (0, 0), "far": (6, 30)},
+          "walk3": {"near": (-14, 3), "far": (14, 0)}, "walk4": {"near": (6, 30), "far": (0, 0)}}
+WALK = ["walk1", "walk2", "walk3", "walk4"]
+# no pose puts a hand over the face (the user: the face does the acting)
 
 def geom(c, oy=FOOT, cx=CX):
     """the skill's own sizing (character() in make_characters.py), to find the head and the hands"""
@@ -148,34 +169,36 @@ def blink_face(eyes_y=2):
     return face
 
 ALL_FACES = ["unimpressed", "oh", "big_laugh", "yell", "bored", "smirk", "stunned", "nervous", "content",
-             "scream", "wow", "laugh", "giggle", "suspicious", "blissful", "lol", "angry"]          # the skill's library (no toothy grin)
+             "scream", "wow", "laugh", "giggle", "suspicious", "blissful", "lol", "angry",
+             "neutral", "smile", "happy", "grin"]          # the skill's library (no toothy grin)
 
 # ---------------- the cast ----------------
-GLOVE = True
 # hair colours (the user: no bald heads; older men get grey hair, like the reference boss)
 GREY, BLACK, BROWN, DBROWN = "#a39fae", "#2a2430", "#6b4a32", "#3e2c24"
 CAST = [
     dict(id="trainer", rest=(0.0, 0.0), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="regular", scale=S,
-         hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, 1, lapel=False), gloves=True, eyes=eyes_stern, show="point",
-         poses=["rest", "point", "pointup", "front", "seat_rest", "seat_point"], faces=ALL_FACES, talk=True),
+         hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, 1, lapel=False), eyes=eyes_stern, show="point",
+         poses=["rest", "point", "point_h", "pointup", "front", "cross", "hips", "shrug", "present", "wave"], faces=ALL_FACES, talk=True),
     dict(id="rook", rest=(0.0, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="slim", scale=S,
-         hat=rail_cap("#2e4486"), torso_extra=C.plain_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", btn=C.SILVER, mark=True, lapel=False), gloves=True, eyes=eyes_round,
-         poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True),
+         hat=rail_cap("#2e4486"), torso_extra=C.plain_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", btn=C.SILVER, mark=True, lapel=False), eyes=eyes_round,
+         poses=["rest", "point", "both_up", "shrug", "seat_rest", "seat_point", "seat_point_h", "seat_wheel", "seat_both_up", "seat_cross", "seat_shrug"], faces=ALL_FACES, talk=True,
+         extra_faces={"cool_smirk": M.with_overlay(R.face("smirk"), R.sunglasses), "cool_grin": M.with_overlay(R.face("grin"), R.sunglasses),
+                      "cool_neutral": M.with_overlay(R.face("neutral"), R.sunglasses)}),
     dict(id="cond", rest=(0.0, 0.0), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
-         hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, -1, bag=True, lapel=False), gloves=True, eyes=M.teacher_eyes,
-         poses=["rest", "point", "seat_point"], faces=["unimpressed", "yell", "bored", "content", "oh"], talk=False),
+         hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, -1, bag=True, lapel=False), eyes=M.teacher_eyes,
+         poses=["rest", "point", "point_h", "hips", "wave"], faces=ALL_FACES, talk=False),
     dict(id="guard", rest=(0.0, 0.0), mouth="frown", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
-         hat=rail_cap(NAVY), torso_extra=C.plain_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain, show="point",
-         poses=["rest", "point"], faces=["unimpressed", "yell", "stunned", "scream", "oh", "wow"], talk=False),
+         hat=rail_cap(NAVY), torso_extra=C.plain_vest("#5b9bd8", -1), eyes=eyes_plain, show="point",
+         poses=["rest", "point", "point_h", "both_up", "shrug"], faces=ALL_FACES, talk=False),
     dict(id="tourist", rest=(0.0, 0.0), mouth="smirk", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
-         hat=M.make_hair("cap", "#43a86b", 205), torso_extra=C.plain_tee("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
-         poses=["phone", "rest"], faces=["giggle", "big_laugh", "lol", "laugh", "wow", "oh", "content"], talk=False),
+         hat=M.make_hair("cap", "#43a86b", 205), torso_extra=C.plain_tee("#ef8a2e", 1), eyes=eyes_plain,
+         poses=["phone", "rest", "point", "shrug"] + WALK, faces=ALL_FACES, talk=False),
     dict(id="res1", rest=(0.0, 0.0), mouth="flat", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
-         hat=R.hair(GREY), torso_extra=C.plain_labcoat(1, "#7fb6e8", "#2f62c9"), gloves=False, eyes=M.teacher_eyes,
-         poses=["clip", "pointup"], faces=["content", "big_laugh", "oh", "wow", "suspicious", "smirk"], talk=False),
+         hat=R.hair(GREY), torso_extra=C.plain_labcoat(1, "#7fb6e8", "#2f62c9"), eyes=M.teacher_eyes,
+         poses=["clip", "pointup", "both_up", "shrug"], faces=ALL_FACES, talk=False),
     dict(id="res2", rest=(0.0, 0.0), mouth="smirk", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
-         hat=R.hair(BLACK, -1), torso_extra=C.plain_labcoat(-1, "#f2c230", None, lanyard="#5b2a86"), gloves=False, eyes=eyes_plain,
-         poses=["clip"], faces=["content", "big_laugh", "wow", "oh", "suspicious", "laugh"], talk=False),
+         hat=R.hair(BLACK, -1), torso_extra=C.plain_labcoat(-1, "#f2c230", None, lanyard="#5b2a86"), eyes=eyes_plain,
+         poses=["clip", "both_up", "point"], faces=ALL_FACES, talk=False),
 ]
 
 def make_crowd(n=14, seed=2027):
@@ -188,10 +211,10 @@ def make_crowd(n=14, seed=2027):
         col = rnd.choice(suits) if rnd.random() < 0.45 else M.SHIRTS[i % len(M.SHIRTS)]
         fd = rnd.choice([-1, 1]); tie = rnd.choice(["#c0392b", "#2f62c9", "#43a86b", "#8e5bd0"])
         d = dict(id=f"x{i:02d}", rest=(0.0, 0.0), mouth=rnd.choice(["flat", "flat", "frown", "smirk"]), seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
-                 build=rnd.choice(["slim", "regular", "regular", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
+                 build=rnd.choice(["slim", "regular", "regular", "stocky"]), scale=S, eyes=eyes_plain,
                  torso_extra=C.plain_jacket(col, fd, tie=tie, btn=mix(col, INK, 0.45), n_btn=2) if col in suits
                              else C.plain_shirt(col, fd, tie=tie if rnd.random() < 0.3 else None),
-                 poses=["rest", "both_up", "seat_rest"], faces=["bored", "content", "stunned", "scream", "oh", "wow", "unimpressed", "big_laugh"], talk=False)
+                 poses=["rest", "both_up", "seat_rest", "point", "shrug"] + WALK, faces=["bored", "content", "stunned", "scream", "oh", "wow", "unimpressed", "big_laugh", "laugh", "nervous", "smirk", "neutral", "smile", "happy", "grin"], talk=False)
         hc = rnd.choice(hairs); part = rnd.choice([-1, 1]); r = rnd.random()
         style = "part" if hc == GREY else ("sweep", "bowl")[i % 2]
         if r < 0.18:
@@ -207,13 +230,13 @@ def body_svg(c, pose):
     return M.svg_doc(inner, BW, BH), g
 
 def body_inner(c, pose, cx=CX, oy=FOOT, face=None, hat=False):
-    """the figure with its real hands: white gloves, the pointing finger, the phone, the clipboard. The layers pass a
+    """the figure with its real hands: plain black balls, the phone, the clipboard. The layers pass a
     blank face and no hat; the lineup passes both"""
     seat = pose.startswith("seat_"); arm = pose[5:] if seat else pose
     cc = dict(c); cc["face"] = face or (lambda *a: "")
     if not hat: cc.pop("hat", None)
     cc["leg_len"] = same_height(c, seat)
-    cc["arms"] = arms_for(c, arm); cc["id"] = f'{c["id"]}{pose}{int(cx)}'
+    cc["arms"] = arms_for(c, arm); cc["id"] = f'{c["id"]}{pose}{int(cx)}'; cc["stride"] = STRIDE.get(arm, {})
     body = M.character(cc, cx, oy)
     extra = ""
     for side, el, hd in hands(cc, arm, cx, oy):
@@ -255,6 +278,8 @@ def build(c, scale, man):
     cid = c["id"]; acc = c.get("acc"); eyes = c.get("eyes", eyes_plain)
     hb = head_box(c); entry = dict(scale=scale, face_dir=c.get("face_dir", 1), head=hb, bodies={}, faces=[], hat=bool(c.get("hat")))
     for pose in c["poses"]:
+        if os.environ.get("FACES_ONLY") and cid in man and pose in man[cid]["bodies"]:
+            entry["bodies"][pose] = man[cid]["bodies"][pose]; continue
         svg, g = body_svg(c, pose); png(svg, f"{OUT}/{cid}_body_{pose}.png", scale)
         entry["bodies"][pose] = dict(hx=round(CX), hy=round(g["hcy"], 1))
     lid, tilt = c.get("rest", (0.0, 0.0)); mouth = c.get("mouth", "flat")
@@ -283,7 +308,8 @@ def lineup(path, chars):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     only = sys.argv[1:]
-    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) and only else {}
+    # FACES_ONLY reuses the bodies listed in the manifest, so it needs the manifest even when no ids are given
+    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) and (only or os.environ.get("FACES_ONLY")) else {}
     crowd = make_crowd()
     for c in CAST + crowd:
         if only and not any(c["id"].startswith(p) for p in only): continue

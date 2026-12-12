@@ -32,18 +32,20 @@ The camera never stops: it drifts and pushes in. Joins are short dissolves. The 
   - The ink is plum `#241726`, about 4.5% of head width, heavier on the shadow side.
   - No neck. No white highlight lines on heads or clothes.
 - **Eyes and mouths.**
-  - Eyes are plain upright black ovals, straight with no slant, and have no lids or brows at rest.
-  - Brows appear only for a feeling and are straight bars. Happy: arcs. Shock: white rings with a pupil. Strain: > <.
-  - Mouths are small filled dark shapes: a deadpan dash or a frown at rest, a smirk, smile, "o" or open D as reactions.
+  - Eyes are plain upright black ovals, never slanted, with a flat lid line at rest; thick short brows on every face.
+  - Feelings move the brows. Happy: arcs. Shock: white rings with a pupil. Strain: > <. Grin: the oval cut by the cheek.
+  - Mouths are bold solid black shapes: a deadpan dash or a frown at rest; a smirk, smile, grin, "o" or open D as reactions.
+  - Faces act: they change during every shot, through in-between frames, and blink every 1.5–2.5 s (characters.md §5).
   - **Not cute:** features are spread like an adult's (eyes on the head's middle line, mouth low) and resting faces are deadpan. The full spec is in characters.md §4.
 - **Torso.**
-  - A barrel or bean with a gradient (light upper-left, dark lower-right).
-  - A faint weave and speckle, a soft shadow under the chin, a dashed hem stitch and occlusion at the bottom.
+  - A slim straight-sided pill, about 0.7 of the head wide, with a gradient (light upper-left, dark lower-right).
+  - A soft shadow under the chin and occlusion at the bottom; smooth, no weave or speckle.
   - The generator draws all of this; never paint over it with flat fills.
-- **Clothes.** Rich detail, every piece inked: collars, lapels, plackets, buttons with thread holes, flap pockets with something sticking out, badges, pins, patches, name tags, cords, belts with buckles, stains and seams. "More detail, more elements" was the user's note on coats.
+- **Clothes.** Plain, every piece inked: a normal shirt or jacket plus the one to three items that say the job (a cap, a hi-vis vest, a badge). The user's last word on coats: "ricks detail on things isnt that detailed" (characters.md §2).
 - **Arms and legs.**
-  - Arms are thick ink lines from the shoulder edge of the torso, ending in round ink-ball hands.
-  - Legs are thick lines in the trouser colour mixed with ink; each foot is the line bending forward.
+  - Arms are thick ink lines from the shoulder edge of the torso, ending in plain round black ball hands: no fingers, no gloves.
+  - No hand ever goes over the face; the face and the body (squash, hops, leans) do the acting.
+  - Legs are thick lines in the trouser colour mixed with ink; each foot is the line bending forward. Walkers step through four poses.
 - **Figure shadows.** The research found these mostly absent, but common in sunlit exteriors (P178). The user wants them, as in the toilet frame:
   - every figure card casts its silhouette onto the floor and onto any wall behind it;
   - shadows are soft-edged, dark blue-grey and never black.

@@ -71,6 +71,17 @@ def _chevron(cx, cy, W, side):
     # "> <": each chevron points in toward the nose (the user: "> <", not "< >")
     return stroke(f"M {cx+side*a:.1f} {cy-b:.1f} L {cx-side*a*0.6:.1f} {cy:.1f} L {cx+side*a:.1f} {cy+b:.1f}", 1, 0.026*W)
 
+def _cheek_eye(cx, cy, W, lift=0.35):
+    """a grinning eye: the upright oval pushed up from below by the cheek (a soft upward arc cuts its bottom)"""
+    rx, ry = 0.038*W, 0.055*W
+    cut = cy + ry - lift*2*ry
+    cid = f"rcg{next(_ids)}"
+    d = (f"M {cx-rx*2:.1f} {cy-ry*2:.1f} L {cx+rx*2:.1f} {cy-ry*2:.1f} L {cx+rx*2:.1f} {cut+0.3*ry:.1f} "
+         f"Q {cx:.1f} {cut-0.55*ry:.1f} {cx-rx*2:.1f} {cut+0.3*ry:.1f} Z")
+    out = (f'<clipPath id="{cid}"><path d="{d}"/></clipPath>'
+           f'<ellipse clip-path="url(#{cid})" cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{INK}"/>')
+    return out, cy - ry
+
 def _closed(cx, cy, W):
     hw = 0.045*W
     return stroke(f"M {cx-hw:.1f} {cy:.1f} L {cx+hw:.1f} {cy:.1f}", 1, 0.022*W)
@@ -89,6 +100,8 @@ def eyes(x, y, W, f, state="open", lid=0.0, brows=None, odd_brow=None):
             e, top = _happy(cx, y, We), y - 0.03*We
         elif state == "wide":
             e, top = _wide(cx, y, We, f), y - 0.066*We
+        elif state == "cheek":
+            e, top = _cheek_eye(cx, y, We, lid if lid > 0 else 0.35)
         elif state == "lol":
             e, top = _chevron(cx, y, We, side), y - 0.034*We
         else:
@@ -186,6 +199,12 @@ def face(kind, rest_lid=0.0, rest_tilt=0.0, mouth="flat"):
         if kind == "blissful":    return eyes(x, y, W, f, "happy") + _open(mx, my - 0.005*W, Wm, 0.055, 0.05)
         if kind == "lol":         return eyes(x, y, W, f, "lol") + _open(mx, my - 0.015*W, Wm, 0.08, 0.08)
         if kind == "angry":       return eyes(x, y, W, f, "open", 0.3, brows=ANGRY) + _frown(mx, my, Wm, 0.05)
+        # the smile family, from calm to a full grin (closed mouths, no teeth): faces go neutral -> smile -> grin
+        # through these, so a change reads as the face moving rather than a cut
+        if kind == "neutral":     return eyes(x, y, W, f, "open", L) + _line(mx, my, Wm, 0.045)
+        if kind == "smile":       return eyes(x, y, W, f, "open", L*0.6, brows=(0.0, 0.008)) + _wedge(mx, my, Wm, 0.07, 0.018, 0.014, 0.014)
+        if kind == "happy":       return eyes(x, y, W, f, "open", 0, brows=(0.0, 0.022)) + _open(mx, my - 0.008*W, Wm, 0.075, 0.05)
+        if kind == "grin":        return eyes(x, y, W, f, "cheek", 0.33, brows=(0.0, 0.016)) + _wedge(mx, my, Wm, 0.11, 0.034, 0.036, 0.036)
         if kind == "blink":       return eyes(x, y, W, f, "closed") + rest_mouth(mouth, mx, my, Wm, f)
         return eyes(x, y, W, f, "open", L) + rest_mouth(mouth, mx, my, Wm, f)      # "neutral"
     return fn
