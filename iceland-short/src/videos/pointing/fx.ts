@@ -66,11 +66,9 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
   const low = g.createLinearGradient(0, cy + 20, 0, cy + 140); low.addColorStop(0, "rgba(120,30,70,0)"); low.addColorStop(1, "rgba(120,30,70,0.38)"); g.fillStyle = low; g.fillRect(0, cy + 20, 512, 200);
   // the folds (gyri): a dark groove with a light ridge beside it; kept off the face
   const folds: number[][] = [
-    [128, 178, 146, 196, 122, 214, 140, 236],
-    [196, 160, 186, 184, 214, 196, 204, 222, 196, 240, 172, 238, 166, 256],
-    [92, 226, 112, 230, 120, 252, 104, 272],
-    [86, 318, 112, 312, 132, 300, 150, 312],
-    [98, 362, 118, 348, 140, 352, 152, 372],
+    [96, 250, 120, 200, 180, 188, 214, 212],
+    [86, 318, 116, 300, 140, 300, 156, 318],
+    [104, 380, 126, 362, 150, 366, 164, 386],
   ];
   const groove = (pts: number[], dx: number, dy: number, col: string, lw: number) => {
     g.beginPath(); g.moveTo(pts[0] + dx, pts[1] + dy);
@@ -79,7 +77,7 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
   };
   for (const s of [-1, 1]) {
     g.save(); if (s > 0) { g.translate(512, 0); g.scale(-1, 1); g.translate(0, 6); }
-    for (const f of folds) groove(f, 0, 0, awake ? "rgba(200,70,120,0.55)" : "rgba(160,70,105,0.5)", 6);
+    for (const f of folds) groove(f, 0, 0, awake ? "rgba(200,70,120,0.32)" : "rgba(160,70,105,0.3)", 7);
     g.restore();
   }
   // a shine on the upper left of each half
