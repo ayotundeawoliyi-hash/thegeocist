@@ -36,10 +36,11 @@ NAVY, NAVY_D, GOLD = "#26386e", "#1c2550", "#e9b949"
 # Every figure is the same size: one scale (S), and the legs are fitted so every head sits exactly as high as a
 # "regular" figure's, standing or seated. The project's "thin" build is a head taller, so narrow people use "slim":
 # narrow but no taller (added here, the generator file stays as it is).
-M.BUILDS.setdefault("slim", dict(w=0.56, h=1.04, legs=1.0, egg=0.0))
+M.BUILDS.setdefault("slim", dict(w=0.78, h=0.96, legs=0.76, egg=0.0))
 def same_height(c, seated=False):
-    b = M.BUILDS[c.get("build", "regular")]
-    target = 1.15 + 1.55*(0.42 if seated else 1.0)            # regular torso + legs, in head heights
+    b, r = M.BUILDS[c.get("build", "regular")], M.BUILDS["regular"]
+    # a regular figure's torso + legs, in head heights; seated, the hip sits ~0.33 m up (half the standing leg)
+    target = 1.15*r["h"] + 1.55*r["legs"]*(0.50 if seated else 1.0)
     return max(0.25, (target - 1.15*b["h"]) / (1.55*b["legs"]))
 
 # ---------------- arm poses: (left side, right side), each (elbow, hand) in head widths / torso heights ----------------

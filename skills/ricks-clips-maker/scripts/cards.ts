@@ -15,8 +15,9 @@ import * as THREE from "three";
 import { MAN } from "./sprites";
 import { NOINK } from "../whitedeath/ink";
 
-/** the 1000 px base canvas is CARD_H metres tall: a regular adult is ~1.78 m to the top of the head, head ~0.5 m */
-export const CARD_H = 2.05, FEET = 0.955, BASE_W = 800, BASE_H = 1000;
+/** the 1000 px base canvas is CARD_H metres tall: a regular adult is ~1.77 m to the top of the head (757 px above
+ *  the soles) and about three head widths tall, head ~0.6 m wide, Rick's proportions */
+export const CARD_H = 2.34, FEET = 0.955, BASE_W = 800, BASE_H = 1000;
 const CW = 1200, CH = 1500, K = CW / BASE_W; // slot canvas: 1.5 x base
 
 const imgs = new Map<string, HTMLImageElement>();

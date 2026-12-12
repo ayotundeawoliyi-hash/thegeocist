@@ -95,10 +95,13 @@ def head_shape(cx, cy, W, f, seed):
 # the head's width and about one head-width tall. The first table here (regular = 0.82 W, chubby 1.3x) drew torsos
 # as wide as the head, which the user called fat. Even "chubby" stays well under the head's width.
 BUILDS = {
-    "thin":    dict(w=0.50, h=1.18, legs=1.10, egg=0.00),   # tall, narrow (like the top-hat guy)
-    "regular": dict(w=0.64, h=1.00, legs=1.00, egg=0.00),
-    "chubby":  dict(w=0.76, h=1.02, legs=0.90, egg=0.08),   # a little fuller, never fat
-    "stocky":  dict(w=0.70, h=0.92, legs=0.94, egg=0.04),
+    # w multiplies the base torso width (0.82 of the head), h the base torso height (1.07 head widths), legs the base
+    # legs (1.44 head widths). Measured on their full figures: torso ~0.7 of the head wide and ~1 head tall, legs
+    # ~1.1 heads, ~3 head widths in all (the user: ours were "too thin" and "a bit too tall" at w .64 / legs 1.0).
+    "thin":    dict(w=0.76, h=1.04, legs=0.80, egg=0.00),
+    "regular": dict(w=0.88, h=0.94, legs=0.76, egg=0.00),
+    "chubby":  dict(w=1.00, h=0.96, legs=0.72, egg=0.06),
+    "stocky":  dict(w=0.95, h=0.88, legs=0.74, egg=0.02),
 }
 
 def bean_shape(cx, top, w, h, f, seed, egg=0.0):

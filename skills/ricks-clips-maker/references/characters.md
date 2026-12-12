@@ -1,20 +1,36 @@
 # Characters
 
-The user's verdict on this cast was: "characters are amazing… same look at shadow, shade, character bodies… love it". Keep exactly this construction: draw only with the generator, add clothes with the kit, use one height for everyone, and make cards that cast shadows.
+The user's verdicts: "characters are amazing… love it" on the first cast, then a long steer toward Rick's Clips proper,
+ending with "love it so far". **Their favourite face** is a man with brown swept hair, flat-lidded oval eyes under
+thick brows, one brow raised, and a lopsided black smirk (`x01`, `smirk`): use it as the target when in doubt.
+
+The steer, in their words, and what it means:
+- "rick clips body is skinner not fat": slim straight-sided pill torsos (section 1).
+- "bigger eyes mouth" / "i want that eyes": brows on every face, bigger eyes and arcs, bold black mouths (section 4).
+- "ricks detail on things isnt that detailed" / "the shirt… just looking like a normal shirt… so the viewer knows
+  what person that guy is": plain clothes plus the job's signature items, nothing decorative (section 2).
+- "no bald people, if old [grey hair]… no glasses… hardly any woman, just men" (section 3).
+- "the hat, the hair… look at the hands": caps sit on top of the head; hands are plain black balls, no fingers.
+- "it doesnt need to be 100% it just try well": close and well made, not a copy.
 
 ## 1. The generator: `scripts/make_characters.py`
 This is the user's own ricks-clips generator from their 3D-video project. Don't edit it; extend it from outside, the way `make_cast.py` does.
 
 **What it draws**
 - Bean heads (white, radial shade, crescent) and plum ink `#241726`.
-- Barrel torsos with gradient, weave, speckle, chin shadow, dashed hem and bottom occlusion.
+- Pill torsos with a gradient, chin shadow and bottom occlusion. `FABRIC = False` (the default now) leaves out the
+  weave, speckle grain and dashed hem, and the speckle on heads: their clothes and heads are smooth.
 - Arms from the shoulder on the torso outline with ink-ball hands, and thick legs with feet.
 - 17 faces (`face_lib2(name)`). We keep the names but draw the faces with `ricks_eyes.py` (section 4), because the generator's dot eyes and thin mouths are not their look.
 - Talk frames (`talk_face`), hair (`make_hair`, `hair_front`, `hair_back`, `make_behind`), hats, glasses (`glasses_overlay`), teacher eyes and hair, and patterns (`make_pattern`).
+  For hair use `ricks_eyes.hair` instead (section 3); the generator's caps and beanies (`make_hair("cap")`) are fine.
 
-**Builds** (`M.BUILDS`): `regular` (1/1/1), `chubby` (wide belly), `stocky` (broad, short torso), `thin` (narrow and a head taller).
-- Because everyone must be the same height, don't use `thin`.
-- `make_cast.py` adds `slim` (w .70, h 1.04, legs 1.0) for narrow people.
+**Builds** (`M.BUILDS`), measured on Rick's full figures: the torso is a straight-sided pill about 0.7 of the head's width
+and about one head tall, the legs about 1.1 head widths, about three head widths in all. `w` multiplies the base torso
+width (0.82 of the head), so w .88 gives 0.72 of the head. The user called w .64 with longer legs "too thin" and "a bit
+too tall".
+- `regular` (w .88, h .94, legs .76), `stocky` (w .95, short), `chubby` (w 1.0, only for a story reason), `thin` (w .76, taller).
+- Because everyone must be the same height, don't use `thin`. `make_cast.py` adds `slim` (w .78) for narrow people.
 
 **A character** is a dict with these keys:
 - `id`, `seed`, `face_dir` (+1 faces right, −1 left), `torso` (colour), `pants`, `build`, `scale`, `hat`, `behind` (hair behind the head)
@@ -23,37 +39,35 @@ This is the user's own ricks-clips generator from their 3D-video project. Don't 
 For arms, x is in head widths from the centre, y is a fraction of torso height from the top, and negative y means raised. "near" is the arm on the facing side.
 
 ## 2. Clothes: `scripts/coats.py`
-The clothes are our own, but built the generator's way. Each costume is a `torso_extra(cx, t, w, h, s)` function that returns SVG. The generator clips it to the bean torso, then lays its own gradient, shadow, hem, speckle and weave on top. So the clothes take the same shading as the body, and that is why they look like they belong.
+Each costume is a `torso_extra(cx, t, w, h, s)` function that returns SVG; the generator clips it to the torso and lays
+its gradient and shadow over it, so the clothes take the body's shading.
 
-**Ready-made costumes**
+**Their level of detail.** A normal plain shirt or jacket, plus the few things that say the JOB at a glance, so the
+viewer knows who the person is: their traffic officer is a cap and a hi-vis vest with two bands; their soldiers are a
+brim helmet and a tunic with pockets and an ammo belt; their sheriff is a campaign hat and a star. Job items are
+welcome; decoration is not (no weave, stitching, pens in every pocket, pins, chains, name tags, cords).
+
+**Use these** (the cast uses them):
 | Function | What it gives |
 |---|---|
-| `crew_jacket(base, f, ...)` | Uniform jacket. Shirt and tie (striped), buttons, epaulettes with stripes, lapels, wing pin, chest item (pen/notebook), pocket-watch chain, trainee leaf mark, lanyard, whistle cord, bag strap, belly. |
-| `platform_vest(shirt, f)` | Hi-vis vest with silver bands, radio, whistle cord, armband. |
-| `tourist_hoodie(col, f)` | Hood rim, drawstrings, print, kangaroo pocket, ribbed waistband, ice-cream drip, backpack straps and clip, flag pin. |
-| `lab_coat(f, shirt, tie, ...)` | Lapels, pens, lanyard and ID card, stain, lower pockets with items (ruler, paper, notebook, pencil). |
-| `office_suit(col, f, ...)` | Suit with tie, pocket square, buttons. |
-| `shirt_plus(pattern, col, f, pen, lanyard)` | A patterned shirt with optional pen and lanyard. |
+| `plain_jacket(base, f, shirt, tie, btn, n_btn, mark, bag, lapel)` | Suit or uniform: shirt V, plain tie, a short row of buttons; lapels for suits (`lapel=False` for uniforms); `mark` = trainee leaf, `bag` = shoulder strap. |
+| `plain_vest(shirt, f, vest)` | Shirt and tie under an open hi-vis vest with two silver bands. |
+| `plain_tee(col, f, camera)` | Plain T-shirt with a round neck; `camera` hangs one on a strap (a tourist). |
+| `plain_labcoat(f, shirt, tie, coat, lanyard)` | Lab coat: shirt V between lapels, one pocket with one pen, optional lanyard. |
+| `plain_shirt(col, f, tie)` | Collar points and the button line, optional tie. |
 
-**Parts for new costumes**
-- `pocket` (flap, button, welt, tilt, item), `shirt_v`, `lapels`, `epaulette`, `belt`
-- `name_tag`, `wing_pin`, `beginner_mark`, `flag_pin`, `cord`, `chain`, `id_card`, `radio`
-- `creases`, `side_seams`, `stain`, `stitch`, `button`
-- items: `pens`, `pencil`, `notebook`, `ruler`, `folded_paper`, `whistle`
+The older busy costumes (`crew_jacket`, `platform_vest`, `tourist_hoodie`, `lab_coat`, `office_suit`, `shirt_plus`)
+stay in the file for parts, but the user rejected that density: don't dress the cast with them.
 
-**Density rule.** A main character's coat should have at least 8–12 distinct elements, and a crowd member's 2–4. Put things in pockets.
-- Pockets are placed from the torso centre (`cx + side*w*0.25 - pw/2`), so they stay inside the bean.
-- `f` is the facing direction: details shift toward the facing side.
+**Parts for new costumes:** `shirt_v`, `lapels(edge_stitch=False)`, `button(holes=False)`, `pocket`, `belt`,
+`beginner_mark`, `cord`, `id_card`, `radio`, `whistle`.
 
-**Costume ideas by job**
-- **Polo shirt with patches.** Patches, a name tag ("NEW GUY"), a pen. Prop: a pencil in the mouth.
-- **Mechanic.** Overall bib, rag in the pocket, wrench, oil stains.
-- **Chef.** Double-breasted buttons, towel, thermometer pen.
-- **Police.** Badge, radio, belt, cuffs.
-- **Pilot.** Wings, stripes, lanyard.
-- **Farmer.** Overalls with buckles, patch, wheat stalk.
-
-Write each new costume as a function in coats.py, reusing the parts.
+**Costume by job: pick the 1–3 signature items**
+- Police / traffic: cap with badge, hi-vis vest or a badge and belt.
+- Train crew: the cap below, a navy jacket with gold buttons, a tie.
+- Soldier: brim helmet, pockets and a belt with pouches.
+- Chef: white double-breasted jacket and a tall hat. Mechanic: overall bib and a wrench. Farmer: straw hat and overalls.
+- Tourist: cap, plain tee, a camera. Scientist: white coat. Office: plain suit and tie.
 
 ## 3. Writing the cast: `scripts/make_cast.py`
 Copy it and replace `CAST` (main characters) and `make_crowd` (extras). Point the output with environment variables:
@@ -66,7 +80,24 @@ LINEUP=<scratch>/cast.png LINEUP2=<scratch>/crowd.png python3 -I make_cast.py
 **Cast-entry keys** beyond the generator's:
 - `poses`: from `POSE`. `seat_` + a pose gives the seated version.
 - `faces`, plus `talk=True` for the talk frames and `extra_faces` for overlays such as sunglasses.
-- `rest=(lid, brow_tilt)` (their resting eyes, see section 4), `acc` (an accessory drawn on every face: `R.glasses`, a moustache), `gloves`.
+- `rest=(lid, brow_tilt)` (0 = the default resting lid, see section 4), `show` (the pose the lineup draws).
+- No glasses, no white gloves: the user's rules. `acc` still draws an accessory on every face if a story ever needs one.
+
+**Who is in it.** Men (their videos hardly have women). No bald heads: everyone has hair or a hat; older men get grey
+hair with a side part.
+
+**Hair: `R.hair(color, part=±1, style)`**, measured on their boss, the "Japan" guy and the office pair:
+- A cap over the skull that comes down the temples to about eye level, ink outlined.
+- The hairline has character: `sweep` (a fringe from high on one side to low on the other), `part` (two curtains
+  splitting at a side part, with the part line drawn; the default for grey), `bowl` (a flat arc).
+- A few long parallel strand bands following the flow: lighter on dark hair, darker on grey.
+- Colours: black `#2a2430`, dark brown `#3e2c24`, brown `#6b4a32`, grey `#a39fae`.
+
+**Hats sit ON TOP of the head** like their officer's cap: `rail_cap()` has a flared crown, a band with a gold cord, a
+short dark peak and one big badge, with the brim above the brows so the face is clear. No hair shows under a cap.
+
+**Hands** are plain black balls: no fingers (a point is the whole arm reaching out) and no gloves. Held props (phone,
+clipboard) are drawn in `body_inner`, and the ball hand is redrawn over them.
 
 **Poses** (`POSE` = (left arm, right arm) as screen sides):
 - `rest`, `point`, `pointup`, `front`, `both_up`, `half_up`, `phone`, `clip`, `wheel`
@@ -74,7 +105,8 @@ LINEUP=<scratch>/cast.png LINEUP2=<scratch>/crowd.png python3 -I make_cast.py
 
 **Same size**
 - Everyone uses scale `S`.
-- `same_height(c, seated)` sets `leg_len` so that torso + legs equals a regular figure's. Every head centre then lands at the same height: y 212.4 standing and 429.8 seated, in the base canvas.
+- `same_height(c, seated)` sets `leg_len` so that torso + legs equals a regular figure's. Every head centre then lands at the same height: y 319.1 standing and 461.5 seated, in the base canvas (seated, the
+  hip sits about half a standing leg up). `cards.ts` sets CARD_H 2.34 so a figure stands about 1.77 m in the 3D set.
 - Check this in the manifest after every change. The heads must match within a pixel.
 - Children, if a story needs them, are the one exception: a smaller scale, stated on purpose.
 
@@ -84,69 +116,55 @@ LINEUP=<scratch>/cast.png LINEUP2=<scratch>/crowd.png python3 -I make_cast.py
 - Manifest entries with the head box and the head centre per body.
 - Faces (all from ricks_eyes.py) include `blink` and, when `talk=True`, `talk_0..2`.
 
-**Accessories stay on in every reaction.** Glasses, moustaches and sunglasses are drawn into every face layer via `acc` / overlays.
+**Accessories stay on in every reaction** (drawn into every face layer via `acc`), but the cast now has none.
 
 ## 4. Faces: `scripts/ricks_eyes.py`
-The generator's own faces have small dot eyes and thin mouths. Every face comes from `ricks_eyes.py` instead. The user steered it in three rounds:
-1. "see eyes on rick clips" / "look at eyes and mouth": bigger eyes and filled mouths.
-2. "u make it cute i dont want it cute": the features had been placed too low.
-3. "the eyes are weird… rick clips ain't slanted, it's straight… i want the temu eyes": plain upright ovals, with no sloping lids.
+Every face comes from `ricks_eyes.py` (the generator's dot eyes and thin mouths are not their look). Measured on their
+close-ups (the office boss, the worker, the smirking white head); sizes are in head widths W.
 
 **Eyes**
-- Plain, upright solid black ovals, about 0.07 x 0.12 of the head width, no highlight.
-- Centres ±0.12 head widths from the face centre, on the head's middle line.
-- **No lids and no brows at rest. Nothing slanted.**
-- **Lid.** Only bored and unimpressed get one: a straight horizontal line across the eye, with the oval cut off above it (`lid` 0.45 / 0.55).
-- **Brows** appear only for a feeling, and are always a straight bar just over the eye:
-  - angry or determined: the inner end drops onto the eye
-  - worried: the inner end raised
-  - skeptical: one bar raised
-- **Happy:** small ∩ arcs. **Shock:** white rings with an off-centre pupil. **Strain:** > <. **Blink:** short flat lines.
+- Plain UPRIGHT black ovals, about 0.10 x 0.14 W, centres ±0.15 W from the face centre (`EX`). Never slanted.
+- At rest a straight lid line cuts the top off (`REST_LID` 0.30): calm, a little unimpressed, like their adults.
+- **Happy:** thick ∩ arcs about 0.16 W wide. **Shock:** white rings with a dot pupil. **Strain:** "> <", each
+  chevron pointing in toward the nose (the user: "> <", not "< >"). **Blink:** short flat lines.
 
-**Mouths: filled dark shapes, never thin lines**
-- a thick flat dash (the usual resting mouth)
-- a small frown (an upside-down crescent)
-- a lopsided smirk (the facing-side end curls up)
-- a crescent smile
-- a small "o"
-- an open D with a tongue
-- gritted teeth, for strain only
+**Brows on EVERY face**
+- Short THICK dark bars about 0.15 W wide, gently arched, level at rest, about one eye-height above the eye and just
+  under the hairline.
+- Feelings move them: angry drops the inner ends (with lidded eyes), worried lifts them, skeptical raises one,
+  surprise lifts both a little (not into the fringe).
+- On the strain face they are straight worried bars with a clear gap above the "> <" (`brows=(0.8, 0.024, 0.0)`);
+  crowded against the chevrons they read as doubled and "cringe".
 
-**Not cute**
-- Features are spread like an adult's: eyes on the head's middle line, mouth about 0.2 of the head height below them (`EYE_Y` / `MOUTH_Y`). Bunched low on the big round head, they read as a baby face.
-- Resting mouths are deadpan or grumpy (`mouth="flat"` or `"frown"`). Give a resting smirk to only one or two cheeky characters. Smiles belong to reactions, on the key word.
+**Mouths: bold and SOLID BLACK**
+- a wide thin crescent smile, thickest in the middle with tapered lifted ends
+- a thick flat dash, a small frown, a lopsided smirk, a small "o"
+- a wide open D: solid black, no tongue and no teeth (the user: "rick clips… just have the black mouth")
+- a tall black oval for a scream
+- gritted teeth for nervous only: a tall white bar, two rows, four columns
 
-**Mapping.** `R.face(kind, rest_lid, rest_tilt, mouth)` maps the library names:
+**Not cute.** Features spread like an adult's (`EYE_Y` / `MOUTH_Y`); resting mouths deadpan or grumpy, a resting
+smirk for one or two cheeky characters; smiles land on the key word.
+
+**Mapping.** `R.face(kind, rest_lid, rest_tilt, mouth)`:
 | Kind | Face |
 |---|---|
-| unimpressed | flat lid, frown |
-| bored | lower flat lid, dash |
-| smirk | one raised brow, smirk |
+| unimpressed / bored | lower flat lid, frown / dash |
+| smirk | resting lid, one raised brow, smirk (the user's favourite) |
 | suspicious | flat lid, one brow pressed down |
-| oh | plain ovals, "o" |
-| stunned | rings, "o" |
-| wow | rings, open D |
-| scream | rings, worried brows, tall open mouth |
-| yell | angry brows, open D |
-| angry | angry brows, frown |
-| nervous | > < with gritted teeth |
-| content | arcs, crescent |
-| giggle, laugh, big_laugh, blissful | arcs with open mouths of growing size |
-| lol | > < with an open mouth |
-| blink | flat lines |
-| neutral | plain ovals and the resting mouth |
+| oh / stunned / wow | open ovals or rings, brows up a little, "o" or open D |
+| scream | rings, worried brows, tall black oval |
+| yell / angry | lidded eyes, angry brows, open D / frown |
+| nervous | "> <", straight worried brows, gritted teeth |
+| content | arcs, crescent smile |
+| giggle, laugh, big_laugh, blissful | arcs with black open mouths of growing size |
+| lol | "> <" with an open mouth |
+| blink / neutral | flat lines / resting eyes and the resting mouth |
 
-- `R.talk_face(R.talk_eyes(lid, tilt), state, mouth)` gives the talk frames: 0 = the resting mouth, 1 = a small dark oval, 2 = an open D.
-- `R.glasses` and `R.sunglasses` sit on the same eye line, sized for these eyes. Never use the generator's `glasses_overlay` with them.
+- `R.talk_face(R.talk_eyes(lid, tilt), state, mouth)`: 0 = the resting mouth, 1 = a small dark oval, 2 = an open D.
+- Glasses and sunglasses exist (`R.glasses`, `R.sunglasses`) but the user said no glasses.
 
-**Rest per character.** Each cast entry has `rest=(lid, tilt)` and `mouth=`. Keep `rest=(0, 0)` (plain ovals) for nearly everyone, and set the mood with `mouth`:
-- trainer and guard: frown
-- rookie, conductor, researcher 1: flat
-- tourist and researcher 2: smirk
-
-An occasional crowd member gets a sleepy flat lid (0.35).
-
-**Teeth.** The user once rejected toothy grins, so smiles have no teeth; gritted teeth appear only for strain. If the user asks for a closed-eye toothy grin, add it as its own kind.
+**Teeth.** No toothy grins; gritted teeth only for strain.
 
 ## 5. Acting
 - **Choose a face per line.** Use the face that fits the line:
@@ -175,5 +193,6 @@ An occasional crowd member gets a sleepy flat lid (0.35).
 
 ## 7. Showing the cast to the user
 - Show a lineup sheet (`LINEUP`) and a crowd sheet (`LINEUP2`), rendered at roughly 2400–3000 px wide.
+- Put their close-ups beside ours at the same size (a "Rick's Clips / Ours now" sheet): the user judges side by side.
 - For new clothes, show coat close-ups. For faces, show a reaction sheet: rows of people, columns of reactions.
 - At step 6, use `step_pair.py` with the old lineup in red and the new one in green.
