@@ -69,12 +69,8 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
     [128, 178, 146, 196, 122, 214, 140, 236],
     [196, 160, 186, 184, 214, 196, 204, 222, 196, 240, 172, 238, 166, 256],
     [92, 226, 112, 230, 120, 252, 104, 272],
-    [150, 248, 136, 262, 150, 280, 132, 298],
     [86, 318, 112, 312, 132, 300, 150, 312],
     [98, 362, 118, 348, 140, 352, 152, 372],
-    [120, 404, 138, 392, 160, 398, 172, 386],
-    [236, 196, 222, 212, 236, 228, 226, 246],
-    [160, 200, 170, 214, 158, 226, 170, 238],
   ];
   const groove = (pts: number[], dx: number, dy: number, col: string, lw: number) => {
     g.beginPath(); g.moveTo(pts[0] + dx, pts[1] + dy);
@@ -83,8 +79,7 @@ export const brain = (awake: boolean) => (g: CanvasRenderingContext2D, w: number
   };
   for (const s of [-1, 1]) {
     g.save(); if (s > 0) { g.translate(512, 0); g.scale(-1, 1); g.translate(0, 6); }
-    for (const f of folds) groove(f, 3, 4, awake ? "rgba(255,232,240,0.85)" : "rgba(245,215,228,0.7)", 5);
-    for (const f of folds) groove(f, 0, 0, awake ? "#b8406f" : "#9c4a6c", 7);
+    for (const f of folds) groove(f, 0, 0, awake ? "rgba(200,70,120,0.55)" : "rgba(160,70,105,0.5)", 6);
     g.restore();
   }
   // a shine on the upper left of each half
