@@ -5,8 +5,7 @@ foot bending forward, the skill's face library (face_lib2) and its talk frames (
 
 Characters are added the way the project says (one dict per character: id, seed, face_dir, torso, pants, build, face,
 hat, behind, torso_extra, scale, arms with "near"/"far" poses). The clothes are our own, built like the project's
-(torso_extra layers in coats.py). White gloves (the script says "white gloves") are a white ball with an ink ring
-drawn over the ball hand.
+(torso_extra layers in coats.py). Hands are plain black balls, no fingers and no gloves, like theirs.
 Seated people are the same drawing with short legs (leg_len), which is how a sitting person reads from the front.
 
 The video swaps faces every few frames, so each character is written as layers:
@@ -214,13 +213,8 @@ def body_inner(c, pose, cx=CX, oy=FOOT, face=None, hat=False):
     body = M.character(cc, cx, oy)
     extra = ""
     for side, el, hd in hands(cc, arm, cx, oy):
-        pointing = arm in ("point", "pointup") and side == 1
-        if pointing:   # a short index finger along the forearm
-            dx, dy = hd[0]-el[0], hd[1]-el[1]; L = math.hypot(dx, dy) or 1; ux, uy = dx/L, dy/L; s = cc["scale"]
-            extra += stroke(f"M {hd[0]:.1f} {hd[1]:.1f} L {hd[0]+ux*24*s:.1f} {hd[1]+uy*24*s:.1f}", s, 7.5, INK if not c.get("gloves") else INK)
-            if c.get("gloves"): extra += stroke(f"M {hd[0]:.1f} {hd[1]:.1f} L {hd[0]+ux*23*s:.1f} {hd[1]+uy*23*s:.1f}", s, 3.6, "#ffffff")
-        if c.get("gloves"):
-            s = cc["scale"]; extra += f'<circle cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" r="{10.5*s:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="{4.2*s:.1f}"/>'
+        # hands are plain black balls like theirs (the user: "black hand like rick clips, no fingers"): no pointing
+        # finger and no white gloves; a point is the whole arm reaching out
         if arm == "phone" and side == 1:
             s = cc["scale"]; px, py = (hands(cc, arm, cx, oy)[0][2][0] + hd[0])/2, hd[1] + 2*s
             extra += f'<g transform="rotate(-6 {px:.1f} {py:.1f})"><rect x="{px-30*s:.1f}" y="{py-48*s:.1f}" width="{60*s:.1f}" height="{100*s:.1f}" rx="{9*s:.1f}" fill="#2b2f3a" stroke="{INK}" stroke-width="{5*s:.1f}"/>'

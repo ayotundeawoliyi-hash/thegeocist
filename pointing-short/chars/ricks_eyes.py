@@ -6,7 +6,8 @@ the face centre. At rest a straight lid line cuts the top off (their adults look
 EVERY face has brows: short THICK dark bars, gently arched, level at rest, about 0.15 W wide, one eye-height above the
 eye, just under the hairline. Feelings move the brows: angry drops the inner ends, worried lifts them, skeptical raises one.
 Happy closes the eyes into thick arcs (0.16 W wide) under higher brows; shock opens them into white rings with a dot.
-Mouths are bold: a thin wide tapered crescent smile, a short dash, a smirk, an "o", a wide open D with a tongue, and for
+Mouths are bold and solid black: a thin wide tapered crescent smile, a short dash, a smirk, an "o", a wide open D (no
+tongue, no teeth), and for
 nervous a tall white bar of gritted teeth in two rows (no toothy grins otherwise).
 Features sit like an adult's (eyes mid-head, mouth well below): bunched low they read as a baby face, "cute".
 
@@ -134,8 +135,8 @@ def _grit(x, y, W, w=0.085, h=0.075):
 def _o(x, y, W, rx=0.022, ry=0.026):
     return f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx*W:.1f}" ry="{ry*W:.1f}" fill="{DARK}"/>'
 
-def _open(x, y, W, w=0.075, h=0.07, tongue=True):
-    """an open D-shaped mouth (flat top, round bottom), a tongue at the bottom; no teeth"""
+def _open(x, y, W, w=0.075, h=0.07, tongue=False):
+    """an open D-shaped mouth (flat top, round bottom), solid black like theirs: no tongue, no teeth"""
     hw, hh = w*W, h*W
     out = (f'<path d="M {x-hw:.1f} {y:.1f} Q {x:.1f} {y-0.012*W:.1f} {x+hw:.1f} {y:.1f} '
            f'Q {x+hw*0.9:.1f} {y+hh*1.1:.1f} {x:.1f} {y+hh:.1f} Q {x-hw*0.9:.1f} {y+hh*1.1:.1f} {x-hw:.1f} {y:.1f} Z" fill="{DARK}"/>')
@@ -144,8 +145,7 @@ def _open(x, y, W, w=0.075, h=0.07, tongue=True):
     return out
 
 def _tall(x, y, W, w=0.04, h=0.075):
-    return (f'<ellipse cx="{x:.1f}" cy="{y+h*W*0.45:.1f}" rx="{w*W:.1f}" ry="{h*W*0.6:.1f}" fill="{DARK}"/>'
-            f'<ellipse cx="{x:.1f}" cy="{y+h*W*0.8:.1f}" rx="{w*W*0.6:.1f}" ry="{h*W*0.2:.1f}" fill="{TONGUE}"/>')
+    return f'<ellipse cx="{x:.1f}" cy="{y+h*W*0.45:.1f}" rx="{w*W:.1f}" ry="{h*W*0.6:.1f}" fill="{DARK}"/>'
 
 def _wavy(x, y, W):
     hw = 0.06*W; d = f"M {x-hw:.1f} {y:.1f}"
