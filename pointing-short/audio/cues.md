@@ -4,6 +4,7 @@ Voice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), l
 
 ## SFX
 -   0.00 s  cab bed, shot 1 (speed 0.03-0.42) (-17 dB)
+-   0.00 s  opening fly-in whoosh (-19 dB)
 -   1.40 s  point pop (-15 dB)
 -   1.47 s  green signal ting (-18 dB)
 -   4.93 s  platform bed, shot 2 (-21 dB)
@@ -27,6 +28,7 @@ Voice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), l
 -  33.57 s  train rolling past at 6.5 m/s (-14 dB)
 -  36.11 s  brake squeal (-15 dB)
 -  39.27 s  cab bed, shot 13 (speed 0.39-0.22) (-17 dB)
+-  39.82 s  steam from the ears (-19 dB)
 -  41.27 s  cab bed, shot 14 (speed 0.65-0.65) (-18 dB)
 -  45.70 s  ding (eyes) (-21 dB)
 -  46.34 s  ding (handsE) (-21 dB)
@@ -34,6 +36,10 @@ Voice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), l
 -  47.20 s  ding (ears) (-21 dB)
 -  48.04 s  agree chime (-21 dB)
 -  48.67 s  lab room tone, shot 15 (-6 dB)
+-  49.51 s  tick ding (-22 dB)
+-  49.66 s  cross buzz (-22 dB)
+-  49.96 s  tick ding (-22 dB)
+-  50.11 s  cross buzz (-22 dB)
 -  50.38 s  chart drop slide (-20 dB)
 -  52.67 s  cab bed, shot 16 (stopped) (-17 dB)
 -  54.67 s  cab bed, shot 17 (stopped) (-16 dB)
@@ -41,7 +47,9 @@ Voice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), l
 -  54.75 s  green signal ting (-18 dB)
 -  55.40 s  platform bed, shot 18 (-21 dB)
 -  55.40 s  train pulling in, stopping at 57.62 (-12 dB)
--  56.88 s  phone shutter (-8 dB)
+-  56.77 s  phone record beep (-15 dB)
+-  57.84 s  push into the phone (-22 dB)
+-  59.40 s  tourist's point ting (-18 dB)
 
 ```
 Summary:

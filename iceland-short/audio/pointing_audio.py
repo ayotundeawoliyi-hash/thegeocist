@@ -6,6 +6,8 @@
 # dissolves and switch on the hard cuts (4, 8, 17). Hits: a swish and a pop on every pointing yell, a green-signal ting,
 # the speed needle, watch ticks, a sweat drop, a ghostly wooo, a sparkle, the rush-past and brake squeal, the passengers'
 # ohh and aww, a snore, four rising dings and a chime, a slide-whistle chart drop, a ta-da, a phone shutter, a little laugh.
+# The 10/10 pass adds: a fly-in whoosh on the opening, steam from the purple trainer's ears, the lab's tick dings and
+# cross buzzes, the phone's record beep, a push into its screen, and a ting when the tourist points too.
 # SFX (trimmed to the key hits on request: no fake voices, no clutter) are high-passed at 120 Hz and sit 20 LU under the voice with big hits a further 5 dB down (quiet, like Ricks Clips, not booming).
 # Music: "Fluffing a Duck" Kevin MacLeod (incompetech.com)
 #        Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
@@ -226,6 +228,24 @@ def chuckle(r, n=4):
         g = 1.0 - 0.13 * k; place_m(out, hp(r.standard_normal(ns(0.03)), 1500) * 0.3 * g, k * 0.15); place_m(out, y * 0.3 * g, k * 0.15 + 0.02)
     return fades(out, 0.002, 0.03)
 
+def buzz(r, dur=0.16, f=150):
+    """a quiz 'bzzt' for a wrong answer (the lab's red crosses): a soft square buzz"""
+    t = tt(dur); sq = np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + np.sin(2 * np.pi * 2 * f * t) * 0.2
+    return fades(lp(sq, 2400) * np.clip(t / 0.005, 0, 1) * np.exp(-t / 0.12) * 0.22, 0.003, 0.03)
+def rec_beep(r):
+    """the tourist's phone starting to record: two quick soft beeps"""
+    out = np.zeros(ns(0.3))
+    for k, f in enumerate((1175, 1568)):
+        t = tt(0.07); place_m(out, np.sin(2 * np.pi * f * t) * np.clip(t / 0.004, 0, 1) * np.clip((0.07 - t) / 0.02, 0, 1) * 0.22, k * 0.11)
+    return out
+def steam(r):
+    """steam blowing from the trainer's ears: two hissing kettle puffs"""
+    out = np.zeros(ns(1.0))
+    for k, d in enumerate((0.0, 0.42)):
+        t = tt(0.45); e = np.clip(t / 0.03, 0, 1) * np.exp(-t / 0.16)
+        place_m(out, bp(r.standard_normal(len(t)), 2500, 9000) * e * 0.16 * (1.0, 0.85)[k], d)
+    return fades(out, 0.002, 0.05)
+
 def build_sfx():
     r = rng(1797); rows = []
     PAD = ns(4.0); big = np.zeros((2, N + 2 * PAD))
@@ -251,6 +271,7 @@ def build_sfx():
             if sid == 18: put("train pulling in, stopping at %.2f" % STOP_IN, padded(lambda t0, dd: train_by(t0, dd, r, arriving), a, d) * env, a, -11.5)
         else:
             put(f"lab room tone, shot {sid}", padded(lambda t0, dd: lab(dd, r), a, d) * env, a, -6.5)
+    put("opening fly-in whoosh", G.whoosh(1.3, r, peak=0.35, f_lo=300, f_hi=2000), 0.0, -19)
     put("departure chime", departure_chime(r), B[1] + 0.3, -19, -0.3)
     # every pointing yell: the arm snaps out (swish) and lands (pop); the green signal answers with a ting
     calls = [EV["yell"]] + [l["s"] for l in LINES if l["role"] in ("T", "D")]  # yell, sig1, speed, ontime, clear, sig2
@@ -262,13 +283,21 @@ def build_sfx():
     # the guard has seen a ghost; way cooler
     # the next station: we sail past the stop line, the brakes, the passengers
     put("brake squeal", squeal(r), EV["stop"] + 0.25, -15, -0.2)
+    # the trainer turns purple and steams (film.ts: the flush passes 0.55 at shot 13 + 0.55 s)
+    put("steam from the ears", steam(r), SHOTS[12][0] + 0.55, -19)
     # autopilot; eyes, hands, mouth, ears; all agree
     for k, (w, f) in enumerate(zip(("eyes", "handsE", "mouth", "ears"), (1047, 1319, 1568, 2093))): put(f"ding ({w})", Y.ding(r, f), EV[w], -21, -0.3 + 0.2 * k)
     put("agree chime", chime(r), EV["agree"], -21)
     # the lab: the chart drops, 85 %
+    # the lab test: green ticks for the pointer, red crosses for the one who just looks (film.ts VT / VX)
+    for d in (0.15, 0.6): put("tick ding", Y.ding(r, 2093), EV["tested"] + d, -22, 0.3)
+    for d in (0.3, 0.75): put("cross buzz", buzz(r), EV["tested"] + d, -22, -0.3)
     put("chart drop slide", Y.slide_whistle(0.9, 1500, 400), EV["mistakes"], -19.5)
-    # the tourist films the weird guy; the train arrives and stops
-    put("phone shutter", phone_shutter(r), EV["films"], -8, 0.3)
+    # the tourist films the weird guy (film.ts PH): the phone starts recording, we push into its screen, and he points
+    # at the signal himself
+    put("phone record beep", rec_beep(r), EV["tourist"] + 0.15, -15, 0.2)
+    put("push into the phone", G.whoosh(0.45, r, peak=0.3, f_lo=400, f_hi=2600), EV["yelling"] - 0.12, -22)
+    put("tourist's point ting", ting(r), EV["hear2"] + 0.28, -17.5, -0.2)
     return big[:, PAD:PAD + N], rows
 
 def build_music(vref):
