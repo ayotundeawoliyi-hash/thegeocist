@@ -6,7 +6,7 @@
 # dissolves and switch on the hard cuts (4, 8, 17). Hits: a swish and a pop on every pointing yell, a green-signal ting,
 # the speed needle, watch ticks, a sweat drop, a ghostly wooo, a sparkle, the rush-past and brake squeal, the passengers'
 # ohh and aww, a snore, four rising dings and a chime, a slide-whistle chart drop, a ta-da, a phone shutter, a little laugh.
-# SFX are high-passed at 120 Hz and sit 14 LU under the voice with big hits a further 5 dB down (quiet, like Ricks Clips, not booming).
+# SFX (trimmed to the key hits on request: no fake voices, no clutter) are high-passed at 120 Hz and sit 20 LU under the voice with big hits a further 5 dB down (quiet, like Ricks Clips, not booming).
 # Music: "Fluffing a Duck" Kevin MacLeod (incompetech.com)
 #        Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 #        Ducked ~3 dB under speech, bed at voice -10 LU, fades out over the last 1 s.
@@ -254,34 +254,20 @@ def build_sfx():
     # every pointing yell: the arm snaps out (swish) and lands (pop); the green signal answers with a ting
     calls = [EV["yell"]] + [l["s"] for l in LINES if l["role"] in ("T", "D")]  # yell, sig1, speed, ontime, clear, sig2
     for k, t in enumerate(calls):
-        put("point swish", G.whoosh(0.3, r, peak=0.15, f_lo=900, f_hi=4200, width=0.7, tail=0.08), t - 0.15, -21, 0.2 * ((k % 3) - 1))
-        put("point pop", Y.pop(r, 1000 + 60 * (k % 3)), t, -10)
+        put("point pop", Y.pop(r, 1000 + 60 * (k % 3)), t, -15)
     for t in (EV["yell"], EV["points"], EV["sig2"]): put("green signal ting", ting(r), t + 0.07, -17.5, 0.3)
     # the desk: the needle up to sixty, the watch
-    put("speed needle sweep", needle(r), EV["dial"], -10, -0.2)
-    put("watch ticks", watch_ticks(r), EV["clock"], -5, -0.1)
     # is he okay?
-    put("sweat drop", sweat(r), EV["okay"], -10, 0.2)
     # the guard has seen a ghost; way cooler
-    put("ghost wooo", ghost(r), EV["ghost"], -13)
-    put("sparkle", sparkle_sfx(r, 6), EV["cooler"], -29, 0.2)
     # the next station: we sail past the stop line, the brakes, the passengers
-    put("train rush-past", rush(r), EV["stop"] - 0.55, -23)
     put("brake squeal", squeal(r), EV["stop"] + 0.25, -15, -0.2)
-    put("passengers ohh", ohh(r), EV["two"], -30)
-    put("passengers aww", ohh(r, 12, "aww"), EV["roll"], -30.5)
     # autopilot; eyes, hands, mouth, ears; all agree
-    put("sleepy snore", snore(r), EV["autopilot"], -12)
-    for k, (w, f) in enumerate(zip(("eyes", "handsE", "mouth", "ears"), (1047, 1319, 1568, 2093))): put(f"ding ({w})", Y.ding(r, f), EV[w], -17.5, -0.3 + 0.2 * k)
-    put("agree chime", chime(r), EV["agree"], -19); put("sparkle", sparkle_sfx(r, 5), EV["agree"] + 0.15, -31.5, -0.2)
+    for k, (w, f) in enumerate(zip(("eyes", "handsE", "mouth", "ears"), (1047, 1319, 1568, 2093))): put(f"ding ({w})", Y.ding(r, f), EV[w], -21, -0.3 + 0.2 * k)
+    put("agree chime", chime(r), EV["agree"], -21)
     # the lab: the chart drops, 85 %
     put("chart drop slide", Y.slide_whistle(0.9, 1500, 400), EV["mistakes"], -19.5)
-    put("ta-da", tada(r), EV["eighty"], -10.5)
     # the tourist films the weird guy; the train arrives and stops
-    put("arrival brake squeal", squeal(r, 0.9, 2600), STOP_IN - 0.8, -16, -0.3)
-    put("air brake hiss", air_hiss(r), STOP_IN + 0.1, -16, -0.3)
     put("phone shutter", phone_shutter(r), EV["films"], -8, 0.3)
-    put("small laugh", chuckle(r), EV["hear2"], -21, 0.3)
     return big[:, PAD:PAD + N], rows
 
 def build_music(vref):
@@ -302,7 +288,7 @@ def main():
     vv = np.zeros(N); vv[: min(N, len(v1))] = v1[:N]; v = st(vv)
     vref = integrated(v); log(f"voice {vref:.2f} LUFS, {DUR:.2f} s ({TOTAL} frames), shots at {[round(b, 2) for b in B[1:-1]]}")
     s, rows = build_sfx(); s = hp(s, 120, order=4)  # no sub boom
-    s *= dbg(vref - 14.0 - lufs(s)); log(f"sfx {lufs(s):.2f} LUFS")
+    s *= dbg(vref - 20.0 - lufs(s)); log(f"sfx {lufs(s):.2f} LUFS")
     m = build_music(vref); log(f"music {lufs(m):.2f} LUFS")
     mix0 = v + s + m; Gm = -14.0 - lufs(mix0)
     for _ in range(6):
@@ -312,7 +298,7 @@ def main():
     y = fades(y, 0.0, 0.004); assert y.shape == (2, N); write_wav(out, y)
     log(f"mix {lufs(y):.2f} LUFS, TP {true_peak(y):.2f}, LRA {lra(y):.1f}")
     with open(os.path.join(CUES, "cues.md"), "w") as f:
-        f.write('# Pointing short: sound cues\n\nVoice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech, fades out over the last 1 s) + quiet SFX (high-passed 120 Hz, voice -14 LU, big hits -5 dB; beds crossfade over the 6-frame dissolves and switch on the hard cuts), mixed to -14 LUFS.\n\n## SFX\n'
+        f.write('# Pointing short: sound cues\n\nVoice (Kokoro am_michael) + "Fluffing a Duck" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (bed at voice -10 LU, ducked 3 dB under speech, fades out over the last 1 s) + quiet SFX (key hits only; high-passed 120 Hz, voice -20 LU, big hits -5 dB; beds crossfade over the 6-frame dissolves and switch on the hard cuts), mixed to -14 LUFS.\n\n## SFX\n'
                 + "".join(f"- {t:6.2f} s  {n} ({g:+.0f} dB)\n" for t, n, g in sorted(rows, key=lambda r_: r_[0])))
         f.write("\n```\n" + ffmpeg_ebur(out) + "\n```\n")
     log(f"done in {time.time() - t0:.0f} s")
