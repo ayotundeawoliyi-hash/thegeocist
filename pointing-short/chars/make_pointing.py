@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_characters as M
 from make_characters import INK, mix, stroke, poly, catmull, ink_ring, face_lib2, talk_face, eye, tapered
 import coats as C
+import ricks_eyes as R    # Rick's Clips eyes: tall ovals under a flat lid line, thick brow dashes
 
 ROOT = "/home/user/thegeocist/iceland-short"
 OUT = f"{ROOT}/public/pointing/chars"
@@ -127,7 +128,7 @@ def eyes_plain(x, y, W, H, s, f):
     return M.eyes_dot(x, y, s, W*0.13)
 
 def moustache(x, y, W, H, s, f):
-    my = y + H*0.17; out = ""
+    my = y + H*0.075; out = ""   # just above the mouth (ricks_eyes MOUTH_Y)
     for side in (-1, 1):
         pts = [(x, my-3*s), (x+side*16*s, my-6*s), (x+side*30*s, my+2*s), (x+side*26*s, my+9*s), (x+side*10*s, my+6*s), (x, my+4*s)]
         pts = catmull(pts if side > 0 else pts[::-1], 8)
@@ -151,27 +152,27 @@ ALL_FACES = ["unimpressed", "oh", "big_laugh", "yell", "bored", "smirk", "stunne
 # ---------------- the cast ----------------
 GLOVE = True
 CAST = [
-    dict(id="trainer", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="chubby", scale=S,
+    dict(id="trainer", rest=(0.45, -0.5), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="chubby", scale=S,
          hat=with_tufts(rail_cap()), torso_extra=C.crew_jacket(NAVY, 1, chest="pen", chain_watch=True, belly=True), gloves=True, eyes=eyes_stern, acc=moustache,
          poses=["rest", "point", "pointup", "front", "seat_rest", "seat_point"], faces=ALL_FACES, talk=True),
-    dict(id="rook", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="regular", scale=S,
+    dict(id="rook", rest=(0.36, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="regular", scale=S,
          hat=rail_cap("#2e4486"), behind=M.make_behind("cap", "#3b2a20", 9), torso_extra=C.crew_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", tie_stripes="#1d2a5c", btn=C.SILVER, ep=C.SILVER, ep_stripes=0, pin=False, chest="notebook", trainee=True), gloves=True, eyes=eyes_round,
          poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True,
-         extra_faces={"cool_smirk": M.with_overlay(face_lib2("smirk"), sunglasses), "cool_content": M.with_overlay(face_lib2("content"), sunglasses),
-                      "cool_stunned": M.with_overlay(face_lib2("stunned"), sunglasses), "cool_oh": M.with_overlay(face_lib2("oh"), sunglasses)}),
-    dict(id="cond", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
-         hat=rail_cap(), torso_extra=C.crew_jacket(NAVY, -1, ep_stripes=1, chest="", whistle_cord=True, bag=True), gloves=True, eyes=M.teacher_eyes, acc=M.glasses_overlay,
+         extra_faces={"cool_smirk": M.with_overlay(R.face("smirk"), R.sunglasses), "cool_content": M.with_overlay(R.face("content"), R.sunglasses),
+                      "cool_stunned": M.with_overlay(R.face("stunned"), R.sunglasses), "cool_oh": M.with_overlay(R.face("oh"), R.sunglasses)}),
+    dict(id="cond", rest=(0.4, -0.15), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
+         hat=rail_cap(), torso_extra=C.crew_jacket(NAVY, -1, ep_stripes=1, chest="", whistle_cord=True, bag=True), gloves=True, eyes=M.teacher_eyes, acc=R.glasses,
          poses=["rest", "point", "seat_point"], faces=["unimpressed", "yell", "bored", "content", "oh"], talk=False),
-    dict(id="guard", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
+    dict(id="guard", rest=(0.42, -0.45), mouth="frown", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
          hat=rail_cap(NAVY), torso_extra=C.platform_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain,
          poses=["rest", "point"], faces=["unimpressed", "yell", "stunned", "scream", "oh", "wow"], talk=False),
-    dict(id="tourist", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
+    dict(id="tourist", rest=(0.3, 0.1), mouth="smirk", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
          hat=M.make_hair("cap", "#43a86b", 205), behind=M.make_behind("cap", "#c7772f", 205), torso_extra=C.tourist_hoodie("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
          poses=["phone", "rest"], faces=["giggle", "big_laugh", "lol", "laugh", "wow", "oh", "content"], talk=False),
-    dict(id="res1", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
-         hat=M.teacher_hair, torso_extra=C.lab_coat(1, "#7fb6e8", "#2f62c9", "#f2c230", lower=("ruler", "paper")), gloves=False, eyes=M.teacher_eyes, acc=M.glasses_overlay,
+    dict(id="res1", rest=(0.35, 0.05), mouth="flat", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
+         hat=M.teacher_hair, torso_extra=C.lab_coat(1, "#7fb6e8", "#2f62c9", "#f2c230", lower=("ruler", "paper")), gloves=False, eyes=M.teacher_eyes, acc=R.glasses,
          poses=["clip", "pointup"], faces=["content", "big_laugh", "oh", "wow", "suspicious", "smirk"], talk=False),
-    dict(id="res2", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
+    dict(id="res2", rest=(0.42, -0.1), mouth="smirk", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
          hat=M.hair_front("bob", "#1f1a1c", 207), behind=M.hair_back("bob", "#1f1a1c", 207), torso_extra=C.lab_coat(-1, "#ea6fa4", "#5b2a86", None, lanyard=True, stain_col="#2f62c9", lower=("notebook", "pencil")), gloves=False, eyes=eyes_plain,
          poses=["clip"], faces=["content", "big_laugh", "wow", "oh", "suspicious", "laugh"], talk=False),
 ]
@@ -186,7 +187,7 @@ def make_crowd(n=14, seed=2027):
         col = rnd.choice(suits) if rnd.random() < 0.35 else M.SHIRTS[i % len(M.SHIRTS)]
         hair = rnd.choice(M.HAIR_COLORS[:3] + ["#1f1a1c", "#1f1a1c"])
         fd = rnd.choice([-1, 1])
-        d = dict(id=f"x{i:02d}", seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
+        d = dict(id=f"x{i:02d}", rest=(rnd.choice([0.3, 0.4, 0.5, 0.55]), rnd.choice([0.0, -0.2, -0.35, -0.5])), mouth=rnd.choice(["flat", "flat", "frown", "smirk"]), seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
                  build=rnd.choice(["slim", "regular", "chubby", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
                  torso_extra=C.office_suit(col, fd, tie=rnd.choice(["#c0392b", "#2f62c9", "#43a86b", "#8e5bd0"]), tie_stripes=rnd.choice([None, "#f2c230", "#f4f1ea"]), square=rnd.choice(["#f2c230", "#f4f1ea", "#ea6fa4"])) if col in suits
                              else C.shirt_plus(M.make_pattern(rnd.choice(["stripes", "dots", "plain"]), col), col, fd, pen=rnd.random() < 0.5, lanyard=rnd.random() < 0.3),
@@ -254,10 +255,11 @@ def build(c, scale, man):
     for pose in c["poses"]:
         svg, g = body_svg(c, pose); png(svg, f"{OUT}/{cid}_body_{pose}.png", scale)
         entry["bodies"][pose] = dict(hx=round(CX), hy=round(g["hcy"], 1))
-    faces = {k: face_lib2(k) for k in c["faces"]}
-    faces["blink"] = blink_face()
+    lid, tilt = c.get("rest", (0.0, 0.0)); mouth = c.get("mouth", "flat")
+    faces = {k: R.face(k, lid, tilt, mouth) for k in c["faces"]}
+    faces["blink"] = R.face("blink", lid, tilt, mouth)
     if c.get("talk"):
-        for st in (0, 1, 2): faces[f"talk_{st}"] = talk_face(eyes, st)
+        for st in (0, 1, 2): faces[f"talk_{st}"] = R.talk_face(R.talk_eyes(lid, tilt), st, mouth)
     faces.update(c.get("extra_faces", {}))
     for k, fn in faces.items():
         if acc and not k.startswith("cool_"): fn = M.with_overlay(fn, acc)
@@ -269,7 +271,7 @@ def lineup(path, chars):
     """a check sheet: every character fully composed (rest pose, first face, hat), side by side"""
     parts = []
     for i, c in enumerate(chars):
-        x = 300 + i*420; cc = dict(c); cc["face"] = face_lib2(c["faces"][0]); acc = c.get("acc"); cc["leg_len"] = same_height(c)
+        x = 300 + i*420; cc = dict(c); cc["face"] = R.face(c["faces"][0], *c.get("rest", (0.0, 0.0)), c.get("mouth", "flat")); acc = c.get("acc"); cc["leg_len"] = same_height(c)
         if acc: cc["face"] = M.with_overlay(cc["face"], acc)
         cc["arms"] = arms_for(c, c["poses"][0] if not c["poses"][0].startswith("seat") else "rest"); cc["id"] = c["id"] + "L"
         parts.append(M.character(cc, x, 1030))
