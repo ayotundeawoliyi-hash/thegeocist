@@ -178,7 +178,7 @@ def face(kind, rest_lid=0.0, rest_tilt=0.0, mouth="flat"):
         if kind == "wow":         return eyes(x, y, W, f, "wide", brows=HIGH) + _open(mx, my - 0.01*W, Wm, 0.05, 0.07)
         if kind == "scream":      return eyes(x, y, W, f, "wide", brows=WORRY) + _tall(mx, my - 0.02*W, Wm, 0.045, 0.1)
         if kind == "yell":        return eyes(x, y, W, f, "open", 0.2, brows=ANGRY) + _open(mx, my - 0.015*W, Wm, 0.08, 0.08)
-        if kind == "nervous":     return eyes(x, y, W, f, "lol", brows=WORRY) + _grit(mx, my, Wm)
+        if kind == "nervous":     return eyes(x, y, W, f, "lol", brows=(0.8, 0.024, 0.0)) + _grit(mx, my, Wm)
         if kind == "content":     return eyes(x, y, W, f, "happy") + _smile(mx, my, Wm, f)
         if kind == "giggle":      return eyes(x, y, W, f, "happy") + _open(mx, my - 0.005*W, Wm, 0.05, 0.04)
         if kind == "laugh":       return eyes(x, y, W, f, "happy") + _open(mx, my - 0.012*W, Wm, 0.085, 0.075)

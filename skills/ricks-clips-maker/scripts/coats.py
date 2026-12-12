@@ -407,14 +407,14 @@ def shirt_plus(pattern, col, f, pen=False, lanyard=False):
 # The user: "rick's detail on things isn't that detailed". Their suits are a flat colour pill with a white shirt V, a
 # plain tie and the lapel edges; a uniform adds a few buttons; a vest adds two reflective bands; a coat adds one pocket.
 # One identity item at most. No stitching, weave, pockets full of pens, badges, chains or cords.
-def plain_jacket(base, f, *, shirt=SHIRT, tie="#1d2a5c", btn=GOLD, n_btn=3, mark=False, bag=False):
+def plain_jacket(base, f, *, shirt=SHIRT, tie="#1d2a5c", btn=GOLD, n_btn=3, mark=False, bag=False, lapel=True):
     """a suit or uniform jacket: shirt V, plain tie, lapels, a short row of buttons (mark = the trainee's
     beginner mark, bag = a plain shoulder strap)"""
     lap = mix(base, INK, 0.22)
     def draw(cx, t, w, h, s):
         out = shirt_v(cx, t, w, h, s, shirt, tie, 0.36, None)
-        out += lapels(cx, t, w, h, s, lap, 0.40, notch=True, edge_stitch=False)
-        for i in range(n_btn): out += button(cx + f*w*0.06, t + h*(0.50 + 0.15*i), 5.4*s, btn, s, holes=False)
+        if lapel: out += lapels(cx, t, w, h, s, lap, 0.40, notch=True, edge_stitch=False)
+        for i in range(n_btn): out += button(cx + f*w*0.04, t + h*(0.48 + 0.15*i), 6.0*s, btn, s, holes=False)
         if mark: out += beginner_mark(cx - f*w*0.27, t + h*0.30, s)
         if bag:
             bd = f"M {cx-f*w*0.36:.1f} {t-6*s:.1f} L {cx+f*w*0.60:.1f} {t+h*0.86:.1f}"
@@ -473,5 +473,21 @@ def plain_shirt(col, f, tie=None):
             out += f'<path d="M {cx+side*3*s:.1f} {t+4*s:.1f} L {cx+side*w*0.16:.1f} {t-2*s:.1f} L {cx+side*w*0.10:.1f} {t+h*0.13:.1f} Z" fill="{mix(col, "#ffffff", 0.3)}" {_ol(s, 2.0)}/>'
         out += _line(f"M {cx+f*w*0.02:.1f} {t+h*0.14:.1f} L {cx+f*w*0.02:.1f} {t+h*1.05:.1f}", s, dark, 2.0, 0.55)
         if tie: out += shirt_v(cx, t, w*0.0001, h, s, col, tie, 0.34, None)
+        return out
+    return draw
+
+def plain_tee(col, f, camera=True):
+    """a plain T-shirt (a soft round neck) and, for a tourist, a camera hanging on its strap at the chest"""
+    def draw(cx, t, w, h, s):
+        out = (f'<path d="M {cx-w*0.20:.1f} {t-4*s:.1f} Q {cx:.1f} {t+h*0.12:.1f} {cx+w*0.20:.1f} {t-4*s:.1f}" '
+               f'stroke="{mix(col, INK, 0.35)}" stroke-width="{4*s:.1f}" fill="none" stroke-linecap="round"/>')
+        if camera:
+            for side in (-1, 1):
+                out += f'<path d="M {cx+side*w*0.26:.1f} {t-6*s:.1f} L {cx+side*w*0.12:.1f} {t+h*0.40:.1f}" stroke="{INK}" stroke-width="{5.5*s:.1f}" fill="none" stroke-linecap="round"/>'
+            bx, by, bw, bh = cx + f*w*0.02, t + h*0.48, w*0.44, h*0.22
+            out += f'<rect x="{bx-bw/2:.1f}" y="{by-bh/2:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="{5*s:.1f}" fill="#2b2f3a" {_ol(s, 3.0)}/>'
+            out += f'<rect x="{bx-bw*0.36:.1f}" y="{by-bh/2-7*s:.1f}" width="{bw*0.26:.1f}" height="{8*s:.1f}" rx="{2*s:.1f}" fill="#2b2f3a" {_ol(s, 2.4)}/>'
+            out += f'<circle cx="{bx+f*bw*0.08:.1f}" cy="{by+2*s:.1f}" r="{bh*0.36:.1f}" fill="#4a5060" {_ol(s, 3.0)}/>'
+            out += f'<circle cx="{bx+f*bw*0.08:.1f}" cy="{by+2*s:.1f}" r="{bh*0.18:.1f}" fill="#141018"/>'
         return out
     return draw

@@ -70,8 +70,8 @@ def geom(c, oy=FOOT, cx=CX):
     arm_k = tw/btw; hip = oy - legs; top = hip - th + 8*s; hcy = top - H*0.5 + 16*s
     return dict(s=s, W=W, H=H, th=th, tw=tw, arm_k=arm_k, top=top, hcy=hcy)
 
-def hands(c, pose, cx=CX):
-    g = geom(c, cx=cx); out = []
+def hands(c, pose, cx=CX, oy=FOOT):
+    g = geom(c, oy, cx); out = []
     for side, ((exr, eyr), (hxr, hyr)) in zip((-1, 1), POSE[pose]):
         k_e = max(g["arm_k"], 1.0) if hyr < 0 else g["arm_k"]
         el = (cx + side*exr*g["W"]*k_e, g["top"] + eyr*g["th"])
@@ -80,32 +80,30 @@ def hands(c, pose, cx=CX):
     return out
 
 # ---------------- hats, uniforms, props (in the skill's drawing style) ----------------
-def rail_cap(color=NAVY, band=GOLD):
-    """a railway crew cap: a stiff crown that wraps the skull, a gold band, a black peak on the facing side, a badge"""
+def rail_cap(color=NAVY, band=GOLD, peak="#1a1420"):
+    """their uniform cap (measured on the traffic officer): it SITS ON TOP of the head, the face and brows fully
+    clear below it. A crown that flares wider than the head with a rounded top, a narrow band with a gold cord, a
+    short dark peak at the front and one big badge. No hair shows under it."""
     def draw(cx, hcy, W, H, s, f, hp):
-        base = hcy - H*0.30          # sits on top of the head like theirs: the brim stays above the brows
-        dome = M.skull_cap(hp, cx, hcy, H, base, 6*s, 1.07)
-        # the crown flares a little wider than the skull at the top (a stiff cap, not a beanie)
-        dome = [(cx + (x-cx)*(1.0 + 0.06*max(0.0, (base - y)/(H*0.5))), y) for x, y in dome]
-        out = f'<path d="{poly(dome)}" fill="{color}"/>'
-        out += f'<clipPath id="rc{int(cx)}{int(hcy)}{int(W)}"><path d="{poly(dome)}"/></clipPath><g clip-path="url(#rc{int(cx)}{int(hcy)}{int(W)})">'
-        out += f'<ellipse cx="{cx-f*W*0.18:.1f}" cy="{hcy-H*0.48:.1f}" rx="{W*0.36:.1f}" ry="{H*0.12:.1f}" fill="#ffffff" opacity="0.13"/>'
-        out += f'<rect x="{cx-W*0.7:.1f}" y="{base-H*0.11:.1f}" width="{W*1.4:.1f}" height="{H*0.10:.1f}" fill="{band}"/>'
-        out += stroke(f"M {cx-W*0.7:.1f} {base-H*0.11:.1f} L {cx+W*0.7:.1f} {base-H*0.11:.1f}", s, 2.2, mix(band, INK, 0.45))
-        out += '</g>' + ink_ring(dome, 8.5*s, 0.5)
-        bx, by = cx + f*W*0.10, base - H*0.20               # badge above the band
-        out += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{11*s:.1f}" fill="{band}" stroke="{INK}" stroke-width="{3.5*s:.1f}"/>'
-        out += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{4*s:.1f}" fill="{mix(band, INK, 0.35)}"/>'
-        peak = [(cx-f*W*0.30, base+2*s), (cx+f*W*0.10, base-2*s), (cx+f*W*0.52, base+6*s),
-                (cx+f*W*0.58, base+15*s), (cx+f*W*0.20, base+22*s), (cx-f*W*0.26, base+12*s)]
-        peak = catmull(peak if f > 0 else peak[::-1], 8)
-        out += f'<path d="{poly(peak)}" fill="#1a1420"/>' + ink_ring(peak, 7*s, 0.4)
-        out += stroke(f"M {cx-f*W*0.18:.1f} {base+9*s:.1f} Q {cx+f*W*0.15:.1f} {base+6*s:.1f} {cx+f*W*0.44:.1f} {base+12*s:.1f}", s, 2, "#5a5068")
-        # gold chin cord across the front of the crown, a small button at each end
-        a0, a1 = (cx - f*W*0.30, base - 3*s), (cx + f*W*0.36, base - 1*s)
-        cd = f"M {a0[0]:.1f} {a0[1]:.1f} Q {cx+f*W*0.03:.1f} {base+5*s:.1f} {a1[0]:.1f} {a1[1]:.1f}"
-        out += stroke(cd, s, 6.5) + stroke(cd, s, 3.6, band)
-        for p in (a0, a1): out += f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="{5*s:.1f}" fill="{band}" stroke="{INK}" stroke-width="{2.4*s:.1f}"/>'
+        base = hcy - H*0.27                                   # bottom of the band
+        bt = base - H*0.085                                   # top of the band
+        top = base - H*0.36
+        sx = cx + f*W*0.03                                    # the cap turns a little with the face
+        crown = [(sx - W*0.44, bt + 2*s), (sx - W*0.56, top + H*0.10), (sx - W*0.40, top), (sx, top - H*0.03),
+                 (sx + W*0.40, top), (sx + W*0.56, top + H*0.10), (sx + W*0.44, bt + 2*s)]
+        crown = M.catmull(crown + [(sx, bt + H*0.02)], 10)
+        out = f'<path d="{poly(crown)}" fill="{color}"/>' + ink_ring(crown, 8*s, 0.45)
+        bandp = [(sx - W*0.45, bt), (sx, bt + H*0.03), (sx + W*0.45, bt), (sx + W*0.46, base), (sx, base + H*0.035), (sx - W*0.46, base)]
+        bandp = M.catmull(bandp, 8)
+        out += f'<path d="{poly(bandp)}" fill="#1a1420"/>' + ink_ring(bandp, 6*s, 0.4)
+        out += stroke(f"M {sx-W*0.42:.1f} {bt+H*0.035:.1f} Q {sx:.1f} {bt+H*0.075:.1f} {sx+W*0.42:.1f} {bt+H*0.035:.1f}", s, 3.4, band)
+        pk = [(sx - W*0.34 + f*W*0.04, base - 2*s), (sx + f*W*0.04, base + H*0.02), (sx + W*0.34 + f*W*0.04, base - 2*s),
+              (sx + W*0.30 + f*W*0.06, base + H*0.05), (sx + f*W*0.05, base + H*0.085), (sx - W*0.30 + f*W*0.02, base + H*0.05)]
+        pk = M.catmull(pk, 8)
+        out += f'<path d="{poly(pk)}" fill="{peak}"/>' + ink_ring(pk, 6*s, 0.4)
+        bx, by, r = sx + f*W*0.02, bt - H*0.13, W*0.075             # the badge, big and plain
+        out += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{r:.1f}" fill="{band}" stroke="{INK}" stroke-width="{4.2*s:.1f}"/>'
+        out += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{r*0.42:.1f}" fill="{mix(band, INK, 0.30)}"/>'
         return out
     return draw
 
@@ -158,19 +156,19 @@ GLOVE = True
 GREY, BLACK, BROWN, DBROWN = "#a39fae", "#2a2430", "#6b4a32", "#3e2c24"
 CAST = [
     dict(id="trainer", rest=(0.0, 0.0), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="regular", scale=S,
-         hat=R.hair_under(rail_cap(), GREY), torso_extra=C.plain_jacket(NAVY, 1), gloves=True, eyes=eyes_stern,
+         hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, 1, lapel=False), gloves=True, eyes=eyes_stern, show="point",
          poses=["rest", "point", "pointup", "front", "seat_rest", "seat_point"], faces=ALL_FACES, talk=True),
     dict(id="rook", rest=(0.0, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="slim", scale=S,
-         hat=R.hair_under(rail_cap("#2e4486"), BROWN), torso_extra=C.plain_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", btn=C.SILVER, mark=True), gloves=True, eyes=eyes_round,
+         hat=rail_cap("#2e4486"), torso_extra=C.plain_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", btn=C.SILVER, mark=True, lapel=False), gloves=True, eyes=eyes_round,
          poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True),
     dict(id="cond", rest=(0.0, 0.0), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
-         hat=R.hair_under(rail_cap(), BLACK, -1), torso_extra=C.plain_jacket(NAVY, -1, bag=True), gloves=True, eyes=M.teacher_eyes,
+         hat=rail_cap(), torso_extra=C.plain_jacket(NAVY, -1, bag=True, lapel=False), gloves=True, eyes=M.teacher_eyes,
          poses=["rest", "point", "seat_point"], faces=["unimpressed", "yell", "bored", "content", "oh"], talk=False),
     dict(id="guard", rest=(0.0, 0.0), mouth="frown", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
-         hat=R.hair_under(rail_cap(NAVY), DBROWN), torso_extra=C.plain_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain,
+         hat=rail_cap(NAVY), torso_extra=C.plain_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain, show="point",
          poses=["rest", "point"], faces=["unimpressed", "yell", "stunned", "scream", "oh", "wow"], talk=False),
     dict(id="tourist", rest=(0.0, 0.0), mouth="smirk", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
-         hat=R.hair_under(M.make_hair("cap", "#43a86b", 205), BROWN), torso_extra=C.plain_hoodie("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
+         hat=M.make_hair("cap", "#43a86b", 205), torso_extra=C.plain_tee("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
          poses=["phone", "rest"], faces=["giggle", "big_laugh", "lol", "laugh", "wow", "oh", "content"], talk=False),
     dict(id="res1", rest=(0.0, 0.0), mouth="flat", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
          hat=R.hair(GREY), torso_extra=C.plain_labcoat(1, "#7fb6e8", "#2f62c9"), gloves=False, eyes=M.teacher_eyes,
@@ -205,13 +203,20 @@ def make_crowd(n=14, seed=2027):
 
 # ---------------- layers ----------------
 def body_svg(c, pose):
+    inner, g = body_inner(c, pose)
+    return M.svg_doc(inner, BW, BH), g
+
+def body_inner(c, pose, cx=CX, oy=FOOT, face=None, hat=False):
+    """the figure with its real hands: white gloves, the pointing finger, the phone, the clipboard. The layers pass a
+    blank face and no hat; the lineup passes both"""
     seat = pose.startswith("seat_"); arm = pose[5:] if seat else pose
-    cc = dict(c); cc["face"] = lambda *a: ""; cc.pop("hat", None)
+    cc = dict(c); cc["face"] = face or (lambda *a: "")
+    if not hat: cc.pop("hat", None)
     cc["leg_len"] = same_height(c, seat)
-    cc["arms"] = arms_for(c, arm); cc["id"] = f'{c["id"]}{pose}'
-    body = M.character(cc, CX, FOOT)
+    cc["arms"] = arms_for(c, arm); cc["id"] = f'{c["id"]}{pose}{int(cx)}'
+    body = M.character(cc, cx, oy)
     extra = ""
-    for side, el, hd in hands(cc, arm):
+    for side, el, hd in hands(cc, arm, cx, oy):
         pointing = arm in ("point", "pointup") and side == 1
         if pointing:   # a short index finger along the forearm
             dx, dy = hd[0]-el[0], hd[1]-el[1]; L = math.hypot(dx, dy) or 1; ux, uy = dx/L, dy/L; s = cc["scale"]
@@ -220,7 +225,7 @@ def body_svg(c, pose):
         if c.get("gloves"):
             s = cc["scale"]; extra += f'<circle cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" r="{10.5*s:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="{4.2*s:.1f}"/>'
         if arm == "phone" and side == 1:
-            s = cc["scale"]; px, py = (hands(cc, arm)[0][2][0] + hd[0])/2, hd[1] + 2*s
+            s = cc["scale"]; px, py = (hands(cc, arm, cx, oy)[0][2][0] + hd[0])/2, hd[1] + 2*s
             extra += f'<g transform="rotate(-6 {px:.1f} {py:.1f})"><rect x="{px-30*s:.1f}" y="{py-48*s:.1f}" width="{60*s:.1f}" height="{100*s:.1f}" rx="{9*s:.1f}" fill="#2b2f3a" stroke="{INK}" stroke-width="{5*s:.1f}"/>'
             extra += f'<circle cx="{px+14*s:.1f}" cy="{py-30*s:.1f}" r="{7*s:.1f}" fill="#141018" stroke="#6a7080" stroke-width="{2*s:.1f}"/><circle cx="{px-14*s:.1f}" cy="{py+30*s:.1f}" r="{6*s:.1f}" fill="#ff3b2f"/></g>'
         if arm == "clip" and side == -1:
@@ -231,8 +236,7 @@ def body_svg(c, pose):
             extra += f'<rect x="{px-14*s:.1f}" y="{py-62*s:.1f}" width="{28*s:.1f}" height="{12*s:.1f}" rx="{3*s:.1f}" fill="#c9ccd2" stroke="{INK}" stroke-width="{3*s:.1f}"/></g>'
             # the hand holds it: redraw the ball hand on top
             extra += f'<circle cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" r="{11*s:.1f}" fill="{INK}"/>'
-    g = geom(cc)
-    return M.svg_doc(body + extra, BW, BH), g
+    return body + extra, geom(cc, oy, cx)
 
 def head_box(c):
     g = geom(c); W, H = g["W"], g["H"]
@@ -274,10 +278,9 @@ def lineup(path, chars):
     """a check sheet: every character fully composed (rest pose, first face, hat), side by side"""
     parts = []
     for i, c in enumerate(chars):
-        x = 300 + i*420; cc = dict(c); cc["face"] = R.face(c["faces"][0], *c.get("rest", (0.0, 0.0)), c.get("mouth", "flat")); acc = c.get("acc"); cc["leg_len"] = same_height(c)
-        if acc: cc["face"] = M.with_overlay(cc["face"], acc)
-        cc["arms"] = arms_for(c, c["poses"][0] if not c["poses"][0].startswith("seat") else "rest"); cc["id"] = c["id"] + "L"
-        parts.append(M.character(cc, x, 1030))
+        x = 300 + i*420; fc = R.face(c["faces"][0], *c.get("rest", (0.0, 0.0)), c.get("mouth", "flat"))
+        pose = c.get("show", c["poses"][0] if not c["poses"][0].startswith("seat") else "rest")
+        parts.append(body_inner(c, pose, x, 1030, fc, True)[0])
         parts.append(f'<text x="{x}" y="1100" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="34" fill="{INK}">{c["id"]}</text>')
     svg = M.svg_doc("".join(parts), 300*2 + 420*(len(chars)-1), 1150, bg="#f3f0ea")
     import cairosvg; cairosvg.svg2png(bytestring=svg.encode(), write_to=path, output_width=1800)
