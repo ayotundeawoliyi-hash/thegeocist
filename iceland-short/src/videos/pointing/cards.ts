@@ -97,6 +97,7 @@ export class Cards {
     const ox = (b.hx - e.head.hx) * K, oy = (b.hy - e.head.hy) * K, fw = e.head.w * K, fh = e.head.h * K;
     const f = imgs.get(`${who}_face_${face}`); if (f) g.drawImage(f, ox, oy, fw, fh);
     const h = imgs.get(`${who}_hat`); if (h) g.drawImage(h, ox, oy, fw, fh);
+    // a hand in front of the face (facepalm, fixing the cap, chin): drawn last
     S.tex.needsUpdate = true;
   }
   sync(list: Put[], cam: THREE.Camera) {
