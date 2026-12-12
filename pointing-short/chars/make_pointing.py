@@ -147,32 +147,32 @@ def blink_face(eyes_y=2):
     return face
 
 ALL_FACES = ["unimpressed", "oh", "big_laugh", "yell", "bored", "smirk", "stunned", "nervous", "content",
-             "scream", "wow", "laugh", "giggle", "suspicious", "blissful", "lol"]          # the skill's library (no toothy grin)
+             "scream", "wow", "laugh", "giggle", "suspicious", "blissful", "lol", "angry"]          # the skill's library (no toothy grin)
 
 # ---------------- the cast ----------------
 GLOVE = True
 CAST = [
-    dict(id="trainer", rest=(0.45, -0.5), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="chubby", scale=S,
+    dict(id="trainer", rest=(0.0, 0.0), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="chubby", scale=S,
          hat=with_tufts(rail_cap()), torso_extra=C.crew_jacket(NAVY, 1, chest="pen", chain_watch=True, belly=True), gloves=True, eyes=eyes_stern, acc=moustache,
          poses=["rest", "point", "pointup", "front", "seat_rest", "seat_point"], faces=ALL_FACES, talk=True),
-    dict(id="rook", rest=(0.36, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="regular", scale=S,
+    dict(id="rook", rest=(0.0, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="regular", scale=S,
          hat=rail_cap("#2e4486"), behind=M.make_behind("cap", "#3b2a20", 9), torso_extra=C.crew_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", tie_stripes="#1d2a5c", btn=C.SILVER, ep=C.SILVER, ep_stripes=0, pin=False, chest="notebook", trainee=True), gloves=True, eyes=eyes_round,
          poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True,
          extra_faces={"cool_smirk": M.with_overlay(R.face("smirk"), R.sunglasses), "cool_content": M.with_overlay(R.face("content"), R.sunglasses),
                       "cool_stunned": M.with_overlay(R.face("stunned"), R.sunglasses), "cool_oh": M.with_overlay(R.face("oh"), R.sunglasses)}),
-    dict(id="cond", rest=(0.4, -0.15), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
+    dict(id="cond", rest=(0.0, 0.0), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
          hat=rail_cap(), torso_extra=C.crew_jacket(NAVY, -1, ep_stripes=1, chest="", whistle_cord=True, bag=True), gloves=True, eyes=M.teacher_eyes, acc=R.glasses,
          poses=["rest", "point", "seat_point"], faces=["unimpressed", "yell", "bored", "content", "oh"], talk=False),
-    dict(id="guard", rest=(0.42, -0.45), mouth="frown", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
+    dict(id="guard", rest=(0.0, 0.0), mouth="frown", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
          hat=rail_cap(NAVY), torso_extra=C.platform_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain,
          poses=["rest", "point"], faces=["unimpressed", "yell", "stunned", "scream", "oh", "wow"], talk=False),
-    dict(id="tourist", rest=(0.3, 0.1), mouth="smirk", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
+    dict(id="tourist", rest=(0.0, 0.0), mouth="smirk", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
          hat=M.make_hair("cap", "#43a86b", 205), behind=M.make_behind("cap", "#c7772f", 205), torso_extra=C.tourist_hoodie("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
          poses=["phone", "rest"], faces=["giggle", "big_laugh", "lol", "laugh", "wow", "oh", "content"], talk=False),
-    dict(id="res1", rest=(0.35, 0.05), mouth="flat", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
+    dict(id="res1", rest=(0.0, 0.0), mouth="flat", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
          hat=M.teacher_hair, torso_extra=C.lab_coat(1, "#7fb6e8", "#2f62c9", "#f2c230", lower=("ruler", "paper")), gloves=False, eyes=M.teacher_eyes, acc=R.glasses,
          poses=["clip", "pointup"], faces=["content", "big_laugh", "oh", "wow", "suspicious", "smirk"], talk=False),
-    dict(id="res2", rest=(0.42, -0.1), mouth="smirk", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
+    dict(id="res2", rest=(0.0, 0.0), mouth="smirk", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
          hat=M.hair_front("bob", "#1f1a1c", 207), behind=M.hair_back("bob", "#1f1a1c", 207), torso_extra=C.lab_coat(-1, "#ea6fa4", "#5b2a86", None, lanyard=True, stain_col="#2f62c9", lower=("notebook", "pencil")), gloves=False, eyes=eyes_plain,
          poses=["clip"], faces=["content", "big_laugh", "wow", "oh", "suspicious", "laugh"], talk=False),
 ]
@@ -187,7 +187,7 @@ def make_crowd(n=14, seed=2027):
         col = rnd.choice(suits) if rnd.random() < 0.35 else M.SHIRTS[i % len(M.SHIRTS)]
         hair = rnd.choice(M.HAIR_COLORS[:3] + ["#1f1a1c", "#1f1a1c"])
         fd = rnd.choice([-1, 1])
-        d = dict(id=f"x{i:02d}", rest=(rnd.choice([0.3, 0.4, 0.5, 0.55]), rnd.choice([0.0, -0.2, -0.35, -0.5])), mouth=rnd.choice(["flat", "flat", "frown", "smirk"]), seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
+        d = dict(id=f"x{i:02d}", rest=(rnd.choice([0.0, 0.0, 0.0, 0.35]), 0.0), mouth=rnd.choice(["flat", "flat", "frown", "smirk"]), seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
                  build=rnd.choice(["slim", "regular", "chubby", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
                  torso_extra=C.office_suit(col, fd, tie=rnd.choice(["#c0392b", "#2f62c9", "#43a86b", "#8e5bd0"]), tie_stripes=rnd.choice([None, "#f2c230", "#f4f1ea"]), square=rnd.choice(["#f2c230", "#f4f1ea", "#ea6fa4"])) if col in suits
                              else C.shirt_plus(M.make_pattern(rnd.choice(["stripes", "dots", "plain"]), col), col, fd, pen=rnd.random() < 0.5, lanyard=rnd.random() < 0.3),

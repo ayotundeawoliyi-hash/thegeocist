@@ -86,72 +86,67 @@ LINEUP=<scratch>/cast.png LINEUP2=<scratch>/crowd.png python3 -I make_cast.py
 
 **Accessories stay on in every reaction.** Glasses, moustaches and sunglasses are drawn into every face layer via `acc` / overlays.
 
-## 4. Faces: `scripts/ricks_eyes.py` (their eyes and mouths)
-The generator's own faces have small dot eyes and thin mouths. Rick's Clips faces do not, and the user pointed straight at the eyes and mouths ("see eyes on rick clips", "look at eyes and mouth"). So every face comes from `ricks_eyes.py`. It was measured on close-ups from their Japan office Short and checked against the user's crops.
-
-**Not cute.** The user said: "u make it cute i dont want it cute". Two things made our first faces cute:
-- **Features bunched low on the big round head.** That is a baby face. Theirs are spread like an adult's:
-  - eyes on the head's middle line
-  - brows about a tenth of the head width above the lids
-  - mouth about 0.2 of the head height below the eyes
-  - `EYE_Y` / `MOUTH_Y` in ricks_eyes.py hold this; don't move the features back down.
-- **A friendly smile on everyone at rest.** Their adults rest deadpan or grumpy: heavy lids (0.35–0.55) and a flat dash or a small frown (`mouth="flat"` / `"frown"`). Give a resting smirk to only one or two cheeky characters. Smiles belong to reactions, on the key word.
-- Under a cap brim the brows may hide. That is how their capped characters look too.
+## 4. Faces: `scripts/ricks_eyes.py`
+The generator's own faces have small dot eyes and thin mouths. Every face comes from `ricks_eyes.py` instead. The user steered it in three rounds:
+1. "see eyes on rick clips" / "look at eyes and mouth": bigger eyes and filled mouths.
+2. "u make it cute i dont want it cute": the features had been placed too low.
+3. "the eyes are weird… rick clips ain't slanted, it's straight… i want the temu eyes": plain upright ovals, with no sloping lids.
 
 **Eyes**
-- A solid dark oval, about 0.07 x 0.13 of the head width, with no highlight.
-- The oval hangs under a **thick lid line** that reaches further out than in and dips at the outer end.
-- Their usual resting look is **half-lidded**: lid about 0.3, so the visible eye is a "D" hanging from the lid. Lid 0.5–0.6 reads as bored or unimpressed; lid 0 is wide awake.
-- Eye centres sit ±0.125 head widths from the face centre, a little below the generator's eye line, so the brows clear a cap brim.
-
-**Brows**
-- Heavy rounded bars, about a tenth of the head width above the lid.
-- Tilt them for mood: inner end down for stern or angry, inner end up for worried. A single raised brow means skeptical.
+- Plain, upright solid black ovals, about 0.07 x 0.12 of the head width, no highlight.
+- Centres ±0.12 head widths from the face centre, on the head's middle line.
+- **No lids and no brows at rest. Nothing slanted.**
+- **Lid.** Only bored and unimpressed get one: a straight horizontal line across the eye, with the oval cut off above it (`lid` 0.45 / 0.55).
+- **Brows** appear only for a feeling, and are always a straight bar just over the eye:
+  - angry or determined: the inner end drops onto the eye
+  - worried: the inner end raised
+  - skeptical: one bar raised
+- **Happy:** small ∩ arcs. **Shock:** white rings with an off-centre pupil. **Strain:** > <. **Blink:** short flat lines.
 
 **Mouths: filled dark shapes, never thin lines**
-- a thick flat dash (deadpan, the usual resting mouth)
-- a lopsided **half-smirk**: a crescent with the facing-side end curled up
+- a thick flat dash (the usual resting mouth)
+- a small frown (an upside-down crescent)
+- a lopsided smirk (the facing-side end curls up)
 - a crescent smile
-- a small upside-down crescent frown
 - a small "o"
 - an open D with a tongue
+- gritted teeth, for strain only
 
-**Happy, shocked, strained**
-- Happy closes the eyes into thick ∩ arcs.
-- Shock opens them into white rings with a small pupil.
-- Strain is > < with gritted teeth.
+**Not cute**
+- Features are spread like an adult's: eyes on the head's middle line, mouth about 0.2 of the head height below them (`EYE_Y` / `MOUTH_Y`). Bunched low on the big round head, they read as a baby face.
+- Resting mouths are deadpan or grumpy (`mouth="flat"` or `"frown"`). Give a resting smirk to only one or two cheeky characters. Smiles belong to reactions, on the key word.
 
-**Mapping.** `R.face(kind, rest_lid, rest_tilt)` maps the library names:
+**Mapping.** `R.face(kind, rest_lid, rest_tilt, mouth)` maps the library names:
 | Kind | Face |
 |---|---|
-| unimpressed | heavy lids, frown |
-| bored | lower lids, flat mouth |
-| smirk | odd brow, curled mouth |
-| suspicious | low lids, one brow down and one up |
-| oh | open eyes, "o" |
-| stunned | rings, small "o" |
+| unimpressed | flat lid, frown |
+| bored | lower flat lid, dash |
+| smirk | one raised brow, smirk |
+| suspicious | flat lid, one brow pressed down |
+| oh | plain ovals, "o" |
+| stunned | rings, "o" |
 | wow | rings, open D |
 | scream | rings, worried brows, tall open mouth |
 | yell | angry brows, open D |
+| angry | angry brows, frown |
 | nervous | > < with gritted teeth |
-| content | ∩ arcs, crescent |
-| giggle, laugh, big_laugh, blissful | ∩ arcs with open mouths of growing size |
+| content | arcs, crescent |
+| giggle, laugh, big_laugh, blissful | arcs with open mouths of growing size |
 | lol | > < with an open mouth |
-| blink | closed lines |
-| neutral | resting eyes and resting mouth |
+| blink | flat lines |
+| neutral | plain ovals and the resting mouth |
 
 - `R.talk_face(R.talk_eyes(lid, tilt), state, mouth)` gives the talk frames: 0 = the resting mouth, 1 = a small dark oval, 2 = an open D.
-- `R.glasses` and `R.sunglasses` sit on the same eye line and are sized to these eyes. Never use the generator's `glasses_overlay` with these eyes: the eyes would poke out.
+- `R.glasses` and `R.sunglasses` sit on the same eye line, sized for these eyes. Never use the generator's `glasses_overlay` with them.
 
-**Rest per character.** Each cast entry has `rest=(lid, brow_tilt)` and `mouth="flat" | "frown" | "smirk"`, which give every person their own resting look. They are reused in all their reactions, blinks and talk frames (`talk_0` is the resting mouth). For example:
-- stern trainer: (0.45, −0.5), frown
-- deadpan rookie: (0.36, 0), flat
-- grumpy guard: (0.42, −0.45), frown
-- cheeky tourist: (0.3, 0.1), smirk
+**Rest per character.** Each cast entry has `rest=(lid, tilt)` and `mouth=`. Keep `rest=(0, 0)` (plain ovals) for nearly everyone, and set the mood with `mouth`:
+- trainer and guard: frown
+- rookie, conductor, researcher 1: flat
+- tourist and researcher 2: smirk
 
-Give crowd members varied rests, mostly flat or frown.
+An occasional crowd member gets a sleepy flat lid (0.35).
 
-**Teeth.** The user once rejected toothy grins, so smiles have no teeth. Gritted teeth are used only for strain (`nervous`). If the user asks for their closed-eye toothy grin, add it as its own kind and use it only where asked.
+**Teeth.** The user once rejected toothy grins, so smiles have no teeth; gritted teeth appear only for strain. If the user asks for a closed-eye toothy grin, add it as its own kind.
 
 ## 5. Acting
 - **Choose a face per line.** Use the face that fits the line:

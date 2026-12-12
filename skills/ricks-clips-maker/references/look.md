@@ -32,9 +32,10 @@ The camera never stops: it drifts and pushes in. Joins are short dissolves. The 
   - The ink is plum `#241726`, about 4.5% of head width, heavier on the shadow side.
   - No neck. No white highlight lines on heads or clothes.
 - **Eyes and mouths.**
-  - Eyes are dark ovals hanging under thick out-sloping lids, half-lidded at rest, with heavy rounded brows. Happy: ∩ arcs. Shock: white rings. Strain: > <.
-  - Mouths are small filled dark shapes: a deadpan dash or a small frown at rest, a lopsided smirk or a crescent smile as reactions. No thin line mouths.
-  - **Not cute.** Features are spread like an adult's (eyes on the head's middle line, mouth low), and resting faces are deadpan or grumpy. The full spec is in characters.md §4.
+  - Eyes are plain upright black ovals, straight with no slant, and have no lids or brows at rest.
+  - Brows appear only for a feeling and are straight bars. Happy: arcs. Shock: white rings with a pupil. Strain: > <.
+  - Mouths are small filled dark shapes: a deadpan dash or a frown at rest, a smirk, smile, "o" or open D as reactions.
+  - **Not cute:** features are spread like an adult's (eyes on the head's middle line, mouth low) and resting faces are deadpan. The full spec is in characters.md §4.
 - **Torso.**
   - A barrel or bean with a gradient (light upper-left, dark lower-right).
   - A faint weave and speckle, a soft shadow under the chin, a dashed hem stitch and occlusion at the bottom.

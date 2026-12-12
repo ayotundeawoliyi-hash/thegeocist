@@ -90,7 +90,7 @@ Read `references/characters.md`:
 1. Build each person with the generator, the clothes kit and `ricks_eyes.py` faces.
 2. Show a lineup sheet and a reaction sheet (rows of people, columns of faces).
 3. Show coat close-ups when the clothes are new.
-4. Check the faces against their close-ups: half-lidded dark ovals, heavy brows, filled mouths, features spread like an adult's, deadpan at rest. Not cute.
+4. Check the faces: plain upright dark ovals (straight, no slant, no lids or brows at rest), filled mouths, features spread like an adult's, deadpan at rest. Not cute.
 
 The user approved this look: detailed crew jackets, vests, hoodies and lab coats on same-size figures. Keep that density of detail: collars, lapels, buttons with thread holes, flap pockets, epaulettes, badges, pins, pens, cords, belts, buckles, stains and seams.
 
@@ -142,7 +142,7 @@ Look at every still yourself.
 | File | What it is |
 |---|---|
 | `scripts/make_characters.py` | The user's ricks-clips generator, unchanged. It draws bean heads, ink, torso shading, arms, legs, 17 faces, talk frames, hair and hats. |
-| `scripts/ricks_eyes.py` | Rick's Clips faces: half-lidded oval eyes under thick lids, heavy brows, filled dark mouths, adult placement, glasses. |
+| `scripts/ricks_eyes.py` | The faces: plain upright oval eyes (straight, no slant), brows only for feelings, filled dark mouths, adult placement, glasses. |
 | `scripts/coats.py` | The clothes kit: crew jackets, platform vest, hoodie, lab coat, suits, shirts, plus every part (pockets, lapels, buttons, epaulettes, belts, tags, pins, cords, chains, pens, stains). |
 | `scripts/make_cast.py` | Writes each person as layers (`<id>_body_<pose>.png`, `<id>_face_<kind>.png`, `<id>_hat.png`) and a manifest (`sprites.json` / `sprites.ts`). It keeps everyone the same size. The Japan cast is the worked example. |
 | `scripts/cards.ts` | three.js runtime. It composes the layers into camera-facing cards that swap faces per frame and cast silhouette shadows. |

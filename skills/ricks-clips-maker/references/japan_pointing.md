@@ -8,7 +8,7 @@
 | 3 Camera | Cameras need rebuilding for big heads (21–35% of frame width) and foreground set pieces |
 | 4 Voice | Done: Michael, 59.9 s, timings in `iceland-short/src/videos/pointing/timing.ts` |
 | 5 Action | The shot plan below; key words in `EV` |
-| 6 Characters | **Approved** ("characters are amazing"). Same size, detailed coats, Rick's Clips eyes and mouths. |
+| 6 Characters | **Approved** ("characters are amazing"). Same size, detailed coats; faces with straight upright oval eyes and filled mouths (characters.md §4). |
 | 7–13 | To do |
 
 ## Files
@@ -46,13 +46,13 @@ D|Signal, green!
 N|And on the platform, a tourist films the weird guy yelling at things that can't hear him.
 ```
 
-## Cast (all the same height; `rest` = resting lids and brows)
+## Cast (all the same height; resting mouths in brackets)
 | id | Who | Build and clothes |
 |---|---|---|
-| trainer | stern veteran (rest .42/−.4), white gloves, moustache, grey tufts | chubby; navy crew jacket with pen, pocket-watch chain, gold rail cap with chin cord |
-| rook | you, the new driver (rest .28/.05), white gloves | regular; blue jacket, red striped tie, silver buttons and epaulettes, notebook, green-yellow beginner leaf; sunglasses faces `cool_*` for "way cooler" |
+| trainer | stern veteran (frown), white gloves, moustache, grey tufts | chubby; navy crew jacket with pen, pocket-watch chain, gold rail cap with chin cord |
+| rook | you, the new driver (deadpan), white gloves | regular; blue jacket, red striped tie, silver buttons and epaulettes, notebook, green-yellow beginner leaf; sunglasses faces `cool_*` for "way cooler" |
 | cond | conductor at the back (glasses) | slim; jacket with stripe, whistle cord, bag strap |
-| guard | platform guard (rest .36/−.3) | stocky; hi-vis vest, radio, whistle, armband |
+| guard | platform guard (frown) | stocky; hi-vis vest, radio, whistle, armband |
 | tourist | films the ending (phone pose) | regular; orange hoodie with a Fuji print, backpack, green cap |
 | res1, res2 | researchers (glasses / bob hair) | lab coats with pens, rulers, lanyard, stain; clipboards |
 | x00–x13 | passengers | office suits and patterned shirts |
@@ -95,5 +95,5 @@ N|And on the platform, a tourist films the weird guy yelling at things that can'
 ## Lessons so far
 - **Heads and cameras.** Small heads and cameras inside walls made the first version "not even close". Frame heads big, cut away walls, and keep a foreground set piece.
 - **Skills.** Use the user's own skills, invoked through the Skill tool (ricks-clips-check, this one). The user was annoyed when a skill they had given was not used.
-- **Faces.** Their faces are the half-lidded "D" eyes and filled dark mouths (characters.md §4), not the generator's dot eyes.
+- **Faces.** Plain upright oval eyes, straight with no slanted lids, and filled dark mouths. Not cute: no baby-face placement and no smiles at rest (characters.md §4).
 - **Size.** Everyone is the same height.
