@@ -13,7 +13,7 @@ import { Station, SUN_DIR, STN } from "../station";
 import { BT } from "../bullet";
 import { faceAt, squashAt, hopAt } from "../acting";
 import { walkerAt, suitcase, type Walker } from "../crowd";
-import { FxPool, type Fx, star, spark, ring, bang, sweat, ghost, brain, icon, dialDraw, watchDraw, chartDraw } from "../fx";
+import { FxPool, type Fx, star, spark, ring, bang, sweat, ghost, brainReal, icon, dialDraw, watchDraw, chartDraw } from "../fx";
 import { buildLab2 } from "../stn/lab";
 import { build as buildLife, update as updateLife } from "../stn/life";
 import { Live } from "../../barings/real";
@@ -292,7 +292,7 @@ function stage(id: number, f: number, st: Station): Stage {
       const woke = t >= EV.point;
       rookSeat(woke ? "seat_point" : "seat_rest", [[0, "bored"], [F(EV.autopilot), "content"], [F(EV.point), "say"], [F(EV.eyes), "wow"], [F(EV.agree), "grin"]], { flip: true, sq: squashAt(f, F(EV.point), 0.88), hop: hopAt(f, F(EV.point), 8, 0.08) });
       const [bx, by, bz] = [seatR[0], seatR[1] + 1.88, seatR[2] - 0.08];
-      add({ key: woke ? "brainA" : "brainZ", draw: brain(woke), px: 512, top: true, p: [bx, by + (woke ? 0.03 * Math.sin(t * 8) : 0.02 * Math.sin(t * 2)), bz], size: 0.46 * (woke ? 1 + 0.15 * Math.exp(-8 * (t - EV.point)) : 1) });
+      add({ key: woke ? "brainR1" : "brainR0", draw: brainReal(woke), px: 512, top: true, p: [bx, by + (woke ? 0.03 * Math.sin(t * 8) : 0.02 * Math.sin(t * 2)), bz], size: 0.47 * (woke ? 1 + 0.15 * Math.exp(-8 * (t - EV.point)) : 1) });
       const ic: [string, number, number, number][] = [["eye", EV.eyes, 0.32, 0.04], ["hand", EV.handsE, 0.16, 0.31], ["mouth", EV.mouth, -0.16, 0.31], ["ear", EV.ears, -0.32, 0.04]];
       const ok = t >= EV.agree;
       for (const [k, t0, dx, dy] of ic) if (after(t0 - 0.05, t)) add({ key: `ic${k}${ok}`, draw: icon(k, ok), px: 256, top: true, p: [bx + dx, by + dy, bz + 0.02], size: 0.18 * (t - t0 < 0.15 ? 0.6 + 2.7 * (t - t0) : 1) });

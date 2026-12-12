@@ -187,3 +187,56 @@ export function chartDraw(g: CanvasRenderingContext2D, w: number, h: number, k0:
   g.font = FONT(800, 44); g.fillStyle = "#3a4250"; g.fillText("JUST LOOK", 315, base + 50); g.fillText("POINT + CALL", 715, base + 50);
   if (k > 0.3) { g.save(); g.globalAlpha = clamp01((k - 0.3) / 0.3); g.font = FONT(900, 120); g.fillStyle = "#2fbf5a"; g.strokeStyle = "#16161c"; g.lineWidth = 10; g.strokeText("-85%", 715, base - bh(v2) - 110); g.fillText("-85%", 715, base - bh(v2) - 110); g.restore(); }
 }
+
+/** a realistic brain seen from the side (front to the left): cerebrum with folded gyri, the lateral fissure, the
+ *  cerebellum and the brain stem; lit = glowing (it has woken up). No face. */
+export const brainReal = (lit: boolean) => (g: CanvasRenderingContext2D, w: number) => {
+  const S = w / 512; g.scale(S, S);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  if (lit) { const gl = g.createRadialGradient(256, 250, 80, 256, 250, 250); gl.addColorStop(0, "rgba(255,240,170,0.7)"); gl.addColorStop(0.6, "rgba(255,220,120,0.25)"); gl.addColorStop(1, "rgba(255,220,120,0)"); g.fillStyle = gl; g.fillRect(0, 0, 512, 512); }
+  const OUT = "#5a2a36", BASE = lit ? ["#ffd9dc", "#f2b3ba", "#cf8792"] : ["#f1ccce", "#dfa6ad", "#b97a85"];
+  // brain stem and cerebellum (behind)
+  g.lineJoin = "round"; g.lineCap = "round";
+  g.beginPath(); g.moveTo(300, 320); g.bezierCurveTo(305, 370, 318, 410, 312, 452); g.lineTo(352, 452); g.bezierCurveTo(352, 410, 350, 360, 352, 318); g.closePath();
+  let gr = g.createLinearGradient(300, 0, 352, 0); gr.addColorStop(0, BASE[1]); gr.addColorStop(1, BASE[2]); g.fillStyle = gr; g.fill(); g.lineWidth = 7; g.strokeStyle = OUT; g.stroke();
+  g.beginPath(); g.ellipse(392, 330, 74, 46, 0.12, 0, Math.PI * 2);
+  gr = g.createLinearGradient(0, 290, 0, 380); gr.addColorStop(0, BASE[1]); gr.addColorStop(1, BASE[2]); g.fillStyle = gr; g.fill(); g.lineWidth = 7; g.strokeStyle = OUT; g.stroke();
+  g.save(); g.beginPath(); g.ellipse(392, 330, 72, 44, 0.12, 0, Math.PI * 2); g.clip();
+  for (let i = 0; i < 9; i++) { const y = 296 + i * 9; g.beginPath(); g.moveTo(318, y + 8); g.quadraticCurveTo(392, y - 6 + i, 466, y + 14); g.strokeStyle = "rgba(110,45,60,0.45)"; g.lineWidth = 2.5; g.stroke(); }
+  g.restore();
+  // cerebrum outline (front pole left, occipital right, temporal lobe below the fissure)
+  const cer = () => { g.beginPath(); g.moveTo(58, 258); g.bezierCurveTo(44, 150, 150, 86, 268, 88); g.bezierCurveTo(384, 90, 474, 160, 466, 250);
+    g.bezierCurveTo(462, 292, 432, 314, 396, 314); g.bezierCurveTo(352, 334, 262, 350, 196, 336); g.bezierCurveTo(150, 328, 126, 312, 134, 292);
+    g.bezierCurveTo(104, 300, 66, 292, 58, 258); g.closePath(); };
+  cer(); gr = g.createRadialGradient(200, 150, 30, 260, 230, 260); gr.addColorStop(0, BASE[0]); gr.addColorStop(0.55, BASE[1]); gr.addColorStop(1, BASE[2]); g.fillStyle = gr; g.fill();
+  g.save(); cer(); g.clip();
+  // gyri: evenly spaced meandering grooves that follow a smooth flow and stop near each other (like real folds)
+  const CELL = 9, occ = new Map<string, number>(), key = (x: number, y: number) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+  const inside = (x: number, y: number) => { cer(); return g.isPointInPath(x * S, y * S); };
+  const flow = (x: number, y: number) => Math.sin(x * 0.021 + Math.cos(y * 0.017) * 2.2) * 2.4 + Math.cos(y * 0.024 - x * 0.006) * 1.6;
+  const lines: [number, number][][] = []; let id = 0;
+  for (let k = 0; k < 520; k++) {
+    let x = 70 + rnd() * 390, y = 95 + rnd() * 245; if (!inside(x, y) || occ.has(key(x, y))) continue;
+    const me = ++id, pts: [number, number][] = [[x, y]]; let a = flow(x, y) + rnd() * 0.6, n = 0;
+    while (n++ < 70) {
+      a += (flow(x, y) - a) * 0.25 + (rnd() - 0.5) * 0.9; const nx = x + Math.cos(a) * 5, ny = y + Math.sin(a) * 5;
+      if (!inside(nx, ny)) break; const kk = key(nx, ny), o = occ.get(kk);
+      let near = false; for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const v = occ.get(`${Math.floor(nx / CELL) + dx},${Math.floor(ny / CELL) + dy}`); if (v !== undefined && v !== me) near = true; }
+      if (near || (o !== undefined && o !== me)) break;
+      occ.set(kk, me); x = nx; y = ny; pts.push([x, y]);
+    }
+    if (pts.length > 4) lines.push(pts);
+  }
+  const stroke = (pts: [number, number][], dx: number, dy: number, col: string, lw: number) => { g.beginPath(); g.moveTo(pts[0][0] + dx, pts[0][1] + dy); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0] + dx, pts[i][1] + dy, mx + dx, my + dy); } g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+  for (const l of lines) stroke(l, 1.5, 2.5, "rgba(255,240,240,0.45)", 3.5);
+  for (const l of lines) stroke(l, 0, 0, "rgba(120,45,62,0.6)", 3.2);
+  // the lateral fissure and the central groove
+  g.beginPath(); g.moveTo(138, 296); g.bezierCurveTo(200, 270, 262, 262, 336, 232); g.strokeStyle = "#6d3442"; g.lineWidth = 7; g.stroke();
+  g.beginPath(); g.moveTo(282, 92); g.bezierCurveTo(268, 150, 262, 200, 244, 262); g.strokeStyle = "rgba(109,52,66,0.8)"; g.lineWidth = 5; g.stroke();
+  // light from the upper left, shade under; a moist sheen
+  gr = g.createLinearGradient(0, 200, 0, 350); gr.addColorStop(0, "rgba(90,30,45,0)"); gr.addColorStop(1, "rgba(90,30,45,0.35)"); g.fillStyle = gr; g.fillRect(0, 200, 512, 160);
+  g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.ellipse(190, 140, 80, 26, -0.35, 0, Math.PI * 2); g.fill();
+  g.restore();
+  cer(); g.lineWidth = 8; g.strokeStyle = OUT; g.stroke();
+  if (lit) { g.strokeStyle = "#ffd23a"; g.lineWidth = 9; g.lineCap = "round"; for (const [a, r0, r1] of [[-2.4, 220, 250], [-1.9, 205, 240], [-1.2, 205, 240], [-0.7, 220, 250]] as number[][]) { g.beginPath(); g.moveTo(256 + Math.cos(a) * r0, 230 + Math.sin(a) * r0 * 0.8); g.lineTo(256 + Math.cos(a) * r1, 230 + Math.sin(a) * r1 * 0.8); g.stroke(); } }
+};
