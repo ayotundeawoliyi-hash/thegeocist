@@ -91,16 +91,21 @@ def head_shape(cx, cy, W, f, seed):
         pts.append((cx + a*x*k, cy + b*y*k))
     return wobble(pts, W*0.008, seed)
 
+# Rick's Clips bodies are SKINNY: measured on their frames, the torso is a tall straight-sided pill about 0.6-0.7 of
+# the head's width and about one head-width tall. The first table here (regular = 0.82 W, chubby 1.3x) drew torsos
+# as wide as the head, which the user called fat. Even "chubby" stays well under the head's width.
 BUILDS = {
-    "thin":    dict(w=0.62, h=1.22, legs=1.12, egg=0.00),   # tall, narrow (like the top-hat guy)
-    "regular": dict(w=1.00, h=1.00, legs=1.00, egg=0.00),
-    "chubby":  dict(w=1.30, h=1.02, legs=0.86, egg=0.22),   # wide, round belly
-    "stocky":  dict(w=1.15, h=0.90, legs=0.92, egg=0.08),
+    "thin":    dict(w=0.50, h=1.18, legs=1.10, egg=0.00),   # tall, narrow (like the top-hat guy)
+    "regular": dict(w=0.64, h=1.00, legs=1.00, egg=0.00),
+    "chubby":  dict(w=0.76, h=1.02, legs=0.90, egg=0.08),   # a little fuller, never fat
+    "stocky":  dict(w=0.70, h=0.92, legs=0.94, egg=0.04),
 }
 
 def bean_shape(cx, top, w, h, f, seed, egg=0.0):
-    ctrl = [( 0.00, 0.00), ( 0.34, 0.05), ( 0.48, 0.30), ( 0.52, 0.62), ( 0.44, 0.92),
-            ( 0.05, 1.00), (-0.40, 0.95), (-0.50, 0.66), (-0.44, 0.30), (-0.30, 0.06)]
+    # a pill, like theirs: round shoulders that reach full width early, nearly straight sides, a round bottom
+    # (the first shape bulged at the belly and narrowed at the shoulders: a pear, which reads fat)
+    ctrl = [( 0.00, 0.00), ( 0.38, 0.04), ( 0.49, 0.22), ( 0.51, 0.55), ( 0.47, 0.88),
+            ( 0.05, 1.00), (-0.42, 0.93), (-0.50, 0.58), (-0.48, 0.22), (-0.34, 0.04)]
     # egg > 0: narrower shoulders, fuller belly
     pts = [(cx + x*w*(1 - egg*(1-y)*0.9 + egg*0.35*math.sin(math.pi*y))*f + f*(y-0.5)*w*-0.06, top + y*h) for x, y in ctrl]   # slight lean
     if f < 0: pts = pts[::-1]
@@ -144,6 +149,10 @@ def weave(x0, y0, w, h, s, col):
     return "".join(out)
 
 # ---------- character ----------
+# Rick's Clips clothes are flat colour with a soft gradient and shadow: no hem stitch, grain or weave
+# (the user: "rick's detail on things isn't that detailed"). Set True for the old textured look.
+FABRIC = False
+
 def character(c, ox, oy):
     s = c.get("scale", 1.0); f = c.get("face_dir", 1)
     W = 200*s; H = 0.93*W
@@ -213,10 +222,10 @@ def character(c, ox, oy):
     g.append(f'<g clip-path="url(#{cid})">'
              + c.get("torso_extra", lambda *a: "")(cx, torso_top, torso_w, torso_h, s) +
              f'<ellipse cx="{cx+torso_w*0.62}" cy="{torso_top+torso_h*0.6}" rx="{torso_w*0.42}" ry="{torso_h*0.8}" fill="#1b1030" opacity="0.16"/>'
-             f'<path d="M {cx-torso_w*0.6} {torso_top+torso_h*0.86} Q {cx} {torso_top+torso_h*0.90} {cx+torso_w*0.6} {torso_top+torso_h*0.86}" '
-             f'stroke="#1b1030" stroke-width="{2.4*s}" stroke-dasharray="{9*s} {6*s}" fill="none" opacity="0.35"/>'
-             + speckle(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, seed+5, int(260*s), s, [("#000000", 0.10), ("#ffffff", 0.12)])
-             + weave(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, s, mix(tc, "#1b1030", 0.4))
+             + (f'<path d="M {cx-torso_w*0.6} {torso_top+torso_h*0.86} Q {cx} {torso_top+torso_h*0.90} {cx+torso_w*0.6} {torso_top+torso_h*0.86}" '
+                f'stroke="#1b1030" stroke-width="{2.4*s}" stroke-dasharray="{9*s} {6*s}" fill="none" opacity="0.35"/>'
+                + speckle(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, seed+5, int(260*s), s, [("#000000", 0.10), ("#ffffff", 0.12)])
+                + weave(cx-torso_w*0.6, torso_top, torso_w*1.2, torso_h, s, mix(tc, "#1b1030", 0.4)) if FABRIC else "")
              # soft shadow the head casts onto the top of the torso
              + f'<ellipse cx="{cx+4*s}" cy="{torso_top+2*s}" rx="{torso_w*0.50}" ry="{torso_h*0.16}" fill="#1b1030" opacity="0.22"/>'
              # bottom occlusion (darker hem area)
@@ -263,7 +272,7 @@ def character(c, ox, oy):
     g.append(f'<g clip-path="url(#{hid})"><ellipse cx="{cx+W*0.34}" cy="{head_cy+H*0.46}" rx="{W*0.55}" ry="{H*0.40}" fill="{h_shade}" opacity="0.75"/>'
              f'<ellipse cx="{cx-W*0.04}" cy="{head_cy+H*0.02}" rx="{W*0.52}" ry="{H*0.50}" fill="url(#{rg})"/>'
 
-             + ("" if c.get("clean_face", bool(skin)) else speckle(cx-W*0.55, head_cy-H*0.55, W*1.1, H*1.1, seed+9, int(140*s), s, [("#6a6075", 0.07)])) + '</g>')
+             + ("" if (not FABRIC or c.get("clean_face", bool(skin))) else speckle(cx-W*0.55, head_cy-H*0.55, W*1.1, H*1.1, seed+9, int(140*s), s, [("#6a6075", 0.07)])) + '</g>')
     g.append(ink_ring(hp, 9.5*s, 0.5))
 
     # face: features shifted toward the facing side

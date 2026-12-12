@@ -178,11 +178,7 @@
    "blink",
    "talk_0",
    "talk_1",
-   "talk_2",
-   "cool_smirk",
-   "cool_content",
-   "cool_stunned",
-   "cool_oh"
+   "talk_2"
   ],
   "hat": true
  },
@@ -315,7 +311,7 @@
  },
  "x01": {
   "scale": 1.0,
-  "face_dir": 1,
+  "face_dir": -1,
   "head": {
    "w": 494,
    "h": 435,
@@ -387,7 +383,7 @@
  },
  "x03": {
   "scale": 1.0,
-  "face_dir": -1,
+  "face_dir": 1,
   "head": {
    "w": 494,
    "h": 435,
@@ -423,7 +419,7 @@
  },
  "x04": {
   "scale": 1.0,
-  "face_dir": -1,
+  "face_dir": 1,
   "head": {
    "w": 494,
    "h": 435,
@@ -531,7 +527,7 @@
  },
  "x07": {
   "scale": 1.0,
-  "face_dir": 1,
+  "face_dir": -1,
   "head": {
    "w": 494,
    "h": 435,
@@ -567,7 +563,7 @@
  },
  "x08": {
   "scale": 1.0,
-  "face_dir": 1,
+  "face_dir": -1,
   "head": {
    "w": 494,
    "h": 435,
@@ -603,7 +599,7 @@
  },
  "x09": {
   "scale": 1.0,
-  "face_dir": -1,
+  "face_dir": 1,
   "head": {
    "w": 494,
    "h": 435,
@@ -639,7 +635,7 @@
  },
  "x10": {
   "scale": 1.0,
-  "face_dir": 1,
+  "face_dir": -1,
   "head": {
    "w": 494,
    "h": 435,
@@ -675,7 +671,7 @@
  },
  "x11": {
   "scale": 1.0,
-  "face_dir": 1,
+  "face_dir": -1,
   "head": {
    "w": 494,
    "h": 435,
@@ -711,7 +707,7 @@
  },
  "x12": {
   "scale": 1.0,
-  "face_dir": -1,
+  "face_dir": 1,
   "head": {
    "w": 494,
    "h": 435,
@@ -747,7 +743,7 @@
  },
  "x13": {
   "scale": 1.0,
-  "face_dir": 1,
+  "face_dir": -1,
   "head": {
    "w": 494,
    "h": 435,

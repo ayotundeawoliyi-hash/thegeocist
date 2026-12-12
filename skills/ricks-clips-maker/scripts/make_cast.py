@@ -2,7 +2,7 @@
 make_crowd for a new video). Drawn ONLY with the ricks-clips project's make_characters.py
 (the ricks-clips-3d-video skill's generator, copied unchanged next to this file): white round bean heads, plum ink #241726, barrel torsos with the gradient /
 weave / grain / dashed hem, arms from the shoulder on the torso outline, round ball hands, thick dark legs with the
-foot bending forward, and Rick's Clips faces from ricks_eyes.py (plain upright oval eyes, filled dark mouths).
+foot bending forward, and Rick's Clips faces and hair from ricks_eyes.py (upright oval eyes, thick brows, bold mouths).
 
 Characters are added the way the project says (one dict per character: id, seed, face_dir, torso, pants, build, face,
 hat, behind, torso_extra, scale, arms with "near"/"far" poses). The clothes are our own, built like the project's
@@ -23,9 +23,9 @@ from make_characters import INK, mix, stroke, poly, catmull, ink_ring, face_lib2
 import coats as C
 import ricks_eyes as R    # Rick's Clips eyes: tall ovals under a flat lid line, thick brow dashes
 
+ROOT = "/home/user/thegeocist/iceland-short"
 # where the layers go: set CAST_OUT (PNG folder, served by Remotion from public/) and CAST_MANIFEST (sprites.json; a
 # sprites.ts with the same data is written beside it for the TypeScript side)
-ROOT = "/home/user/thegeocist/iceland-short"
 OUT = os.environ.get("CAST_OUT", f"{ROOT}/public/pointing/chars")
 MANIFEST = os.environ.get("CAST_MANIFEST", f"{ROOT}/src/videos/pointing/sprites.json")
 BW, BH, FOOT = 800, 1000, 955          # body canvas (base px), soles at y = 955
@@ -37,7 +37,7 @@ NAVY, NAVY_D, GOLD = "#26386e", "#1c2550", "#e9b949"
 # Every figure is the same size: one scale (S), and the legs are fitted so every head sits exactly as high as a
 # "regular" figure's, standing or seated. The project's "thin" build is a head taller, so narrow people use "slim":
 # narrow but no taller (added here, the generator file stays as it is).
-M.BUILDS.setdefault("slim", dict(w=0.70, h=1.04, legs=1.0, egg=0.0))
+M.BUILDS.setdefault("slim", dict(w=0.56, h=1.04, legs=1.0, egg=0.0))
 def same_height(c, seated=False):
     b = M.BUILDS[c.get("build", "regular")]
     target = 1.15 + 1.55*(0.42 if seated else 1.0)            # regular torso + legs, in head heights
@@ -83,7 +83,7 @@ def hands(c, pose, cx=CX):
 def rail_cap(color=NAVY, band=GOLD):
     """a railway crew cap: a stiff crown that wraps the skull, a gold band, a black peak on the facing side, a badge"""
     def draw(cx, hcy, W, H, s, f, hp):
-        base = hcy - H*0.22
+        base = hcy - H*0.30          # sits on top of the head like theirs: the brim stays above the brows
         dome = M.skull_cap(hp, cx, hcy, H, base, 6*s, 1.07)
         # the crown flares a little wider than the skull at the top (a stiff cap, not a beanie)
         dome = [(cx + (x-cx)*(1.0 + 0.06*max(0.0, (base - y)/(H*0.5))), y) for x, y in dome]
@@ -154,52 +154,52 @@ ALL_FACES = ["unimpressed", "oh", "big_laugh", "yell", "bored", "smirk", "stunne
 
 # ---------------- the cast ----------------
 GLOVE = True
+# hair colours (the user: no bald heads; older men get grey hair, like the reference boss)
+GREY, BLACK, BROWN, DBROWN = "#a39fae", "#2a2430", "#6b4a32", "#3e2c24"
 CAST = [
-    dict(id="trainer", rest=(0.0, 0.0), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="chubby", scale=S,
-         hat=with_tufts(rail_cap()), torso_extra=C.crew_jacket(NAVY, 1, chest="pen", chain_watch=True, belly=True), gloves=True, eyes=eyes_stern, acc=moustache,
+    dict(id="trainer", rest=(0.0, 0.0), mouth="frown", seed=201, face_dir=1, torso=NAVY, pants=NAVY_D, build="regular", scale=S,
+         hat=R.hair_under(rail_cap(), GREY), torso_extra=C.plain_jacket(NAVY, 1), gloves=True, eyes=eyes_stern,
          poses=["rest", "point", "pointup", "front", "seat_rest", "seat_point"], faces=ALL_FACES, talk=True),
-    dict(id="rook", rest=(0.0, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="regular", scale=S,
-         hat=rail_cap("#2e4486"), behind=M.make_behind("cap", "#3b2a20", 9), torso_extra=C.crew_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", tie_stripes="#1d2a5c", btn=C.SILVER, ep=C.SILVER, ep_stripes=0, pin=False, chest="notebook", trainee=True), gloves=True, eyes=eyes_round,
-         poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True,
-         extra_faces={"cool_smirk": M.with_overlay(R.face("smirk"), R.sunglasses), "cool_content": M.with_overlay(R.face("content"), R.sunglasses),
-                      "cool_stunned": M.with_overlay(R.face("stunned"), R.sunglasses), "cool_oh": M.with_overlay(R.face("oh"), R.sunglasses)}),
+    dict(id="rook", rest=(0.0, 0.0), mouth="flat", seed=202, face_dir=1, torso="#2e4486", pants=NAVY_D, build="slim", scale=S,
+         hat=R.hair_under(rail_cap("#2e4486"), BROWN), torso_extra=C.plain_jacket("#2e4486", 1, shirt="#dfe9f6", tie="#c0392b", btn=C.SILVER, mark=True), gloves=True, eyes=eyes_round,
+         poses=["rest", "point", "both_up", "seat_rest", "seat_point", "seat_wheel", "seat_both_up"], faces=ALL_FACES, talk=True),
     dict(id="cond", rest=(0.0, 0.0), mouth="flat", seed=203, face_dir=-1, torso=NAVY, pants=NAVY_D, build="slim", scale=S,
-         hat=rail_cap(), torso_extra=C.crew_jacket(NAVY, -1, ep_stripes=1, chest="", whistle_cord=True, bag=True), gloves=True, eyes=M.teacher_eyes, acc=R.glasses,
+         hat=R.hair_under(rail_cap(), BLACK, -1), torso_extra=C.plain_jacket(NAVY, -1, bag=True), gloves=True, eyes=M.teacher_eyes,
          poses=["rest", "point", "seat_point"], faces=["unimpressed", "yell", "bored", "content", "oh"], talk=False),
     dict(id="guard", rest=(0.0, 0.0), mouth="frown", seed=204, face_dir=-1, torso="#5b9bd8", pants=NAVY_D, build="stocky", scale=S,
-         hat=rail_cap(NAVY), torso_extra=C.platform_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain,
+         hat=R.hair_under(rail_cap(NAVY), DBROWN), torso_extra=C.plain_vest("#5b9bd8", -1), gloves=True, eyes=eyes_plain,
          poses=["rest", "point"], faces=["unimpressed", "yell", "stunned", "scream", "oh", "wow"], talk=False),
     dict(id="tourist", rest=(0.0, 0.0), mouth="smirk", seed=205, face_dir=1, torso="#ef8a2e", pants="#2f4c8a", build="regular", scale=S,
-         hat=M.make_hair("cap", "#43a86b", 205), behind=M.make_behind("cap", "#c7772f", 205), torso_extra=C.tourist_hoodie("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
+         hat=R.hair_under(M.make_hair("cap", "#43a86b", 205), BROWN), torso_extra=C.plain_hoodie("#ef8a2e", 1), gloves=False, eyes=eyes_plain,
          poses=["phone", "rest"], faces=["giggle", "big_laugh", "lol", "laugh", "wow", "oh", "content"], talk=False),
     dict(id="res1", rest=(0.0, 0.0), mouth="flat", seed=206, face_dir=1, torso="#eeeeea", pants="#4a3b33", build="slim", scale=S,
-         hat=M.teacher_hair, torso_extra=C.lab_coat(1, "#7fb6e8", "#2f62c9", "#f2c230", lower=("ruler", "paper")), gloves=False, eyes=M.teacher_eyes, acc=R.glasses,
+         hat=R.hair(GREY), torso_extra=C.plain_labcoat(1, "#7fb6e8", "#2f62c9"), gloves=False, eyes=M.teacher_eyes,
          poses=["clip", "pointup"], faces=["content", "big_laugh", "oh", "wow", "suspicious", "smirk"], talk=False),
     dict(id="res2", rest=(0.0, 0.0), mouth="smirk", seed=207, face_dir=-1, torso="#eeeeea", pants="#3a3a48", build="regular", scale=S,
-         hat=M.hair_front("bob", "#1f1a1c", 207), behind=M.hair_back("bob", "#1f1a1c", 207), torso_extra=C.lab_coat(-1, "#ea6fa4", "#5b2a86", None, lanyard=True, stain_col="#2f62c9", lower=("notebook", "pencil")), gloves=False, eyes=eyes_plain,
+         hat=R.hair(BLACK, -1), torso_extra=C.plain_labcoat(-1, "#f2c230", None, lanyard="#5b2a86"), gloves=False, eyes=eyes_plain,
          poses=["clip"], faces=["content", "big_laugh", "wow", "oh", "suspicious", "laugh"], talk=False),
 ]
 
 def make_crowd(n=14, seed=2027):
-    """adult commuters and passengers in the skill's style: suits and coats, varied builds, the skill's hair"""
+    """commuters in Rick's look: men only (their videos hardly have women), plain suits and shirts, varied builds,
+    their hair caps (black, browns, grey for the older ones), a few caps and beanies with hair under them"""
     rnd = random.Random(seed); out = []
-    men = ["bald", "bowl", "spiky", "messy", "curly", "cap", "beanie"]; women = ["bob", "long", "ponytail", "braids"]
     suits = ["#3a3f4f", "#2c3550", "#5a4a3e", "#4a6fa5", "#6b7280"]
+    hairs = [BLACK, BLACK, DBROWN, BROWN, GREY]
     for i in range(n):
-        girl = i % 3 == 1
-        col = rnd.choice(suits) if rnd.random() < 0.35 else M.SHIRTS[i % len(M.SHIRTS)]
-        hair = rnd.choice(M.HAIR_COLORS[:3] + ["#1f1a1c", "#1f1a1c"])
-        fd = rnd.choice([-1, 1])
-        d = dict(id=f"x{i:02d}", rest=(rnd.choice([0.0, 0.0, 0.0, 0.35]), 0.0), mouth=rnd.choice(["flat", "flat", "frown", "smirk"]), seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
-                 build=rnd.choice(["slim", "regular", "chubby", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
-                 torso_extra=C.office_suit(col, fd, tie=rnd.choice(["#c0392b", "#2f62c9", "#43a86b", "#8e5bd0"]), tie_stripes=rnd.choice([None, "#f2c230", "#f4f1ea"]), square=rnd.choice(["#f2c230", "#f4f1ea", "#ea6fa4"])) if col in suits
-                             else C.shirt_plus(M.make_pattern(rnd.choice(["stripes", "dots", "plain"]), col), col, fd, pen=rnd.random() < 0.5, lanyard=rnd.random() < 0.3),
+        col = rnd.choice(suits) if rnd.random() < 0.45 else M.SHIRTS[i % len(M.SHIRTS)]
+        fd = rnd.choice([-1, 1]); tie = rnd.choice(["#c0392b", "#2f62c9", "#43a86b", "#8e5bd0"])
+        d = dict(id=f"x{i:02d}", rest=(0.0, 0.0), mouth=rnd.choice(["flat", "flat", "frown", "smirk"]), seed=400 + i*11, face_dir=fd, torso=col, pants=rnd.choice(M.PANTS),
+                 build=rnd.choice(["slim", "regular", "regular", "stocky"]), scale=S, gloves=False, eyes=eyes_plain,
+                 torso_extra=C.plain_jacket(col, fd, tie=tie, btn=mix(col, INK, 0.45), n_btn=2) if col in suits
+                             else C.plain_shirt(col, fd, tie=tie if rnd.random() < 0.3 else None),
                  poses=["rest", "both_up", "seat_rest"], faces=["bored", "content", "stunned", "scream", "oh", "wow", "unimpressed", "big_laugh"], talk=False)
-        if girl:
-            st = rnd.choice(women); d.update(hat=M.hair_front(st, hair, 400 + i*11), behind=M.hair_back(st, hair, 400 + i*11))
+        hc = rnd.choice(hairs); part = rnd.choice([-1, 1]); r = rnd.random()
+        style = "part" if hc == GREY else ("sweep", "bowl")[i % 2]
+        if r < 0.18:
+            d.update(hat=R.hair_under(M.make_hair(rnd.choice(["cap", "beanie"]), rnd.choice(["#d8423a", "#3f8fd6", "#43a86b", "#f2c230"]), 400 + i*11), hc, part, style))
         else:
-            st = rnd.choice(men); hc = rnd.choice(["#d8423a", "#3f8fd6", "#43a86b", "#f2c230"]) if st in ("cap", "beanie") else hair
-            d.update(hat=M.make_hair(st, hc, 400 + i*11), behind=M.make_behind(st, hair, 400 + i*11))
+            d.update(hat=R.hair(hc, part, style))
         out.append(d)
     return out
 

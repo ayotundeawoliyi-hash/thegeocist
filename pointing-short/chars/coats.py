@@ -402,3 +402,76 @@ def shirt_plus(pattern, col, f, pen=False, lanyard=False):
             out += id_card(cx, t + h*0.52, s, "#43a86b")
         return out
     return draw
+
+# ---------------- Rick's level of detail (the cast now uses these) ----------------
+# The user: "rick's detail on things isn't that detailed". Their suits are a flat colour pill with a white shirt V, a
+# plain tie and the lapel edges; a uniform adds a few buttons; a vest adds two reflective bands; a coat adds one pocket.
+# One identity item at most. No stitching, weave, pockets full of pens, badges, chains or cords.
+def plain_jacket(base, f, *, shirt=SHIRT, tie="#1d2a5c", btn=GOLD, n_btn=3, mark=False, bag=False):
+    """a suit or uniform jacket: shirt V, plain tie, lapels, a short row of buttons (mark = the trainee's
+    beginner mark, bag = a plain shoulder strap)"""
+    lap = mix(base, INK, 0.22)
+    def draw(cx, t, w, h, s):
+        out = shirt_v(cx, t, w, h, s, shirt, tie, 0.36, None)
+        out += lapels(cx, t, w, h, s, lap, 0.40, notch=True, edge_stitch=False)
+        for i in range(n_btn): out += button(cx + f*w*0.06, t + h*(0.50 + 0.15*i), 5.4*s, btn, s, holes=False)
+        if mark: out += beginner_mark(cx - f*w*0.27, t + h*0.30, s)
+        if bag:
+            bd = f"M {cx-f*w*0.36:.1f} {t-6*s:.1f} L {cx+f*w*0.60:.1f} {t+h*0.86:.1f}"
+            out += f'<path d="{bd}" stroke="{INK}" stroke-width="{17*s:.1f}" fill="none"/><path d="{bd}" stroke="#7a4f2e" stroke-width="{12*s:.1f}" fill="none"/>'
+        return out
+    return draw
+
+def plain_vest(shirt_col, f, vest="#c9e23a", tie="#1d2a5c"):
+    """platform staff: a light shirt and tie under an open hi-vis vest with two silver bands"""
+    def draw(cx, t, w, h, s):
+        out = shirt_v(cx, t, w, h, s, mix(shirt_col, "#ffffff", 0.45), tie, 0.32, None)
+        for side in (-1, 1):
+            g = 0.13
+            pts = [(cx+side*w*0.17, t-8*s), (cx+side*w*0.80, t-8*s), (cx+side*w*0.80, t+h*1.1), (cx+side*w*g, t+h*1.1), (cx+side*w*g, t+h*0.42)]
+            out += f'<path d="{poly(pts)}" fill="{vest}" {_ol(s, 2.4)}/>'
+            for yy in (0.56, 0.76):
+                x0, x1 = sorted((cx+side*w*g, cx+side*w*0.80))
+                out += f'<rect x="{x0:.1f}" y="{t+h*yy:.1f}" width="{x1-x0:.1f}" height="{11*s:.1f}" fill="{SILVER}" {_ol(s, 1.8)}/>'
+        return out
+    return draw
+
+def plain_hoodie(col, f, strap="#3b3f4f"):
+    """a hoodie: the hood's rim round the neck and two backpack straps"""
+    rim = mix(col, INK, 0.25)
+    def draw(cx, t, w, h, s):
+        out = (f'<path d="M {cx-w*0.42:.1f} {t-6*s:.1f} Q {cx:.1f} {t+h*0.22:.1f} {cx+w*0.42:.1f} {t-6*s:.1f} '
+               f'L {cx+w*0.30:.1f} {t-6*s:.1f} Q {cx:.1f} {t+h*0.10:.1f} {cx-w*0.30:.1f} {t-6*s:.1f} Z" fill="{rim}" {_ol(s, 2.2)}/>')
+        for side in (-1, 1):
+            x0 = cx + side*w*0.30
+            out += f'<path d="M {x0:.1f} {t-8*s:.1f} L {x0 + side*w*0.04:.1f} {t+h*0.95:.1f}" stroke="{INK}" stroke-width="{16*s:.1f}" fill="none"/>'
+            out += f'<path d="M {x0:.1f} {t-8*s:.1f} L {x0 + side*w*0.04:.1f} {t+h*0.95:.1f}" stroke="{strap}" stroke-width="{11*s:.1f}" fill="none"/>'
+        return out
+    return draw
+
+def plain_labcoat(f, shirt="#7fb6e8", tie=None, coat="#eeeeea", lanyard=None):
+    """a lab coat: shirt V (and tie) between the coat's lapels, one breast pocket with one pen, maybe a lanyard"""
+    lap = mix(coat, INK, 0.10)
+    def draw(cx, t, w, h, s):
+        out = shirt_v(cx, t, w, h, s, shirt, tie, 0.34, None)
+        out += lapels(cx, t, w, h, s, lap, 0.42, notch=True, edge_stitch=False)
+        x = cx - f*w*0.24 - w*0.09
+        out += pocket(x, t + h*0.42, w*0.18, h*0.12, coat, s, False, None, item=pens(x + 6*s, t + h*0.42, s, ("#2f62c9",)))
+        if lanyard:
+            out += cord([(cx-w*0.12, t), (cx-w*0.07, t+h*0.30), (cx, t+h*0.50)], s, lanyard, 2.4)
+            out += cord([(cx+w*0.12, t), (cx+w*0.07, t+h*0.30), (cx, t+h*0.50)], s, lanyard, 2.4)
+            out += id_card(cx, t + h*0.50, s, lanyard)
+        return out
+    return draw
+
+def plain_shirt(col, f, tie=None):
+    """a plain shirt: collar points and the button line (and a tie)"""
+    dark = mix(col, INK, 0.30)
+    def draw(cx, t, w, h, s):
+        out = ""
+        for side in (-1, 1):
+            out += f'<path d="M {cx+side*3*s:.1f} {t+4*s:.1f} L {cx+side*w*0.16:.1f} {t-2*s:.1f} L {cx+side*w*0.10:.1f} {t+h*0.13:.1f} Z" fill="{mix(col, "#ffffff", 0.3)}" {_ol(s, 2.0)}/>'
+        out += _line(f"M {cx+f*w*0.02:.1f} {t+h*0.14:.1f} L {cx+f*w*0.02:.1f} {t+h*1.05:.1f}", s, dark, 2.0, 0.55)
+        if tie: out += shirt_v(cx, t, w*0.0001, h, s, col, tie, 0.34, None)
+        return out
+    return draw

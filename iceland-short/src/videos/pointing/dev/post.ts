@@ -6,7 +6,7 @@ import { N8AOPostPass } from "n8ao";
 import { GradeEffect } from "../../yahoo/grade";
 export const AO = { aoRadius: 1.2, distanceFalloff: 1.0, intensity: 2.0, halfRes: true, denoiseSamples: 8, denoiseRadius: 10, aoSamples: 16, gammaCorrection: false, color: new THREE.Color("#1c1420") };
 export const BLOOM = { blendFunction: BlendFunction.ADD, intensity: 0.55, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 5, radius: 0.55 };
-export const GRADE = { grain: 0, vig: 0.16, ca: 0 };
+export const GRADE = { grain: 0, vig: 0.16, ca: 0, perc: 1 };
 export function makeView(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
   const W = innerWidth, H = innerHeight;
   const r = new THREE.WebGLRenderer({ antialias: false, stencil: false });
