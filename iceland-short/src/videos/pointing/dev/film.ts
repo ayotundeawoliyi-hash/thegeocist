@@ -167,7 +167,8 @@ const CAMS: Record<number, Key[]> = {
   // 10: the platform, one long take: you and him by the cab, the platform wide, the conductor at the back, the guard
   10: [{ t: sh(10), c: push(W_([-5.6, 1.5, -3.6], [-1.6, 1.45, 3.4], 44), sh(10), 0.002) },
        // "everyone does it": down the platform, a line of people along the edge pointing at the track one after another
-       { t: EV.notice - 0.1, dur: 14, c: (f) => { const u = smooth((f / FPS - EV.notice + 0.1) / 1.5), z = 7.0 + 5.0 * u; return { pos: [-5.6, 1.5, z], look: [-1.7, 1.15, z + 4.6], fov: 50 }; } },
+       // a cut, not a move: the glide from the opening camera passed through a platform sign
+       { t: EV.notice - 0.1, cut: true, c: (f) => { const u = smooth((f / FPS - EV.notice + 0.1) / 1.5), z = 7.0 + 5.0 * u; return { pos: [-5.6, 1.5, z], look: [-1.7, 1.15, z + 4.6], fov: 50 }; } },
        // the fly down the platform to the conductor: its own path along the open aisle between the seats and the
        // edge (the lanes and queues there are empty for this shot), arching above head height
        { t: EV.conductor - 0.25, dur: 1, c: (f) => {
