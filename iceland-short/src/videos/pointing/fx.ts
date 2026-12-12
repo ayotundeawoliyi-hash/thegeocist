@@ -32,6 +32,21 @@ export const bang = (txt: string, col: string) => (g: CanvasRenderingContext2D, 
 export const puff = (g: CanvasRenderingContext2D, w: number) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.6, "rgba(245,245,245,0.6)"); gr.addColorStop(1, "rgba(240,240,240,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); };
 export const mote = (g: CanvasRenderingContext2D, w: number) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(255,240,210,0.9)"); gr.addColorStop(1, "rgba(255,240,210,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); };
 
+/** a cartoon steam cloud: four big soft lobes, white with a grey underside and an ink outline */
+export const steam = (g: CanvasRenderingContext2D, w: number) => {
+  const L: [number, number, number][] = [[0.36, 0.58, 0.2], [0.56, 0.5, 0.24], [0.5, 0.33, 0.19], [0.7, 0.64, 0.17]];
+  const shape = (grow: number) => { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(w * (x + r) + grow, w * y); g.arc(w * x, w * y, w * r + grow, 0, Math.PI * 2); } };
+  g.fillStyle = "#24242c"; shape(w * 0.035); g.fill();
+  const gr = g.createLinearGradient(0, w * 0.15, 0, w * 0.85); gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.6, "#f1f1f4"); gr.addColorStop(1, "#c9c9d3");
+  g.fillStyle = gr; shape(0); g.fill();
+};
+/** a red cross and a green tick (the lab test): thick strokes with an ink outline */
+export const mark = (ok: boolean) => (g: CanvasRenderingContext2D, w: number) => {
+  const path = () => { g.beginPath(); if (ok) { g.moveTo(w * 0.2, w * 0.52); g.lineTo(w * 0.42, w * 0.74); g.lineTo(w * 0.8, w * 0.28); } else { g.moveTo(w * 0.24, w * 0.24); g.lineTo(w * 0.76, w * 0.76); g.moveTo(w * 0.76, w * 0.24); g.lineTo(w * 0.24, w * 0.76); } };
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = "#16161c"; g.lineWidth = w * 0.2; path(); g.stroke();
+  g.strokeStyle = ok ? "#3fd36b" : "#ff4a4a"; g.lineWidth = w * 0.12; path(); g.stroke();
+};
 export const sweat = (g: CanvasRenderingContext2D, w: number) => { g.translate(w / 2, w / 2); g.beginPath(); g.moveTo(0, -w * 0.4); g.bezierCurveTo(w * 0.28, -w * 0.05, w * 0.3, w * 0.38, 0, w * 0.4); g.bezierCurveTo(-w * 0.3, w * 0.38, -w * 0.28, -w * 0.05, 0, -w * 0.4); g.fillStyle = "#8fd3ff"; g.fill(); g.lineWidth = w * 0.06; g.strokeStyle = "#16161c"; g.stroke(); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(-w * 0.08, w * 0.12, w * 0.05, w * 0.1, 0.3, 0, 7); g.fill(); };
 export const ghost = (g: CanvasRenderingContext2D, w: number) => { g.translate(w / 2, w / 2); g.beginPath(); g.moveTo(-w * 0.3, w * 0.38); g.lineTo(-w * 0.3, -w * 0.05); g.arc(0, -w * 0.05, w * 0.3, Math.PI, 0); g.lineTo(w * 0.3, w * 0.38);
   for (let i = 0; i < 4; i++) g.quadraticCurveTo(w * (0.3 - 0.15 * i - 0.075), w * (i % 2 ? 0.46 : 0.3), w * (0.3 - 0.15 * (i + 1)), w * 0.38); g.closePath(); g.fillStyle = "#f6f8ff"; g.fill(); g.lineWidth = w * 0.04; g.strokeStyle = "#16161c"; g.stroke();

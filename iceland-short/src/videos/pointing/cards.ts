@@ -31,7 +31,8 @@ export const loadCards = (base: string) => (loading ??= Promise.all(Object.entri
 /** a person on stage. x/y/z world metres (feet), s scale, flip = mirror (faces the other way), roll = tilt (rad),
  *  sq = vertical squash/stretch, hop = extra lift (m), shadow = casts a shadow (default true) */
 export type Put = { who: string; pose: string; face: string; p: [number, number, number]; s?: number; flip?: boolean; roll?: number; sq?: number; hop?: number; shadow?: boolean;
-  /** contact pool under the feet (default true; false for someone in the air or behind glass) */ pool?: boolean };
+  /** contact pool under the feet (default true; false for someone in the air or behind glass) */ pool?: boolean;
+  /** rage flush 0..1: the white head fills with purple from the chin up (1 = the whole head) */ flush?: number };
 type Slot = { g: THREE.Group; m: THREE.Mesh; twin: THREE.Mesh; pool: THREE.Mesh; mat: THREE.MeshBasicMaterial; dm: THREE.MeshDepthMaterial; cv: HTMLCanvasElement; tex: THREE.CanvasTexture; key: string };
 
 /** a soft round pool: dark centre fading out (alpha), drawn once */
@@ -89,21 +90,42 @@ export class Cards {
     }
     return this.pool[i];
   }
-  private compose(S: Slot, who: string, pose: string, face: string) {
-    const key = `${who}|${pose}|${face}`; if (S.key === key) return; S.key = key;
+  private compose(S: Slot, who: string, pose: string, face: string, flush = 0) {
+    const fl = Math.round(Math.max(0, Math.min(1, flush)) * 24) / 24;
+    const key = `${who}|${pose}|${face}|${fl}`; if (S.key === key) return; S.key = key;
     const e = MAN[who], g = S.cv.getContext("2d")!; g.clearRect(0, 0, CW, CH); if (!e) return;
     const b = e.bodies[pose], body = imgs.get(`${who}_body_${pose}`); if (!b || !body) return;
     g.drawImage(body, 0, 0, CW, CH);
+    if (fl > 0) this.flushHead(g, b.hx * K, b.hy * K, fl);
     const ox = (b.hx - e.head.hx) * K, oy = (b.hy - e.head.hy) * K, fw = e.head.w * K, fh = e.head.h * K;
     const f = imgs.get(`${who}_face_${face}`); if (f) g.drawImage(f, ox, oy, fw, fh);
     const h = imgs.get(`${who}_hat`); if (h) g.drawImage(h, ox, oy, fw, fh);
     // a hand in front of the face (facepalm, fixing the cap, chin): drawn last
     S.tex.needsUpdate = true;
   }
+  /** rage: tint the light skin of the head toward purple (a multiply, so the head's shading stays), filled from the
+   *  chin up to a level with a soft edge; the face, hat and ink outline stay as drawn */
+  private flushHead(g: CanvasRenderingContext2D, cx: number, cy: number, level: number) {
+    const rx = 215, ry = 225, x0 = Math.round(cx - rx), y0 = Math.round(cy - ry), w = 2 * rx, h = 2 * ry;
+    const im = g.getImageData(x0, y0, w, h), d = im.data;
+    const P = [150, 74, 214], bot = cy + 175, top = cy - 110, lv = bot - (bot - top) * level, soft = 46;
+    for (let y = 0; y < h; y++) {
+      const Y = y0 + y; if (Y > cy + 185) break; let a = (Y - lv) / soft + 0.5; a = a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a); if (!a) continue;
+      a *= Math.min(1, level * 3); // fades in as the fill starts
+      for (let x = 0; x < w; x++) {
+        const dx = (x0 + x - cx) / rx, dy = (Y - cy) / ry; if (dx * dx + dy * dy > 1) continue;
+        const i = (y * w + x) * 4; if (d[i + 3] < 8) continue; const r = d[i], gg = d[i + 1], bb = d[i + 2];
+        const lo = Math.min(r, gg, bb), hi = Math.max(r, gg, bb); if (lo < 120 || hi - lo > 40) continue; // only the white skin
+        const k = a * Math.min(1, (lo - 120) / 40);
+        d[i] = r + (r * P[0] / 255 - r) * k; d[i + 1] = gg + (gg * P[1] / 255 - gg) * k; d[i + 2] = bb + (bb * P[2] / 255 - bb) * k;
+      }
+    }
+    g.putImageData(im, x0, y0);
+  }
   sync(list: Put[], cam: THREE.Camera) {
     list.forEach((u, i) => {
       const S = this.slot(i), pose = poseOf(u.who, u.pose), face = faceOf(u.who, u.face);
-      this.compose(S, u.who, pose, face);
+      this.compose(S, u.who, pose, face, u.flush ?? 0);
       S.g.visible = true; S.mat.color.copy(this.tint);
       const hop = u.hop ?? 0, casts = u.shadow ?? true, sun = this.sun;
       S.g.position.set(u.p[0], u.p[1], u.p[2]);
