@@ -550,7 +550,7 @@ function sceneAirport(sp){const c=cty();lightInterior('#2a3646');camCfg={d:12,h:
  for(const z of[-24,-27.5])for(const x of[-18,3])seatRow(x,z,7,'#2e4a6d');
  B(3,1.1,1,'#3d5a80',8,0,-33,true);const gs=person({skin:pick(SKIN[c.reg]||SKIN.x),hair:'#1d1611',hs:'short',shirt:'#0b3d91',pants:'#1b2433'});gs.position.set(8,0,-34.1);world.add(gs);
  const to=S.trip&&C[S.trip.to];sign('Gate A7',to?'to '+to.city:'',4.4,8,3.4,-32.45,0,'#f2c94c','#111');
- B(3,3,.3,'#2a3a4a',0,0,-37.6);inters.push({x:0,z:-35.6,r:2,label:'Board the plane',use:board});
+ B(3,3,.3,'#2a3a4a',0,0,-37.6);sign('Gate A7 · Boarding','',4,0,3.6,-37.4,0,'#f2c94c','#111');B(4,.02,3,'#f2c94c',0,0,-35.8);inters.push({x:0,z:-35.4,r:3,label:'Board the plane',use:board});inters.push({x:8,z:-31.6,r:2.2,label:'Gate A7 desk: board',use:board});
  // travellers
  const land=[];for(let x=-20;x<=20;x+=5)for(const z of[6,20,31])land.push([x,z]);const air=[];for(let x=-20;x<=20;x+=5)for(const z of[-4,-20,-31])air.push([x,z]);
  for(let i=0;i<8;i++){const p=pick(land);addNPC(p[0],p[1],{pts:land,case:pick(['#c0392b','#2c3e50','#16a085','#8e44ad']),look:randLook()})}
@@ -684,7 +684,9 @@ function securityIn(){const t=S.trip;if(!t||!t.checked||t.from!==S.country){msgB
 function securityOut(){if(S.arrived){const c=cty();fade(1);setTimeout(()=>{P.x=0;P.z=3.2;P.a=0;fade(0);S.arrived=false;if(!S.visited.includes(c.id))S.visited.push(c.id);if(S.visited.length>=5)badge('globe',BADGES.globe);
   talkBox('Passport officer',c.lang==='en'?L(8):esc(L(8)),c.lang==='en'?'Welcome to '+esc(c.name)+'. Enjoy your stay.':'"Welcome to '+esc(c.name)+'." Stamp! Your passport has a new page.',[['Thank you',hide]]);save()},350)}
  else{fade(1);setTimeout(()=>{P.x=0;P.z=3.2;P.a=0;fade(0)},350)}}
-function board(){const t=S.trip;if(!t||!t.checked){msgBox('Gate A7','"Boarding pass, please." You need a checked-in ticket to board.');return}
+function board(){const t=S.trip;if(!t||t.from!==S.country){msgBox('Gate A7','"Boarding pass, please." You don\'t have a ticket from here yet. Open the Tickets app on your phone, buy one, then come back to this gate.');return}
+ if(t.fake){S.trip=null;msgBox('Booking not found','"Sorry, this booking does not exist." CheapFlightz was a fake website. Your $99 is gone.');return}
+ if(!t.checked){t.checked=true;toast('The gate agent checks you in.')}
  talkBox('Gate agent','"Boarding pass, please... Thank you! Have a nice flight."','',[['Walk onto the plane',()=>{hide();go('plane','door')}]])}
 
 /* ---- flight ---- */
@@ -828,7 +830,7 @@ let zoom=1;
 let curAct=null;
 function findAct(){if(P.driving)return{label:'Get out of the car',use:()=>exitCar()};if(P.sit)return{label:'Open flight menu',use:flightPanel};
  let best=null,bd=1e9;for(const it of inters){if(it.when&&!it.when())continue;const d=Math.hypot(it.x-P.x,it.z-P.z);if(d<it.r&&d<bd){bd=d;best=it}}
- for(const n of npcs){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<2&&d<bd){bd=d;best={label:'Talk to '+(n.kind==='police'?'police officer':n.kind==='crew'?'flight attendant':n.kind==='soldier'?'soldier':n.kind==='backpacker'?'backpacker':'person'),use:()=>talkTo(n)}}}
+ for(const n of npcs){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<1.8&&!best){bd=d;best={label:'Talk to '+(n.kind==='police'?'police officer':n.kind==='crew'?'flight attendant':n.kind==='soldier'?'soldier':n.kind==='backpacker'?'backpacker':'person'),use:()=>talkTo(n)}}}
  for(const c of drivables){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<3.2&&d<bd+1){bd=d;best={label:'Drive the car',use:()=>enterCar(c)}}}
  return best}
 function doAct(){if(paused||busy||!S)return;const a=curAct;if(a)a.use()}
