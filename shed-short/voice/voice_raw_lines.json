@@ -1,0 +1,140 @@
+[
+ {
+  "role": "N",
+  "text": "The best restaurant in London, was a garden shed.",
+  "s": 0.0,
+  "e": 2.488
+ },
+ {
+  "role": "N",
+  "text": "You see, a guy lives in a tiny shed in his backyard, so he lists it online as a restaurant.",
+  "s": 2.628,
+  "e": 7.245
+ },
+ {
+  "role": "N",
+  "text": "No kitchen. No chef. No food.",
+  "s": 7.384,
+  "e": 9.059
+ },
+ {
+  "role": "N",
+  "text": "So, he snaps photos of dishes made of shaving foam and sponges.",
+  "s": 9.199,
+  "e": 12.341
+ },
+ {
+  "role": "N",
+  "text": "The menu? Just moods. Love. Comfort. Contemplation.",
+  "s": 12.481,
+  "e": 15.159
+ },
+ {
+  "role": "N",
+  "text": "Then he gets his friends to post five-star reviews.",
+  "s": 15.299,
+  "e": 17.672
+ },
+ {
+  "role": "F",
+  "text": "Five stars? For a shed?",
+  "s": 17.812,
+  "e": 19.04
+ },
+ {
+  "role": "N",
+  "text": "But out of eighteen thousand restaurants, it starts dead last, then it climbs. Ten thousand. One thousand. One hundred.",
+  "s": 19.18,
+  "e": 25.159
+ },
+ {
+  "role": "N",
+  "text": "So he makes it even harder to get in. No address. Appointment only.",
+  "s": 25.299,
+  "e": 28.92
+ },
+ {
+  "role": "N",
+  "text": "And now his phone won't stop ringing.",
+  "s": 29.06,
+  "e": 30.648
+ },
+ {
+  "role": "C",
+  "text": "Hi! Table for two, this Saturday?",
+  "s": 30.788,
+  "e": 32.397
+ },
+ {
+  "role": "G",
+  "text": "Sorry, we're fully booked.",
+  "s": 32.537,
+  "e": 33.617
+ },
+ {
+  "role": "N",
+  "text": "Six months later, the shed is number one in London, out of eighteen thousand. And nobody has ever eaten there.",
+  "s": 33.757,
+  "e": 39.222
+ },
+ {
+  "role": "N",
+  "text": "So, why does this keep happening? Well, it's called social proof.",
+  "s": 39.362,
+  "e": 42.251
+ },
+ {
+  "role": "N",
+  "text": "When you can't tell what's good, you copy the crowd.",
+  "s": 42.391,
+  "e": 44.79
+ },
+ {
+  "role": "N",
+  "text": "Five-star reviews from strangers feel like proof, even when the strangers are his mates.",
+  "s": 44.93,
+  "e": 49.525
+ },
+ {
+  "role": "N",
+  "text": "Ever walked past an empty restaurant, to queue at the busy one next door?",
+  "s": 49.665,
+  "e": 53.181
+ },
+ {
+  "role": "N",
+  "text": "To your brain, a waiting list is the longest queue in town.",
+  "s": 53.321,
+  "e": 56.117
+ },
+ {
+  "role": "N",
+  "text": "So he finally opens. One night. Real guests.",
+  "s": 56.257,
+  "e": 58.829
+ },
+ {
+  "role": "N",
+  "text": "And he serves them one-pound microwave meals.",
+  "s": 58.969,
+  "e": 61.36
+ },
+ {
+  "role": "N",
+  "text": "The food is terrible. Then a guest leans in.",
+  "s": 61.5,
+  "e": 63.749
+ },
+ {
+  "role": "D",
+  "text": "When can we come back?",
+  "s": 63.889,
+  "e": 64.972
+ },
+ {
+  "role": "G",
+  "text": "Sorry, we're fully booked.",
+  "s": 65.112,
+  "e": 66.192
+ }
+]

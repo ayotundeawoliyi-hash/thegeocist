@@ -1,0 +1,8 @@
+# generated (rebuild with chars/make_steam.py and blender/sb_tex.py)
+chars/sprites/
+chars/sprites.json
+chars/lineup.png
+chars/*.log
+blender/tex/
+__pycache__/
+assets/

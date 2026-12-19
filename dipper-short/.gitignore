@@ -1,0 +1,7 @@
+chars/sprites/
+chars/sprites.json
+chars/*.log
+__pycache__/
+*.wav
+*.mp4
+*.m4a

@@ -1,0 +1,98 @@
+[
+ {
+  "role": "N",
+  "text": "This caf\u00e9 is in two countries, and your chair decides which one you're drinking in.",
+  "s": 0.0,
+  "e": 3.7
+ },
+ {
+  "role": "N",
+  "text": "You see, a white line runs across the floor. Belgium on one side. The Netherlands on the other.",
+  "s": 3.819,
+  "e": 8.397
+ },
+ {
+  "role": "N",
+  "text": "One night, a Dutch inspector walks in, tapping his watch.",
+  "s": 8.516,
+  "e": 11.159
+ },
+ {
+  "role": "I",
+  "text": "Closing time!",
+  "s": 11.277,
+  "e": 12.024
+ },
+ {
+  "role": "N",
+  "text": "Dutch rules say close. Belgian rules don't. So the owner drags every table over the line.",
+  "s": 12.143,
+  "e": 16.712
+ },
+ {
+  "role": "N",
+  "text": "Nobody even puts down their beer.",
+  "s": 16.831,
+  "e": 18.434
+ },
+ {
+  "role": "N",
+  "text": "Outside, the line keeps going. Across the street, through a shop, right through a man's house.",
+  "s": 18.553,
+  "e": 22.83
+ },
+ {
+  "role": "N",
+  "text": "Here, your house belongs to whichever country your front door is in. So he swaps his door with the window, and now he's Belgian.",
+  "s": 22.949,
+  "e": 28.82
+ },
+ {
+  "role": "N",
+  "text": "Annoyed, the inspector unrolls the town map to settle this.",
+  "s": 28.938,
+  "e": 31.646
+ },
+ {
+  "role": "N",
+  "text": "But it isn't one border. It's twenty-two pieces of Belgium inside the Netherlands. And inside those, seven pieces of the Netherlands.",
+  "s": 31.765,
+  "e": 38.249
+ },
+ {
+  "role": "I",
+  "text": "Wait, a country, inside a country, inside a country?",
+  "s": 38.368,
+  "e": 40.74
+ },
+ {
+  "role": "N",
+  "text": "So, why does this keep happening? Well, it's called an enclave.",
+  "s": 40.859,
+  "e": 43.429
+ },
+ {
+  "role": "N",
+  "text": "Hundreds of years ago, two lords split this village. One got the farmhouses. The other kept the fields around them.",
+  "s": 43.548,
+  "e": 48.963
+ },
+ {
+  "role": "N",
+  "text": "When the countries drew the border, nobody gave up a single field. So every patch kept its flag.",
+  "s": 49.081,
+  "e": 53.676
+ },
+ {
+  "role": "N",
+  "text": "Back at the caf\u00e9, the inspector yells closing time again, then looks down. He's in Belgium.",
+  "s": 53.795,
+  "e": 58.184
+ },
+ {
+  "role": "N",
+  "text": "So he orders a beer.",
+  "s": 58.303,
+  "e": 59.3
+ }
+]

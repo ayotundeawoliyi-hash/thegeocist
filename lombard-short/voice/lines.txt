@@ -1,0 +1,20 @@
+N|A restaurant got twice as loud, without a single new customer walking in.
+N|You see, a chef runs a tiny bistro, and the only sound is a parrot by the door that copies everything it hears.
+N|At seven, a couple orders soup in a whisper.
+N|But the next table can't hear each other, so they talk a little louder.
+N|So the couple talks louder too. Then the next table.
+N|By eight, a man orders steak like he's calling a dog across a field. Even the parrot is yelling.
+C|Pass the salt!
+N|Wait, nobody new came in, so where's all this noise coming from?
+N|So the chef turns the music up to cover it. They shout over the music.
+N|He hangs a sign.
+S|Please speak softly.
+N|Nobody can hear him read it.
+N|Then a sound guy shows up with a meter. Same forty people as an hour ago, twice as loud.
+N|So, why does this keep happening? Well, it's called the Lombard effect.
+N|When it's noisy, your brain turns your voice up without asking. Everyone around you does the same, so the room keeps turning itself up. It even works on birds.
+N|So that night, the chef hangs curtains, lays a carpet and kills the music.
+N|The next evening, whispers.
+N|Until the parrot, still stuck on loud, screams,
+P|Pass the salt!
+N|Ten minutes later, same customers, twice as loud.
