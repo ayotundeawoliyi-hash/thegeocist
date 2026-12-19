@@ -1,7 +1,7 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 SP = sys.argv[1]; FONT = sys.argv[2]
-im = Image.open(SP + "/thumb/k/probe/p24_1.jpg").convert("RGB")
+im = Image.open(SP + "/thumb/m/probe/p24.jpg").convert("RGB")
 im = ImageEnhance.Color(im).enhance(1.28); im = ImageEnhance.Contrast(im).enhance(1.08); im = ImageEnhance.Brightness(im).enhance(1.05)
 W, H = im.size
 # a soft dark fade at the bottom so the words pop
@@ -18,4 +18,4 @@ def line(txt, y, fill, maxw, size):
     return size
 s1 = line("ASLEEP AT", 1470, (255, 255, 255), W - 90, 170)
 line("3 A.M.?!", 1470 + int(s1 * 1.0), (255, 205, 40), W - 70, 250)
-im.save(SP + "/thumb/Ninja_Thumbnail_v3.jpg", quality=95); im.resize((540, 960)).save(SP + "/thumb/prev3.jpg", quality=90)
+im.save(SP + "/thumb/Ninja_Thumbnail_v4.jpg", quality=95); im.resize((540, 960)).save(SP + "/thumb/prev4.jpg", quality=90)
