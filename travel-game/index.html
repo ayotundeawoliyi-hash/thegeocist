@@ -370,10 +370,12 @@ function person(Lk,o={}){const g=new THREE.Group(),u={};g.userData.dyn=true;
  if(hs==='cap'){mk(CAP,o.capc||'#c0392b',.37,.27,.355,0,.08,-.04,hd).rotation.x=-.3;mk(BOX,o.capc||'#c0392b',.36,.04,.26,0,.07,.3,hd)}
  if(o.hat==='police'){mk(CYL,'#1d2b4a',.33,.14,.33,0,.24,0,hd);mk(BOX,'#111',.42,.03,.2,0,.17,.26,hd)}
  if(o.hat==='scarf'){mk(CAP,o.scarf||'#2c3e50',.39,.36,.38,0,.02,-.02,hd);mk(BOX,o.scarf||'#2c3e50',.66,.62,.2,0,-.2,-.2,hd)}
+ if(o.hat==='helmet'){const hc=o.helm||'#4b5a35';mk(CAP,hc,.4,.32,.39,0,.06,-.01,hd);mk(CYL,hc,.41,.05,.4,0,.06,-.01,hd);mk(BOX,'#222',.5,.03,.03,0,.02,.36,hd)}
  for(const s of[-1,1]){const a=new THREE.Group();a.position.set(.36*s,1.42,0);a.rotation.z=.12*s;g.add(a);mk(CYL,Lk.shirt,.07,.3,.07,0,-.15,0,a);mk(CYL,Lk.skin,.058,.26,.058,0,-.42,0,a);mk(SPH,Lk.skin,.085,.1,.085,0,-.58,0,a);u[s<0?'aL':'aR']=a}
+ if(o.rifle){u.rifle=true;u.aR.rotation.set(-1.0,0,-.35);u.aL.rotation.set(-1.25,0,.75);const r=mk(BOX,'#1c1c1c',.09,.13,1.05,.02,1.12,.42);r.rotation.set(-.15,-.5,0);const mg=mk(BOX,'#2a2a2a',.07,.22,.1,.05,.98,.44);mg.rotation.y=-.5;mk(BOX,o.vest||'#3c4430',.62,.5,.32,0,1.2,.03)}
  if(o.case){const cs=new THREE.Group();cs.position.set(.62,0,-.1);g.add(cs);RB(.32,.55,.5,o.case,0,.08,0,false,cs,.1);Cy(.02,.4,'#222',0,.62,0,cs)}
  g.userData.u=u;return g}
-function walkAnim(p,t,amt){const u=p.userData.u;if(!u)return;const s=Math.sin(t)*.7*amt;u.lL.rotation.x=s;u.lR.rotation.x=-s;u.aL.rotation.x=-s*.8;u.aR.rotation.x=s*.8}
+function walkAnim(p,t,amt){const u=p.userData.u;if(!u)return;const s=Math.sin(t)*.7*amt;u.lL.rotation.x=s;u.lR.rotation.x=-s;if(!u.rifle){u.aL.rotation.x=-s*.8;u.aR.rotation.x=s*.8}}
 function sitPose(p){const u=p.userData.u;u.lL.rotation.x=u.lR.rotation.x=-1.45;u.aL.rotation.x=u.aR.rotation.x=-.5}
 function randLook(c){const r=(c&&SKIN[c.reg])||SKIN.x;return{skin:pick(r),hair:Math.random()<.75?pick(HAIRC.slice(0,3)):pick(HAIRC),hs:pick(HS),shirt:pick(SHIRT),pants:pick(PANTS)}}
 
@@ -455,18 +457,18 @@ function entrance(b,k,label,title,sub,bg,use,sw){const [x,z,r]=facePos(b);const 
 
 /* ================= WAR & CONFLICT ================= */
 const WAR={
- UA:{t:'strikes',tags:['Missile and drone strikes','Daily air raid alerts','Power cuts'],air:1,st:'Train station',via:'Poland',raid:1,power:.6,emb:true,metro:true,shelter:'Укриття'},
- IR:{t:'strikes',tags:['Missile and air strikes','Airspace closures','Internet shutdowns','Arbitrary detention'],air:.45,raid:.8,net:.55,power:.3,emb:false,metro:true,out:{id:'TR',how:'Bus to the Turkish border',h:15,b:180},shelter:'پناهگاه'},
- LB:{t:'strikes',tags:['Air strikes','Armed groups','Kidnapping'],air:.25,raid:.6,power:.7,emb:true,shelter:'ملجأ'},
- SY:{t:'strikes',tags:['Air strikes','Armed groups','Kidnapping','Landmines'],air:.4,raid:.5,power:.8,emb:false,out:{id:'JO',how:'Bus to the Jordan border',h:6,b:120},shelter:'ملجأ'},
- YE:{t:'strikes',tags:['Air strikes','Armed groups','Kidnapping','Food shortages'],air:.6,raid:.6,power:.8,emb:false,out:{id:'OM',how:'Long drive to the Oman border',h:20,b:300},shelter:'ملجأ'},
- SD:{t:'strikes',tags:['Armed conflict','Air strikes','Food shortages'],air:1,st:'Bus station',via:'Egypt',raid:.4,power:.8,emb:false,shelter:'ملجأ'},
+ UA:{mil:true,t:'strikes',tags:['Missile and drone strikes','Daily air raid alerts','Power cuts'],air:1,st:'Train station',via:'Poland',raid:1,power:.6,emb:true,metro:true,shelter:'Укриття'},
+ IR:{mil:true,t:'strikes',tags:['Missile and air strikes','Airspace closures','Internet shutdowns','Arbitrary detention'],air:.45,raid:.8,net:.55,power:.3,emb:false,metro:true,out:{id:'TR',how:'Bus to the Turkish border',h:15,b:180},shelter:'پناهگاه'},
+ LB:{mil:true,t:'strikes',tags:['Air strikes','Armed groups','Kidnapping'],air:.25,raid:.6,power:.7,emb:true,shelter:'ملجأ'},
+ SY:{mil:true,t:'strikes',tags:['Air strikes','Armed groups','Kidnapping','Landmines'],air:.4,raid:.5,power:.8,emb:false,out:{id:'JO',how:'Bus to the Jordan border',h:6,b:120},shelter:'ملجأ'},
+ YE:{mil:true,t:'strikes',tags:['Air strikes','Armed groups','Kidnapping','Food shortages'],air:.6,raid:.6,power:.8,emb:false,out:{id:'OM',how:'Long drive to the Oman border',h:20,b:300},shelter:'ملجأ'},
+ SD:{mil:true,t:'strikes',tags:['Armed conflict','Air strikes','Food shortages'],air:1,st:'Bus station',via:'Egypt',raid:.4,power:.8,emb:false,shelter:'ملجأ'},
  HT:{t:'unrest',tags:['Gang violence','Kidnapping','Roadblocks'],air:.3,power:.5,emb:true},
  VE:{t:'unrest',tags:['Violent crime','Kidnapping','Protests','Shortages'],air:.05,power:.4,emb:false},
- ML:{t:'unrest',tags:['Terrorism','Kidnapping','Armed groups'],air:.1,emb:true},
- SO:{t:'unrest',tags:['Terrorism','Kidnapping','Armed groups','Piracy'],air:.1,emb:false},
- LY:{t:'unrest',tags:['Fighting between armed groups','Kidnapping'],air:.25,power:.4,emb:false},
- AF:{t:'unrest',tags:['Terrorism','Kidnapping','Arbitrary detention'],air:.1,emb:false},
+ ML:{mil:true,t:'unrest',tags:['Terrorism','Kidnapping','Armed groups'],air:.1,emb:true},
+ SO:{mil:true,t:'unrest',tags:['Terrorism','Kidnapping','Armed groups','Piracy'],air:.1,emb:false},
+ LY:{mil:true,t:'unrest',tags:['Fighting between armed groups','Kidnapping'],air:.25,power:.4,emb:false},
+ AF:{mil:true,t:'unrest',tags:['Terrorism','Kidnapping','Arbitrary detention'],air:.1,emb:false},
  IQ:{t:'unrest',tags:['Terrorism','Rocket attacks','Kidnapping'],air:.1,emb:true},
  RU:{t:'unrest',tags:['Drone attacks','Airport closures','Arbitrary detention'],air:.15,emb:true},
  NG:{t:'unrest',tags:['Kidnapping','Violent crime','Terrorism in the north'],air:0,emb:true},
@@ -503,6 +505,10 @@ function warFx(dt){for(const s of smokes){s.t+=dt;const H=38*s.s;for(const p of 
  for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];f.t+=dt;f.m.scale.setScalar(f.r*(1+f.t*4));f.mat.opacity=Math.max(0,1-f.t/.55);if(f.t>.55){f.m.parent&&f.m.parent.remove(f.m);f.mat.dispose();flashes.splice(i,1)}}
  shake=Math.max(0,shake-dt*1.6);flashB=Math.max(0,flashB-dt*1.8);
  if(flicker>0){flicker-=dt;hemi.intensity=Math.random()<.5?.25:.85;if(flicker<=0)hemi.intensity=.85}}
+let rumble=null,rumT=0;
+function rumbleTick(dt){rumT-=dt;if(rumT>0)return;rumT=.2;let v=0;if(AC&&S.sound!==false&&S.scene==='town'&&!paused){let d=1e9;for(const t of traffic)if(t.mil)d=Math.min(d,Math.hypot(t.g.position.x-P.x,t.g.position.z-P.z));v=clamp(1-d/45,0,1)*.09}
+ if(!AC)return;if(!rumble){if(!v)return;const a=AC,o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=42;o2.type='square';o2.frequency.value=21;f.type='lowpass';f.frequency.value=170;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(a.destination);o.start();o2.start();rumble={g}}
+ rumble.g.gain.setTargetAtTime(v,AC.currentTime,.25)}
 function ambTick(dt){const w=WAR[S.country];if(!w||S.scene!=='town'||raid)return;ambT-=dt;if(ambT<=0){ambT=rnd(25,60);if(w.t==='strikes')boom(rnd(300,700));else pops()}}
 
 /* ---- air raids ---- */
@@ -537,18 +543,37 @@ function waitClear(){fade(1);setTimeout(()=>{fade(0);passTime(raid?Math.round(rn
 
 /* ---- war details in the city ---- */
 function Bc(w,h,d,c,x,y,z){return B(w,h,d,c,x,y-h/2,z)}
+function camo(){const d=['desert','war','gulf'].includes(cty().style);return d?{shirt:'#a39a74',pants:'#8f855f',vest:'#7d7356',helm:'#9a8f68',veh:'#b5a77a'}:{shirt:'#55613d',pants:'#4a5235',vest:'#3c4430',helm:'#4b5a35',veh:'#4f5a3a'}}
+function soldier(x,z,o={}){const c=cty(),k=camo();return addNPC(x,z,{kind:'soldier',name:o.name||'Soldier',rifle:true,hat:'helmet',helm:k.helm,vest:k.vest,speed:1.25,look:{skin:pick(SKIN[c.reg]||SKIN.x),hair:'#1d1611',hs:'short',shirt:k.shirt,pants:k.pants},...o})}
+function milTruckMesh(col){const g=new THREE.Group();RB(2.3,1.7,1.9,shade(col,-.05),0,.6,2.2,false,g,.1);B(2,.6,.05,DGLASS,0,1.5,3.16,false,g);RB(2.4,2,3.8,shade(col,.04),0,.7,-.6,false,g,.2);B(2.4,.5,6,'#2f3624',0,.35,0,false,g);
+ for(const sx of[-1.05,1.05])for(const sz of[2.2,-.4,-1.8]){const wh=new THREE.Mesh(WHEEL,M('#151515'));wh.scale.setScalar(1.25);wh.position.set(sx,.45,sz);g.add(wh)}return g}
+function tankMesh(col){const g=new THREE.Group();RB(3.1,.85,6.2,col,0,.55,0,false,g,.15);RB(2.9,.35,2,shade(col,-.06),0,1.2,2.2,false,g,.12);
+ for(const sd of[-1,1]){RB(.75,.95,6.6,'#262626',sd*1.72,.05,0,false,g,.38);for(let i=0;i<6;i++){const w=new THREE.Mesh(WHEEL,M('#3b3b3b'));w.scale.set(1.3,1,1);w.position.set(sd*1.72,.45,-2.6+i*1.04);g.add(w)}B(.9,.08,6.4,shade(col,-.12),sd*1.72,1.02,0,false,g)}
+ const tu=new THREE.Group();tu.position.set(0,1.4,-.4);g.add(tu);RB(2.3,.8,3,col,0,0,0,false,tu,.3);RB(1.2,.5,.8,shade(col,-.08),0,.15,-1.6,false,tu,.12);
+ const br=new THREE.Mesh(CYL,M(shade(col,-.15)));br.scale.set(.13,4,.13);br.rotation.x=Math.PI/2;br.position.set(0,.42,3.3);tu.add(br);Cy(.2,.5,shade(col,-.2),0,.22,5.3,tu).rotation.x=Math.PI/2;
+ Cy(.38,.14,shade(col,-.1),.45,.8,-.6,tu);Cy(.025,2.2,'#222',-.8,.8,-1.2,tu);
+ const cmd=new THREE.Group();cmd.position.set(.45,.9,-.6);tu.add(cmd);Cy(.22,.35,camo().shirt,0,0,0,cmd);Sp(.2,pick(SKIN[cty().reg]||SKIN.x),0,.5,0,cmd);const hm=new THREE.Mesh(CAP,M(camo().helm));hm.scale.setScalar(.23);hm.position.y=.55;cmd.add(hm);
+ g.userData.turret=tu;return g}
+function apcMesh(col){const g=new THREE.Group();RB(2.7,1.5,6.2,col,0,.75,0,false,g,.3);RB(2.5,.6,1.6,shade(col,-.05),0,1.1,2.6,false,g,.25);
+ for(const sd of[-1,1])for(let i=0;i<4;i++){const w=new THREE.Mesh(WHEEL,M('#151515'));w.scale.setScalar(1.35);w.position.set(sd*1.3,.5,-2.3+i*1.5);g.add(w)}
+ for(const sd of[-1,1])B(.05,.3,.5,DGLASS,sd*1.36,1.7,2.4,false,g);const tu=new THREE.Group();tu.position.set(0,2.25,.2);g.add(tu);Cy(.55,.45,shade(col,-.08),0,0,0,tu);const br=new THREE.Mesh(CYL,M('#2a2a2a'));br.scale.set(.06,1.8,.06);br.rotation.x=Math.PI/2;br.position.set(0,.25,1.2);tu.add(br);
+ g.userData.turret=tu;return g}
+function warVehicles(w){const k=camo(),strikes=w.t==='strikes';const kinds=strikes?['tank','tank','apc','truck','truck']:['apc','truck','truck'];if(S.country==='LY')kinds.push('tank');
+ for(const kind of kinds){const ax=Math.random()<.5?'x':'z';const g=kind==='tank'?tankMesh(k.veh):kind==='apc'?apcMesh(shade(k.veh,-.04)):milTruckMesh(k.veh);g.userData.dyn=true;world.add(g);
+  traffic.push({g,ax,line:pick(GRID),pos:pick(BC)+rnd(-8,8),dir:Math.random()<.5?1:-1,v:0,maxv:kind==='tank'?5.5:kind==='apc'?7.5:8,turnT:0,mil:kind,r:kind==='truck'?2.4:2.9,seed:rnd(0,9)})}}
 function warTown(c,w){const strikes=w.t==='strikes';
  for(let i=0;i<(strikes?3:1);i++){const a=rnd(0,TAU),r=rnd(110,165);addSmoke(Math.cos(a)*r,Math.sin(a)*r-30,rnd(1.4,2.2))}
  const bags=(x,z,len)=>{for(let r=0;r<3;r++)for(let i=0;i<Math.floor(len/.7);i++)RB(.66,.28,.42,'#a8956b',x-len/2+.35+i*.7+(r%2)*.2,.15+r*.27,z,false,null,.12);solid(x-len/2-.1,x+len/2+.1,z-.3,z+.3)};
  for(const [x,z] of[[16.6,7.4],[23.4,7.4],[-23.4,32.6],[-16.6,32.6],[-24.4,-72.6],[-15.6,-72.6]])bags(x,z,2.4);
  const hog=(x,z)=>{const g=new THREE.Group();g.position.set(x,.9,z);g.rotation.y=rnd(0,1);world.add(g);const a=Bc(2.2,.18,.18,'#3b3b3b',0,0,0);const b=Bc(.18,.18,2.2,'#3b3b3b',0,0,0);const cc=Bc(.18,2.2,.18,'#3b3b3b',0,0,0);for(const m of[a,b,cc]){world.remove(m);g.add(m)}a.rotation.z=.6;b.rotation.x=.6;cc.rotation.set(-.5,0,.5);solid(x-.7,x+.7,z-.7,z+.7)};
  for(const [x,z] of[[-3.4,-88],[3.4,-93],[-3.4,-98],[36.6,-12],[-36.6,52]])hog(x,z);
- const truck=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;world.add(g);RB(2.3,1.7,1.9,'#4b5a35',0,.6,2.2,false,g,.1);B(2,.6,.05,DGLASS,0,1.5,3.16,false,g);RB(2.4,2,3.8,'#5c6b45',0,.7,-.6,false,g,.2);B(2.4,.5,6,'#2f3624',0,.35,0,false,g);
-  for(const sx of[-1.05,1.05])for(const sz of[2.2,-.4,-1.8]){const wh=new THREE.Mesh(WHEEL,M('#151515'));wh.scale.setScalar(1.25);wh.position.set(sx,.45,sz);g.add(wh)}const s=Math.abs(Math.sin(ry))>.5;solid(x-(s?3.2:1.3),x+(s?3.2:1.3),z-(s?1.3:3.2),z+(s?1.3:3.2))};
+ const truck=(x,z,ry)=>{const g=milTruckMesh(camo().veh);g.position.set(x,0,z);g.rotation.y=ry;world.add(g);const s=Math.abs(Math.sin(ry))>.5;solid(x-(s?3.2:1.3),x+(s?3.2:1.3),z-(s?1.3:3.2),z+(s?1.3:3.2))};
  truck(-35.85,-28,0);truck(24,-75.85,Math.PI/2);
+ if(w.mil){warVehicles(w);for(let gI=0;gI<(strikes?3:2);gI++){const cx=pick(BC),cz=pick(BC),dir=pick([-1,1]),i0=Math.floor(rnd(0,4));for(let j=0;j<3;j++){const q=soldier(0,0,{loop:{cx,cz,i:i0,dir}});const p=loopPt(q.loop);const pp=loopPt({cx,cz,i:i0-dir,dir});const t=.08*(j+1);q.x=p[0]+(pp[0]-p[0])*t;q.z=p[1]+(pp[1]-p[1])*t;q.g.position.set(q.x,gh(q.x,q.z),q.z)}}
+  soldier(13.6,7,{static:true,face:Math.PI,name:'Soldier guarding the hospital'});soldier(26.4,7,{static:true,face:Math.PI,name:'Soldier guarding the hospital'})}
  for(const [x,z,ry] of[[44.15,-8,0],[-44.15,28,Math.PI],[12,35.85,Math.PI/2]]){const g=carMesh('#2a2522',{type:'sedan'});g.position.set(x,-.12,z);g.rotation.set(0,ry,.05);world.add(g);solid(x-1.2,x+1.2,z-2.3,z+2.3)}
  sign('CURFEW 23:00 – 05:00','',3,-27.5,2.7,32.8,0,'#111','#ffd400');Cy(.06,2.4,'#333',-27.5,.15,32.7);
- if(!w.emb)addNPC(-3,-90,{kind:'soldier',static:true,name:'Soldier at checkpoint',face:Math.PI,look:{skin:pick(SKIN[c.reg]||SKIN.x),hair:'#1d1611',hs:'cap',capc:'#4b5a35',shirt:'#4b5a35',pants:'#3c4a2a'}});
+ soldier(-3,-90,{static:true,face:Math.PI,name:'Soldier at checkpoint'});soldier(3,-86,{static:true,face:Math.PI,name:'Soldier at checkpoint'});
  if(strikes)[[-56,33.3,Math.PI/2],[64,-33.3,-Math.PI/2],[24,46.7,Math.PI/2],[-28,-46.7,-Math.PI/2]].forEach(([x,z,ry],i)=>shelterEntrance(x,z,ry,i,w));
  else{const x=-36.4,z=58;for(let i=0;i<7;i++){const t=new THREE.Mesh(TORUS,M('#141414'));t.rotation.x=Math.PI/2;t.position.set(x+(i%3)*.5-.5,.2+Math.floor(i/3)*.38,z+(i%2)*.4);world.add(t)}Sp(.7,E('#ff7a1a',1.2),x,.9,z).castShadow=false;addSmoke(x,z,.7);solid(x-1.2,x+1.2,z-1,z+1)}}
 function shelterEntrance(x,z,ry,i,w){const g=new THREE.Group();g.position.set(x,.15,z);g.rotation.y=ry;world.add(g);
@@ -796,7 +821,7 @@ function sceneTown(sp){const c=cty(),st=STY[c.style],home=S.country===S.home,lv=
  const scams=['bracelet','petition','photo'];if(lv>=2)scams.push('police','hotelclosed');
  const nS=[0,2,3,4,4][lv];for(let i=0;i<nS;i++){const cx=pick(BC),cz=pick(BC);addNPC(0,0,{loop:{cx,cz,i:0,dir:1},kind:'scam',scam:pick(scams),look:randLook(c)})}
  if(lv>=2)addNPC(-5,-114,{kind:'scam',scam:'faketaxi',static:true,face:0,look:randLook(c)});
- if(lv===4&&!broken)addNPC(-3,-53,{kind:'soldier',static:true,name:'Soldier at checkpoint',face:0,look:{skin:pick(SKIN[pl]||SKIN.x),hair:'#1d1611',hs:'cap',shirt:'#4b5a35',pants:'#3c4a2a'}});
+ if(lv===4&&!broken&&!WW)soldier(-3,-53,{static:true,face:0,name:'Soldier at checkpoint'});
  SPN.def=SPN.airport}
 function landmark(c,st,cx,cz){const s=c.style,z=cz,x=cx;let label='Monument';
  if(s==='asia'){label='Pagoda';for(let i=0;i<5;i++){B(5-i*.7,1.6,5-i*.7,'#b03a2e',x,.15+i*2.1,z);B(7-i*.8,.3,7-i*.8,'#2c2f35',x,.15+i*2.1+1.6,z)}Cy(.1,2,'#d4ac0d',x,10.8,z)}
@@ -810,7 +835,7 @@ function landmark(c,st,cx,cz){const s=c.style,z=cz,x=cx;let label='Monument';
  solid(x-5,x+5,z-5,z+5);POI.push({k:'landmark',name:c.city+' '+label.toLowerCase(),x,z:z+7,col:'#d4ac0d'});
  inters.push({x,z:z+6.5,r:3,label:'Look at the '+label.toLowerCase(),use:()=>{msgBox(esc(c.city)+' '+label.toLowerCase(),'Did you know? '+esc(c.fact),[['Take a photo',()=>{S.photos++;hide();toast('Photo saved to your phone.')}],['Close',hide]])}})}
 
-function addNPC(x,z,o){const c=cty();const g=person(o.look||randLook(c),{hat:o.hat,case:o.case});
+function addNPC(x,z,o){const c=cty();const g=person(o.look||randLook(c),{hat:o.hat,case:o.case,rifle:o.rifle,helm:o.helm,vest:o.vest});
  const n={g,x,z,a:rnd(0,TAU),tx:x,tz:z,speed:o.speed||rnd(1.1,1.6),kind:o.kind||'walker',eng:Math.random()<c.eng||(o.eng===true),name:o.name||'Local',scam:o.scam,done:false,t:rnd(0,10),pts:o.pts,loop:o.loop,static:!!o.static,wait:rnd(0,3),sit:o.sit};
  if(n.loop){const p=loopPt(n.loop);n.x=p[0]+rnd(-3,3);n.z=p[1];n.tx=p[0];n.tz=p[1]}
  g.position.set(n.x,gh(n.x,n.z),n.z);world.add(g);
@@ -1100,7 +1125,7 @@ function talkTo(n){const c=cty();n.a=Math.atan2(P.x-n.x,P.z-n.z);if(!n.sit)n.g.r
  if(n.kind==='crew'){talkBox('Flight attendant','"Your seat is the one with the yellow circle. Enjoy the flight!"','',[['Thanks',hide]]);return}
  if(n.kind==='clerk'){talkBox(n.name,'"Hi! How can I help you?"','',[['Just looking, thanks',hide]]);return}
  if(n.kind==='backpacker'){talkBox('Backpacker','"Hey! Tip: rent a locker before you sleep. Last week someone lost their passport here."','',[['Good tip, thanks',hide],['Where are you from?',()=>{const o=pick(CL.filter(x=>x.lv<=2));talkBox('Backpacker','"'+o.city+'! You should visit. '+o.fact+'"','',[['Cool',hide]])}]]);return}
- if(n.kind==='soldier'){talkBox('Soldier',c.lang==='en'?'"Checkpoint. Passport."':esc(L(0))+' ...','"Checkpoint. Passport, please." He checks it slowly. "Go back to your hotel. It is not safe after dark."',[['Show passport',hide]]);return}
+ if(n.kind==='soldier'){const L2=['"Passport." He looks at it for a long time, then hands it back. "Go."','"This road is closed. Go around."','"No photos here. Put your phone away."','"Curfew starts at 23:00. Be inside before then."','"If you hear the siren, go underground. Don\'t stand and watch."','"Why are you here? Tourists left weeks ago."'];talkBox(n.name||'Soldier',c.lang==='en'?'':esc(L(0))+' …',pick(L2),[['Show your passport',()=>{toast('He checks your passport and waves you on.');hide()}],['Walk away slowly',hide]]);return}
  const g=L(0),help=L(3),en=n.eng||S.translate&&(S.sim===S.country||S.country===S.home);
  const loc=c.lang==='en'?'"'+g+' '+help+'"':esc(g+' '+help);
  const trn=c.lang==='en'?'':(n.eng?'"Hello! Can I help you?" (they speak English)':en?'Translate app: "Hello! Can I help you?"':'You don\'t understand. A Translate app on your phone could help.');
@@ -1204,7 +1229,7 @@ function updPlayer(dt){const iv=inputVec();
   const turn=2.1*clamp(Math.abs(c.v)/6,0,1)*Math.sign(c.v);c.a-=st*turn*dt;
   const ox=c.x,oz=c.z;c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;const vx=c.v;
   if(collide(c,1.25)){if(Math.abs(vx)>9)crash('You crashed!');c.v*=-.25}
-  for(const t of traffic){if(Math.hypot(t.g.position.x-c.x,t.g.position.z-c.z)<2.8){const dx=c.x-t.g.position.x,dz=c.z-t.g.position.z,dd=Math.hypot(dx,dz)||1;c.x+=dx/dd*.5;c.z+=dz/dd*.5;if(Math.abs(c.v)>6)crash('You hit another car!');c.v*=-.3}}
+  for(const t of traffic){if(Math.hypot(t.g.position.x-c.x,t.g.position.z-c.z)<(t.r?t.r+1.4:2.8)){const dx=c.x-t.g.position.x,dz=c.z-t.g.position.z,dd=Math.hypot(dx,dz)||1;c.x+=dx/dd*.5;c.z+=dz/dd*.5;if(Math.abs(c.v)>6)crash('You hit another car!');c.v*=-.3}}
   S.km+=Math.hypot(c.x-ox,c.z-oz)/250;if(S.km>2)badge('road',BADGES.road);
   c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.a;P.x=c.x;P.z=c.z;$('#speed').textContent=Math.round(Math.abs(c.v)*5)+' km/h';
   if(CAM.drag<=0)CAM.yaw+=wrap(c.a+Math.PI-CAM.yaw)*Math.min(1,dt*2.5);return}
@@ -1231,7 +1256,7 @@ function updTraffic(dt){tlT+=dt;for(const ax of['x','z']){const s=lightState(ax)
  for(const t of traffic){const lane=2.2*t.dir*Ls;let x,z,a;if(t.ax==='z'){x=t.line-lane;z=t.pos;a=t.dir>0?0:Math.PI}else{x=t.pos;z=t.line+lane;a=t.dir>0?Math.PI/2:-Math.PI/2}
   const fx=Math.sin(a),fz=Math.cos(a);let block=false;
   const chk=(ox,oz,r)=>{const rx=ox-x,rz=oz-z;const ah=rx*fx+rz*fz,lat=Math.abs(rx*fz-rz*fx);if(ah>0&&ah<r&&lat<2)block=true};
-  chk(P.x,P.z,7);for(const o of traffic)if(o!==t)chk(o.g.position.x,o.g.position.z,7.5);
+  chk(P.x,P.z,t.mil?9:7);for(const o of traffic)if(o!==t)chk(o.g.position.x,o.g.position.z,t.mil||o.mil?10:7.5);if(t.g.userData.turret)t.g.userData.turret.rotation.y=Math.sin(tlT*.25+t.seed)*.9;
   const ni=t.dir>0?Math.ceil((t.pos+.01)/40)*40:Math.floor((t.pos-.01)/40)*40;const dn=Math.abs(ni-t.pos);
   if(lightState(t.ax)!=='g'&&dn>5.5&&dn<10)block=true;
   t.v+=((block?0:t.maxv)-t.v)*Math.min(1,dt*(block?5:1.3));const step=t.dir*t.v*dt;
@@ -1240,7 +1265,7 @@ function updTraffic(dt){tlT+=dt;for(const ax of['x','z']){const s=lightState(ax)
    if(ch==='s')t.pos+=step;else if(ch==='u'){t.dir*=-1}else{const nl=ni;t.pos=t.line;t.line=nl;t.ax=t.ax==='z'?'x':'z';t.dir=ch==='p'?1:-1;t.v*=.5}}
   else t.pos+=step;
   t.g.position.set(x,0,z);t.g.rotation.y+=wrap(a-t.g.rotation.y)*Math.min(1,dt*8);
-  if(!P.driving&&S.scene==='town'){const d=Math.hypot(P.x-x,P.z-z);if(d<1.8&&t.v>3){S.hp-=10;P.x+=(P.x-x)/d*1.5;P.z+=(P.z-z)/d*1.5;toast('Honk! A car bumped you. Look both ways! (-10 health)');t.v=0;hud()}}}}
+  if(!P.driving&&S.scene==='town'){const d=Math.hypot(P.x-x,P.z-z);if(d<(t.r||1.8)&&t.v>2){const dm=t.mil?25:10;S.hp-=dm;P.x+=(P.x-x)/d*2;P.z+=(P.z-z)/d*2;toast(t.mil?'A '+(t.mil==='tank'?'tank':'military vehicle')+' clips you! Stay off the road when the army passes. (-'+dm+' health)':'Honk! A car bumped you. Look both ways! (-10 health)');t.v=0;hud();if(S.hp<=0)hurt(0,'You were hit by a military vehicle.')}}}}
 function updSky(){if(interior)return;const st=STY[cty().style];const t=S.time/60;let f=clamp((t-5.5)/1.5,0,1)*clamp((20.5-t)/1.5,0,1);
  const day=new THREE.Color(st.sky),nightC=new THREE.Color('#0b1430'),dusk=new THREE.Color('#f29a6b');const col=nightC.clone().lerp(day,f);if(f>0&&f<1)col.lerp(dusk,.35*(1-Math.abs(f*2-1)));
  scene.background=col;if(scene.fog)scene.fog.color.copy(col);const pw=WAR[S.country]&&wd().power;hemi.intensity=.35+.45*f+flashB;sun.intensity=.15+.85*f;WIN.emissiveIntensity=(1-f)*(pw?.1:.9);for(const m of WMATS)m.emissiveIntensity=WIN.emissiveIntensity;LAMP.emissiveIntensity=pw?0:(1-f)*1.3}
@@ -1257,7 +1282,7 @@ function drawMini(){const W2=256,s=2.3;mc.setTransform(1,0,0,1,0,0);mc.clearRect
  mc.fillStyle='#8fa0b3';mc.fillRect(-28,-140,56,18);
  for(const p of POI){mc.fillStyle=p.col;mc.beginPath();mc.arc(p.x,p.z,2.6,0,TAU);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=.7;mc.stroke()}
  if(S.wp&&S.wp.c===S.country){mc.strokeStyle='#ffd84a';mc.lineWidth=1.4;mc.setLineDash([3,2]);mc.beginPath();mc.moveTo(P.x,P.z);mc.lineTo(S.wp.x,S.wp.z);mc.stroke();mc.setLineDash([]);mc.fillStyle='#ffd84a';mc.beginPath();mc.arc(S.wp.x,S.wp.z,3.6,0,TAU);mc.fill()}
- for(const t of traffic){mc.fillStyle='#e8e8e8';mc.fillRect(t.g.position.x-1,t.g.position.z-1,2,2)}
+ for(const t of traffic){if(t.mil){mc.fillStyle='#6b8f3a';mc.fillRect(t.g.position.x-1.8,t.g.position.z-1.8,3.6,3.6)}else{mc.fillStyle='#e8e8e8';mc.fillRect(t.g.position.x-1,t.g.position.z-1,2,2)}}
  mc.restore();mc.setTransform(1,0,0,1,128,128);const a=P.driving?P.driving.a:P.a;const sx=Math.sin(a),sz=Math.cos(a);const y=CAM.yaw;const vx=sx*Math.cos(y)-sz*Math.sin(y),vz=sx*Math.sin(y)+sz*Math.cos(y);const ang=Math.atan2(vx,-vz);
  mc.rotate(ang);mc.fillStyle='#fff';mc.strokeStyle='#1d4f91';mc.lineWidth=4;mc.beginPath();mc.moveTo(0,-14);mc.lineTo(10,11);mc.lineTo(0,6);mc.lineTo(-10,11);mc.closePath();mc.fill();mc.stroke();mc.setTransform(1,0,0,1,0,0)}
 let last=performance.now(),saveT=0,minAcc=0;
@@ -1274,7 +1299,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   saveT+=dt;if(saveT>20){saveT=0;save()}
   miniT+=dt;if(miniT>.08){miniT=0;drawMini()}}
  CAM.drag=Math.max(0,CAM.drag-dt);
- for(const s of spins)s.rotation.z+=dt*2;warFx(dt);if(beam)beam.rotation.y+=dt;
+ for(const s of spins)s.rotation.z+=dt*2;warFx(dt);if(S)rumbleTick(dt);if(beam)beam.rotation.y+=dt;
  if(S&&S.scene==='studio'&&P.mesh)P.mesh.rotation.y+=dt*.6;
  placeCam(Math.min(1,dt*7));updSky();if(S&&S.scene!=='studio')ghostUpdate();
  sun.position.set(CAM.tx+20,45,CAM.tz+14);sun.target.position.set(CAM.tx,0,CAM.tz);
@@ -1292,7 +1317,7 @@ function boot(data){const sv=data&&data.v===2?data:load();if(sv){S=sv;$('#contBt
  $('#contBtn').onclick=()=>{let sc=S.scene,spn=S.spawn;if(sc==='plane'||sc==='studio'){sc='airport';spn='gate'}if(sc==='room'&&!S.hotel){sc='town';spn='airport'}if(sc==='shop'&&!S.shop){sc='town';spn='airport'}if(sc==='apt'&&S.country!==S.home){sc='town';spn='airport'}if(sc==='shelter'){sc='town';spn=S.shelterRet||'airport'}startPlay(sc,spn)};
  requestAnimationFrame(t=>{last=t;frame(t)});
  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S&&!$('#hud').hidden?S:null)}
-if(/[?&]test/.test(location.search))window.__G={S:()=>S,go,build,P,doAct,phone,tickets,laptop,findAct:()=>curAct,startPlay,C,hide,sitDown,flightPanel,land:()=>{flying&&(flying.prog=.995)},fresh,CAM,setWP,stayNow,raidStart:()=>raidStart(),raid:()=>raid,wd:()=>wd(),WAR};
+if(/[?&]test/.test(location.search))window.__G={S:()=>S,go,build,P,doAct,phone,tickets,laptop,findAct:()=>curAct,startPlay,C,hide,sitDown,flightPanel,land:()=>{flying&&(flying.prog=.995)},fresh,CAM,setWP,stayNow,raidStart:()=>raidStart(),raid:()=>raid,wd:()=>wd(),WAR,tr:()=>traffic,npcs:()=>npcs};
 window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(boot):boot(window.claude&&window.claude.hot&&window.claude.hot.data);
 }
 </script>
