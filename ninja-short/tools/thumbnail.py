@@ -1,8 +1,8 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 SP = sys.argv[1]; FONT = sys.argv[2]
-im = Image.open(SP + "/thumb/c/probe/p25.jpg").convert("RGB")
-im = ImageEnhance.Color(im).enhance(1.15); im = ImageEnhance.Contrast(im).enhance(1.06)
+im = Image.open(SP + "/thumb/j/probe/p24_0.jpg").convert("RGB")
+im = ImageEnhance.Color(im).enhance(1.28); im = ImageEnhance.Contrast(im).enhance(1.08); im = ImageEnhance.Brightness(im).enhance(1.05)
 W, H = im.size
 # a soft dark fade at the bottom so the words pop
 fade = Image.new("L", (W, H), 0); fd = ImageDraw.Draw(fade)
@@ -16,6 +16,6 @@ def line(txt, y, fill, maxw, size):
     im.paste(sh.filter(ImageFilter.GaussianBlur(8)), (0, 0), sh.filter(ImageFilter.GaussianBlur(8)))
     d = ImageDraw.Draw(im); d.text((x, y), txt, font=f, fill=fill, stroke_width=int(size * 0.085), stroke_fill=(16, 12, 20))
     return size
-s1 = line("WHY ARE THEY", 1440, (255, 255, 255), W - 90, 170)
-line("ASLEEP?!", 1440 + int(s1 * 1.08), (255, 205, 40), W - 70, 250)
-im.save(SP + "/thumb/Ninja_Thumbnail.jpg", quality=95); im.resize((540, 960)).save(SP + "/thumb/prev.jpg", quality=90)
+s1 = line("ASLEEP AT", 1470, (255, 255, 255), W - 90, 170)
+line("3 A.M.?!", 1470 + int(s1 * 1.0), (255, 205, 40), W - 70, 250)
+im.save(SP + "/thumb/Ninja_Thumbnail_v2.jpg", quality=95); im.resize((540, 960)).save(SP + "/thumb/prev2.jpg", quality=90)
