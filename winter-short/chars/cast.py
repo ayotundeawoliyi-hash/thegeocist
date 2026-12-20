@@ -47,7 +47,35 @@ def scarf(d, top, wt, color):
         d.add(f'<path d="M {31+k*8},{top+90-k} L {33+k*8},{top+104}" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>')
 
 
+# back view (seen from behind, e.g. through a car's rear window): no face, hair at the back of the head, the hat from behind
+NOARMS = {"on": False}   # drivers: no drawn arms (3D arms hold the steering wheel in the car)
+BACK = {"on": False, "hair": "#3A2E26", "kind": "hair", "scarf": None, "quiff": 0}
+
+
+def back_hair(d, color, quiff=0, low=84):
+    """hair over the back of the head down to the nape"""
+    q = quiff
+    clean_shape(d, f"M -106,16 C -112,-70 -60,{-122-q} 0,{-124-q} C 60,{-122-q} 112,-70 106,16 C 90,{low-24} 50,{low} 0,{low} C -50,{low} -90,{low-24} -106,16 Z", color, light=0.25, dark=0.3,
+                inner=lambda d: [d.add(f'<path d="M {k*26},{-100-q*0.5} Q {k*30},-20 {k*24},{low-12}" fill="none" stroke="{mix(color, INK, 0.35)}" stroke-width="3" opacity="0.6"/>') for k in range(-3, 4)])
+
+
+def back_headwear(d, kind, hair, quiff=0):
+    if kind == "hair": back_hair(d, hair, quiff); return
+    back_hair(d, hair, 0, low=80)
+    if kind.startswith("beanie"): beanie(d, kind.split(":")[1], band=(kind.split(":")[2] if kind.count(":") > 1 else None), pom=not kind.endswith("nopom"))
+    elif kind.startswith("trucker"):
+        c = kind.split(":")[1]
+        clean_shape(d, "M -100,-46 C -104,-128 -50,-156 0,-156 C 50,-156 104,-128 100,-46 Z", c, light=0.3, dark=0.3)
+        d.add(f'<path d="M -30,-46 C -30,-78 30,-78 30,-46 Z" fill="{hair}" {ink(5)}/><path d="M -34,-62 L 34,-62" stroke="{mix(c, INK, 0.3)}" stroke-width="8"/>')
+        d.add(f'<circle cx="0" cy="-156" r="8" fill="{c}" {ink(5)}/>')
+    elif kind.startswith("flat"):
+        c = kind.split(":")[1]; clean_shape(d, "M -104,-44 C -108,-124 -50,-150 0,-150 C 50,-150 108,-124 104,-44 Z", c, light=0.3, dark=0.3)
+    elif kind == "campaign": campaign_hat(d)
+
+
 def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip_col="#D8DCE2", extra=None, boots="#2B2A30", under_face=None):
+    if BACK["on"]:
+        zip_col = None; extra = (lambda d, top, bot: d.add(f'<path d="M {-wt/2+4},{top-4} C -30,{top+18} 30,{top+18} {wt/2-4},{top-4} L {wt/2-8},{top+22} C 30,{top+40} -30,{top+40} {-wt/2+8},{top+22} Z" fill="{BACK["scarf"]}" {ink(6)}/>')) if BACK["scarf"] else None
     d = Doc(cid, seed=seed)
     d.vb = (-300, -200, 600, 790)
     top = 90
@@ -57,10 +85,11 @@ def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip
             for k in range(1, 6):
                 y = top + k * (bot - top) / 6
                 d.add(f'<path d="M {-wb/2+6},{y} Q 0,{y+10} {wb/2-6},{y}" fill="none" stroke="{mix(coat, INK, 0.35)}" stroke-width="4" opacity="0.75"/>')
-        d.add(f'<path d="M -6,{top+6} L -10,{bot-4}" stroke="{zip_col}" stroke-width="5" stroke-linecap="round" opacity="0.9"/>')
+        if zip_col: d.add(f'<path d="M -6,{top+6} L -10,{bot-4}" stroke="{zip_col}" stroke-width="5" stroke-linecap="round" opacity="0.9"/>')
+        else: d.add(f'<path d="M 0,{top+30} L 0,{bot-10}" stroke="{mix(coat, INK, 0.3)}" stroke-width="4" opacity="0.5"/>')   # back seam
         if extra: extra(d, top, bot)
     painted(d, bell(top, bot, wt, wb), coat, rim="#E4ECF8", rim_op=0.5, folds=[(-52, top + 220, bot), (50, top + 220, bot)], inner=inner)
-    for k, s in ((0, 1), (1, -1)):   # arms down the sides, hands by the hips
+    for k, s in (() if NOARMS["on"] else ((0, 1), (1, -1))):   # arms down the sides, hands by the hips
         rest_rec(d, k, (s * (wt/2 - 6), top + 46), [None, (s * (wt/2 + 26), top + 120)], (s * (wb/2 + 6), top + 196))
         if RIG.get(f"a{k}"): rig_arm(d, k, (s * (wt/2 - 6), top + 46), None, None, r=18)
         else:
@@ -68,6 +97,9 @@ def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip
             hand(d, s * (wb/2 + 6), top + 196, r=18)
     rig_mark(d, "H")
     head(d); head_line(d)
+    if BACK["on"]:
+        d.clean = True; back_headwear(d, BACK["kind"], BACK["hair"], BACK["quiff"]); d.clean = False
+        d.rbot = bot; return d
     d.clean = True; headwear(d); d.clean = False
     face_mark(d)
     if under_face: under_face(d)   # a beard: drawn on the face, under the eyes and mouth
@@ -127,11 +159,12 @@ def sheriff_as(cid="dale"):
     return _person(cid, 71, "#C2A878", 172, 236, 352, eyes, "#3A2E26", campaign_hat, puffer=False, zip_col="#8A7650", extra=extra, boots="#3A2A20", under_face=lambda d: M.stache(d, -8, 48, color="#3A2E26"))
 
 
-def kid_as(cid="timmy"):
+def kid_as(cid="timmy", seed=81, coat="#2FA39A", brow="#4A2E1A", hw=None, scarf_col="#E2702A"):
     def eyes(d):
-        soft_brow(d, -44, -28, -0.2, w=15, t=9, color="#4A2E1A"); soft_brow(d, 26, -28, 0.2, w=15, t=9, color="#4A2E1A")
+        soft_brow(d, -44, -28, -0.2, w=15, t=9, color=brow); soft_brow(d, 26, -28, 0.2, w=15, t=9, color=brow)
         oval_eye(d, -42, 14, w=20, h=28); oval_eye(d, 24, 14, w=20, h=28); line_mouth(d, "smile", -8, 58, w=30)
-    d = _person(cid, 81, "#2FA39A", 130, 168, 300, eyes, "#4A2E1A", lambda d: beanie(d, "#F2C230", band="#E2702A"), extra=lambda d, t, b: scarf(d, t, 130, "#E2702A"))
+    hw = hw or (lambda d: beanie(d, "#F2C230", band="#E2702A"))
+    d = _person(cid, seed, coat, 130, 168, 300, eyes, brow, hw, extra=(lambda d, t, b: scarf(d, t, 130, scarf_col)) if scarf_col else None)
     return d
 
 
@@ -182,12 +215,44 @@ CHARS = {
     "lou": lambda: _man("lou", 65, "#8A6A48", lambda d: flat_cap(d, "#6E6458"), "calm", brow="#3A2E26", stache="#3A2E26"),
     "frank": lambda: _man("frank", 66, "#E2A52A", lambda d: beanie(d, "#3A3D44", pom=False), "calm", brow="#7A3E1C", stache="#7A3E1C", wb=214),
     "timmy": lambda: kid_as("timmy"),
+    "sam": lambda: kid_as("sam", 82, "#D8453A", "#2E2622", lambda d: hair_cap(d, "#2E2622", quiff=14), None),
+    "leo": lambda: kid_as("leo", 83, "#6A4FB0", "#B8862A", lambda d: beanie(d, "#3E9A5A", band="#F1ECE0"), "#F1ECE0"),
+    "max": lambda: kid_as("max", 84, "#2F6FB8", "#7A3E1C", lambda d: hair_cap(d, "#B5562A", quiff=6), "#F2C230"),
 }
 
+# hair colour, back headwear, scarf colour, quiff for each back view
+BACKS = {
+    "ron": ("#7C7882", "trucker:#C0242C", None, 0), "dale": ("#3A2E26", "campaign", None, 0),
+    "earl": ("#5A3A22", "hair", None, 0), "hank": ("#C9A35A", "hair", None, 18), "walt": ("#B5B1B9", "beanie:#E8E6E0", "#B3141C", 0),
+    "benny": ("#3A2E26", "beanie:#2C4A7A", "#F2C230", 0), "lou": ("#3A2E26", "flat:#6E6458", None, 0), "frank": ("#7A3E1C", "beanie:#3A3D44:#2C2E33:nopom", None, 0),
+    "timmy": ("#4A2E1A", "beanie:#F2C230:#E2702A", "#E2702A", 0),
+    "sam": ("#2E2622", "hair", None, 14), "leo": ("#B8862A", "beanie:#3E9A5A:#F1ECE0", "#F1ECE0", 0), "max": ("#B5562A", "hair", "#F2C230", 6),
+}
+def _back(n):
+    def f():
+        h, k, sc, q = BACKS[n]; BACK.update(on=True, hair=h, kind=k, scarf=sc, quiff=q)
+        try: return CHARS[n]()
+        finally: BACK["on"] = False
+    return f
+for _n in list(BACKS): CHARS[_n + "_back"] = _back(_n)
+
 if __name__ == "__main__":
+    if "--noarms" in sys.argv: NOARMS["on"] = True; sys.argv.remove("--noarms")
+    if "--faces" in sys.argv:   # --faces ,blink,talk,m_shock : only these faces, no head turns -> OUTDIR/<name>[_face].png
+        i = sys.argv.index("--faces"); faces = sys.argv[i + 1].split(","); del sys.argv[i:i + 2]
+        out = sys.argv[1]; names = sys.argv[2:]; os.makedirs(out, exist_ok=True); args = []
+        for n in names:
+            for v0 in ([""] if n.endswith("_back") else faces):
+                FACE.update(fan=None, spear=None, walk=None, turn=0, happy=False); FACE["blink"], FACE["talk"] = "blink" in v0, (2 if "talk2" in v0 else "talk" in v0)
+                FACE["mood"] = v0[2:] if v0.startswith("m_") else None
+                name = n + ("_" + v0 if v0 else "")
+                open(f"{out}/{name}.svg", "w").write(CHARS[n]().svg()); args += [f"{out}/{name}.svg", f"{out}/{name}.png"]
+        subprocess.run(["node", os.path.join(HERE, "../../dipper-short/chars2d/render_svg.js"), "1.5"] + args, check=True)
+        for k in range(0, len(args), 2): os.remove(args[k])
+        print("done", len(args) // 2); sys.exit(0)
     var = "--variants" in sys.argv; argv = [a for a in sys.argv[1:] if a != "--variants"]
-    names = argv[1:] or list(CHARS)
+    names = argv[1:] or [n for n in CHARS if not n.endswith("_back")]
     NJ.CHARS.update(CHARS)
     NJ.render(names, argv[0], variants=var)
-    if not var: NJ.lineup(names, argv[0])
+    if not var and not all(n.endswith("_back") for n in names): NJ.lineup(names, argv[0])
     print("done")

@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { staticFile } from "remotion";
+import { blob } from "./sets/winterTown";
 
 export type RealCar = "teslamodel3" | "mercedesbenzsprinter";
 export const REAL_CARS: RealCar[] = ["teslamodel3", "mercedesbenzsprinter"];
@@ -25,21 +26,50 @@ export function preloadRealCars(dir = "winter/cars/") {
   for (const n of REAL_CARS) PRE.push(Promise.all([
     new GLTFLoader().loadAsync(staticFile(`${dir}w_${n}.glb`)),
     fetch(staticFile(`${dir}w_${n}.snow.json`)).then((r) => (r.ok ? r.json() : undefined)).catch(() => undefined),
-  ]).then(([g, snow]) => { prep(g.scene); if (n === "teslamodel3") fixTeslaLights(g.scene); SRC.set(n, { scene: g.scene, extras: (g.parser.json.scenes?.[0]?.extras ?? {}) as Record<string, unknown>, snow }); }));
+  ]).then(([g, snow]) => { prep(g.scene); splitSteering(g.scene, FIX[n]); if (n === "teslamodel3") fixTeslaLights(g.scene); SRC.set(n, { scene: g.scene, extras: (g.parser.json.scenes?.[0]?.extras ?? {}) as Record<string, unknown>, snow }); }));
   PRE.push(new GLTFLoader().loadAsync(staticFile(`${dir}w_teslawheel.glb`)).then((g) => {
     prep(g.scene); const w = new THREE.Group(); w.add(g.scene);
+    // keep only the rim: the model's tyre is ~20-sided and shows its facets in close-ups, so a smooth lathe tyre replaces it
+    g.scene.traverse((m) => { const mm = m as THREE.Mesh; if (!mm.isMesh) return; mm.geometry.computeBoundingBox(); const bb = mm.geometry.boundingBox!, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+      const src = mm.geometry.index ? mm.geometry.toNonIndexed() : mm.geometry, P = src.attributes.position, keep: number[] = [];
+      for (let t = 0; t < P.count; t += 3) { let rmax = 0; for (let k = 0; k < 3; k++) rmax = Math.max(rmax, Math.hypot(P.getX(t + k) - cx, P.getZ(t + k) - cz)); if (rmax < 0.262) keep.push(t); }
+      const ng = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(src.attributes)) { const A = a as THREE.BufferAttribute, out = new Float32Array(keep.length * 3 * A.itemSize);
+        keep.forEach((t, i) => { for (let k = 0; k < 3; k++) for (let c = 0; c < A.itemSize; c++) out[(i * 3 + k) * A.itemSize + c] = A.array[(t + k) * A.itemSize + c]; }); ng.setAttribute(name, new THREE.BufferAttribute(out, A.itemSize)); }
+      mm.geometry = ng; });
     const b = new THREE.Box3().setFromObject(g.scene), c = b.getCenter(new THREE.Vector3()); g.scene.position.sub(c);
     w.rotation.x = Math.PI / 2; const o = new THREE.Group(); o.add(w);   // thin axis (y) -> z
-    g.scene.traverse((m) => { const mm = m as THREE.Mesh; if (mm.isMesh) { const mt = mm.material as THREE.MeshStandardMaterial; mt.metalness = 0.5; mt.roughness = 0.4; mt.color.set("#7d838b"); } });
+    g.scene.traverse((m) => { const mm = m as THREE.Mesh; if (mm.isMesh) { const mt = mm.material as THREE.MeshStandardMaterial; if (!mt.metalnessMap && mt.metalness > 0.9 && mt.roughness < 0.1) { mt.roughness = 0.35; } mt.envMapIntensity = 1.2; } });
     teslaWheel = o;
   }).catch(() => undefined));
 }
 
-// per-car wheel and cabin facts the protos leave out
-const FIX: Record<RealCar, { tire?: number; width?: number; track?: number; rim?: number; spokes?: number; cabin: boolean; seat: [number, number, number] }> = {
-  teslamodel3: { tire: 0.36, width: 0.235, rim: 0.24, spokes: 5, cabin: true, seat: [0.08, 0.46, 0.37] },
-  mercedesbenzsprinter: { tire: 0.36, width: 0.215, track: 1.72, rim: 0.2, spokes: 6, cabin: true, seat: [1.62, 1.08, 0.47] },
+// per-car facts the protos leave out: wheels, where the driver's head is, the modelled steering wheel (centre, axis
+// toward the driver in the x-y plane, radius) and passenger head spots (front passenger first, then the rows behind)
+type Fix = { tire?: number; width?: number; track?: number; rim?: number; spokes?: number; cabin: boolean; seat: V3n; head: V3n; sw: { c: V3n; ax: [number, number]; r: number }; pax: V3n[] };
+type V3n = [number, number, number];
+const FIX: Record<RealCar, Fix> = {
+  teslamodel3: { tire: 0.36, width: 0.235, rim: 0.24, spokes: 5, cabin: true, seat: [0.08, 0.46, 0.37], head: [0.1, 1.05, -0.37],
+    sw: { c: [0.685, 0.84, -0.37], ax: [-0.95, 0.3125], r: 0.2 }, pax: [[0.1, 1.0, 0.37], [-0.84, 1.0, -0.4], [-0.84, 1.0, 0.4], [-0.84, 1.0, 0]] },
+  mercedesbenzsprinter: { tire: 0.36, width: 0.215, track: 1.72, rim: 0.2, spokes: 6, cabin: true, seat: [1.62, 1.08, 0.47], head: [1.02, 1.66, -0.45],
+    sw: { c: [1.73, 1.47, -0.47], ax: [-0.922, 0.388], r: 0.2 }, pax: [[1.02, 1.58, 0.45], [0.22, 1.56, -0.5], [0.22, 1.56, 0.5], [-0.7, 1.56, -0.5], [-0.7, 1.56, 0.5], [0.22, 1.56, 0], [-0.7, 1.56, 0]] },
 };
+/** Cut the modelled steering wheel out of the cabin mesh and hang it on a pivot ("steerPivot" > "steerSpin") so it can turn. */
+function splitSteering(scene: THREE.Group, fx: Fix) {
+  const c = new THREE.Vector3(...fx.sw.c), az = new THREE.Vector3(fx.sw.ax[0], fx.sw.ax[1], 0).normalize(), axx = new THREE.Vector3(0, 0, 1), ay = new THREE.Vector3().crossVectors(az, axx);
+  const M = new THREE.Matrix4().makeBasis(axx, ay, az).setPosition(c), inv = M.clone().invert(), v = new THREE.Vector3();
+  const pivot = new THREE.Group(); pivot.name = "steerPivot"; pivot.applyMatrix4(M); const spin = new THREE.Group(); spin.name = "steerSpin"; pivot.add(spin);
+  const meshes: THREE.Mesh[] = []; scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+  for (const m of meshes) {
+    const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position as THREE.BufferAttribute, inW: number[] = [], rest: number[] = [];
+    for (let t = 0; t < P.count; t += 3) { let ok = true; for (let k = 0; k < 3 && ok; k++) { v.fromBufferAttribute(P, t + k).applyMatrix4(inv); ok = Math.hypot(v.x, v.y) < fx.sw.r + 0.03 && Math.abs(v.z) < 0.05; } (ok ? inW : rest).push(t); }
+    if (inW.length < 60) continue;
+    const pick = (list: number[]) => { const ng = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) { const A = a as THREE.BufferAttribute, out = new Float32Array(list.length * 3 * A.itemSize);
+      list.forEach((t, i) => { for (let k = 0; k < 3 * A.itemSize; k++) out[i * 3 * A.itemSize + k] = A.array[t * A.itemSize + k]; }); ng.setAttribute(name, new THREE.BufferAttribute(out, A.itemSize)); } return ng; };
+    const wg = pick(inW); wg.applyMatrix4(inv); m.geometry = pick(rest);
+    const wm = new THREE.Mesh(wg, m.material); wm.name = "steerMesh"; spin.add(wm);
+  }
+  if (spin.children.length) scene.add(pivot);
+}
 
 // the Tesla atlas paints the lamp areas blue (Webots colours them through a separate lights proto): make them red lenses
 function fixTeslaLights(scene: THREE.Group) {
@@ -64,14 +94,36 @@ function prep(scene: THREE.Group) {
   });
 }
 
-const glass = () => new THREE.MeshPhysicalMaterial({ color: "#0e151b", roughness: 0.02, metalness: 0, transparent: true, opacity: 0.18,
-  envMapIntensity: 1.6, specularIntensity: 1, depthWrite: false, side: THREE.DoubleSide });
-const rubber = new THREE.MeshStandardMaterial({ color: "#1b1b1d", roughness: 0.86 });
+// tinted car glass: dark enough to read as glass, sky reflections on top, the driver still shows through
+const glass = () => new THREE.MeshPhysicalMaterial({ color: "#0a1015", roughness: 0.0, metalness: 0, transparent: true, opacity: 0.36,
+  envMapIntensity: 2.6, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0, depthWrite: false, side: THREE.DoubleSide });
+const roofGlass = new THREE.MeshPhysicalMaterial({ color: "#05080b", roughness: 0.0, transparent: true, opacity: 0.9, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0, depthWrite: false, side: THREE.DoubleSide });
+const roofSplit = new WeakMap<THREE.BufferGeometry, [THREE.BufferGeometry, THREE.BufferGeometry | null]>();
+function splitRoof(g0: THREE.BufferGeometry): [THREE.BufferGeometry, THREE.BufferGeometry | null] {
+  const hit = roofSplit.get(g0); if (hit) return hit;
+  const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position as THREE.BufferAttribute, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), up: number[] = [], side: number[] = [];
+  g.computeBoundingBox(); const top = g.boundingBox!.max.y;
+  for (let t = 0; t < P.count; t += 3) { a.fromBufferAttribute(P, t); b.fromBufferAttribute(P, t + 1).sub(a); c.fromBufferAttribute(P, t + 2).sub(a); const n = b.cross(c).normalize(); (Math.abs(n.y) > 0.9 && a.y > top - 0.1 ? up : side).push(t); }
+  const pick = (list: number[]) => { const ng = new THREE.BufferGeometry(); for (const [name, at] of Object.entries(g.attributes)) { const A = at as THREE.BufferAttribute, out = new Float32Array(list.length * 3 * A.itemSize);
+    list.forEach((t, i) => { for (let k = 0; k < 3 * A.itemSize; k++) out[i * 3 * A.itemSize + k] = A.array[t * A.itemSize + k]; }); ng.setAttribute(name, new THREE.BufferAttribute(out, A.itemSize)); } return ng; };
+  const res: [THREE.BufferGeometry, THREE.BufferGeometry | null] = up.length > 6 ? [pick(side), pick(up)] : [g0, null]; roofSplit.set(g0, res); return res;
+}
+const rubber = new THREE.MeshStandardMaterial({ color: "#1e1e20", roughness: 0.82, envMapIntensity: 0.6 });
+const groove = new THREE.MeshStandardMaterial({ color: "#0b0b0c", roughness: 1 });
 const alloy = new THREE.MeshStandardMaterial({ color: "#c9cdd3", metalness: 1, roughness: 0.28 });
 const dark = new THREE.MeshStandardMaterial({ color: "#26282c", metalness: 0.4, roughness: 0.5 });
 const seatM = new THREE.MeshStandardMaterial({ color: "#2a2a2d", roughness: 0.9 });
 const dashM = new THREE.MeshStandardMaterial({ color: "#1c1d20", roughness: 0.7 });
 
+/** Just the tyre (smooth lathe + tread grooves), axle along z. */
+function tyre(R: number, W: number, r0: number) {
+  const g = new THREE.Group(), k = 0.35 * W, prof: THREE.Vector2[] = [];
+  const pts: [number, number][] = [[r0, -W / 2 + 0.02], [r0 + 0.02, -W / 2], [R - k, -W / 2], [R - k * 0.3, -W / 2 + k * 0.25], [R, -W / 2 + k], [R, W / 2 - k], [R - k * 0.3, W / 2 - k * 0.25], [R - k, W / 2], [r0 + 0.02, W / 2], [r0, W / 2 - 0.02]];
+  for (const [r, y] of pts) prof.push(new THREE.Vector2(r, y));
+  const t = new THREE.Mesh(new THREE.LatheGeometry(prof, 96), rubber); t.rotation.x = Math.PI / 2; g.add(t);
+  for (const s of [-0.3, -0.1, 0.1, 0.3]) { const gr = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0005, 0.007, 4, 96), groove); gr.position.z = s * W; g.add(gr); }
+  g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; o.userData.noInk = true; }); return g;
+}
 /** One wheel, axle along z, centred at the origin. */
 function wheel(R: number, W: number, rimR: number, spokes: number, side: number) {
   const g = new THREE.Group(), r0 = rimR * 0.98, k = 0.35 * W;
@@ -126,59 +178,113 @@ function cabin(g: THREE.Group, seat: [number, number, number]) {
 // head 309 px wide. A card turns to the camera; its origin is the head centre. Head ~0.34 m wide in the seat.
 const dImgs = new Map<string, THREE.Texture>();
 const castFile = (who: string, face: string) => `${who}${face ? "_" + face : ""}`;
-/** queue a driver's PNG (call at module load, before the first frame). face: "", "blink", "talk", "m_shock", "m_worried", "m_angry", "m_happy", "m_smirk" */
-export function preloadDriver(who: string, face = "") {
-  const n = castFile(who, face); if (dImgs.has(n)) return; const t = new THREE.Texture(); dImgs.set(n, t);
-  PRE.push(new THREE.TextureLoader().loadAsync(staticFile(`winter/cast/${n}.png`)).then((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; dImgs.set(n, x); }).catch(() => undefined));
+const DRV_DIR = "winter/castdrv/", PAX_DIR = "winter/cast/";   // drivers are drawn without arms: 3D arms hold the wheel
+function preCast(dir: string, who: string, face: string) {
+  if (face !== "back") preCast(dir, who, "back");   // the back of the head, for shots from behind the car
+  const n = dir + castFile(who, face); if (dImgs.has(n)) return; dImgs.set(n, new THREE.Texture());
+  PRE.push(new THREE.TextureLoader().loadAsync(staticFile(`${n}.png`)).then((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; dImgs.set(n, x); }).catch(() => undefined));
 }
+/** queue a driver's PNG (call at module load). face: "", "blink", "talk", "m_shock", "m_worried", "m_angry", "m_happy", "m_smirk" */
+export const preloadDriver = (who: string, face = "") => preCast(DRV_DIR, who, face);
+/** queue a passenger's PNG (kids: timmy, sam, leo, max; faces "", "blink", "m_happy", "m_shock", "m_worried") */
+export const preloadPax = (who: string, face = "") => preCast(PAX_DIR, who, face);
 export type Face = string;
-function cardDriver(who: string, face: string, head = 0.34) {
-  const g = new THREE.Group(), tex = dImgs.get(castFile(who, face)); if (!tex) return g;
+function card(dir: string, who: string, face: string, head = 0.27) {
+  const g = new THREE.Group(), tex = dImgs.get(dir + castFile(who, face)); if (!tex || !tex.image) return g;
   // only the top 740 px (head, chest, hands): the legs would poke out under a car floor
-  const ROWS = 740, k = head / 309, W = 900 * k, H = ROWS * k, t = tex.clone(); t.repeat.set(1, ROWS / 1185); t.offset.set(0, 1 - ROWS / 1185); t.needsUpdate = true;
+  const ROWS = 740, k = head / 309, W = 900 * k, H = ROWS * k;
+  const crop = (x: THREE.Texture) => { const c = x.clone(); c.repeat.set(1, ROWS / 1185); c.offset.set(0, 1 - ROWS / 1185); c.needsUpdate = true; return c; };
+  const bt = dImgs.get(dir + castFile(who, "back")), t = crop(tex), tb = bt && bt.image ? crop(bt) : t;
   const geo = new THREE.PlaneGeometry(W, H).translate(0, H / 2 - 300 * k, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#e9e9e9" }));
-  m.renderOrder = 1; m.userData.noInk = true;
+  const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#e4e4e4" });
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = 1; m.userData.noInk = true;
   const v = new THREE.Vector3();
-  m.onBeforeRender = (_r, _s, cam) => { if (!m.parent) return; v.setFromMatrixPosition(cam.matrixWorld); m.parent.worldToLocal(v); m.rotation.set(0, Math.atan2(v.x - m.position.x, v.z - m.position.z), 0); m.updateMatrixWorld(); };
+  m.onBeforeRender = (_r, _s, cam) => { if (!m.parent) return; v.setFromMatrixPosition(cam.matrixWorld); m.parent.worldToLocal(v);
+    const dx = v.x - m.position.x, dz = v.z - m.position.z; m.rotation.set(0, Math.atan2(dx, dz), 0); m.updateMatrixWorld();
+    // the car faces +x: a camera behind the seats sees the back of the head
+    mat.map = dx < -0.35 * Math.abs(dz) ? tb : t; };
   g.add(m); g.userData.card = m; return g;
 }
+/** A standing character card (whole figure, feet at the origin), turned to the camera. head = head width in metres. */
+export function standCard(who: string, face = "", head = 0.4) {
+  const g = new THREE.Group(), tex = dImgs.get(PAX_DIR + castFile(who, face)); if (!tex || !tex.image) return g;
+  const k = head / 309, W = 900 * k, H = 1185 * k, FEET = 1117;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H).translate(0, H / 2 - (1185 - FEET) * k, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#ececec" }));
+  m.userData.noInk = true; m.renderOrder = 1; const v = new THREE.Vector3();
+  m.onBeforeRender = (_r, _s, cam) => { if (!m.parent) return; v.setFromMatrixPosition(cam.matrixWorld); m.parent.worldToLocal(v); m.rotation.set(0, Math.atan2(v.x - m.position.x, v.z - m.position.z), 0); m.updateMatrixWorld(); };
+  const sh = blob(head * 2.2, head * 1.4, 0.55); sh.position.y = 0.012; g.add(m, sh); return g;
+}
+const INK = new THREE.MeshBasicMaterial({ color: "#1c1622" });
+const UP = new THREE.Vector3(0, 1, 0);
+const armSeg = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 8), INK); m.userData.noInk = true; return m; };
+function place(m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.scale.set(1, L, 1); }
 
-export type RealOpts = { color?: string; snow?: THREE.Material | false; lights?: boolean; driver?: { who: string; face?: string } | false };
+export type RealOpts = { color?: string; snow?: THREE.Material | false; lights?: boolean; driver?: { who: string; face?: string } | false; shadow?: boolean;
+  /** passengers: seat = index into the car's passenger spots (0 = front passenger, then the rows behind) */
+  pax?: { who: string; face?: string; seat: number; head?: number }[] };
+/** Turn the front wheels (steer, radians, + = left), roll all wheels (roll = distance driven / tyre radius) and turn the steering wheel with the driver's hands. */
+export function poseRealCar(car: THREE.Group, steer = 0, roll = 0) {
+  const u = car.userData as { wheels?: { piv: THREE.Group; spin: THREE.Group; front: boolean }[]; steerSpin?: THREE.Object3D; arms?: () => void };
+  for (const w of u.wheels ?? []) { if (w.front) w.piv.rotation.y = steer; w.spin.rotation.z = -roll; }
+  if (u.steerSpin) { u.steerSpin.rotation.z = steer * 4.5; u.arms?.(); }
+}
 /** A real car, ready to place (rotation.y = PI/2 heads -z like cars.ts). */
 export function makeRealCar(name: RealCar, opts: RealOpts = {}): THREE.Group {
   const out = new THREE.Group(); out.userData.driver = false; out.userData.kind = "real_" + name;
   const src = SRC.get(name); if (!src) return out;
   const body = src.scene.clone(true); out.add(body);
-  const paint = opts.color ? new THREE.MeshPhysicalMaterial({ color: opts.color, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.3 }) : null;
-  const gl = glass();
+  const paint = opts.color ? new THREE.MeshPhysicalMaterial({ color: opts.color, metalness: 0.12, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.1 }) : null;
+  const gl = glass(), roofs: [THREE.Mesh, THREE.BufferGeometry][] = [];
   body.traverse((o) => {
     const m = o as THREE.Mesh; o.userData.noInk = true; if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true;
     const mat = m.material as THREE.MeshStandardMaterial, names = String(((mat.userData as { names?: string[] }).names ?? []).join(",") + "," + mat.name).toUpperCase();
     const isPaint = !!(mat.userData as { paint?: boolean }).paint || /COACHWORK|ROOF_AND_REAR|WING_MIRROR_FRAME|INTERSTICES/.test(names);
     if (/HIDER/.test(names)) { m.visible = false; return; }
-    if (mat.map && mat.metalness > 0.9 && mat.roughness < 0.05) { mat.metalness = 0.15; mat.roughness = 0.55; mat.normalMap = null; mat.needsUpdate = true; }
+    if (mat.map && !mat.metalnessMap && mat.metalness > 0.9 && mat.roughness < 0.05) { mat.metalness = 0.15; mat.roughness = 0.55; mat.normalMap = null; mat.needsUpdate = true; }
     const teslaBody = name === "teslamodel3" && o.name === "part1";
-    if (/(^|,)(WINDOWS|INNER_WINDOWS)(,|$)/.test(names) || (mat.transparent && mat.opacity < 0.95 && !/LIGHT|INDICATOR/.test(names))) { m.material = gl; m.castShadow = false; m.renderOrder = 3; return; }
-    if (paint && teslaBody) { const pm = paint.clone(); pm.map = mat.map; m.material = pm; return; }
+    if (/(^|,)(WINDOWS|INNER_WINDOWS)(,|$)/.test(names) || (mat.transparent && mat.opacity < 0.95 && !/LIGHT|INDICATOR/.test(names))) { const [sideG, roofG] = splitRoof(m.geometry); m.geometry = sideG; m.material = gl; m.castShadow = false; m.renderOrder = 3;
+      if (roofG) roofs.push([m, roofG]); return; }
+    if (paint && teslaBody) { const pm = paint.clone(); pm.map = mat.map; pm.normalMap = mat.normalMap; pm.normalScale.copy(mat.normalScale); pm.aoMap = mat.aoMap; pm.aoMapIntensity = 1; m.material = pm; return; }
     if (paint && isPaint) { m.material = paint; return; }
     if (/MIRROR_GLASS|CENTRAL_MIRROR/.test(names)) { m.material = new THREE.MeshStandardMaterial({ color: "#dfe6ee", metalness: 1, roughness: 0.04 }); return; }
     if (opts.lights && /FRONT_LIGHT|HEADLIGHT/.test(names)) { const e = mat.clone(); e.emissive = new THREE.Color("#fff3d6"); e.emissiveIntensity = 1.4; m.material = e; }
   });
+  for (const [m, rg] of roofs) { const r = new THREE.Mesh(rg, roofGlass); r.renderOrder = 4; r.userData.noInk = true; r.castShadow = true; m.parent!.add(r); r.position.copy(m.position); r.quaternion.copy(m.quaternion); r.scale.copy(m.scale); }
   const ex = src.extras as { wheelbase?: number; trackFront?: number | null; trackRear?: number | null; wheel?: Record<string, number> };
   const fx = FIX[name], w = ex.wheel ?? {};
   const R = fx.tire ?? w.tireRadius ?? 0.33, W = fx.width ?? w.thickness ?? 0.2, rimR = fx.rim ?? w.rimRadius ?? R * 0.66, spokes = fx.spokes ?? Math.round(w.rimBeamNumber ?? 5);
   const wb = ex.wheelbase ?? 2.7, tf = fx.track ?? ex.trackFront ?? 1.6, tr = fx.track ?? ex.trackRear ?? tf;
+  const wheels: { piv: THREE.Group; spin: THREE.Group; front: boolean }[] = [];
   for (const [x, t] of [[wb / 2, tf], [-wb / 2, tr]] as [number, number][]) for (const s of [-1, 1]) {
     let wh: THREE.Object3D;
-    if (name === "teslamodel3" && teslaWheel) { wh = teslaWheel.clone(true); if (s < 0) wh.scale.z = -1; wh.traverse((q) => { q.castShadow = q.receiveShadow = true; q.userData.noInk = true; }); }
+    if (name === "teslamodel3" && teslaWheel) { wh = new THREE.Group(); const rim = teslaWheel.clone(true); if (s < 0) rim.scale.z = -1; rim.traverse((q) => { q.castShadow = q.receiveShadow = true; q.userData.noInk = true; }); wh.add(rim, tyre(R, W, 0.245)); }
     else wh = wheel(R, W, rimR, spokes, s);
-    wh.position.set(x, R, (s * t) / 2); out.add(wh);
+    // valve stem + cap so a rolling wheel reads as rolling
+    const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.03, 8), dark); valve.rotation.x = Math.PI / 2; valve.position.set(rimR * 0.93, 0, s * W * 0.36); valve.userData.noInk = true; wh.add(valve);
+    const piv = new THREE.Group(), spin = new THREE.Group(); piv.position.set(x, R, (s * t) / 2); piv.add(spin); spin.add(wh); out.add(piv); wheels.push({ piv, spin, front: x > 0 });
   }
+  out.userData.wheels = wheels;
   if (!fx.cabin) cabin(out, fx.seat);
-  if (opts.driver) { const d = cardDriver(opts.driver.who, opts.driver.face ?? ""); d.position.set(fx.seat[0] + 0.02, fx.seat[1] + 0.6, -fx.seat[2]); out.add(d); out.userData.realDriver = d; }
+  const steerSpin = body.getObjectByName("steerSpin") ?? null; out.userData.steerSpin = steerSpin;
+  if (opts.driver) {
+    const d = card(DRV_DIR, opts.driver.who, opts.driver.face ?? ""); d.position.set(...fx.head); out.add(d); out.userData.realDriver = d;
+    if (steerSpin) {   // ball hands at ten and two on the rim (they turn with the wheel), ink arms from the shoulders
+      const r = fx.sw.r - 0.012, hands = [-1, 1].map((sd) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 10), INK); h.position.set(sd * r * 0.82, r * 0.57, 0.012); h.userData.noInk = true; steerSpin.add(h); return h; });
+      const segs = [armSeg(), armSeg(), armSeg(), armSeg()], elbows = [0, 1].map(() => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), INK); e.userData.noInk = true; return e; });
+      const A = new THREE.Group(); A.add(...segs, ...elbows); out.add(A);
+      const hp = new THREE.Vector3(), sh = new THREE.Vector3(), el = new THREE.Vector3();
+      out.userData.arms = () => { out.updateMatrixWorld(true); [-1, 1].forEach((sd, i) => {
+        hands[i].getWorldPosition(hp); out.worldToLocal(hp); sh.set(fx.head[0] + 0.03, fx.head[1] - 0.12, fx.head[2] + sd * 0.062);
+        el.lerpVectors(sh, hp, 0.5); el.y -= 0.07; el.z += sd * 0.05; elbows[i].position.copy(el); place(segs[i * 2], sh, el); place(segs[i * 2 + 1], el, hp); }); };
+      (out.userData.arms as () => void)();
+    }
+  }
+  for (const px of opts.pax ?? []) { const sp = fx.pax[px.seat % fx.pax.length], hd = px.head ?? 0.22, c = card(PAX_DIR, px.who, px.face ?? "", hd); c.position.set(sp[0], sp[1] - (0.3 - hd) * 0.5, sp[2]); out.add(c); }
   if (opts.snow && src.snow) out.add(snowMesh(src.snow, opts.snow));
   const b = new THREE.Box3().setFromObject(body);
+  // contact shadows: one soft blob under the body, a darker one where each tyre meets the road
+  if (opts.shadow !== false) { const sh = blob((b.max.x - b.min.x) + 0.7, (b.max.z - b.min.z) + 0.55, 0.62); sh.position.set((b.max.x + b.min.x) / 2, 0.035, (b.max.z + b.min.z) / 2); out.add(sh);
+    for (const [x, t] of [[wb / 2, tf], [-wb / 2, tr]] as [number, number][]) for (const s of [-1, 1]) { const c = blob(0.85, 0.42, 0.8); c.position.set(x, 0.037, (s * t) / 2); out.add(c); } }
   out.userData.len = b.max.x - b.min.x; out.userData.roofTop = b.max.y; out.userData.front = b.max.x; out.userData.rear = b.min.x;
   return out;
 }

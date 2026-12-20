@@ -141,7 +141,9 @@ def material(app, ctx):
         e = res(f.get('emissiveColor'), ctx)
         return dict(color=c if isinstance(c, list) else [1, 1, 1], rough=r if isinstance(r, float) else 0.0, metal=mt if isinstance(mt, float) else 1.0,
                     alpha=1 - tr if isinstance(tr, float) else 1.0, emissive=e if isinstance(e, list) else None,
-                    map=first_url(f.get('baseColorMap'), ctx), normal=first_url(f.get('normalMap'), ctx))
+                    map=first_url(f.get('baseColorMap'), ctx), normal=first_url(f.get('normalMap'), ctx),
+                    rmap=first_url(f.get('roughnessMap'), ctx), mmap=first_url(f.get('metalnessMap'), ctx), ao=first_url(f.get('occlusionMap'), ctx),
+                    nscale=res(f.get('normalMapFactor'), ctx))
     return dict(color=[0.5, 0.5, 0.5], rough=0.6, metal=0, note=app.type)
 
 def ifs(g, ctx, M):
@@ -280,7 +282,19 @@ for key, g in groups.items():
     if m.get('alpha', 1.0) < 0.999: mat['alphaMode'] = 'BLEND'
     if m.get('emissive') and any(x > 0 for x in m['emissive']): mat['emissiveFactor'] = [float(x) for x in m['emissive']]
     if m.get('map') and 'TEXCOORD_0' in attrs: mat['pbrMetallicRoughness']['baseColorTexture'] = dict(index=image(m['map']))
-    if m.get('normal') and 'TEXCOORD_0' in attrs: mat['normalTexture'] = dict(index=image(m['normal']))
+    if m.get('normal') and 'TEXCOORD_0' in attrs:
+        mat['normalTexture'] = dict(index=image(m['normal']))
+        if isinstance(m.get('nscale'), float): mat['normalTexture']['scale'] = m['nscale']
+    if (m.get('rmap') or m.get('mmap')) and 'TEXCOORD_0' in attrs:
+        key = f"mr|{m.get('rmap')}|{m.get('mmap')}"
+        if key not in imgmap:   # glTF wants roughness in G and metalness in B of one image
+            from PIL import Image as _I; import io as _io
+            R = _I.open(m['rmap']).convert('L') if m.get('rmap') else None; Mt = _I.open(m['mmap']).convert('L') if m.get('mmap') else None
+            size = (R or Mt).size; R = (R or _I.new('L', size, int(255 * float(m.get('rough', 0.5))))).resize(size); Mt = (Mt or _I.new('L', size, 0)).resize(size)
+            buf = _io.BytesIO(); _I.merge('RGB', (_I.new('L', size, 255), R, Mt)).save(buf, 'JPEG', quality=90)
+            imgs.append(dict(bufferView=add_view(buf.getvalue()), mimeType='image/jpeg')); texs.append(dict(source=len(imgs) - 1, sampler=0)); imgmap[key] = len(texs) - 1
+        mat['pbrMetallicRoughness']['metallicRoughnessTexture'] = dict(index=imgmap[key]); mat['pbrMetallicRoughness']['metallicFactor'] = 1.0; mat['pbrMetallicRoughness']['roughnessFactor'] = 1.0
+    if m.get('ao') and 'TEXCOORD_0' in attrs: mat['occlusionTexture'] = dict(index=image(m['ao']))
     mat['extras'] = dict(paint=m.get('kind') == 'paint', crease=float(g['cr']), names=sorted(g['names']))
     mats.append(mat)
     meshes.append(dict(primitives=[dict(attributes=attrs, material=len(mats) - 1)], extras=dict(crease=float(g['cr']), paint=m.get('kind') == 'paint')))
