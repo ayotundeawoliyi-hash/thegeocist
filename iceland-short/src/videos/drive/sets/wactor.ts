@@ -109,11 +109,13 @@ INK.userData.noInk = true;
 const OUTLINE = new THREE.MeshBasicMaterial({ color: "#16121a", side: THREE.BackSide });
 OUTLINE.userData.noInk = true;
 
+/** 2D look (user note: "characters look 3D"): only a soft hint of roundness across the card, so figures read as flat drawings */
+const FLAT_SHADE = "0.28";
 /** charMat with its rounded-body shading scaled to a layer (charMat assumes the body's half width is a quarter of the card). */
 function layerMat(div: number) {
   const m = charMat(null), base = m.onBeforeCompile, d = div.toFixed(3);
-  m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace("(vMapUv.x - 0.5) / 0.25", `(vMapUv.x - 0.5) / ${d}`); };
-  m.customProgramCacheKey = () => "wactor_" + d; return m;
+  m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace("(vMapUv.x - 0.5) / 0.25", `(vMapUv.x - 0.5) / ${d} * ${FLAT_SHADE}`); };
+  m.customProgramCacheKey = () => "wactor_" + d + "_" + FLAT_SHADE; return m;
 }
 
 let blobTex: THREE.Texture | null = null;
