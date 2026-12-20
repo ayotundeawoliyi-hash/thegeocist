@@ -1,6 +1,6 @@
 // Look test for the winter-mechanic short (fictional story, real science: cold air drops tire pressure).
 // Realistic take on the kit: photo sky (Poly Haven "snowy_field", also the reflections), photo snow + snowy asphalt,
-// no ink outlines, snow on every car, Gus's garage with real Poly Haven props, a POV dashboard with the tire warning,
+// no ink outlines, snow on every car, Ron's garage with real Poly Haven props, a POV dashboard with the tire warning,
 // a tire gauge close-up and the mechanic's new boat.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -11,7 +11,7 @@ import { B, Bs, cyl, std, flat, panel, rbox, ctex, fit, LAT, metal, brickTex, pl
 import { makeCar, addDashboard, setDashText, CarType } from "../cars";
 import { makeRealCar, preloadRealCars, preloadDriver, RealCar } from "../realcars";
 preloadRealCars();
-const DRV: [string, string][] = [["rook", "nervous"], ["x03", "unimpressed"], ["x07", "content"], ["x11", "oh"], ["x15", "smirk"], ["x19", "nervous"], ["x22", "bored"]];
+const DRV: [string, string][] = [["earl", "m_worried"], ["hank", "m_shock"], ["walt", ""], ["benny", "m_worried"], ["lou", "m_angry"], ["frank", ""], ["dale", "m_smirk"]];
 for (const [w, f] of DRV) preloadDriver(w, f);
 
 // sky photo: the sun sits at u = 0.6 of the panorama, ~22 deg up -> world azimuth atan2(x, z)
@@ -66,9 +66,9 @@ function hullGeo(L = 5.4, W = 1.05) {
   const ng = g.toNonIndexed(); ng.computeVertexNormals(); return ng;
 }
 const nameTex = (t: string) => ctex("w_name" + t, 1024, 256, (g) => { g.clearRect(0, 0, 1024, 256); g.fillStyle = "#13294b"; g.font = `italic 900 170px ${LAT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 512, 135); });
-const signTex = () => ctex("w_gus", 1536, 384, (g) => {
+const signTex = () => ctex("w_ron", 1536, 384, (g) => {
   g.fillStyle = "#b3141c"; g.fillRect(0, 0, 1536, 384); g.strokeStyle = "#fff"; g.lineWidth = 16; g.strokeRect(18, 18, 1500, 348);
-  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "GUS'S GARAGE", 768, 150, 190, 1380, LAT, "900"); fit(g, "TIRES  ·  AIR  ·  REPAIRS", 768, 290, 84, 1300, LAT, "800");
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "RON'S GARAGE", 768, 150, 190, 1380, LAT, "900"); fit(g, "TIRES  ·  AIR  ·  REPAIRS", 768, 290, 84, 1300, LAT, "800");
 });
 const boardTex = () => ctex("w_board", 512, 640, (g) => {
   g.fillStyle = "#1d1f22"; g.fillRect(0, 0, 512, 640); g.strokeStyle = "#c9b48a"; g.lineWidth = 22; g.strokeRect(0, 0, 512, 640);
@@ -133,7 +133,7 @@ function build(root: THREE.Group) {
     B(R, 0.5, 0.4, w + 0.3, "#5a4636", x - face * 0.2, h - 0.2, z, 0.05);
   };
   let n = 0; for (let z = 34; z > -260; z -= 12.5) { shopAt(-9, z, n++, -1); if (z > -26 || z < -76) shopAt(9, z, n + 3, 1); }
-  // ---- Gus's garage (right side, z -31 .. -49), two bays facing the street
+  // ---- Ron's garage (right side, z -31 .. -49), two bays facing the street
   const gx = 9.2, gz = -40, GW = 19, GH = 6.4, GD = 14;
   const gwall = new THREE.MeshStandardMaterial({ map: plasterTex("#dcd6ca").clone(), roughness: 0.92 }); (gwall.map as THREE.Texture).repeat.set(4, 2);
   const G = new THREE.Group(); R.add(G);

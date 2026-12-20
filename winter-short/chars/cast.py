@@ -2,8 +2,8 @@
 ninja-short/chars/cast.py): bell bodies, round white heads, thick ink, brows on every face, black ball hands, round boots.
 Modern winter clothes instead of old Japan.
 
-  gus      the mechanic: navy coveralls with a name patch, red trucker cap, grey stubble moustache, a wrench
-  d1..d6   drivers in the queue: puffer jackets, beanies, scarves, hair; each with its own resting face
+  ron      the mechanic: navy coveralls with a name patch, red trucker cap, grey stubble moustache, a wrench
+  dale     the sheriff; earl hank walt benny lou frank: drivers in the queue; timmy: a kid. Men and boys only.
 Run: python3 cast.py OUTDIR [names...] [--variants]  ->  OUTDIR/<name>[_face].png (+ lineup.png)
 """
 import os, sys, subprocess
@@ -47,7 +47,7 @@ def scarf(d, top, wt, color):
         d.add(f'<path d="M {31+k*8},{top+90-k} L {33+k*8},{top+104}" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>')
 
 
-def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip_col="#D8DCE2", extra=None, boots="#2B2A30"):
+def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip_col="#D8DCE2", extra=None, boots="#2B2A30", under_face=None):
     d = Doc(cid, seed=seed)
     d.vb = (-300, -200, 600, 790)
     top = 90
@@ -70,25 +70,25 @@ def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip
     head(d); head_line(d)
     d.clean = True; headwear(d); d.clean = False
     face_mark(d)
+    if under_face: under_face(d)   # a beard: drawn on the face, under the eyes and mouth
     if not mood_face(d, brow=brow, ey=14, my=60, bt=9):
         eyes(d)
     d.rbot = bot
     return d
 
 
-def gus():
+def ron():
     def eyes(d):
         soft_brow(d, -44, -20, 0.1, w=20, t=12, color="#6A6670"); soft_brow(d, 26, -22, -0.1, w=20, t=12, color="#6A6670")
         lid_eye(d, -42, 16, w=17, h=22, lid=28, cover=0.45); lid_eye(d, 24, 16, w=17, h=22, lid=28, cover=0.45)
-        M.stache(d, -8, 50, color="#7C7882")
         d.add(f'<path d="M -22,74 Q -8,80 8,74" fill="none" {ink(6)}/>')
     def extra(d, top, bot):   # name patch, chest pocket, a wrench in the leg pocket
         d.add(f'<ellipse cx="44" cy="{top+64}" rx="30" ry="16" fill="#F4F0E6" {ink(4)}/>')
-        d.add(f'<text x="44" y="{top+70}" font-family="Inter, DejaVu Sans, sans-serif" font-weight="900" font-size="18" text-anchor="middle" fill="#B3141C">GUS</text>')
+        d.add(f'<text x="44" y="{top+70}" font-family="Inter, DejaVu Sans, sans-serif" font-weight="900" font-size="18" text-anchor="middle" fill="#B3141C">RON</text>')
         d.add(f'<rect x="-70" y="{top+52}" width="44" height="38" rx="5" fill="none" {ink(4)}/>')
         d.add(f'<path d="M 66,{top+200} L 74,{top+262}" stroke="#AEB4BC" stroke-width="12" stroke-linecap="round"/><circle cx="64" cy="{top+196}" r="12" fill="none" stroke="#AEB4BC" stroke-width="7"/>')
         d.add(f'<path d="M -90,{top+150} L 90,{top+150}" stroke="{mix("#2F4A78", INK, 0.4)}" stroke-width="5"/>')
-    return _person("gus", 51, "#2F4A78", 170, 224, 350, eyes, "#6A6670", lambda d: trucker(d, "#C0242C"), puffer=False, zip_col="#C9CED6", extra=extra, boots="#3A2A20")
+    return _person("ron", 51, "#2F4A78", 170, 224, 350, eyes, "#6A6670", lambda d: trucker(d, "#C0242C"), puffer=False, zip_col="#C9CED6", extra=extra, boots="#3A2A20", under_face=lambda d: M.stache(d, -8, 50, color="#7C7882"))
 
 
 def _drv(cid, seed, coat, hw, eyes_kind, brow="#2E2622", wt=150, wb=200, bot=340, scarf_col=None):
@@ -113,11 +113,10 @@ def campaign_hat(d, color="#8A6A3E"):
     d.add(f'<path d="M -88,-66 C -40,-76 40,-76 88,-66" fill="none" stroke="#D9A82A" stroke-width="10"/>')
 
 
-def sheriff():
+def sheriff_as(cid="dale"):
     def eyes(d):
         soft_brow(d, -42, -22, 0.28, w=19, t=12, color="#3A2E26"); soft_brow(d, 24, -22, -0.28, w=19, t=12, color="#3A2E26")
         lid_eye(d, -42, 14, w=17, h=21, lid=27, cover=0.42); lid_eye(d, 24, 14, w=17, h=21, lid=27, cover=0.42)
-        M.stache(d, -8, 48, color="#3A2E26")
         d.add(f'<path d="M -20,72 L 4,70" fill="none" {ink(6)}/>')
     def extra(d, top, bot):   # star badge, belt with buckle, shirt pockets
         import math
@@ -125,37 +124,64 @@ def sheriff():
         d.add(f'<polygon points="{pts}" fill="#E8C34A" {ink(4)}/>')
         d.add(f'<rect x="-70" y="{top+56}" width="40" height="34" rx="4" fill="none" {ink(4)}/>')
         d.add(f'<path d="M {-110},{top+176} L 110,{top+176}" stroke="#3A2A20" stroke-width="16"/><rect x="-22" y="{top+166}" width="28" height="22" rx="3" fill="#D9A82A" {ink(4)}/>')
-    return _person("sheriff", 71, "#C2A878", 172, 236, 352, eyes, "#3A2E26", campaign_hat, puffer=False, zip_col="#8A7650", extra=extra, boots="#3A2A20")
+    return _person(cid, 71, "#C2A878", 172, 236, 352, eyes, "#3A2E26", campaign_hat, puffer=False, zip_col="#8A7650", extra=extra, boots="#3A2A20", under_face=lambda d: M.stache(d, -8, 48, color="#3A2E26"))
 
 
-def kid():
+def kid_as(cid="timmy"):
     def eyes(d):
         soft_brow(d, -44, -28, -0.2, w=15, t=9, color="#4A2E1A"); soft_brow(d, 26, -28, 0.2, w=15, t=9, color="#4A2E1A")
         oval_eye(d, -42, 14, w=20, h=28); oval_eye(d, 24, 14, w=20, h=28); line_mouth(d, "smile", -8, 58, w=30)
-    d = _person("kid", 81, "#2FA39A", 130, 168, 300, eyes, "#4A2E1A", lambda d: beanie(d, "#F2C230", band="#E2702A"), extra=lambda d, t, b: scarf(d, t, 130, "#E2702A"))
+    d = _person(cid, 81, "#2FA39A", 130, 168, 300, eyes, "#4A2E1A", lambda d: beanie(d, "#F2C230", band="#E2702A"), extra=lambda d, t, b: scarf(d, t, 130, "#E2702A"))
     return d
 
 
-def grandma():
+def beard(d, color):
+    """a short full beard round the jaw, under the mouth"""
+    clean_shape(d, "M -96,10 C -92,70 -50,104 -8,106 C 36,104 80,74 92,12 C 76,40 50,52 30,44 C 10,58 -28,58 -48,44 C -68,52 -86,40 -96,10 Z", color, light=0.2, dark=0.3)
+    # a bare patch round the mouth (lips show through the beard), so the mouth and talk frames read
+    d.add(f'<ellipse cx="-8" cy="66" rx="30" ry="15" fill="#F6F4F7" stroke="{mix(color, INK, 0.4)}" stroke-width="3"/>')
+
+
+def flat_cap(d, color):
+    """a tweed flat cap with a short peak to the facing side"""
+    clean_shape(d, "M -104,-44 C -108,-120 -40,-150 20,-146 C 80,-142 110,-100 102,-50 Z", color, light=0.3, dark=0.3)
+    clean_shape(d, "M -100,-48 C -140,-48 -168,-40 -176,-30 C -150,-30 -120,-34 -96,-36 Z", mix(color, INK, 0.2), light=0.2, dark=0.3)
+
+
+def _man(cid, seed, coat, hw, eyes_kind, brow="#2E2622", wt=150, wb=204, bot=340, scarf_col=None, chin=None, glasses=False, stache=None):
+    """a townsman: a resting face kind (eager, calm, tired, grumpy) plus optional beard, moustache, glasses"""
     def eyes(d):
-        soft_brow(d, -44, -18, -0.05, w=18, t=10, color="#A8A4AC"); soft_brow(d, 26, -18, 0.05, w=18, t=10, color="#A8A4AC")
-        lid_eye(d, -42, 16, w=16, h=20, lid=26, cover=0.5); lid_eye(d, 24, 16, w=16, h=20, lid=26, cover=0.5)
-        M.glasses(d, (-42, 24), 16, r=24); line_mouth(d, "smile", -8, 62, w=22)
-    def hair(d):
-        clean_shape(d, "M -100,-20 C -110,-110 -50,-140 0,-140 C 50,-140 110,-110 100,-20 C 80,-60 40,-70 0,-70 C -40,-70 -80,-60 -100,-20 Z", "#D8D6DC", light=0.2, dark=0.25)
-        d.add(f'<circle cx="10" cy="-150" r="30" fill="#D8D6DC" {ink(7)}/>')
-    return _person("grandma", 91, "#B4526E", 150, 222, 330, eyes, "#A8A4AC", hair, zip_col="#F0D6DE", extra=lambda d, t, b: scarf(d, t, 150, "#6A8A3A"), boots="#4A3A44")
+        if eyes_kind == "calm":
+            soft_brow(d, -44, -20, -0.12, w=18, t=11, color=brow); soft_brow(d, 26, -20, 0.12, w=18, t=11, color=brow)
+            oval_eye(d, -42, 14, w=17, h=24); oval_eye(d, 24, 14, w=17, h=24)
+        elif eyes_kind == "tired":
+            soft_brow(d, -44, -16, 0.0, w=19, t=11, color=brow); soft_brow(d, 26, -16, 0.0, w=19, t=11, color=brow)
+            lid_eye(d, -42, 16, w=17, h=21, lid=27, cover=0.55); lid_eye(d, 24, 16, w=17, h=21, lid=27, cover=0.55)
+        elif eyes_kind == "grumpy":
+            soft_brow(d, -42, -20, 0.3, w=20, t=13, color=brow); soft_brow(d, 24, -20, -0.3, w=20, t=13, color=brow)
+            lid_eye(d, -42, 16, w=17, h=21, lid=27, cover=0.45); lid_eye(d, 24, 16, w=17, h=21, lid=27, cover=0.45)
+        else:
+            soft_brow(d, -44, -26, -0.2, w=17, t=10, color=brow); soft_brow(d, 26, -26, 0.2, w=17, t=10, color=brow)
+            oval_eye(d, -42, 14, w=19, h=27); oval_eye(d, 24, 14, w=19, h=27)
+        if glasses: M.glasses(d, (-42, 24), 16, r=25)
+        if FACE["talk"]: line_mouth(d, "smile", -8, 62, w=26)
+        elif eyes_kind == "grumpy": d.add(f'<path d="M -24,70 Q -8,62 8,70" fill="none" {ink(6)}/>')
+        elif eyes_kind == "tired": d.add(f'<path d="M -20,64 L 4,64" fill="none" {ink(6)}/>')
+        else: line_mouth(d, "smile", -8, 60 if not stache else 68, w=26)
+    extra = (lambda d, top, bot: scarf(d, top, wt, scarf_col)) if scarf_col else None
+    return _person(cid, seed, coat, wt, wb, bot, eyes, brow, hw, extra=extra, under_face=(lambda d: (beard(d, chin) if chin else None, M.stache(d, -8, 48, color=stache) if stache else None)) if (chin or stache) else None)
 
 
 CHARS = {
-    "sheriff": sheriff, "kid": kid, "grandma": grandma,
-    "gus": gus,
-    "d1": lambda: _drv("d1", 61, "#C8352B", lambda d: beanie(d, "#2C4A7A"), "eager", scarf_col="#F2C230"),
-    "d2": lambda: _drv("d2", 62, "#3F6E4E", lambda d: hair_cap(d, "#5A3A22"), "tired", brow="#5A3A22"),
-    "d3": lambda: _drv("d3", 63, "#E2A52A", lambda d: beanie(d, "#7A2F6A", pom=False), "calm", scarf_col="#3A7BC8"),
-    "d4": lambda: _drv("d4", 64, "#2D3138", lambda d: hair_cap(d, "#C9A35A", quiff=18), "eager", brow="#9A7A3A", wb=212),
-    "d5": lambda: _drv("d5", 65, "#5B7FB8", lambda d: beanie(d, "#E8E6E0"), "tired", scarf_col="#B3141C"),
-    "d6": lambda: _drv("d6", 66, "#8A4A8E", lambda d: hair_cap(d, "#1E1C22", part=False), "calm", brow="#1E1C22", wb=214, bot=330),
+    "ron": ron,
+    "dale": lambda: sheriff_as("dale"),
+    "earl": lambda: _man("earl", 61, "#3F6E4E", lambda d: hair_cap(d, "#5A3A22"), "tired", brow="#5A3A22", stache="#5A3A22"),
+    "hank": lambda: _man("hank", 62, "#2D3138", lambda d: hair_cap(d, "#C9A35A", quiff=18), "eager", brow="#9A7A3A", wt=176, wb=236, bot=350),
+    "walt": lambda: _man("walt", 63, "#5B7FB8", lambda d: beanie(d, "#E8E6E0"), "grumpy", brow="#8E8A94", scarf_col="#B3141C", stache="#B5B1B9"),
+    "benny": lambda: _man("benny", 64, "#C8352B", lambda d: beanie(d, "#2C4A7A"), "eager", scarf_col="#F2C230", glasses=True),
+    "lou": lambda: _man("lou", 65, "#8A6A48", lambda d: flat_cap(d, "#6E6458"), "calm", brow="#3A2E26", stache="#3A2E26"),
+    "frank": lambda: _man("frank", 66, "#E2A52A", lambda d: beanie(d, "#3A3D44", pom=False), "calm", brow="#7A3E1C", stache="#7A3E1C", wb=214),
+    "timmy": lambda: kid_as("timmy"),
 }
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ export function preloadRealCars(dir = "winter/cars/") {
 
 // per-car wheel and cabin facts the protos leave out
 const FIX: Record<RealCar, { tire?: number; width?: number; track?: number; rim?: number; spokes?: number; cabin: boolean; seat: [number, number, number] }> = {
-  teslamodel3: { tire: 0.36, width: 0.235, rim: 0.24, spokes: 5, cabin: true, seat: [-0.22, 0.52, 0.37] },
+  teslamodel3: { tire: 0.36, width: 0.235, rim: 0.24, spokes: 5, cabin: true, seat: [0.08, 0.46, 0.37] },
   mercedesbenzsprinter: { tire: 0.36, width: 0.215, track: 1.72, rim: 0.2, spokes: 6, cabin: true, seat: [1.62, 1.08, 0.47] },
 };
 
@@ -121,33 +121,23 @@ function cabin(g: THREE.Group, seat: [number, number, number]) {
   g.traverse((o) => { o.userData.noInk = true; o.receiveShadow = true; });
 }
 
-// ---- drivers: the flat 2D cast from the Japan pointing short (pointing-short/chars, drawn by make_characters.py),
-// seated, composed body + face (+ hat) on a card that turns to the camera. Head ~0.33 m wide in the seat.
-import { MAN } from "../pointing/sprites";
-const CARD_H = 2.34, BW = 800, BH = 1000, CW = 600, CH = 750, K = CW / BW;
-const dImgs = new Map<string, HTMLImageElement>();
-const loadImg = (n: string) => { if (dImgs.has(n)) return; const im = new Image(); dImgs.set(n, im);
-  PRE.push(new Promise<void>((res) => { im.onload = () => res(); im.onerror = () => res(); im.src = staticFile(`pointing/chars/${n}.png`); })); };
-/** queue the PNGs one driver needs (call at module load, before the first frame) */
-export function preloadDriver(who: string, face: string) {
-  const e = MAN[who]; if (!e) return; const pose = e.bodies.seat_wheel ? "seat_wheel" : e.bodies.seat_rest ? "seat_rest" : "rest";
-  loadImg(`${who}_body_${pose}`); loadImg(`${who}_face_${e.faces.includes(face) ? face : e.faces[0]}`); if (e.hat) loadImg(`${who}_hat`);
+// ---- drivers: the winter cast (winter-short/chars/cast.py, the ninja short's kit: round white heads, brows, thick ink,
+// bell bodies), PNGs in public/winter/cast/<name>[_face].png, 900x1185 px with the head centre at (450, 300) and the
+// head 309 px wide. A card turns to the camera; its origin is the head centre. Head ~0.34 m wide in the seat.
+const dImgs = new Map<string, THREE.Texture>();
+const castFile = (who: string, face: string) => `${who}${face ? "_" + face : ""}`;
+/** queue a driver's PNG (call at module load, before the first frame). face: "", "blink", "talk", "m_shock", "m_worried", "m_angry", "m_happy", "m_smirk" */
+export function preloadDriver(who: string, face = "") {
+  const n = castFile(who, face); if (dImgs.has(n)) return; const t = new THREE.Texture(); dImgs.set(n, t);
+  PRE.push(new THREE.TextureLoader().loadAsync(staticFile(`winter/cast/${n}.png`)).then((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; dImgs.set(n, x); }).catch(() => undefined));
 }
 export type Face = string;
-function cardDriver(who: string, face: string, scale = 0.55) {
-  const e = MAN[who], g = new THREE.Group(); if (!e) return g;
-  const pose = e.bodies.seat_wheel ? "seat_wheel" : e.bodies.seat_rest ? "seat_rest" : "rest", fc = e.faces.includes(face) ? face : e.faces[0], b = e.bodies[pose];
-  const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const c = cv.getContext("2d")!;
-  const body = dImgs.get(`${who}_body_${pose}`); if (body?.complete) c.drawImage(body, 0, 0, CW, CH);
-  const ox = (b.hx - e.head.hx) * K, oy = (b.hy - e.head.hy) * K, fw = e.head.w * K, fh = e.head.h * K;
-  const f = dImgs.get(`${who}_face_${fc}`); if (f?.complete) c.drawImage(f, ox, oy, fw, fh);
-  const h = dImgs.get(`${who}_hat`); if (h?.complete) c.drawImage(h, ox, oy, fw, fh);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const W = CARD_H * (BW / BH) * scale, H = CARD_H * scale;
-  // card origin = head centre, so the head sits where the seat puts it
-  const hx = ((b.hx - BW / 2) / BH) * CARD_H * scale, hy = ((BH / 2 - b.hy) / BH) * CARD_H * scale;
-  const geo = new THREE.PlaneGeometry(W, H).translate(-hx, -hy, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#ececec" }));
+function cardDriver(who: string, face: string, head = 0.34) {
+  const g = new THREE.Group(), tex = dImgs.get(castFile(who, face)); if (!tex) return g;
+  // only the top 740 px (head, chest, hands): the legs would poke out under a car floor
+  const ROWS = 740, k = head / 309, W = 900 * k, H = ROWS * k, t = tex.clone(); t.repeat.set(1, ROWS / 1185); t.offset.set(0, 1 - ROWS / 1185); t.needsUpdate = true;
+  const geo = new THREE.PlaneGeometry(W, H).translate(0, H / 2 - 300 * k, 0);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#e9e9e9" }));
   m.renderOrder = 1; m.userData.noInk = true;
   const v = new THREE.Vector3();
   m.onBeforeRender = (_r, _s, cam) => { if (!m.parent) return; v.setFromMatrixPosition(cam.matrixWorld); m.parent.worldToLocal(v); m.rotation.set(0, Math.atan2(v.x - m.position.x, v.z - m.position.z), 0); m.updateMatrixWorld(); };
@@ -186,7 +176,7 @@ export function makeRealCar(name: RealCar, opts: RealOpts = {}): THREE.Group {
     wh.position.set(x, R, (s * t) / 2); out.add(wh);
   }
   if (!fx.cabin) cabin(out, fx.seat);
-  if (opts.driver) { const d = cardDriver(opts.driver.who, opts.driver.face ?? "content"); d.position.set(fx.seat[0] + 0.02, fx.seat[1] + 0.6, -fx.seat[2]); out.add(d); out.userData.realDriver = d; }
+  if (opts.driver) { const d = cardDriver(opts.driver.who, opts.driver.face ?? ""); d.position.set(fx.seat[0] + 0.02, fx.seat[1] + 0.6, -fx.seat[2]); out.add(d); out.userData.realDriver = d; }
   if (opts.snow && src.snow) out.add(snowMesh(src.snow, opts.snow));
   const b = new THREE.Box3().setFromObject(body);
   out.userData.len = b.max.x - b.min.x; out.userData.roofTop = b.max.y; out.userData.front = b.max.x; out.userData.rear = b.min.x;
