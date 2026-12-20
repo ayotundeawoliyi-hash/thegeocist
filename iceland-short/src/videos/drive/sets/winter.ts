@@ -278,6 +278,8 @@ function build(root: THREE.Group) {
 }
 
 const camPos = new THREE.Vector3();
+/** The winter look (photo sky dome + reflections, sun/fill, haze) for dev harnesses that build only part of the town. */
+export function applyWinterLook(scene: THREE.Scene, p: THREE.Vector3) { camPos.copy(p); look(scene); }
 function look(scene: THREE.Scene) {
   const env = photo("sky.jpg", 1, 1); env.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = env;

@@ -196,8 +196,9 @@ function card(dir: string, who: string, face: string, head = 0.27) {
   const crop = (x: THREE.Texture) => { const c = x.clone(); c.repeat.set(1, ROWS / 1185); c.offset.set(0, 1 - ROWS / 1185); c.needsUpdate = true; return c; };
   const bt = dImgs.get(dir + castFile(who, "back")), t = crop(tex), tb = bt && bt.image ? crop(bt) : t;
   const geo = new THREE.PlaneGeometry(W, H).translate(0, H / 2 - 300 * k, 0);
-  const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#e4e4e4" });
-  const m = new THREE.Mesh(geo, mat); m.renderOrder = 1; m.userData.noInk = true;
+  const mat = charMat(t, "#ffffff");
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = 1; m.userData.noInk = true; m.receiveShadow = true;
+  g.add(shadowTwin(geo, () => mat.map));
   const v = new THREE.Vector3();
   m.onBeforeRender = (_r, _s, cam) => { if (!m.parent) return; v.setFromMatrixPosition(cam.matrixWorld); m.parent.worldToLocal(v);
     const dx = v.x - m.position.x, dz = v.z - m.position.z; m.rotation.set(0, Math.atan2(dx, dz), 0); m.updateMatrixWorld();
@@ -205,18 +206,95 @@ function card(dir: string, who: string, face: string, head = 0.27) {
     mat.map = dx < -0.35 * Math.abs(dz) ? tb : t; };
   g.add(m); g.userData.card = m; return g;
 }
+// ---- contact shadow: the soft occlusion right under the shoes, made from the drawing's own feet. The bottom band of the
+// PNG (boots and lower legs) is read once per texture: each column's ink, weighted toward the floor line, gives a profile
+// across the figure, which is blurred and spread into a small ground patch. So two boots give two dark pools, a raised
+// foot in a walk frame gives a fainter one, and the patch turns with the card. Its strength does not depend on the sun,
+// so a figure standing in shade is still grounded; in sun it sits under the cast shadow like real ambient occlusion.
+const contactCache = new WeakMap<object, THREE.Texture>();
+function contactTex(t: THREE.Texture | null, FEET: number): THREE.Texture | null {
+  const img = t?.image as CanvasImageSource | undefined; if (!img) return null;
+  const hit = contactCache.get(img as object); if (hit) return hit;
+  const BW = 225, BH = 30, band = document.createElement("canvas"); band.width = BW; band.height = BH;
+  const bx = band.getContext("2d", { willReadFrequently: true })!; bx.drawImage(img, 0, FEET - 110, 900, 120, 0, 0, BW, BH);
+  const px = bx.getImageData(0, 0, BW, BH).data, prof = new Float32Array(BW);
+  for (let x = 0; x < BW; x++) { let a = 0; for (let y = 0; y < BH; y++) a += (px[(y * BW + x) * 4 + 3] / 255) * Math.pow((y + 1) / BH, 3); prof[x] = a; }
+  const blur = (src: Float32Array, r: number) => { const o = new Float32Array(src.length); for (let x = 0; x < src.length; x++) { let a = 0, w = 0; for (let d = -r; d <= r; d++) { const i = x + d; if (i < 0 || i >= src.length) continue; const k = Math.exp(-(d * d) / (r * r * 0.5)); a += src[i] * k; w += k; } o[x] = a / w; } return o; };
+  const tight = blur(prof, 3), wide = blur(prof, 12); let mx = 1e-6; for (let x = 0; x < BW; x++) mx = Math.max(mx, tight[x]);
+  const OW = 128, OH = 48, out = document.createElement("canvas"); out.width = OW; out.height = OH;
+  const ox = out.getContext("2d")!, im = ox.createImageData(OW, OH);
+  for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+    const sx = Math.min(BW - 1, Math.floor((x / OW) * BW)), dz = (y - OH * 0.5) / (OH * 0.5);
+    const core = (tight[sx] / mx) * Math.exp(-dz * dz * 9), halo = (wide[sx] / mx) * Math.exp(-dz * dz * 2.2) * 0.45;
+    im.data[(y * OW + x) * 4 + 3] = Math.round(255 * Math.min(1, core * 0.85 + halo));
+  }
+  ox.putImageData(im, 0, 0); const ct = new THREE.CanvasTexture(out); ct.colorSpace = THREE.NoColorSpace; contactCache.set(img as object, ct); return ct;
+}
+/** Contact shadow patch for a standing card: follows the card's yaw and current texture, fades as the card hops up. */
+function contactShadow(card: THREE.Mesh, mat: THREE.MeshStandardMaterial, W: number, FEET: number) {
+  const depth = W * 0.42, cm = new THREE.MeshBasicMaterial({ color: "#05060a", transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(W, depth).rotateX(-Math.PI / 2), cm); d.position.y = 0.004; d.renderOrder = 0; d.userData.noInk = true;
+  let last: THREE.Texture | null = null;
+  d.onBeforeRender = () => { if (mat.map !== last) { last = mat.map; cm.map = contactTex(last, FEET); cm.needsUpdate = true; }
+    d.rotation.y = card.rotation.y; const lift = Math.max(0, card.position.y); cm.opacity = 0.62 * Math.max(0, 1 - lift / 0.35); d.scale.setScalar(1 + lift * 1.2); };
+  return d;
+}
 /** A standing character card (whole figure, feet at the origin), turned to the camera. head = head width in metres. */
 export function standCard(who: string, face = "", head = 0.4) {
   const g = new THREE.Group(), tex = dImgs.get(PAX_DIR + castFile(who, face)); if (!tex || !tex.image) return g;
   const k = head / 309, W = 900 * k, H = 1185 * k, FEET = 1117;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H).translate(0, H / 2 - (1185 - FEET) * k, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: "#ececec" }));
+  const geo = new THREE.PlaneGeometry(W, H).translate(0, H / 2 - (1185 - FEET) * k, 0), mat = charMat(tex);
+  const m = new THREE.Mesh(geo, mat); m.receiveShadow = true;
   m.userData.noInk = true; m.renderOrder = 1; const v = new THREE.Vector3();
   m.onBeforeRender = (_r, _s, cam) => { if (!m.parent) return; v.setFromMatrixPosition(cam.matrixWorld); m.parent.worldToLocal(v); m.rotation.set(0, Math.atan2(v.x - m.position.x, v.z - m.position.z), 0); m.updateMatrixWorld(); };
-  const sh = blob(head * 2.2, head * 1.4, 0.55); sh.position.y = 0.012; g.add(m, sh); return g;
+  g.add(m, shadowTwin(geo, () => mat.map), contactShadow(m, mat, W, FEET)); g.userData.card = m; g.userData.mat = mat; return g;
 }
-const INK = new THREE.MeshBasicMaterial({ color: "#1c1622" });
+
+// ---- character cards that live in the scene's light: lit by the same sun, sky and reflections as the set, shaded by
+// the shadows they stand in, and casting their own silhouette shadow. The visible card turns to the camera; a hidden
+// twin turns to the sun in the shadow pass only, so the shadow is the figure's real outline (pose, walk frame, arms)
+// stretched along the light, starting at the feet.
+/** Lit card material: PBR, matte, with the shading normal bent toward world-up so the flat drawing takes the sky and
+ *  sun like an upright body would, whichever way the card faces. */
+export function charMat(map: THREE.Texture | null, tint = "#ffffff") {
+  const m = new THREE.MeshStandardMaterial({ map, color: tint, roughness: 0.92, metalness: 0, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, envMapIntensity: 1.0 });
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>",
+    `#include <normal_fragment_maps>
+  {
+    // shade the flat drawing like a rounded body: across the figure (card centre = body centre at u 0.5) the normal
+    // turns from the camera toward the sides, then leans up so the sky lights it from above. The side of the body that
+    // faces the sun is brighter and the far side falls into soft shade, as on a real torso.
+    vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+    vec3 rt = normalize(cross(upV, normal));
+    #ifdef USE_MAP
+      float r = clamp((vMapUv.x - 0.5) / 0.25, -1.0, 1.0);
+    #else
+      float r = 0.0;
+    #endif
+    vec3 rn = normalize(normal * sqrt(max(1.0 - 0.85 * r * r, 0.05)) + rt * r * 0.92);
+    normal = normalize(mix(rn, upV, 0.42));
+  }`); };
+  m.customProgramCacheKey = () => "charMat"; m.userData.noInk = true; return m;
+}
+const _sd = new THREE.Vector3(), _q = new THREE.Quaternion();
+/** The hidden sun-facing twin of a card (same geometry, shares the card's texture through getMap). */
+export function shadowTwin(geo: THREE.BufferGeometry, getMap: () => THREE.Texture | null) {
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }));
+  m.castShadow = true; m.receiveShadow = false; m.customDepthMaterial = depth; m.userData.noInk = true; m.frustumCulled = false;
+  m.onBeforeShadow = (_r, obj, _c, shadowCam) => {
+    const mp = getMap(); if (depth.map !== mp) { depth.map = mp; depth.needsUpdate = true; }
+    // face the sun: plane normal = horizontal direction toward the light, in the parent's space
+    shadowCam.getWorldDirection(_sd).negate(); _sd.y = 0; if (_sd.lengthSq() < 1e-6) return; _sd.normalize();
+    if (m.parent) { m.parent.getWorldQuaternion(_q).invert(); _sd.applyQuaternion(_q); }
+    m.rotation.set(0, Math.atan2(_sd.x, _sd.z), 0); m.updateMatrixWorld(true);
+    obj.modelViewMatrix.multiplyMatrices(shadowCam.matrixWorldInverse, obj.matrixWorld);
+  };
+  return m;
+}
+const INK = new THREE.MeshStandardMaterial({ color: "#1c1622", roughness: 0.9 });
 const UP = new THREE.Vector3(0, 1, 0);
-const armSeg = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 8), INK); m.userData.noInk = true; return m; };
+const armSeg = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 8), INK); m.userData.noInk = true; m.castShadow = true; return m; };
 function place(m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.scale.set(1, L, 1); }
 
 export type RealOpts = { color?: string; snow?: THREE.Material | false; lights?: boolean; driver?: { who: string; face?: string } | false; shadow?: boolean;
@@ -269,7 +347,7 @@ export function makeRealCar(name: RealCar, opts: RealOpts = {}): THREE.Group {
   if (opts.driver) {
     const d = card(DRV_DIR, opts.driver.who, opts.driver.face ?? ""); d.position.set(...fx.head); out.add(d); out.userData.realDriver = d;
     if (steerSpin) {   // ball hands at ten and two on the rim (they turn with the wheel), ink arms from the shoulders
-      const r = fx.sw.r - 0.012, hands = [-1, 1].map((sd) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 10), INK); h.position.set(sd * r * 0.82, r * 0.57, 0.012); h.userData.noInk = true; steerSpin.add(h); return h; });
+      const r = fx.sw.r - 0.012, hands = [-1, 1].map((sd) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 10), INK); h.position.set(sd * r * 0.82, r * 0.57, 0.012); h.userData.noInk = true; h.castShadow = true; steerSpin.add(h); return h; });
       const segs = [armSeg(), armSeg(), armSeg(), armSeg()], elbows = [0, 1].map(() => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), INK); e.userData.noInk = true; return e; });
       const A = new THREE.Group(); A.add(...segs, ...elbows); out.add(A);
       const hp = new THREE.Vector3(), sh = new THREE.Vector3(), el = new THREE.Vector3();

@@ -9,7 +9,13 @@ import { ctex, fit, LAT } from "../kit";
 const PRE: Promise<unknown>[] = ((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload ??= []);
 const PH = ["asphalt_02", "asphalt_04", "red_brick_03", "brick_wall_02", "beige_wall_001", "painted_metal_shutter"];
 const phBase = new Map<string, THREE.Texture>();
-for (const n of PH) for (const k of ["diff", "nor_gl"]) PRE.push(new THREE.TextureLoader().loadAsync(staticFile(`winter/ph/${n}_${k}.jpg`)).then((t) => { phBase.set(`${n}_${k}`, t); }).catch(() => undefined));
+const texAsked = new Set<string>();
+/** Queue Poly Haven textures (public/winter/ph/<name>_diff.jpg + _nor_gl.jpg, CC0) for phMat. Call at module load. */
+export function needTex(names: string[]) {
+  for (const n of names) { if (texAsked.has(n)) continue; texAsked.add(n);
+    for (const k of ["diff", "nor_gl"]) PRE.push(new THREE.TextureLoader().loadAsync(staticFile(`winter/ph/${n}_${k}.jpg`)).then((t) => { phBase.set(`${n}_${k}`, t); }).catch(() => undefined)); }
+}
+needTex(PH);
 
 /** A Poly Haven material; `tile` = metres covered by one texture repeat (use with wbox / world-UV geometry). */
 export function phMat(name: string, tile: number, o: { color?: THREE.ColorRepresentation; bright?: number; rough?: number; nscale?: number; env?: number; rx?: number; ry?: number } = {}) {

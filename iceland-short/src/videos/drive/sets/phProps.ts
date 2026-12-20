@@ -30,3 +30,15 @@ export function ph(parent: THREE.Object3D, name: string, x: number, y: number, z
 }
 /** Bounding box size of a loaded model (for fitting). */
 export function phSize(name: string) { const s = cache.get(name); const v = new THREE.Vector3(); if (s) new THREE.Box3().setFromObject(s).getSize(v); return v; }
+
+/** Place one named piece of a Poly Haven kit (e.g. "modular_urban_apartments_facade" > "wall_window_centered_large_01").
+ *  The piece keeps its own mesh-local geometry (kit pieces span x -3..0, y 0..3, facade plane z = 0, front = +z). */
+export function phPart(parent: THREE.Object3D, kit: string, part: string, x: number, y: number, z: number, o: PHOpts = {}) {
+  const src = cache.get(kit)?.getObjectByName(part), g = new THREE.Group();
+  if (src) { const c = src.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1); g.add(c); }
+  g.position.set(x, y, z); g.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0); g.scale.set(o.s ?? 1, (o.sy ?? 1) * (o.s ?? 1), o.s ?? 1);
+  if (o.tint) g.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.material = (m.material as THREE.MeshStandardMaterial).clone(); (m.material as THREE.MeshStandardMaterial).color.set(o.tint!); } });
+  g.userData.noInk = true; parent.add(g); return g;
+}
+/** Names of every piece in a loaded kit. */
+export function phParts(kit: string) { const out: string[] = []; cache.get(kit)?.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.name) out.push(o.name); }); return out; }
