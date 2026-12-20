@@ -33,7 +33,8 @@ export type Shot = {
 export type ShotSpec = Omit<Shot, "b" | "set">;
 export type Ctx = { t: number; u: number; shot: Shot; cam: THREE.PerspectiveCamera };
 export interface SetInstance { root: THREE.Group; update?: (ctx: Ctx) => void }
-export interface SetModule { name: string; build: (root: THREE.Group) => SetInstance; shots: ShotSpec[]; ink?: number }
+export type Grade = { sat?: number; con?: number; bright?: number; vig?: number; bloom?: number };
+export interface SetModule { name: string; build: (root: THREE.Group) => SetInstance; shots: ShotSpec[]; ink?: number; grade?: Grade }
 
 // ---------------- easing + camera helpers ----------------
 export const cl = (x: number) => Math.min(1, Math.max(0, x));

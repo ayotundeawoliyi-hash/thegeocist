@@ -53,7 +53,7 @@ export class World {
   scene = new THREE.Group();
   key = new THREE.DirectionalLight("#ffffff", 2);
   hemi = new THREE.HemisphereLight("#ffffff", "#888888", 1);
-  focus = new THREE.Vector3(); dofScale = 0; exposure = 1;
+  focus = new THREE.Vector3(); dofScale = 0; exposure = 1; grade: import("./core").Grade = {};
   shots: Shot[] = []; inst = new Map<string, SetInstance>(); sets: SetModule[];
   cast: Cast; castRoot = new THREE.Group();
   sky: THREE.Mesh; skyU = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() },
@@ -104,7 +104,7 @@ export class World {
     const c = S.cam(u, t), pos = V(c.pos), look = V(c.look); const sh = S.shake ? S.shake(t) : 0;
     if (sh) { const sg = Math.floor(t * FPS) % 2 ? 1 : -1; pos.x += sh * sg; pos.y += sh * 0.6 * -sg; look.x += sh * 0.4 * sg; }
     cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(look); cam.rotateZ(c.roll ?? 0); cam.fov = c.fov; cam.near = S.near ?? 0.08; cam.far = 6000; cam.updateProjectionMatrix();
-    this.focus.copy(S.focus ? (typeof S.focus === "function" ? V(S.focus(t)) : V(S.focus)) : look); this.dofScale = S.dof ?? 0; this.exposure = S.exposure ?? 1;
+    this.focus.copy(S.focus ? (typeof S.focus === "function" ? V(S.focus(t)) : V(S.focus)) : look); this.dofScale = S.dof ?? 0; this.exposure = S.exposure ?? 1; this.grade = this.sets.find((m) => m.name === S.set)?.grade ?? {};
     // sky, fog, environment
     scene.background = null; scene.fog = new THREE.Fog(P.fog, S.fog?.[0] ?? P.fogN, S.fog?.[1] ?? P.fogF);
     (renderer as THREE.WebGLRenderer).localClippingEnabled = true;

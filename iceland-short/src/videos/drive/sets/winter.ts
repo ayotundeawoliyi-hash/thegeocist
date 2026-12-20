@@ -9,6 +9,10 @@ import { staticFile } from "remotion";
 import { SetModule, V3, Cam } from "../core";
 import { B, Bs, cyl, std, flat, panel, rbox, ctex, fit, LAT, metal, brickTex, plasterTex, lit } from "../kit";
 import { makeCar, addDashboard, setDashText, CarType } from "../cars";
+import { makeRealCar, preloadRealCars, preloadDriver, RealCar } from "../realcars";
+preloadRealCars();
+const DRV: [string, string][] = [["rook", "nervous"], ["x03", "unimpressed"], ["x07", "content"], ["x11", "oh"], ["x15", "smirk"], ["x19", "nervous"], ["x22", "bored"]];
+for (const [w, f] of DRV) preloadDriver(w, f);
 
 // sky photo: the sun sits at u = 0.6 of the panorama, ~22 deg up -> world azimuth atan2(x, z)
 const SUN_AZ = Math.atan2(Math.cos(0.2 * Math.PI), Math.sin(0.2 * Math.PI)), SUN_EL = 22;
@@ -103,7 +107,7 @@ function build(root: THREE.Group) {
   const R = new THREE.Group(); root.add(R);
   const snowM = new THREE.MeshStandardMaterial({ map: photo("snow_02.jpg", 60, 60), normalMap: photo("snow_02_n.jpg", 60, 60, false), roughness: 0.82, color: "#ffffff" });
   flat(R, 600, 600, snowM, 0, 0, -100);
-  const road = new THREE.MeshStandardMaterial({ map: photo("asphalt_snow.jpg", 2, 70), normalMap: photo("asphalt_snow_n.jpg", 2, 70, false), roughness: 0.55, color: "#d8dde4" });
+  const road = new THREE.MeshStandardMaterial({ map: photo("asphalt_snow.jpg", 2, 70), normalMap: photo("asphalt_snow_n.jpg", 2, 70, false), roughness: 0.62, color: "#dcd7d0", envMapIntensity: 0.45 });
   flat(R, 10, 420, road, 0, 0.02, -110);
   // centre line (worn yellow, dashed) + snowy edges
   const yl = new THREE.MeshStandardMaterial({ color: "#d9b13a", roughness: 0.6, transparent: true, opacity: 0.85 });
@@ -158,22 +162,25 @@ function build(root: THREE.Group) {
   for (let i = 0; i < 5; i++) prop(R, "old_tyre", gx + 2.2, 0.03 + i * 0.22, gz - 0.9, i * 0.7, 1.0);
   for (let i = 0; i < 4; i++) prop(R, "old_tyre", gx + 2.9, 0.03 + i * 0.22, gz - 1.9, i * 1.1, 1.0);
   // car on the lift in bay 1
-  const lifted = makeCar("sedan", { color: "#1f4fa8", plate: "TIRED", plateStyle: "us" }); lifted.position.set(gx + 6.2, 0.9, gz + 4.3); R.add(lifted);
+  const lifted = makeRealCar("teslamodel3", { color: "#1f4fa8" }); lifted.position.set(gx + 6.2, 0.9, gz + 4.3); R.add(lifted);
   for (const s of [-1, 1]) Bs(R, 4.6, 0.15, 0.4, metal("#e1b81a", 0.5), gx + 6.2, 0.74, gz + 4.3 + s * 0.75, 0.03);
   for (const s of [-1, 1]) cyl(R, 0.12, 0.12, 0.8, metal("#e1b81a", 0.5), gx + 6.2 + s * 1.6, 0.4, gz + 4.3);
   lifted.userData.driver = false;
   // ---- the queue: every car in town, snow on the roof, waiting for air
   const snowCarM = new THREE.MeshStandardMaterial({ color: "#f6f9ff", roughness: 0.72, normalMap: photo("snow_02_n.jpg", 1, 1, false) });
-  const Q: [CarType, string, string][] = [["sedan", "#c8102e", "BRRR"], ["suv", "#8d949c", "SNOWDAY"], ["pickup", "#24477a", "4X4"], ["hatch", "#f1f1f1", "MINI"], ["sedan", "#c9ccd1", "FROSTY"], ["suv", "#2f4a3a", "ELK"], ["pickup", "#7c1d22", "RANCH"]];
-  Q.forEach(([t, c, p], i) => { const z = -30 + i * 7.2; const car = makeCar(t, { color: c, plate: p, plateStyle: "us", lights: true }); car.position.set(2.4, 0, z); car.rotation.y = Math.PI / 2; snowCar(car, t, snowCarM, i); R.add(car); });
+  // real everyday cars (Webots library, Apache-2.0), see-through glass, snow on roof/hood/trunk only
+  const Q: [RealCar, string][] = [["teslamodel3", "#a50f18"], ["teslamodel3", "#8d949c"], ["mercedesbenzsprinter", "#eef0f2"], ["teslamodel3", "#1f4f8f"], ["teslamodel3", "#f3f3f1"], ["mercedesbenzsprinter", "#9a1b1f"], ["teslamodel3", "#18191c"]];
+  let cursor = -32.3; const queue: THREE.Group[] = [];
+  // drivers: the Japan short cast (the rookie driver with hands on the wheel, then the extras), each with a reaction
+  Q.forEach(([t, c], i) => { const [who, fc] = DRV[i % DRV.length]; const car = makeRealCar(t, { color: c, snow: snowCarM, lights: true, driver: { who, face: fc } }); const zc = cursor + (car.userData.front ?? 2.3); car.position.set(2.4, 0, zc); car.rotation.y = Math.PI / 2; R.add(car); queue.push(car); cursor = zc - (car.userData.rear ?? -2.3) + 1.6; });
   // POV car at the back of the queue
   povCar = makeCar("hatch", { color: "#3b6fb5", interior: true, rhd: false, plateStyle: "us" }); addDashboard(povCar, { rhd: false, mph: 0, rpm: 0.0, gear: "P", msg1: "LOW TIRE", msg2: "PRESSURE" });
-  povCar.position.set(2.4, 0, -30 + Q.length * 7.2); povCar.rotation.y = Math.PI / 2; R.add(povCar);
+  povCar.position.set(2.4, 0, cursor + 2.0); povCar.rotation.y = Math.PI / 2; R.add(povCar);
   const hood = new THREE.Mesh(rbox(1.0, 0.05, 1.38, 0.025), snowCarM); hood.position.set(1.38, 0.925, 0); hood.rotation.z = -0.16; hood.userData.noInk = true; povCar.add(hood);
   // parked cars on the far kerb, buried
-  ([["sedan", "#5b3a7a"], ["suv", "#e8e4da"], ["hatch", "#d24b1c"]] as [CarType, string][]).forEach(([t, c], i) => { const car = makeCar(t, { color: c, plateStyle: "us" }); car.position.set(-3.1, 0, 14 - i * 16); car.rotation.y = -Math.PI / 2; snowCar(car, t, snowCarM, i + 4); car.userData.driver = false; R.add(car); });
+  ([["teslamodel3", "#141518"], ["mercedesbenzsprinter", "#2b3f63"], ["teslamodel3", "#5b3a7a"]] as [RealCar, string][]).forEach(([t, c], i) => { const car = makeRealCar(t, { color: c, snow: snowCarM }); car.position.set(-3.1, 0, 14 - i * 16); car.rotation.y = -Math.PI / 2; R.add(car); });
   // ---- tire gauge on the first car's front-left valve (car at x 2.4, z -30, facing -z: its left side is world -x)
-  const gauge = new THREE.Group(); gauge.position.set(1.43, 0.2, -31.32); R.add(gauge);
+  const gauge = new THREE.Group(); { const c0 = queue[0]; gauge.position.set(1.47, 0.2, -0.995); gauge.rotation.y = -Math.PI / 2; c0.add(gauge); }
   const gm = metal("#cfd3d8", 0.22); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 40), gm); body.rotation.z = Math.PI / 2; body.position.set(-0.11, 0.04, 0); gauge.add(body);
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.048, 40), new THREE.MeshStandardMaterial({ map: gaugeTex(), roughness: 0.3 })); face.position.set(-0.127, 0.04, 0); face.rotation.y = -Math.PI / 2; gauge.add(face);
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 12), gm); stem.rotation.z = Math.PI / 2; stem.position.set(-0.05, 0.01, 0); gauge.add(stem);
@@ -220,8 +227,12 @@ function look(scene: THREE.Scene) {
   if (!skyDome) { const t = photo("sky.jpg", -1, 1); t.wrapS = THREE.RepeatWrapping; t.offset.x = 1; skyDome = new THREE.Mesh(new THREE.SphereGeometry(2500, 64, 32), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
     skyDome.renderOrder = -20; skyDome.frustumCulled = false; skyDome.userData.noInk = true; scene.add(skyDome); }
   skyDome.position.copy(camPos);
-  scene.traverse((o) => { const h = o as THREE.HemisphereLight; if (h.isHemisphereLight) { h.groundColor.set("#dfe7f0"); h.color.set("#dbe8ff"); h.intensity = 0.7; } }); (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.9;
-  scene.fog = new THREE.Fog("#d4e2f2", 80, 700);
+  // soft bright daylight like the reference: neutral white fill from the snow, softer warm-white sun, more sky light
+  scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
+    if (h.isHemisphereLight) { h.groundColor.set("#f3f1ec"); h.color.set("#f1f4f8"); h.intensity = 1.55; }
+    if (d.isDirectionalLight) { d.color.set("#fff4e6"); d.intensity = 2.9; if (d.shadow) { d.shadow.radius = 6; d.shadow.bias = -0.0004; } } });
+  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 1.15;
+  scene.fog = new THREE.Fog("#dfe6ee", 60, 520);
   for (const o of scene.children) { const m = o as THREE.Mesh; if (o !== skyDome && (m.isMesh && (m.material as THREE.Material).type === "ShaderMaterial") || (o.type === "Group" && o.children.length === 26)) o.visible = false; }
 }
 const shot = (key: string, a: number, pos: V3, lk: V3, fov: number, extra: Record<string, unknown> = {}) => ({
@@ -231,7 +242,7 @@ const shot = (key: string, a: number, pos: V3, lk: V3, fov: number, extra: Recor
 const SHOTS = [
   shot("w_wide", 0, [-3.6, 1.5, 30], [3.2, 2.0, -38], 48),
   shot("w_garage", 3, [-2.6, 2.0, -14], [11, 3.0, -42], 50),
-  shot("w_red", 6, [5.7, 1.05, -36.8], [2.3, 0.85, -30.2], 40, { dof: 0.5 }),
+  shot("w_red", 6, [0.3, 1.35, -35.6], [2.4, 1.0, -30.3], 42, { dof: 0.5 }),
   { key: "w_pov", a: 9, tod: "day" as const, near: 0.02, sunEl: SUN_EL, sunAz: SUN_AZ + Math.PI / 2, autoDrivers: true,
     cam: (): Cam => { const c = povCar!; const e = c.localToWorld((c.userData.eye as THREE.Vector3).clone()), l = c.localToWorld((c.userData.look as THREE.Vector3).clone());
       return { pos: [e.x, e.y, e.z], look: [l.x, l.y - 0.12, l.z], fov: 78 }; } },
@@ -241,7 +252,7 @@ const SHOTS = [
   shot("w_boat", 15, [7.6, 2.3, -66.5], [14.5, 1.0, -58], 42, { dof: 0.4 }),
 ];
 export const SETS: SetModule[] = [{
-  name: "winter", ink: 0.0001, build: (root) => { const inst = build(root); const up = inst.update; let sc: THREE.Scene | null = null;
+  name: "winter", ink: 0.0001, grade: { sat: -0.1, con: -0.12, bright: 0.07, vig: 0.1, bloom: 0.35 }, build: (root) => { const inst = build(root); const up = inst.update; let sc: THREE.Scene | null = null;
     return { root: inst.root, update: (ctx) => { up(); if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } camPos.copy(ctx.cam.position); look(sc); } }; },
   shots: SHOTS,
 }];

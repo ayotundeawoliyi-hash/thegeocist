@@ -25,7 +25,8 @@ const Inner: React.FC<{ handle: number; sets: SetModule[] }> = ({ handle, sets }
       tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), vig: new VignetteEffect({ offset: 0.32, darkness: 0.28 }), fxaa: new EffectPass(camera, new FXAAEffect()) }; }, [camera]);
   world.update(f, camera as THREE.PerspectiveCamera, scene, gl);
   { const cm = fx.dof.cocMaterial, d = camera.position.distanceTo(world.focus); cm.adoptCameraSettings(camera); cm.worldFocusDistance = d; cm.worldFocusRange = Math.max(0.3, d * 0.45); fx.dof.bokehScale = world.dofScale;
-    fx.dofPass.enabled = world.dofScale > 0.01; fx.con.brightness = (world.exposure - 1) * 0.5; }
+    fx.dofPass.enabled = world.dofScale > 0.01; const G = world.grade; fx.con.brightness = (world.exposure - 1) * 0.5 + (G.bright ?? 0); fx.con.contrast = G.con ?? 0.08;
+    fx.grade.saturation = G.sat ?? 0.16; fx.vig.darkness = G.vig ?? 0.28; fx.bloom.intensity = G.bloom ?? 0.6; }
   useEffect(() => { continueRender(handle); }, [handle]);
   return (
     <>
