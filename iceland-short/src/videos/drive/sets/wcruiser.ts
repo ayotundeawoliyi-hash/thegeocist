@@ -67,7 +67,9 @@ function cleanAtlas(src: THREE.Texture, key: string, spots: [number, number, num
   const out: { map: THREE.CanvasTexture; tail?: THREE.CanvasTexture } = { map: mk(c) };
   if (tail) {   // cabin atlas: the green-dyed headliner / pillar areas become warm grey felt (keep the luma so the seams stay)
     const d0 = g.getImageData(0, 0, c.width, c.height), b = d0.data;
-    for (let i = 0; i < b.length; i += 4) { const R = b[i], G = b[i + 1], B = b[i + 2]; if (G > R + 12 && G > B + 12) { const l = (R + G + B) / 3, k = Math.min(1.25, 0.55 + l / 255); b[i] = Math.min(255, 214 * k); b[i + 1] = Math.min(255, 208 * k); b[i + 2] = Math.min(255, 198 * k); } }
+    for (let i = 0; i < b.length; i += 4) { const R = b[i], G = b[i + 1], B = b[i + 2]; if (R > 140 && G < 60 && B < 70) continue;   // tail-lamp lens (becomes the emissive mask)
+      if (R > G + 14 && B > G - 10 && R > 70) { const l = (R + G + B) / 3, k = 0.34 + l / 255 * 0.5; b[i] = 52 * k * 1.6; b[i + 1] = 53 * k * 1.6; b[i + 2] = 56 * k * 1.6; continue; }   // pink / magenta cast -> dark grey-black trim
+      if (G >= R - 6 && G > B + 12) { const l = (R + G + B) / 3, k = Math.min(1.25, 0.55 + l / 255); b[i] = Math.min(255, 196 * k); b[i + 1] = Math.min(255, 186 * k); b[i + 2] = Math.min(255, 168 * k); } }
     g.putImageData(d0, 0, 0); out.map.needsUpdate = true;
   }
   if (tail) {   // the red lens areas (fixTeslaLights already turned the atlas' blue lamp areas red) -> emissive mask
@@ -355,6 +357,9 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
   body.traverse((ob) => {
     const m = ob as THREE.Mesh; if (!m.isMesh) return;
     const mat = m.material as THREE.MeshStandardMaterial;
+    if (m.renderOrder === 4 && mat.transparent && mat.opacity > 0.8) {   // the Tesla glass roof: a cruiser has a solid white roof outside and a grey-beige fabric headliner inside
+      const inner = m.clone(); inner.material = new THREE.MeshStandardMaterial({ map: feltTex(), color: "#cfc8b8", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.25 }); inner.renderOrder = 0; inner.castShadow = false; inner.userData.noInk = true; m.parent?.add(inner);
+      m.material = new THREE.MeshStandardMaterial({ color: "#eceeee", roughness: 0.32, metalness: 0.1, side: THREE.FrontSide, envMapIntensity: 1 }); m.renderOrder = 0; return; }
     if (ob.name === "part1" && mat.map) {   // painted body: badge-free atlas + the black/white two-tone (black nose, fenders and tail; white doors and roof)
       bodyMesh = m; const pm = mat as THREE.MeshPhysicalMaterial; pm.map = cleanAtlas(mat.map, "body", [[0.742, 0.166, 0.016, "#ffffff"], [0.166, 0.85, 0.016, "#ffffff"]], false).map;
       pm.onBeforeCompile = (sh) => {
@@ -363,7 +368,9 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
           { float fr = 0.97 + 0.16 * (vCarP.y - 0.6), rr = -1.30 - 0.12 * (vCarP.y - 0.6);
             float w = smoothstep(rr - 0.004, rr + 0.004, vCarP.x) * (1.0 - smoothstep(fr - 0.004, fr + 0.004, vCarP.x));
             w *= smoothstep(0.24, 0.25, vCarP.y);      // black rocker sill under the doors
-            diffuseColor.rgb *= mix(vec3(0.035, 0.037, 0.042), vec3(1.0), w); }`);
+            diffuseColor.rgb *= mix(vec3(0.035, 0.037, 0.042), vec3(1.0), w);
+            if (!gl_FrontFacing) diffuseColor.rgb = vCarP.y > 1.12 ? vec3(0.50, 0.47, 0.41) : vec3(0.045, 0.047, 0.05); }   // inside the shell: grey-beige headliner, dark grey-black trim
+          `);
       };
       pm.customProgramCacheKey = () => "cruiserLivery"; pm.needsUpdate = true;
     }

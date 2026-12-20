@@ -69,7 +69,7 @@ export function applyLakeLook(scene: THREE.Scene, p: THREE.Vector3) {
     if (h.isHemisphereLight) { h.color.set("#bcd3f0"); h.groundColor.set("#6f7d55"); h.intensity = 0.55; }
     if (d.isDirectionalLight) { d.color.set("#ffdcae"); d.intensity = 4.8; if (d.shadow) { d.shadow.radius = 2.5; d.shadow.bias = -0.0003; } } });
   (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.85;
-  scene.fog = new THREE.Fog("#c9d6e3", 90, 2600);
+  scene.fog = new THREE.Fog("#a9bfd6", 300, 12000);
   // hide the painted world sky / clouds and any other set's photo dome
   for (const o of scene.children) { const m = o as THREE.Mesh;
     if (o === dome || o.userData.lakeSky) continue;
@@ -161,7 +161,7 @@ function canopyMat() {
       const gr = g.createRadialGradient(x - s * 0.3, y - s * 0.4, 1, x, y, s); gr.addColorStop(0, v > 0.85 ? "#5f7a3e" : v > 0.4 ? "#3e5a34" : "#2f4a30"); gr.addColorStop(1, "rgba(16,28,20,0.0)");
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 6.28); g.fill(); } });
   const tt = t.clone(); tt.repeat.set(1, 1); tt.needsUpdate = true;
-  const m = new THREE.MeshStandardMaterial({ map: tt, vertexColors: true, roughness: 1, envMapIntensity: 0.4 });
+  const m = new THREE.MeshStandardMaterial({ map: tt, vertexColors: true, roughness: 1, envMapIntensity: 0.4, fog: false });
   m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp2;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWp2 = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp2;").replace("vec4 sampledDiffuseColor = texture2D( map, vMapUv );", "vec4 sampledDiffuseColor = mix(texture2D(map, vWp2.xz / 38.0), texture2D(map, vWp2.xz / 160.0), 0.5);"); };
   m.customProgramCacheKey = () => "lakeCanopy"; m.userData.noInk = true; return m;
@@ -174,7 +174,7 @@ function farMesh(hole: (x: number, z: number) => boolean) {
     pos.push(x, y, z); uv.push(x / 40, z / 40);
     const d = shoreDist(x, z), steep = Math.min(1, Math.abs(groundH(x + 6, z) - groundH(x - 6, z)) / 9 + Math.abs(groundH(x, z + 6) - groundH(x, z - 6)) / 9);
     const meadow = sm(0.62, 0.72, fbm(x * 0.006, z * 0.006, 3)) * (1 - sm(250, 500, y)), rock = sm(0.55, 0.9, steep) + sm(260, 380, y) * 0.8, shore = 1 - sm(0, 8, d);
-    let c = new THREE.Color(1, 1, 1); c.lerp(new THREE.Color(2.4, 2.5, 1.5), meadow * 0.9); c.lerp(new THREE.Color(2.6, 2.5, 2.4), Math.min(1, rock)); c.lerp(new THREE.Color(2.4, 2.3, 2.0), shore * 0.7);
+    let c = new THREE.Color(0.7, 0.85, 0.7); c.lerp(new THREE.Color(0.95, 1.0, 0.55), meadow * 0.7); c.lerp(new THREE.Color(1.1, 1.05, 1.0), Math.min(1, rock) * 0.8); c.lerp(new THREE.Color(1.0, 0.95, 0.8), shore * 0.5);
     if (d < 0) c.setRGB(0.4, 0.45, 0.4); col.push(c.r, c.g, c.b);
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
@@ -229,8 +229,8 @@ const vegM = (k: string, o: THREE.MeshStandardMaterialParameters = {}) => { cons
 // and tree_small_02 (a leafy broadleaf). Instanced quads turn round their own up axis to face the camera and show the
 // baked view nearest the camera's bearing; lit by the sun, sky and environment through the baked normals.
 const IMPS: Record<string, { zmin: number; top: number; scale: number }> = {
-  fira: { zmin: -0.088, top: 8.738, scale: 9.059 }, firb: { zmin: -0.118, top: 7.677, scale: 7.951 }, firc: { zmin: -0.152, top: 5.754, scale: 7.416 },
-  birch: { zmin: 0, top: 4.5, scale: 6 } };
+  fira: { zmin: -0.138, top: 8.738, scale: 9.054 }, firb: { zmin: -0.168, top: 7.677, scale: 8.002 }, firc: { zmin: -0.202, top: 5.754, scale: 6.722 },
+  birch: { zmin: -0.074, top: 4.533, scale: 8.73 } };
 const IMPT = new Map<string, THREE.Texture>();
 for (const tag of Object.keys(IMPS)) for (const k of ["col", "nor"]) PRE.push(new THREE.TextureLoader().loadAsync(staticFile(`winter/wlake/imp_${tag}_${k}.png`)).then((t) => { IMPT.set(tag + k, t); }).catch((e) => console.warn("lake impostor", tag, k, e)));
 /** a quad for one impostor tree, normalised so the tree's top is at y = 1 (scale an instance by the tree height) */
@@ -239,7 +239,7 @@ function impostorMat(tag: string, tint: string) {
   const col = IMPT.get(tag + "col") ?? null, nor = IMPT.get(tag + "nor") ?? null;
   if (col) { col.colorSpace = THREE.SRGBColorSpace; col.anisotropy = 4; }
   if (nor) { nor.colorSpace = THREE.NoColorSpace; nor.anisotropy = 4; }
-  const m = new THREE.MeshStandardMaterial({ map: col, normalMap: nor, alphaTest: 0.42, roughness: 0.82, color: tint, envMapIntensity: 0.8 });
+  const m = new THREE.MeshStandardMaterial({ map: col, normalMap: nor, alphaTest: 0.42, roughness: 0.82, color: tint, envMapIntensity: 0.8, fog: false });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace("#include <uv_vertex>", `#include <uv_vertex>
@@ -355,8 +355,8 @@ export function buildLake(root: THREE.Group): LakeInstance {
   // trees: Poly Haven firs near the pier (young spruces), a mixed spruce + birch shore forest, and spruces over every hill
   for (const [x, z, s] of [[-13, 31, 6.0], [10, 33, 6.8], [-24, 37, 7.2]] as [number, number, number][]) ph(R, "fir_sapling", x, groundH(x, z) - 0.05, z, { ry: rand() * 6.28, s });
   { const TAGS = ["fira", "firb", "firc", "birch"], NMID = [320, 320, 220, 110], NFAR = [4200, 4200, 2600, 1400];
-    const mats = TAGS.map((t) => impostorMat(t, t === "birch" ? "#dfe8c8" : "#c9d3bf")), geos = TAGS.map((t) => impostorGeo(t));
-    const mid = TAGS.map((_t, j) => new THREE.InstancedMesh(geos[j], mats[j], NMID[j])), farI = TAGS.map((_t, j) => new THREE.InstancedMesh(geos[j], mats[j], NFAR[j]));
+    const mats = TAGS.map((t) => impostorMat(t, t === "birch" ? "#a9b890" : "#8a9a82")), geos = TAGS.map((t) => impostorGeo(t));
+    const mid = TAGS.map((_t, j) => new THREE.InstancedMesh(geos[j], mats[j], NMID[j])), farMats = TAGS.map((t) => impostorMat(t, t === "birch" ? "#9aa88a" : "#8a9d8c")), farI = TAGS.map((_t, j) => new THREE.InstancedMesh(geos[j], farMats[j], NFAR[j]));
     const cm = [0, 0, 0, 0], cf = [0, 0, 0, 0], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), cc = new THREE.Color();
     const put = (x: number, z: number, h: number, inst: THREE.InstancedMesh, i: number, wk = 1) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * 6.28); const w = h * (0.85 + rand() * 0.3) * wk; sc.set(w, h, w); m4.compose(new THREE.Vector3(x, groundH(x, z) - 0.12, z), q, sc); inst.setMatrixAt(i, m4);
       const v = 0.82 + rand() * 0.3; inst.setColorAt(i, cc.setRGB(v * (0.96 + rand() * 0.08), v, v * (0.92 + rand() * 0.1))); };

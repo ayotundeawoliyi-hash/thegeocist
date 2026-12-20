@@ -217,7 +217,7 @@ export function buildStreet(R: THREE.Group, o: SOpts): StreetOut {
     const g = new THREE.ShapeGeometry(sh, 2); g.rotateX(-Math.PI / 2); return g; };
   for (let z0 = ROAD_Z[0]; z0 > ROAD_Z[1]; z0 -= 60) addMesh(S, roadShape(z0, Math.max(ROAD_Z[1], z0 - 60), holes), asph, 0, 0.02, 0, false);
   // potholes: broken asphalt dish + slush water
-  const dishM = cm("dish", () => phMat("asphalt_02", 1.2, { color: "#77736c", rough: 0.9 })), waterM = cm("potwater" + spring, () => new THREE.MeshPhysicalMaterial({ color: spring ? "#1e2020" : "#3b3934", roughness: 0.12, clearcoat: 0.6, envMapIntensity: 0.45, transparent: true, opacity: 0.92 }));
+  const dishM = cm("dish", () => phMat("asphalt_02", 1.2, { color: "#77736c", rough: 0.9 })), waterM = cm("potwater" + spring, () => new THREE.MeshPhysicalMaterial({ color: spring ? "#1e2020" : "#2a2926", roughness: 0.4, clearcoat: 0.0, envMapIntensity: 0.12, transparent: true, opacity: 0.95 }));
   for (const h of holes) { const g = new THREE.CircleGeometry(1, 14); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), rr = Math.hypot(x, y), a = Math.atan2(-y, x), k = 1 + 0.18 * Math.sin(a * 3 + h.z); p.setX(i, x * k); p.setY(i, y * k); p.setZ(i, -(1 - rr * rr) * 0.06 + 0.002); } g.computeVertexNormals(); g.rotateX(-Math.PI / 2); g.scale(h.rx * 1.18, 1, h.rz * 1.18);
     addMesh(S, g, dishM, h.x, 0.02, h.z, false); const w = new THREE.CircleGeometry(1, 16); w.rotateX(-Math.PI / 2); w.scale(h.rx * 0.8, 1, h.rz * 0.75); addMesh(S, w, waterM, h.x, -0.005, h.z, false).renderOrder = 1;
     // crumbs of asphalt around the rim
@@ -242,7 +242,7 @@ export function buildStreet(R: THREE.Group, o: SOpts): StreetOut {
     for (const [m, ro] of [[wt, 3], [sl, 4]] as [THREE.Material, number][]) { if (spring && m === sl) continue; const g = new THREE.PlaneGeometry(10, SEC); g.rotateX(-Math.PI / 2); addMesh(S, g, m, 0, 0.025, z0 - SEC / 2, false).renderOrder = ro; } }
   if (!spring) {
     const iceM = cm("iceG", () => new THREE.MeshPhysicalMaterial({ color: "#7f8f9a", roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.1, transparent: true, opacity: 0.42, alphaMap: blobTex("iceA", "ice"), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5 }));
-    const saltM = cm("saltG", () => new THREE.MeshStandardMaterial({ color: "#f4f2ea", roughness: 0.9, transparent: true, alphaMap: blobTex("saltA", "salt"), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
+    const saltM = cm("saltG", () => new THREE.MeshStandardMaterial({ color: "#bdbab0", roughness: 0.95, transparent: true, opacity: 0.38, alphaMap: blobTex("saltA", "salt"), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
     for (let z = 50; z > -200; z -= 6 + r() * 14) { const g = new THREE.PlaneGeometry(0.8 + r() * 2.2, 0.6 + r() * 1.6); g.rotateX(-Math.PI / 2); g.rotateY(r() * 3); addMesh(S, g, iceM, (r() < 0.5 ? -1 : 1) * (3.8 + r() * 0.9), 0.027, z, false).renderOrder = 5; }
     for (let z = 60; z > -210; z -= 3 + r() * 6) { const g = new THREE.PlaneGeometry(1.5 + r() * 2.5, 1.5 + r() * 2.5); g.rotateX(-Math.PI / 2); g.rotateY(r() * 3); addMesh(S, g, saltM, (r() - 0.5) * 9, 0.028, z, false).renderOrder = 6; }
     // salt crystals: instanced grit near the kerbs and crossings (visible in close-ups)
