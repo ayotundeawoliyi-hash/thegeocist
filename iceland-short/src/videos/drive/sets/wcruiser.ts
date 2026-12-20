@@ -259,7 +259,7 @@ function spotlight(car: THREE.Group, p: THREE.Vector3): Spot {
     uniforms: { uI: { value: 0 }, uL: { value: BL }, uC: { value: new THREE.Color("#ffe9c4") } },
     vertexShader: "varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
     fragmentShader: "uniform float uI; uniform float uL; uniform vec3 uC; varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ float d = clamp(vP.x / uL, 0.0, 1.0); float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.0); float a = uI * f * pow(1.0 - d, 1.6) * smoothstep(0.0, 0.03, d); gl_FragColor = vec4(uC * a, a); }" });
-  const cone = new THREE.Mesh(cg, cm); cone.renderOrder = 6; cone.userData.noInk = true; cone.frustumCulled = false; pitch.add(cone);
+  const cone = new THREE.Mesh(cg, cm); cone.renderOrder = 6; cone.userData.noInk = true; cone.userData.noFloat = true; cone.frustumCulled = false; pitch.add(cone);
   // inside handle (the shaft comes through the pillar: a T-grip by Dale's left hand)
   const handle = new THREE.Group(); handle.position.set(p.x - 0.03, p.y - 0.17, p.z + 0.1); car.add(handle);
   mesh(handle, new THREE.CylinderGeometry(0.008, 0.008, 0.06, 10), chrome, 0, 0.03, 0);

@@ -248,8 +248,8 @@ function house(H: HouseSpec, s: number, gY: number, det: Detail, season: Season)
     else for (const sd of [-1, 1]) { const g = new THREE.Group(); g.position.set(sd > 0 ? x1 : H.x0, 0, -0.3); g.rotation.y = sd * Math.PI / 2; G.add(g); downpipe(g, 0, eaveY, s * (sd > 0 ? x1 : H.x0), 0.5, pipeM); } }
   // chimney: exterior on a gable end (side style) or through the roof (front style)
   if (H.chimney) { const brick = PM("red_brick_03", 1.3), cz = -H.D * 0.55, ridge = G.userData.ridge as number;
-    if (H.style === "side") { const chx = H.chimney > 0 ? x1 + 0.38 : H.x0 - 0.38; box(G, 0.7, top - 1 - gMin + 0.5, 1.4, brick, chx, (top - 1 + gMin - 0.5) / 2, cz); box(G, 0.62, ridge + 1.0 - (top - 1), 0.9, brick, chx, (ridge + 1.0 + top - 1) / 2, cz); chCap(G, chx, ridge + 1.0, cz, winter); }
-    else { const chx = cx + H.chimney * H.W * 0.22; box(G, 0.9, ridge + 0.9 - top + 0.5, 0.65, brick, chx, (ridge + 0.9 + top - 0.5) / 2, cz); chCap(G, chx, ridge + 0.9, cz, winter); } }
+    if (H.style === "side") { const chx = H.chimney > 0 ? x1 + 0.38 : H.x0 - 0.38; box(G, 0.7, top - 1 - gMin + 0.5, 1.4, brick, chx, (top - 1 + gMin - 0.5) / 2, cz); box(G, 0.62, ridge + 1.0 - (top - 1), 0.9, brick, chx, (ridge + 1.0 + top - 1) / 2, cz); chCap(G, chx, ridge + 1.0, cz, winter); G.userData.chim = new THREE.Vector3(chx, ridge + 1.3, cz); }
+    else { const chx = cx + H.chimney * H.W * 0.22; box(G, 0.9, ridge + 0.9 - top + 0.5, 0.65, brick, chx, (ridge + 0.9 + top - 0.5) / 2, cz); chCap(G, chx, ridge + 0.9, cz, winter); G.userData.chim = new THREE.Vector3(chx, ridge + 1.2, cz); } }
   // porch or door hood + steps, lantern, wreath, number
   const stepTo = (zf: number, w: number, x: number) => { const g0 = s * x, nS = Math.max(1, Math.ceil((F - g0) / 0.19)), hs = (F - g0) / nS; for (let i = 0; i < nS; i++) box(G, w, hs * (i + 1), 0.3, PM("concrete_floor_02", 1, { color: "#cdc8be" }), x, g0 + hs * (i + 1) / 2, zf + (nS - i) * 0.3 - 0.15); return zf + nS * 0.3; };
   let pathZ = 0.3;

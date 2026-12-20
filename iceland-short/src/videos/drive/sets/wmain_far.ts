@@ -179,7 +179,8 @@ export function house(o: HouseOpts): THREE.Group {
   // chimney
   if (r() < 0.75) { const cx = (r() < 0.5 ? -1 : 1) * (w / 2 - 0.9), ch = top + rise + 1.1; addMesh(H, new THREE.BoxGeometry(0.75, ch - top + 0.6, 0.75), cm("chimbrick", () => phMat("factory_brick", 1.2, { color: "#9a7a6a" })), cx, top - 0.3 + (ch - top + 0.6) / 2, -d * 0.62);
     bx(H, 0.9, 0.1, 0.9, paint("#7a7670", 0.8), cx, ch + 0.35, -d * 0.62); cy(H, 0.09, 0.1, 0.3, paint("#9a5a3a", 0.8), cx, ch + 0.52, -d * 0.62, 8);
-    if (winter) addMesh(H, roofSnow(0.8, 0.8, 0.1, o.seed + 3), snowMat(), cx, ch + 0.4, -d * 0.62, false); }
+    if (winter) addMesh(H, roofSnow(0.8, 0.8, 0.1, o.seed + 3), snowMat(), cx, ch + 0.4, -d * 0.62, false);
+    H.userData.chim = new THREE.Vector3(cx, ch + 0.75, -d * 0.62); }
   // porch: deck, steps, posts, rail, shed roof, porch light, house number
   const P = new THREE.Group(); P.position.set(doorX, 0, 0); H.add(P); const deck = cm("deck", () => phMat("weathered_plank_siding", 2, { color: "#b5a58f" }));
   addMesh(P, new THREE.BoxGeometry(2.6, 0.12, 1.7), deck, 0, base - 0.06, 0.85); addMesh(P, new THREE.BoxGeometry(2.6, base - 0.12, 0.1), trim, 0, (base - 0.12) / 2, 1.68, false);

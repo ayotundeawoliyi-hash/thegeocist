@@ -20,6 +20,8 @@ export const pickR = <T,>(r: () => number, a: readonly T[]) => a[Math.floor(r() 
 
 const mats = new Map<string, THREE.Material>();
 export function cm<T extends THREE.Material>(key: string, f: () => T): T { let m = mats.get(key) as T | undefined; if (!m) { m = f(); m.userData.noInk = true; mats.set(key, m); } return m; }
+/** the cached material for a key, if it was built (never builds) */
+export const peekCm = (key: string) => mats.get(key);
 export const paint = (c: string, rough = 0.55) => cm("p" + c + rough, () => new THREE.MeshStandardMaterial({ color: c, roughness: rough, envMapIntensity: 0.7 }));
 export const steel = (c = "#6c7178", rough = 0.38) => cm("st" + c + rough, () => new THREE.MeshStandardMaterial({ color: c, metalness: 0.8, roughness: rough }));
 export const brass = () => cm("brass", () => new THREE.MeshStandardMaterial({ color: "#c9a45a", metalness: 1, roughness: 0.28 }));

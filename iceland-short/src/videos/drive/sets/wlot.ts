@@ -111,8 +111,8 @@ const lotSnowTex = () => ctex("lot_snow", 1600, Math.round(D * PX), (g) => {
   g.fillStyle = "rgba(255,255,255,0.97)"; g.fillRect(0, 0, 1600, H);
   const band = (z0: number, z1: number, a: number, tint = "236,238,242") => { g.fillStyle = `rgba(${tint},${a})`; g.globalCompositeOperation = "copy"; g.fillRect(0, lz(z0), 1600, lz(z1) - lz(z0)); g.globalCompositeOperation = "source-over"; };
   // plowed aisle (packed, thin) and the entrance
-  g.save(); band(-12.6, -7.4, 0.55, "214,218,224"); g.restore();
-  g.globalCompositeOperation = "copy"; g.fillStyle = "rgba(214,218,224,0.55)"; g.fillRect(lx(3), lz(-12.6), lx(9) - lx(3), lz(6.5) - lz(-12.6)); g.globalCompositeOperation = "source-over";
+  g.save(); band(-12.6, -7.4, 0.8, "222,228,238"); g.restore();
+  g.globalCompositeOperation = "copy"; g.fillStyle = "rgba(222,228,238,0.8)"; g.fillRect(lx(3), lz(-12.6), lx(9) - lx(3), lz(6.5) - lz(-12.6)); g.globalCompositeOperation = "source-over";
   // under each parked car the ground stayed bare (the car sheltered it overnight)
   // tyre tracks: pairs of ragged grey ribbons (track 1.6 m, tyre 0.22 m)
   const track = (pts: [number, number][], a = 0.85) => { for (const off of [-0.8, 0.8]) { g.strokeStyle = `rgba(92,94,98,${a})`; g.lineWidth = 0.22 * PX; g.lineJoin = g.lineCap = "round";
@@ -249,7 +249,7 @@ function house(seed: number, w: number, d: number, h: number, base: string, lit:
   for (const s of [-1, 1]) { const rf = add(G, new THREE.BoxGeometry(w + 0.6, 0.08, slope), roofM, 0, h + rh / 2 - 0.08, s * (d / 4 + 0.08)); rf.rotation.x = s * pitch;
     const sn = add(G, new THREE.BoxGeometry(w + 0.5, 0.14, slope * 0.96), snowM, 0, h + rh / 2 + 0.02, s * (d / 4 + 0.06)); sn.rotation.x = s * pitch; }
   // chimney with a snow cap
-  const cx = (r() - 0.5) * w * 0.5; add(G, new THREE.BoxGeometry(0.6, rh + 1.2, 0.6), phMat("red_brick_03", 1.2), cx, h + (rh + 1.2) / 2, -d * 0.12); add(G, new THREE.BoxGeometry(0.66, 0.1, 0.66), snowM, cx, h + rh + 1.25, -d * 0.12, false);
+  const cx = (r() - 0.5) * w * 0.5; add(G, new THREE.BoxGeometry(0.6, rh + 1.2, 0.6), phMat("red_brick_03", 1.2), cx, h + (rh + 1.2) / 2, -d * 0.12); add(G, new THREE.BoxGeometry(0.66, 0.1, 0.66), snowM, cx, h + rh + 1.25, -d * 0.12, false); G.userData.chim = new THREE.Vector3(cx, h + rh + 1.4, -d * 0.12);
   // front: door, porch roof, porch light, windows; gutters + downpipes
   const front = d / 2 + 0.005; add(G, new THREE.BoxGeometry(0.95, 2.05, 0.06), MM(["#7a2a24", "#24405e", "#2f4a35", "#3a3a3a"][seed % 4], 0.5), w * 0.18, 1.02, front);
   add(G, new THREE.SphereGeometry(0.03, 8, 6), MM("#c8a24a", 0.3, 1), w * 0.18 + 0.34, 1.0, front + 0.05, false);
@@ -323,15 +323,16 @@ const sag = (a: THREE.Vector3, b: THREE.Vector3, s: number) => { const pts: THRE
 export type LotMode = "day" | "dusk" | "night" | "dawn";
 const SKY: Record<Exclude<LotMode, "day">, { top: string; mid: string; hor: string; stars: number; moon: number; sun: string; sunI: number; el: number; hemiS: string; hemiG: string; hemiI: number; env: number; fog: string; fogN: number; fogF: number; lamps: number }> = {
   dusk: { top: "#1d2d6e", mid: "#5a5da8", hor: "#f0a27a", stars: 0.15, moon: 0, sun: "#ff9a62", sunI: 0.9, el: 4, hemiS: "#7f8fd0", hemiG: "#4a4250", hemiI: 0.55, env: 0.45, fog: "#6f6a96", fogN: 30, fogF: 300, lamps: 1 },
-  night: { top: "#03081d", mid: "#0b1840", hor: "#29365e", stars: 1, moon: 1, sun: "#8ea8ff", sunI: 0.42, el: 38, hemiS: "#30457e", hemiG: "#141520", hemiI: 0.32, env: 0.28, fog: "#121a36", fogN: 22, fogF: 240, lamps: 1 },
-  dawn: { top: "#3a5aa8", mid: "#c9a0b8", hor: "#ffc28a", stars: 0, moon: 0, sun: "#ffb27a", sunI: 2.6, el: 7, hemiS: "#d9c0d8", hemiG: "#8a8090", hemiI: 0.7, env: 0.5, fog: "#e6c2b4", fogN: 40, fogF: 380, lamps: 0.35 },
+  night: { top: "#0b2270", mid: "#1b45b0", hor: "#4a86e0", stars: 1, moon: 1, sun: "#a9c4ff", sunI: 1.25, el: 38, hemiS: "#5a86e6", hemiG: "#1d2a5a", hemiI: 0.85, env: 0.55, fog: "#16327a", fogN: 26, fogF: 260, lamps: 1 },
+  dawn: { top: "#2c62cc", mid: "#ff9fb6", hor: "#ffb872", stars: 0, moon: 0, sun: "#ffb27a", sunI: 3.0, el: 7, hemiS: "#cfe0ff", hemiG: "#9a8f9a", hemiI: 0.95, env: 0.62, fog: "#f6c4b0", fogN: 40, fogF: 380, lamps: 0.5 },
 };
 const SKY_FS = `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunD; uniform float stars; uniform float moon; uniform vec3 sunC; varying vec3 vD;
   float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
   void main(){ vec3 d = normalize(vD); float y = d.y; vec3 c = mix(hor, mid, smoothstep(-0.02, 0.28, y)); c = mix(c, top, smoothstep(0.25, 0.9, y)); if (y < 0.0) c = hor * 0.9;
     float s = max(0.0, dot(d, normalize(sunD))); c += sunC * (pow(s, 6.0) * 0.35 + pow(s, 60.0) * 0.5) * (1.0 - moon);
     c += vec3(0.85, 0.9, 1.0) * smoothstep(0.99955, 0.9997, s) * moon * 1.3 + vec3(0.5, 0.6, 0.9) * pow(s, 80.0) * moon * 0.4;
-    vec3 q = floor(d * 420.0); c += vec3(step(0.9975, h(q)) * stars * smoothstep(0.08, 0.4, y) * (0.5 + 0.5 * h(q + 1.0)));
+    for (int i = 0; i < 2; i++) { float G = i == 0 ? 150.0 : 340.0; vec3 q = floor(d * G); vec3 f = fract(d * G) - 0.5; float r = length(f); float on = step(i == 0 ? 0.985 : 0.992, h(q + float(i) * 7.0));
+      c += vec3(0.8, 0.9, 1.0) * on * stars * smoothstep(0.08, 0.35, y) * (1.0 - smoothstep(0.0, 0.34, r)) * (0.8 + 1.4 * h(q + 1.0)) * (i == 0 ? 1.7 : 1.0); }
     gl_FragColor = vec4(c, 1.0); }`;
 /** an equirect environment for reflections: the sky gradient, the sodium glows on the horizon, dark snow below */
 const envTex = (mode: Exclude<LotMode, "day">) => { const S = SKY[mode]; const t = ctex("lot_env" + mode, 1024, 512, (g) => {
@@ -356,16 +357,16 @@ type Built = { root: THREE.Group; update: (ctx: { t: number; shot: Shot; cam: TH
 function build(root: THREE.Group): Built {
   const R = new THREE.Group(); root.add(R);
   const snowBase = tex("snow_02.jpg", 1, 1), snowN = tex("snow_02_n.jpg", 1, 1, false);
-  const snowMat = (rep: number, tint = "#f3f6fb") => { const m = new THREE.MeshStandardMaterial({ map: snowBase.clone(), normalMap: snowN.clone(), color: tint, roughness: 0.9, envMapIntensity: 0.45 }); m.map!.repeat.set(rep, rep); m.normalMap!.repeat.set(rep, rep); m.map!.needsUpdate = m.normalMap!.needsUpdate = true; m.userData.noInk = true; return m; };
+  const snowMat = (rep: number, tint = "#f3f6fb") => { const m = new THREE.MeshStandardMaterial({ map: snowBase.clone(), normalMap: snowN.clone(), color: tint, roughness: 0.9, envMapIntensity: 0.45 }); m.normalScale.set(0.3, 0.3); m.map!.repeat.set(rep, rep); m.normalMap!.repeat.set(rep, rep); m.map!.needsUpdate = m.normalMap!.needsUpdate = true; m.userData.noInk = true; return m; };
   const pileM = new THREE.MeshStandardMaterial({ map: tex("snow_02.jpg", 2, 2), normalMap: tex("snow_02_n.jpg", 2, 2, false), vertexColors: true, color: "#f2f5fa", roughness: 0.92, envMapIntensity: 0.45 }); pileM.userData.noInk = true;
   const capM = MM("#f2f5fa", 0.85, 0, 0.4);
   const lit: Lit = { glow: [] };
   // ---- ground: wide snow field, the lot (asphalt + paint + snow cover), sidewalks, kerbs, the street
   const field = add(R, new THREE.PlaneGeometry(700, 700), snowMat(140), 0, -0.01, -150, false); field.rotation.x = -Math.PI / 2;
-  const asph = phMat("asphalt_02", 3.5, { rx: W / 3.5, ry: D / 3.5, bright: 1.15, rough: 0.7, env: 0.5 });
+  const asph = phMat("asphalt_02", 3.5, { rx: W / 3.5, ry: D / 3.5, bright: 0.75, rough: 0.78, env: 0.4, nscale: 0.5 });
   const paintT = lotPaintTex(); asph.onBeforeCompile = (sh) => { sh.uniforms.tPaint = { value: paintT };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vLot;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvLot = uv;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D tPaint; varying vec2 vLot;").replace("#include <map_fragment>", "#include <map_fragment>\n{ vec4 pt = texture2D(tPaint, vec2(vLot.x, 1.0 - vLot.y)); diffuseColor.rgb = pt.r > 0.92 && pt.g > 0.9 && pt.b > 0.85 && abs(pt.r - 1.0) > 0.001 ? pt.rgb : diffuseColor.rgb * pt.rgb; }"); };
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D tPaint; varying vec2 vLot;").replace("#include <map_fragment>", "#include <map_fragment>\n{ vec4 pt = texture2D(tPaint, vec2(vLot.x, 1.0 - vLot.y)); diffuseColor.rgb = (pt.r > 0.85 && pt.r - pt.b > 0.05) ? pt.rgb * 0.95 : diffuseColor.rgb * pt.rgb; }"); };
   asph.customProgramCacheKey = () => "lotAsphalt";
   const lot = add(R, new THREE.PlaneGeometry(W, D), asph, 0, 0, Z0 + D / 2, false); lot.rotation.x = -Math.PI / 2;
   const snowCover = snowMat(18, "#eef2f8"); snowCover.transparent = true; snowCover.depthWrite = false; snowCover.polygonOffset = true; snowCover.polygonOffsetFactor = -2;
@@ -506,7 +507,7 @@ function build(root: THREE.Group): Built {
         if (h.isHemisphereLight) { h.color.set(S.hemiS); h.groundColor.set(S.hemiG); h.intensity = S.hemiI; }
         if (d.isDirectionalLight && d.castShadow) { d.color.set(S.sun); d.intensity = S.sunI; } }); }
     const lamps = f.lampsOn ?? (mode === "day" ? 0 : SKY[mode].lamps);
-    spots.forEach((L) => (L.intensity = 95 * lamps)); lanterns.forEach((L) => (L.intensity = 16 * lamps)); flood.intensity = 160 * lamps; signL.intensity = 22 * lamps;
+    spots.forEach((L) => (L.intensity = 330 * lamps)); lanterns.forEach((L) => (L.intensity = 60 * lamps)); flood.intensity = 260 * lamps; signL.intensity = 30 * lamps;
     sodium.color.set("#ffb04a").multiplyScalar(0.3 + 2.3 * lamps); floodLens.color.set("#fff1d8").multiplyScalar(0.3 + 2.5 * lamps);
     for (const m of lit.glow) m.color.setScalar(mode === "day" ? 0.55 : 0.35 + 0.75 * lamps);
     (gar.userData.signM as THREE.MeshStandardMaterial).emissiveIntensity = 0.1 + 0.8 * lamps;

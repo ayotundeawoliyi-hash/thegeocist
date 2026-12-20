@@ -655,6 +655,28 @@ export class FrostCrawl {
   setLight(tint: THREE.ColorRepresentation, bright = 1) { (this.mat.uniforms.uTint.value as THREE.Color).set(tint); this.mat.uniforms.uBright.value = bright; }
 }
 
+/** Frost for a car window (or any glass mesh): the same ferns as the shot-1 windscreen (frostTexture), fully grown (k = 1), mapped by the glass's
+ *  own two largest extents. Replace the glass material with it. */
+const FROST_MATS = new Set<THREE.ShaderMaterial>();
+export function frostBright(b: number) { for (const m of FROST_MATS) m.uniforms.uBright.value = b; }
+export function frostGlassMat(mesh: THREE.Mesh, k = 1, tint: THREE.ColorRepresentation = "#cfdff0"): THREE.ShaderMaterial {
+  const geo = mesh.geometry; geo.computeBoundingBox(); const b = geo.boundingBox!, sz = b.getSize(new THREE.Vector3()), ids = [0, 1, 2].sort((p, q) => sz.getComponent(q) - sz.getComponent(p));
+  const ax = (i: number) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    uniforms: { uTex: { value: frostTexture(0.5, 0.5) }, uK: { value: k }, uTint: { value: new THREE.Color(tint) }, uBright: { value: 0.92 }, uA: { value: ax(ids[0]) }, uB: { value: ax(ids[1]) },
+      uMin: { value: new THREE.Vector2(b.min.getComponent(ids[0]), b.min.getComponent(ids[1])) }, uSize: { value: new THREE.Vector2(Math.max(1e-3, sz.getComponent(ids[0])), Math.max(1e-3, sz.getComponent(ids[1]))) } },
+    vertexShader: "uniform vec3 uA; uniform vec3 uB; uniform vec2 uMin; uniform vec2 uSize; varying vec2 vUv; void main(){ vUv = vec2(dot(position, uA) - uMin.x, dot(position, uB) - uMin.y) / uSize; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform sampler2D uTex; uniform float uK; uniform vec3 uTint; uniform float uBright; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){ vec4 f = texture2D(uTex, vUv); float haze = smoothstep(uK + 0.02, uK - 0.1, f.b); float crys = f.r * smoothstep(uK + 0.01, uK - 0.04, f.g);
+        float sp = step(0.985, h(floor(vUv * vec2(360.0, 640.0)))) * crys; float a = clamp(haze * 0.66 + crys * 0.8, 0.0, 0.95); vec3 col = (mix(uTint, vec3(1.0), crys * 0.7) + sp * 0.5) * uBright;
+        gl_FragColor = vec4(col, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+  m.userData.noInk = true; FROST_MATS.add(m); return m;
+}
+
 // ================================================================ PROPS
 /** where a hand grips a prop (local position + the axis the fingers wrap around) */
 export type Grip = { pos: THREE.Vector3; axis: THREE.Vector3 };
@@ -1270,6 +1292,56 @@ export function snowHatPile(o: { headY?: number; hatR?: number; seed?: number } 
       c.position.set(Math.cos(a) * sp * T, Math.max(0.05, h0 + (1.5 + rr[3] * 2) * T - 4.9 * T * T), Math.sin(a) * sp * T); c.rotation.set(T * 6 * rr[1], T * 5, T * 4 * rr[2]); void i; });
     pw.update(u * 1.2); };
   g.set(0); void bu; g.userData.noInk = true; return g;
+}
+// ---------------------------------------------------------------- air chuck on a hose
+export type AirChuck = THREE.Group & { setHose(endWorld: THREE.Vector3): void; setFlow(k: number): void; tip: THREE.Object3D };
+/** A small shop air chuck (inflator): rubber grip sleeve, brass body with a red lever, inline pressure dial, chrome ball-chuck head
+ *  with a dark seal, brass swivel and a black braided hose. Origin = the grip; the mouth points +z (to the valve); the hose leaves the
+ *  back (-z). userData.holdA = the Object3D a hand snaps to (x axis = the grip axis). setHose(world point) re-routes the hose to a
+ *  point (it sags to the floor on the way); setFlow(k) squeezes the lever. */
+export function airChuck(): AirChuck {
+  const g = new THREE.Group() as AirChuck, brassM = std({ color: "#c79a3c", metalness: 1, roughness: 0.28, envMapIntensity: 1.3 }), chromeM = std({ color: "#dfe5ec", metalness: 1, roughness: 0.2, envMapIntensity: 1.4 });
+  const rub = std({ color: "#1b1c1f", roughness: 0.8 }), red = std({ color: "#d3262a", roughness: 0.4 });
+  // rubber grip sleeve (with finger ribs) and the brass body inside it
+  const sleeve = latheY([[0.0150, -0.055], [0.0172, -0.052], [0.0172, 0.02], [0.0150, 0.024]], 28); sleeve.rotateX(Math.PI / 2);
+  mesh(sleeve, rub, g);
+  for (let i = 0; i < 6; i++) { const r = mesh(new THREE.TorusGeometry(0.0173, 0.0013, 6, 28), std({ color: "#2c2d31", roughness: 0.7 }), g, 0, 0, -0.046 + i * 0.0105, false); void r; }
+  mesh(latheZ([[0.0125, -0.07], [0.0125, 0.045]], 20), brassM, g);
+  // head: brass collar, chrome ball-chuck, dark seal at the mouth
+  mesh(latheZ([[0.0155, 0.022], [0.0155, 0.036], [0.0125, 0.038], [0.0125, 0.05]], 28), brassM, g);
+  mesh(latheZ([[0.0112, 0.05], [0.0165, 0.056], [0.0185, 0.07], [0.0165, 0.086], [0.0105, 0.094], [0.0072, 0.0945]], 32), chromeM, g);
+  const seal = mesh(new THREE.TorusGeometry(0.0083, 0.0021, 10, 24), rub, g, 0, 0, 0.0955, false);
+  const hexN = mesh(new THREE.CylinderGeometry(0.0158, 0.0158, 0.008, 6).rotateX(Math.PI / 2), brassM, g, 0, 0, 0.046); void hexN; void seal;
+  // red lever on a pivot, fingers squeeze it toward the grip
+  const lever = new THREE.Group(); lever.position.set(0, 0.0185, 0.034); g.add(lever);
+  const ls = new THREE.Shape(); ls.moveTo(0, 0); ls.lineTo(-0.075, 0.0); ls.quadraticCurveTo(-0.082, 0.001, -0.078, 0.007); ls.lineTo(-0.003, 0.012); ls.lineTo(0, 0);
+  const lg = new THREE.ExtrudeGeometry(ls, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2 }); lg.translate(0, 0, -0.006); lg.rotateY(-Math.PI / 2);
+  mesh(lg, red, lever); mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.016, 10).rotateZ(Math.PI / 2), chromeM, lever, 0, 0.001, 0, false);
+  // inline pressure dial on top of the body
+  const dial = new THREE.Group(); dial.position.set(0, 0.0185, -0.03); g.add(dial);
+  mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.02, 14), chromeM, dial, 0, 0.007, 0, false);
+  const DY = 0.03;
+  mesh(new THREE.TorusGeometry(0.0235, 0.0034, 12, 36).rotateY(Math.PI / 2), chromeM, dial, 0, DY, 0);
+  mesh(new THREE.CylinderGeometry(0.0235, 0.0235, 0.007, 36).rotateZ(Math.PI / 2), std({ color: "#1c1d20", roughness: 0.5 }), dial, 0, DY, 0, false);
+  const face = ctx2("wfx_chuckdial", 256, 256, (c, W, H) => { c.fillStyle = "#f4f4ee"; c.beginPath(); c.arc(W / 2, H / 2, W / 2 - 2, 0, 7); c.fill(); c.strokeStyle = "#111"; c.fillStyle = "#111"; c.lineWidth = 4; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 26px ${FONT}`;
+    for (let i = 0; i <= 12; i++) { const a = Math.PI * 0.75 + (i / 12) * Math.PI * 1.5, r0 = i % 2 ? 100 : 90; c.beginPath(); c.moveTo(W / 2 + Math.cos(a) * r0, H / 2 + Math.sin(a) * r0); c.lineTo(W / 2 + Math.cos(a) * 112, H / 2 + Math.sin(a) * 112); c.stroke(); if (i % 2 === 0) c.fillText(String(i * 10), W / 2 + Math.cos(a) * 72, H / 2 + Math.sin(a) * 72); }
+    c.fillStyle = "#d3262a"; c.font = `800 22px ${FONT}`; c.fillText("PSI", W / 2, H / 2 + 38); c.fillStyle = "#111"; c.beginPath(); c.arc(W / 2, H / 2, 8, 0, 7); c.fill();
+    c.strokeStyle = "#d3262a"; c.lineWidth = 7; c.beginPath(); c.moveTo(W / 2, H / 2); const a = Math.PI * 0.75 + 0.22 * Math.PI * 1.5; c.lineTo(W / 2 + Math.cos(a) * 88, H / 2 + Math.sin(a) * 88); c.stroke(); });
+  const fmat = std({ map: face, roughness: 0.5 });
+  for (const sd of [1, -1]) { const f = mesh(new THREE.CircleGeometry(0.0225, 36), fmat, dial, sd * 0.0037, DY, 0, false); f.rotation.y = sd * Math.PI / 2; }
+  // swivel + hose clamp at the back
+  mesh(latheZ([[0.0105, -0.07], [0.0105, -0.082], [0.0085, -0.084], [0.0085, -0.095]], 22), brassM, g);
+  for (const z of [-0.088, -0.094]) mesh(new THREE.TorusGeometry(0.0093, 0.0016, 8, 20), chromeM, g, 0, 0, z, false);
+  // the hose (rebuilt in setHose)
+  const hoseM = std({ color: "#17181b", roughness: 0.7 }), hose = new THREE.Mesh(new THREE.BufferGeometry(), hoseM); hose.castShadow = true; hose.userData.noInk = true; hose.frustumCulled = false; g.add(hose);
+  g.setHose = (endW: THREE.Vector3) => { g.updateWorldMatrix(true, false); const a = new THREE.Vector3(0, 0, -0.095), a2 = a.clone().add(new THREE.Vector3(0, -0.02, -0.12));
+    const e = g.worldToLocal(endW.clone()), wA = g.localToWorld(a2.clone()), pts: THREE.Vector3[] = [a, a2];
+    for (let i = 1; i <= 5; i++) { const k = i / 5, w = wA.clone().lerp(endW, k); w.y = Math.max(0.025, lerp(wA.y, endW.y, k) - 0.35 * Math.sin(Math.PI * k) * Math.min(1, wA.distanceTo(endW) / 1.2) - 0.12 * Math.sin(Math.PI * k)); w.x += 0.12 * Math.sin(k * 7); pts.push(g.worldToLocal(w)); }
+    pts.push(e); const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5); hose.geometry.dispose(); hose.geometry = new THREE.TubeGeometry(curve, 64, 0.0085, 10, false); };
+  g.setFlow = (k: number) => { lever.rotation.x = 0.0 + 0.0; lever.rotation.z = 0; lever.rotation.x = -0.22 * k; };
+  const tip = new THREE.Object3D(); tip.position.set(0, 0, 0.0955); g.add(tip); g.tip = tip;
+  const ha = new THREE.Object3D(); ha.rotation.set(0, -Math.PI / 2, 0); g.add(ha); g.userData.holdA = ha;
+  g.setHose(new THREE.Vector3(-3, 0.5, 0)); g.userData.noInk = true; return g;
 }
 /** for harnesses / sets that want to attach the powder system of a pile to the camera sort */
 export const wfxUtil = { hash, fbm, rng, sst };

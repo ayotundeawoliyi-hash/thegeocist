@@ -374,6 +374,8 @@ export function buildGarageFront(parent: THREE.Object3D, o: { interior?: boolean
 
   const api = {
     group: root, interior, bays: [bz1, bz2] as [number, number], shutters,
+    /** snow surface height on the apron (null off it) */
+    snowY: (x: number, z: number): number | null => { if (x < AX0 || x > xC || z < AZ0 || z > AZ1) return null; const dep = fields.depth(x, z), y0 = apronY(Math.min(x, gx)); return dep > 0.0045 ? y0 + dep : y0 - 0.012; },
     get lift() { return interior ? interior.lift : []; },
     setShutter: (open: number, bay?: 1 | 2) => { shutters.forEach((s, i) => { if (!bay || bay === i + 1) s.set(open); }); },
     setLights: (mode: "day" | "blue" | "night" | "off") => {
