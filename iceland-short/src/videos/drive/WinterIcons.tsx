@@ -50,8 +50,8 @@ export const Icon: React.FC<{ kind: IconKind; size?: number }> = ({ kind, size =
 export const PANEL_ICONS: (IconKind | null)[] = ["tireDown", "tireOk", "shrink", "thermo", "tire", "thermoDown", "tireDown"];
 
 const pop = (age: number) => { const k = Math.min(1, Math.max(0, age / 0.22)); return 0.55 + 0.45 * (1 - Math.pow(1 - k, 3)) + 0.08 * Math.sin(k * Math.PI); };
-const Box: React.FC<{ top: number; age: number; children: React.ReactNode }> = ({ top, age, children }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", transform: `scale(${pop(age).toFixed(3)})`, opacity: Math.min(1, age / 0.1) }}>
+const Box: React.FC<{ top: number; age: number; k?: number; children: React.ReactNode }> = ({ top, age, k = 1.6, children }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", transform: `scale(${(pop(age) * k).toFixed(3)})`, opacity: Math.min(1, age / 0.1) }}>
     <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "16px 30px", borderRadius: 30, border: `5px solid ${CY}`, background: "rgba(6,14,26,0.72)", boxShadow: "0 0 24px rgba(55,212,255,0.35)" }}>{children}</div>
   </div>
 );
@@ -82,7 +82,7 @@ export const WinterSymbols: React.FC<{ t: number }> = ({ t }) => {
     return <Box top={430} age={t - s24.a}><Icon kind={k > 0.5 ? "thermoDown" : "thermo"} size={100} /><Molecules t={t} k={k} /></Box>; }
   const s26 = ws(26);
   if (t >= s26.a + 0.3 && t < s26.b) { const age = t - s26.a - 0.3, two = age > 0.45;
-    return <Box top={470} age={age}>
+    return <Box top={500} age={age} k={1.3}>
       <Cell icon="thermoDown" big="−10" unit="°F" words="COLDER" />
       <Arrow />
       <div style={{ opacity: two ? 1 : 0, transform: `scale(${two ? pop(age - 0.45).toFixed(3) : 0.5})` }}><Cell icon="tireDown" big="−1" unit="PSI" words="LESS AIR" /></div>
