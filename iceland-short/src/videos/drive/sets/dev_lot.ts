@@ -17,4 +17,4 @@ const shots = [S("a", 0, [5.0, 1.5, -4.2], [0, 0.75, 0]), S("b", 1, [-5.5, 1.6, 
 let sc: THREE.Scene | null = null;
 export const SETS: SetModule[] = [{ name: "devlot", ink: 0.0001, grade: { sat: -0.2, con: -0.04, bright: 0.03, vig: 0.14, bloom: 0.3, ao: 2.4, film: true },
   build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } applyWinterLook(sc, ctx.cam.position);
-    poseRealCar(car, 0.2, 0); setCruiser(car, { t: ctx.t, door: ctx.t >= 5 ? 1 : 0, bar: ctx.t < 3 ? "off" : "flash", spot: { on: true, yaw: 0.6, beam: 0.6 }, headlights: true, icon: true, pin: 0.5 }); } }; }, shots }];
+    poseRealCar(car, 0.2, 0); setCruiser(car, { t: ctx.t, door: ctx.t >= 5 ? 1 : 0, bar: ctx.t < 3 ? "off" : "flash", spot: { on: ctx.t >= 3, yaw: 0.6, beam: 0.6 }, headlights: true, icon: true, pin: 0.5 }); } }; }, shots }];
