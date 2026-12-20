@@ -383,7 +383,6 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
       im.customProgramCacheKey = () => "cruiserCabin"; im.needsUpdate = true; m.material = im;
     }
   });
-  { const seen: string[] = []; body.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const mt = m.material as THREE.MeshStandardMaterial; seen.push(`${ob.name}|${mt.type}|map:${!!mt.map}|c:${mt.color?.getHexString()}|ro:${m.renderOrder}`); } }); console.warn("DBGCAB " + seen.join(" ; ")); }
   const ud = car.userData;
   // ---- the driver's door, cut out of the shell (body skin, window glass, door card) and hung on its front hinge
   const door = new THREE.Group(); door.position.set(0.95, 0, -0.9); car.add(door); ud.doorPivot = door;
