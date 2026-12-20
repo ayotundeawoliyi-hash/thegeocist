@@ -393,6 +393,14 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
     cg.translate(-0.95, 0, 0.9); const dm = new THREE.Mesh(cg, m.material); dm.castShadow = m.castShadow; dm.receiveShadow = true; dm.renderOrder = m.renderOrder; dm.userData.noInk = true; door.add(dm); doorParts.push(dm); });
   // the hinge stubs and an inner pull handle on the door card
   for (const y of [0.42, 0.78]) mesh(door, new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), steel, -0.02, y, 0.05);
+  // the door's inner side: the carved shell is only the outer skin (seen from inside it is see-through), so a solid trim card closes it,
+  // with an armrest, a chrome pull and a map pocket; it sits just inside the skin and moves with the door
+  { const trim = new THREE.MeshStandardMaterial({ color: "#2a2c31", roughness: 0.72 }), soft = new THREE.MeshStandardMaterial({ color: "#3a3d43", roughness: 0.85 });
+    const card = mesh(door, new THREE.BoxGeometry(1.09, 0.72, 0.05), trim, -0.585, 0.63, 0.115); card.castShadow = true;
+    mesh(door, new THREE.BoxGeometry(1.0, 0.07, 0.02), soft, -0.6, 0.98, 0.145);                       // top roll under the window
+    mesh(door, new THREE.BoxGeometry(0.46, 0.05, 0.1), soft, -0.72, 0.74, 0.17);                        // armrest
+    mesh(door, new THREE.BoxGeometry(0.12, 0.025, 0.025), steel, -0.36, 0.84, 0.15);                     // pull handle
+    mesh(door, new THREE.BoxGeometry(0.62, 0.16, 0.035), soft, -0.66, 0.4, 0.155); }                     // map pocket
   const cab = new THREE.Group(); car.add(cab); headliner(cab);
   // fictional badges where the maker's were: nose, trunk lid, steering-wheel hub
   const badgeM = new THREE.MeshPhysicalMaterial({ map: badgeTex(), transparent: true, metalness: 0.6, roughness: 0.2, clearcoat: 1 });

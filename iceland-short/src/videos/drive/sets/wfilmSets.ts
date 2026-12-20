@@ -229,8 +229,9 @@ const mkShot = (key: string, n: number, cam: ShotSpec["cam"], extra: Partial<Sho
 // ------------------------------------------------------------------------------------------------ TOWN
 const B2 = GAR.gz - 4.3, CZ = GAR.gz - GAR.GW / 2 + 0.2 + 2.05;
 const SG = () => (TW ? TW.ms.BANK_SIGN : { pos: [-7.3, 4, -38.5] as V3, ry: 0 });
-const signN = (): THREE.Vector3 => v3(5.2, 0, 6.5).normalize();   // from the sign toward the middle of the road, up the street
-const signP = (): THREE.Vector3 => { const s = SG(); return v3(s.pos[0], s.pos[1] + 0.35, s.pos[2]); };
+const signN = (): THREE.Vector3 => v3(0.85, 0, 0.53).normalize();   // the sign face looks across the street (+x): view it from 32 deg off-axis   // from the sign toward the middle of the road, up the street
+/** the sign face's centre: the wall-mount cabinet hangs 1.39 m below the bracket at the end of a 1.56 m arm (wprops_sign: cabY, head.z) */
+const signP = (): THREE.Vector3 => { const s = SG(); return v3(0, -(1.62 / 2) * 1.35 - 0.3, (1.72 * 1.35 + 0.5) / 2 + 0.15).applyAxisAngle(v3(0, 1, 0), s.ry).add(v3(...s.pos)); };
 const tcam = (f: (t: TownRefs) => Cam | ((u: number, t: number) => Cam)): ShotSpec["cam"] => (u, t) => { const r = TW; if (!r) return { pos: [0, 2, 10], look: [0, 1.5, 0], fov: 45 }; const c = f(r); return typeof c === "function" ? c(u, t) : c; };
 const S6 = (n: number): ShotSpec["cam"] => (u, t) => keys([[A(n), [14.9, 0.5, B2 + 1.2], [8.2, 1.5, B2 - 0.3], 56], [B(n), [13.2, 0.6, B2 + 0.9], [8.0, 1.6, B2 - 0.1], 52]])(u, t);
 /** the door's bottom edge while Ron hauls it: the hand reaches first (0.3 s), holds the bar while it rises to hand height, lets go, the balanced door rolls on up alone */
@@ -243,13 +244,14 @@ const townShots = (): ShotSpec[] => [
   mkShot("w01", 1, tcam(() => { const n = signN(), S = signP(), Hp = S.clone().addScaledVector(n, 7).setY(1.6), yaw = Math.atan2(n.x, n.z);
     const toW = (p: V3) => v3(...p).applyAxisAngle(v3(0, 1, 0), yaw).add(Hp).sub(v3(0, 0.315, -0.19).applyAxisAngle(v3(0, 1, 0), yaw));
     const T = (p: V3) => toW(p).toArray() as V3, hole = toW([0, 0.315, -0.19]).toArray() as V3, Sa = S.toArray() as V3, thr = Hp.clone().addScaledVector(n, -0.5).toArray() as V3;
-    return keys([[0, T([0.07, 0.47, 0.03]), hole, 38], [0.5, T([0.02, 0.36, 0.2]), Sa, 36], [0.95, thr, Sa, 44], [1.74, Hp.clone().addScaledVector(n, -4).toArray() as V3, Sa, 34]]); }), { dof: 0.4, near: 0.01, shadowR: 14 }),
+    return keys([[0, T([0.07, 0.47, 0.03]), hole, 38], [0.5, T([0.02, 0.36, 0.2]), Sa, 36], [0.95, thr, Sa, 44], [1.74, Hp.clone().addScaledVector(n, -1.6).toArray() as V3, Sa, 40]]); }), { dof: 0.4, near: 0.01, shadowR: 14 }),
   // 3 crane up over Main Street: drivers turn keys in sync, amber icons pop over every roof
   mkShot("w03", 3, sm([-1.2, 1.6, -3], [-1.0, 10.5, 6], [1.8, 1.4, -22], [1.8, 2.2, -24], 55), { shadowR: 40 }),
   // 4 BONG: hold with a short shake; icicles shear off the bank sign, birds, snow shelf
   mkShot("w04", 4, tcam(() => { const S = signP().toArray() as V3; return mv([-1.2, 2.6, S[2] + 6.5], [-1.0, 2.9, S[2] + 5.2], S, [S[0], S[1] + 0.1, S[2]], 40); }), { shadowR: 40, shake: (t) => 0.07 * Math.max(0, 1 - (t - A(4)) / 0.5) * Math.sin(t * 120) }),
   // 6 blue hour, Ron hauls the shutter up, pulls on his cap
-  mkShot("w06", 6, S6(6), { shadowR: 14 }, -1.3),
+  // 6: from the side, so both arms read: Ron crouches, grips the bottom bar two-handed, stands up lifting it, the door rolls on alone
+  mkShot("w06", 6, (u, t) => keys([[A(6), [11.0, 1.0, B2 + 3.9], [9.7, 1.5, B2 + 0.0], 50], [B(6), [10.9, 1.1, B2 + 3.4], [9.7, 1.7, B2 + 0.0], 46]])(u, t), { shadowR: 14 }, -1.3),
   // 7 bumper-height dolly down the queue, ends on Ron turning
   mkShot("w07", 7, sm([-1.8, 0.55, -4], [0.6, 0.6, -32], [1.5, 0.6, -14], [4.5, 1.1, -38], 58), { shadowR: 30 }),
   // 8 air fill: chuck on the valve, thermostat 68F
@@ -330,7 +332,12 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     show(ron); ron.position.set(10.4, FY, B2 + 0.3);
     const edgeY = FY + GAR.DH * open, grab = k < (n === 29 ? 0.7 : 1.5), reach = ease(k / 0.3), bar = v3(9.55, edgeY + 0.05, B2 + 0.1), rest = v3(10.3, FY + 0.9, B2 + 0.2);
     const rightHand = grab ? { at: rest.clone().lerp(bar, reach), hand: (reach < 1 ? "open" : "fist") as "open" | "fist" } : { at: v3(10.45, FY + 1.5, B2 + 0.25), hand: "open" as const };
-    if (n === 6) ron.pose = { heading: heading(ron.position, v3(8, 0, B2)), face: k < 1.3 ? "blink" : "m_shock", lookAt: v3(8, 1.6, B2), right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : rightHand };
+    if (n === 6) {   // two-handed lift seen from the side: reach down from a crouch, rise with the bar to chest height, push it on overhead, then the cap
+      const bz = (dz: number) => v3(9.6, edgeY + 0.05, B2 + 0.3 + dz), up = cl((k - 1.5) / 0.35), crouch = k < 0.3 ? 0.55 * ease(k / 0.3) : 0.55 * (1 - ease((k - 0.3) / 1.1));
+      const hand = (dz: number, rest0: THREE.Vector3) => k < 1.5 ? { at: rest0.clone().lerp(bz(dz), reach), hand: (reach < 1 ? "open" : "fist") as "open" | "fist" } : { at: v3(9.75, FY + 1.55 + 0.35 * up, B2 + 0.3 + dz), hand: "open" as const };
+      ron.pose = { heading: Math.atan2(-0.91, 0.41), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: v3(8, k < 1.5 ? 1.0 : 2.4, B2 + 0.4),
+        right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : hand(-0.28, v3(10.2, FY + 0.7, B2 + 0.05)), left: hand(0.3, v3(10.2, FY + 0.7, B2 + 0.6)) };
+    }
     else { const sh = cl((k - 1.45) / 0.5); ron.pose = { heading: heading(ron.position, v3(8, 0, B2)), face: k < 0.9 ? "m_shock" : "m_happy", lookAt: v3(7, 1.6, B2 - 1), right: sh > 0 ? { at: v3(10.4, FY + 0.5, B2 + 0.5), hand: "open" } : rightHand };
       if (sh > 0) { r.gauge.visible = true; r.gauge.position.set(10.4, FY + 0.55 - 0.5 * sh * sh, B2 + 0.5); r.gauge.rotation.set(0, 0.5, 0); } }
   } else if (n === 7) {
@@ -355,15 +362,27 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
   } else if (n === 9) {
     sg.show({ time: "9:40", temp: -4 }); r.board.visible = true; const bp = sp.board.pos; r.board.position.copy(bp); r.board.rotation.y = sp.board.ry; show(ron); ron.position.set(bp.x - 0.8, SW, bp.z + 0.9);
     const k = (t - A(9)) / D(9); r.board.setFront({ wipe: cl(k * 3), write: cl((k - 0.35) * 2.2) }); r.board.pose({ rock: k > 0.8 ? 0.05 * Math.sin((t - A(9)) * 14) * (1 - k) : 0 });
-    const tip = r.board.chalkTip(); const hand = tip ? tip.clone() : v3(bp.x, 0.8, bp.z);
-    ron.pose = { heading: heading(ron.position, bp), face: "m_smirk", lookAt: bp, right: { at: hand.add(v3(0.03, 0, 0.05)), hand: "pinch" } };
+    // Ron stands at the board's right edge (camera side), turned three-quarters to us, so the chalk arm and the letters both read
+    const camP = v3(bp.x - 4.3, 1.3, bp.z + 2.35), toCam = camP.clone().sub(bp).setY(0).normalize(), rgt = v3(-toCam.z, 0, toCam.x).negate();
+    ron.position.copy(bp).addScaledVector(rgt, 0.62).addScaledVector(toCam, 0.6).setY(SW);
+    const tip = r.board.chalkTip(); const hand = tip ? tip.clone() : bp.clone().setY(0.85).addScaledVector(rgt, 0.15 * Math.sin((t - A(9)) * 18)).addScaledVector(toCam, 0.12);
+    const done = cl((k - 0.86) / 0.1), toBoard = heading(ron.position, hand), dU = heading(ron.position, camP) - toBoard, toUs = toBoard + Math.atan2(Math.sin(dU), Math.cos(dU));
+    ron.pose = { heading: toBoard + (toUs - toBoard) * 0.3 * (1 - done) + (toUs - toBoard) * 0.75 * done, lean: 0.08 * (1 - done), face: done > 0.5 ? "m_happy" : "m_smirk", lookAt: done > 0.5 ? camP : hand,
+      left: { at: hand.clone().addScaledVector(toCam, 0.04).lerp(v3(ron.position.x, 1.0, ron.position.z).addScaledVector(toCam, 0.25).addScaledVector(rgt, -0.15), ease(done)), hand: "pinch" }, blink: k > 0.9 && k < 0.95 };
     if (k > 0.55) { const e = extras[0]; e.visible = true; e.position.set(bp.x - 2.4, SW, bp.z - 1.4); e.pose = { heading: Math.PI / 2, face: "m_worried", right: { at: v3(bp.x - 1.9, 1.2, bp.z - 1.4), hand: "open" } }; r.cash.visible = true; r.cash.position.set(bp.x - 1.9, 1.2, bp.z - 1.4); r.cash.rotation.set(0, Math.PI / 2, 0.2); }
   } else if (n === 12) {
     sg.show({ time: "7:20", temp: -6 }); cars.forEach((c, i) => icon(i, true)); const k = t - A(12);
     // Earl and the plow driver stand at their driver doors (their seated twins are hidden), the dash icon glowing over each car
     const camAt0 = v3(QX - 5.2, 0, QZ[0] + 3.0), camAt2 = v3(QX - 5.2, 0, QZ[2] + 3.0);
-    show(earl); earl.position.set(QX - 1.6, 0, QZ[0] - 0.2); earl.pose = { heading: heading(earl.position, camAt0), face: k < 0.5 ? "m_worried" : "rest", lookAt: v3(QX, 2.3, QZ[0]), left: k > 0.25 ? { at: v3(QX - 1.2, 1.85, QZ[0] - 0.1), hand: "point" } : undefined };
-    extras[0].visible = true; extras[0].position.set(QX - 1.6, 0, QZ[2] - 0.2); extras[0].pose = { heading: heading(extras[0].position, camAt2), face: "m_angry", talk: k > 0.9 && k < 1.5, lookAt: v3(QX, 2.3, QZ[2]) };
+    // both turn to us: a glance up at the glowing icon, then a face to camera with the complaint (Earl points + an open "what now?" hand, the plow driver throws a hand up and talks)
+    const eye0 = v3(QX - 5.2, 1.45, QZ[0] + 3.0), eye2 = v3(QX - 5.2, 1.45, QZ[2] + 3.0), ic0 = v3(QX, 2.3, QZ[0]), ic2 = v3(QX, 2.3, QZ[2]);
+    show(earl); earl.position.set(QX - 1.6, 0, QZ[0] - 0.2);
+    earl.pose = { heading: heading(earl.position, camAt0) + 0.35, face: k < 0.18 ? "m_shock" : "m_worried", talk: k > 0.3 && k < 0.75, lookAt: k < 0.18 ? ic0 : eye0,
+      left: { at: earl.position.clone().add(v3(0.05, 0.75, -0.3)).lerp(v3(QX - 1.35, 1.95, QZ[0] - 0.35), ease(cl((k - 0.08) / 0.18))), hand: k > 0.15 ? "point" : "relaxed" },
+      right: { at: earl.position.clone().add(v3(-0.1, 0.75, 0.3)).lerp(earl.position.clone().add(v3(-0.42, 1.05, 0.38)), ease(cl((k - 0.28) / 0.15))), hand: k > 0.35 ? "open" : "relaxed" }, blink: k > 0.5 && k < 0.56 };
+    const pd = extras[0], k2 = k - 0.78; pd.visible = true; pd.position.set(QX - 1.6, 0, QZ[2] - 0.2); const toss = ease(cl((k2 - 0.12) / 0.15)) * (1 - ease(cl((k2 - 0.6) / 0.15)));
+    pd.pose = { heading: heading(pd.position, camAt2) + 0.35, face: "m_angry", talk: k2 > 0.1 && k2 < 0.7, lookAt: k2 < 0.1 ? ic2 : eye2, bend: 0.04 * toss,
+      left: { at: pd.position.clone().add(v3(0.05, 0.75, -0.3)).lerp(v3(QX - 1.35, 1.9, QZ[2] - 0.35), ease(cl((k2 - 0.0) / 0.15))), hand: "point" }, right: { at: pd.position.clone().add(v3(-0.4, 1.0 + 0.6 * toss, 0.4)), hand: "open" } };
     cruiser.position.set(-3.8, 0, -28.4); cruiser.rotation.y = Math.PI / 2; cruiser.updateMatrixWorld(true); setCruiser(cruiser, { t, door: 0, icon: true, bar: "off" });
     show(dale); seatIn(dale, cruiser, k > 1.9 ? "m_shock" : "m_angry", v3(-3.8, 1.4, -34)); r.cup.visible = true;
     r.cup.position.copy(carPt(cruiser, 0.5, 1.0, -0.2)).lerp(dale.headWorld().add(v3(0, -0.15, 0.15)), 0.45 * (1 - cl((k - 1.95) / 0.1))); r.cup.update(t, cam);
@@ -521,12 +540,16 @@ const lotMod = (): SetModule => {
         dale.position.copy(seat); dale.exit({ t0: A(14) + 0.55, seat, to: out, height: (SEAT.y - SEAT.floor) / CAR_S, heading: Math.PI / 2, dur: 0.62 });
         dale.scale.setScalar(CAR_S + (1 - CAR_S) * ease(cl((t - A(14) - 0.75) / 0.4)));
         dale.pose = { face: "m_worried", lookAt: v3(2, 1, -3) }; ground = null;
-      } else if (n === 14) { dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]); snow.visible = true; snow.set(cl((t - A(14) - 1.3) / 0.8)); snow.position.copy(dale.position);
-        fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.55, dale.position.z - 0.1); fl.lookAt(v3(2, 0.5, -3)); fl.updateMatrixWorld(true);
-        dale.pose = { heading: heading(dale.position, v3(2, 0, -3)), legs: "crouch", face: "m_worried", lookAt: v3(2, 1, -3), right: { obj: fa, hand: { grip: 0.016 } } };
-      } else if (n === 15) { dale.position.set(LOT.crouch[0] + 0.4 * ease(k), 0, LOT.crouch[2]); snow.visible = k < 0.3; snow.burst(cl(k / 0.25)); snow.position.copy(dale.position); fl.visible = true; fl.setOn(true);
+      } else if (n === 14) {   // hiding: squatted low behind the hedge, peeks at the lot, a nervous look back over his shoulder (toward us), then scans the lot left-right
+        const kt = t - A(14), lot = v3(2, 0, -3); dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]);
+        const back = ease(cl((kt - 1.45) / 0.12)) * (1 - ease(cl((kt - 1.8) / 0.12))), scan = Math.sin((kt - 1.85) * 7) * cl((kt - 1.85) / 0.1);
+        const hL = heading(dale.position, lot), dH = heading(dale.position, v3(-0.5, 0, 4.2)) - hL, hB = hL + Math.atan2(Math.sin(dH), Math.cos(dH));
+        fl.visible = true; fl.setOn(kt > 1.95); fl.position.set(dale.position.x + 0.3, 0.42, dale.position.z - 0.1); fl.lookAt(v3(2 + 3 * scan, 0.5, -3)); fl.updateMatrixWorld(true);
+        dale.pose = { heading: hL + (hB - hL) * 0.4 * back, crouch: 0.7 + 0.3 * ease(cl((kt - 1.2) / 0.3)), blink: (kt > 1.36 && kt < 1.43) || (kt > 2.02 && kt < 2.09),
+          face: back > 0.5 ? "m_worried" : "m_squint", lookAt: v3(2 + 3.5 * scan, 1.0, -3).lerp(v3(-0.5, 0.9, 4.2), back), right: { obj: fa, hand: { grip: 0.016 } } };
+      } else if (n === 15) { dale.position.set(LOT.crouch[0] + 0.4 * ease(k), 0, LOT.crouch[2]); snow.visible = false; fl.visible = true; fl.setOn(true);
         const aim = v3(Math.sin(k * 5) * 5, 0.6, -3 - Math.cos(k * 5) * 2); fl.position.set(dale.position.x + 0.35, 1.0, dale.position.z - 0.3); fl.lookAt(aim); fl.updateMatrixWorld(true);
-        dale.pose = { heading: heading(dale.position, aim), face: "m_shock", lookAt: aim, right: { obj: fa, hand: { grip: 0.016 } } };
+        dale.pose = { heading: heading(dale.position, aim), crouch: 1 - ease(cl((t - A(15)) / 0.35)), face: "m_shock", lookAt: aim, right: { obj: fa, hand: { grip: 0.016 } } };
       } else if (n === 16 || n === 17) { ground = null; if (car) { seatIn(dale, car, n === 17 && k > 0.5 ? "m_shock" : "blink", undefined, { hands: true }); }
         fl.visible = true; fl.setOn(true); fl.position.set(cp.x + 0.05, 0.9, cp.z + 0.35); fl.lookAt(v3(cp.x - 1.2, 0.55, cp.z - 0.6)); fl.updateMatrixWorld(true);
       } else { dale.position.copy(stand); fl.visible = n === 18; if (n === 18) { fl.setOn(true); fl.position.copy(stand).add(v3(0.1, 0.9, 0.3)); fl.lookAt(wheel); }
