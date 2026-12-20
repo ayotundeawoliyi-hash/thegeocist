@@ -72,7 +72,6 @@ function buildTrailerDev(root: THREE.Group) {
   const van = makeRealCar("mercedesbenzsprinter", { color: "#eef0f2", lights: true, driver: { who: "ron", face: "m_happy" } }); R.add(van);
   // the queue the van tows past (shot 10): frosted cars on the far side with their drivers staring at the boat
   const qcols = ["#b3262e", "#2c6aa8", "#d8d8d4", "#3f7a4b"], qdrv = ["earl", "benny", "frank", "hank"], queue = qcols.map((c, i) => { const q = makeRealCar("teslamodel3", { color: c, driver: { who: qdrv[i], face: "m_angry" } }); q.position.set(9 + i * 6.2, 0, 7.5); q.rotation.y = Math.PI; poseRealCar(q, 0, 0); R.add(q); return q; });
-  void queue;
   // Ron at the wheel (the van's flat driver card is replaced by the actor): the left arm waves out of the open window at the queue
   (van.userData.realDriver as THREE.Object3D | undefined)?.removeFromParent();
   const ronA = createActor("ron"); R.add(ronA);
@@ -84,6 +83,7 @@ function buildTrailerDev(root: THREE.Group) {
     const t = ctx.t, k = ctx.shot.key;
     const snow = k === "tSnow" ? 0.15 + 0.85 * ease(ctx.u) : k === "tSpring" ? 0.9 * (1 - ease(ctx.u)) : 0.6;
     pApi.setSnow(snow); ptApi.setSnow(snow); pApi.update(t);
+    queue.forEach((q) => { q.visible = k === "tTrack"; });   // the queue is only for the tow past (shot 10); in 11 / 28 it would sit under the parked boat
     // the van drives along +x at 4 m/s; the trailer follows the hitch ball
     const x = -12 + (t - 10) * 4.0, rear = (van.userData.rear as number) ?? -2.9;
     van.position.set(x, 0, -1.8); van.rotation.y = 0; poseRealCar(van, 0, x / 0.36);
