@@ -29,7 +29,7 @@ const sunFor = (pos: V3, look: V3) => SUN_AZ - Math.atan2(look[0] - pos[0], look
 
 const texCache = new Map<string, THREE.Texture>(), gltfCache = new Map<string, THREE.Group>();
 const PRE: Promise<unknown>[] = ((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload ??= []);
-const TEX_FILES = ["snow_02.jpg", "snow_02_n.jpg", "asphalt_snow.jpg", "asphalt_snow_n.jpg", "sky.jpg"], PROPS = ["tire_pump", "metal_toolbox", "old_tyre"];
+const TEX_FILES = ["snow_02.jpg", "snow_02_n.jpg", "asphalt_snow.jpg", "asphalt_snow_n.jpg", "sky.jpg", "sky_only.jpg"], PROPS = ["tire_pump", "metal_toolbox", "old_tyre"];
 const baseTex = new Map<string, THREE.Texture>();
 for (const f of TEX_FILES) PRE.push(new THREE.TextureLoader().loadAsync(staticFile("winter/" + f)).then((t) => { baseTex.set(f, t); }));
 const draco = new DRACOLoader(); draco.setDecoderPath(staticFile("winter/draco/"));
@@ -281,9 +281,9 @@ const camPos = new THREE.Vector3();
 /** The winter look (photo sky dome + reflections, sun/fill, haze) for dev harnesses that build only part of the town. */
 export function applyWinterLook(scene: THREE.Scene, p: THREE.Vector3) { camPos.copy(p); look(scene); }
 function look(scene: THREE.Scene) {
-  const env = photo("sky.jpg", 1, 1); env.mapping = THREE.EquirectangularReflectionMapping;
+  const env = photo("sky_only.jpg", 1, 1); env.mapping = THREE.EquirectangularReflectionMapping;   // sky only: the horizon is modelled, never a photo of ground or trees
   scene.environment = env;
-  if (!skyDome) { const t = photo("sky.jpg", -1, 1); t.wrapS = THREE.RepeatWrapping; t.offset.x = 1; skyDome = new THREE.Mesh(new THREE.SphereGeometry(2500, 64, 32), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+  if (!skyDome) { const t = photo("sky_only.jpg", -1, 1); t.wrapS = THREE.RepeatWrapping; t.offset.x = 1; skyDome = new THREE.Mesh(new THREE.SphereGeometry(2500, 64, 32), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
     skyDome.renderOrder = -20; skyDome.frustumCulled = false; skyDome.userData.noInk = true; scene.add(skyDome); }
   skyDome.position.copy(camPos);
   // soft bright daylight like the reference: neutral white fill from the snow, softer warm-white sun, more sky light

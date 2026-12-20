@@ -110,3 +110,88 @@ Edit only the files your task says you own, plus new files you create with your 
 
 ## Report (your final answer)
 Return the files you created or changed, the exported API, the stills you verified (absolute paths), what each still proves, open issues, and any request for changes to shared files.
+
+## USER NOTES, ROUND 2 (added mid-build; these apply to every set)
+- **Windows** must not read as dark, opaque panels. Use clear glass (low opacity, real reflections) with lit, dressed interiors visible behind it: curtains, lamps, furniture, warm interior light in the evening. No black glass.
+- **The ground** must never be plain. Use layered materials and decals: asphalt with cracks and patches, slush and tire tracks, snow with footprints and drifts, dirty snow at kerbs, salt stains, puddles and ice, plus scattered small props (leaves, litter, grit).
+- **No visible seam** between the 3D ground and the distance. Model the middle and far distance (terrain, tree lines, houses, hills) so that 3D geometry covers the horizon. The lead is changing the sky dome to show sky only, with no photographed ground or trees.
+- **Buildings** need roof details (parapets, flashing, vents, chimneys, aircon units, antennas, snow on the roofs), gutters and downpipes, and weathering: grime streaks under sills, salt and water stains at the base, chipped paint, varied brick tones. Interiors must be real.
+- **Snow** accumulates naturally. It drifts against walls, kerbs, posts, tyres and steps, sits on ledges, sills, signs, cars, benches and branches, and is thinner under eaves and trees. Use soft rounded meshes or displaced shapes, not flat white planes.
+
+## USER NOTES, ROUND 3 (character rig; actor owner, and anyone placing characters)
+- **When a character turns, the whole figure turns:** hat, body and face, not only the eyes.
+  - Draw real turnaround views for every character in `cast.py`: front, three-quarter left and right, profile left and right, three-quarter back, and back.
+  - The hat must turn correctly in each view: the cap bill points to the side in profile, the campaign hat's brim reads as an ellipse, and the hat's back shows from behind.
+  - The body narrows and shifts in profile.
+  - The face slides toward the facing side and disappears in back views.
+- **Choosing a view:** the rig picks the view from the character's heading relative to the camera. On a turn it steps through the in-between views over 3–5 frames with a slight squash, like a real cartoon turn, never popping straight from front to back.
+- **Arms, hands and props** follow the turned body; the shoulder positions come from the current view.
+- **Shadows:** the sun-shadow twin uses the view the sun "sees", so the shadow silhouette turns with the body too.
+
+## USER NOTES, ROUND 4 (police car; full character rig). Owners: lot (cruiser), actor (rig), and anyone placing characters
+- **The sheriff's car is a police car and says POLICE.**
+  - It needs the word POLICE on both front doors and on the trunk or hood, a roof light bar (red and blue, lit in the night shots), and a push bar.
+  - Use a fictional town crest ("THEGEOCIST COUNTY" style), never a real department's.
+  - Remove the real Tesla badges and steering-wheel logo, and replace them with a fictional badge.
+- **Full-body rotation through 360°.** Use 8 turnaround views (front, 3/4, profile, 3/4 back, back, on both sides). The view is chosen from heading vs camera, so any heading looks right.
+- **Turning while walking, without sliding feet.**
+  - Each foot is planted on the ground during its stance; the body turns over the planted foot.
+  - Stride length matches the distance travelled. Check it in a strip of frames.
+- **Head and torso rotate independently.** The head can look a view or two off from the body (look over a shoulder, turn to the camera), with the hat on the head layer.
+- **Bending, crouching and sitting:**
+  - Draw real posed views for each: bend at the waist, crouch with knees bent and feet flat, and sit on a seat (thighs horizontal, feet on the floor).
+  - The weight shifts and the contact shadow follows the feet and seat.
+- **Getting into and out of vehicles:**
+  - Open the door, duck the head, step in with one leg, sit, swing the other leg in, close the door.
+  - Reverse it to get out. The body is occluded correctly by the door and roof.
+- **Reaching, grabbing and holding objects:**
+  - Arms reach to the object's real 3D position.
+  - Fingers close around it: a hand pose with fingers in front of the prop, not a ball overlapping it.
+  - The prop is then parented to the hand.
+- **Natural elbow, knee and shoulder movement.** Two-bone arms and legs that bend the right way, with shoulders that rise and fall with the arm.
+- **Clothing, hats and accessories follow the body.**
+  - The hat stays on the head through turns, bends and car entry.
+  - The coat hem, scarf and badge follow the torso view.
+  - A short secondary lag (1–3 frames) on loose parts.
+
+## USER NOTES, ROUND 5 (the sitting pose is wrong). Actor owner
+The user looked at Ron's seated drawing (last view in `p_ron.png`) and rejected it: his legs curve outward like a bow instead of bending at the knees, the thighs don't come forward, the torso is bolt upright, and the feet are tucked too close to the body.
+
+**Redraw sitting properly, in every view:**
+- **Hips:** they come down onto the seat. The torso bottom sits at seat height, so the whole body is lower than when standing.
+- **Thighs:** they extend forward, roughly horizontal, in the facing direction.
+  - In profile and 3/4 views they are clearly visible.
+  - In the front view they are foreshortened toward the camera: the knees sit in front of and slightly below the hem, drawn as rounded knee shapes overlapping it. They are not stick legs hanging from it.
+- **Knees:** they bend about 90°.
+- **Shins:** they drop near vertical from the knee.
+- **Feet:** they are planted flat on the floor, forward of the hips by about a thigh length, not tucked under the body.
+- **Torso:** it leans 5–10° forward with a slight slump. The head follows.
+- **Hands:** they rest on the thighs or the steering wheel.
+- **Seat:** it must be a real 3D seat (car seat or bench) at the right height. The contact shadow sits under the hips and the feet.
+
+**Check it** as a sheet of the seated pose from front, 3/4 and side. Also show Dale seated behind the cruiser's wheel through the open door.
+
+## USER NOTES, ROUND 6 (livery). Lot owner
+- **The user approved the current COUNTY SHERIFF livery,** with the star badge and the light bar. Keep it. It replaces the Round 4 "POLICE" wording: do not change the doors to POLICE.
+- **The rest of Round 4 still stands:**
+  - no real brand logos anywhere,
+  - a real-looking headliner and interior colours (no green headliner, no pink cast),
+  - the light bar lit at night,
+  - the push bar.
+- **Update (user):** the car model's original logos and badges may stay. Do not spend time removing them. This replaces the "no real brand logos" line above.
+
+## LEAD NOTES FROM YOUR LATEST STILLS (fix in your own files)
+- **actor:**
+  - A stray vertical stick (a cane or peg) stands in front of Ron and Dale in `r1`. Remove it, unless it is a held prop that is actually in a hand.
+  - One Dale frame is washed out by fog.
+- **lake:**
+  - The pines are low-poly cones, which reads as a placeholder. Use real Poly Haven conifers or properly built snowy firs.
+  - A flat white band shows at the far shore and horizon line (the seam the user rejected). Model the far shore properly.
+- **res:** the red car sits buried in a snow mound. Ground it on the driveway, with snow only around it.
+- **lot:**
+  - The cabin still has a green headliner and a pink cast.
+  - The livery with POLICE on the doors plus the THEGEOCIST COUNTY SHERIFF crest is fine. Keep it.
+- **main:**
+  - The shop interiors are good, but their floors are plain. Add tile or wood with wear, mats, and wet footprints by the door.
+  - The street-side ground in the interior tests is still flat.
+- **actor (user):** the empty grey test ground looks plain. Show rig stills inside a real set: import the main street, garage or lot module into your harness, or at least stand the characters in front of the `winterTown` street.
