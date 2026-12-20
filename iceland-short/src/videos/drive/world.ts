@@ -12,7 +12,7 @@ function pickDriver(car: THREE.Object3D) {
   let h = 0; for (const ch of car.uuid) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return DRIVERS[h % DRIVERS.length];
 }
 import { inkAll } from "./kit";
-import { FPS, END, Shot, SetModule, SetInstance, Tod, V3, cl } from "./core";
+import { FPS, RUN, Shot, SetModule, SetInstance, Tod, V3, cl } from "./core";
 
 type Pal = { top: string; mid: string; hor: string; glow: string; disc: number; moon: number; stars: number; key: string; keyI: number; el: number;
   hemiS: string; hemiG: string; hemiI: number; env: number; fog: string; fogN: number; fogF: number; cloud: string; cloudSh: string; tint: [number, number, number] };
@@ -67,7 +67,7 @@ export class World {
       const inst = S.build(g); inkAll(inst.root, S.ink ?? 0.0032); inst.root.visible = false; this.inst.set(S.name, inst);
       for (const sp of S.shots) this.shots.push({ ...sp, b: 0, set: S.name });
     }
-    this.shots.sort((a, b) => a.a - b.a); this.shots.forEach((s, i) => (s.b = this.shots[i + 1]?.a ?? END));
+    this.shots.sort((a, b) => a.a - b.a); this.shots.forEach((s, i) => (s.b = this.shots[i + 1]?.a ?? RUN.end));
     this.cast = new Cast(this.castRoot); this.scene.add(this.castRoot);
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.skyU, vertexShader: SKY_VS, fragmentShader: SKY_FS }));
     this.sky.renderOrder = -10; this.sky.frustumCulled = false; this.sky.userData.noInk = true; this.scene.add(this.sky);
@@ -97,7 +97,7 @@ export class World {
   }
   update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer | null) {
     if (!this.shots.length) return null;
-    const t = Math.min(f / FPS, END - 1e-3), S = this.shotAt(t), u = cl((t - S.a) / Math.max(1e-3, S.b - S.a)), P = PAL[S.tod];
+    const t = Math.min(f / FPS, RUN.end - 1e-3), S = this.shotAt(t), u = cl((t - S.a) / Math.max(1e-3, S.b - S.a)), P = PAL[S.tod];
     for (const [n, inst] of this.inst) inst.root.visible = n === S.set;
     const inst = this.inst.get(S.set)!;
     // camera

@@ -13,7 +13,8 @@ function build(root: THREE.Group) {
   const R = new THREE.Group(); root.add(R);
   const walk = phMat("asphalt_04", 2, { rx: 10, ry: 10, bright: 1.2 });
   const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), walk); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; R.add(g);
-  ph(R, "fire_hydrant", 1.6, 0, 0.4); ph(R, "metal_trash_can", -1.8, 0, -0.6);
+  ph(R, "fire_hydrant", 1.6, 0, 0.4); ph(R, "metal_trash_can", -1.8, 0, -0.6); ph(R, "fire_hydrant", 3.2, 0, 2.6);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.0, 0.4), new THREE.MeshStandardMaterial({ color: "#888" })); box.position.set(-3, 0.5, 2.5); box.castShadow = true; R.add(box);
   const who = ["ron", "earl", "dale"];
   who.forEach((w, i) => { const c = standCard(w, "", 0.42); c.position.set(-0.9 + i * 0.9, 0, 0); R.add(c); });
   return R;
@@ -21,6 +22,7 @@ function build(root: THREE.Group) {
 const shots = [
   { key: "s0", a: 0, tod: "day" as const, sunEl: 24, sunAz: 0.9, shadowR: 8, cam: (): Cam => ({ pos: [2.5, 1.7, 5.5] as V3, look: [0, 0.6, 0] as V3, fov: 45 }) },
   { key: "s1", a: 1, tod: "day" as const, sunEl: 24, sunAz: 0.9, shadowR: 8, cam: (): Cam => ({ pos: [-4.5, 2.4, 3.0] as V3, look: [0, 0.4, 0] as V3, fov: 45 }) },
+  { key: "s3", a: 3, tod: "day" as const, sunEl: 24, sunAz: 0.9, shadowR: 8, cam: (): Cam => ({ pos: [0, 3.5, 7.5] as V3, look: [0, 0.3, 1.2] as V3, fov: 50 }) },
   { key: "s2", a: 2, tod: "day" as const, sunEl: 24, sunAz: 0.9, shadowR: 8, cam: (): Cam => ({ pos: [0.4, 1.0, 2.2] as V3, look: [0, 0.8, 0] as V3, fov: 45 }) },
 ];
 let sc: THREE.Scene | null = null;

@@ -11,6 +11,10 @@ export const TOTAL = Math.round(END * FPS);
 export const CRASH_T = 62.4;             // the two purple cars hit (white flash + big SFX)
 export const FLASHES = [4.33, CRASH_T];  // white pops (after the hook, and the crash)
 
+/** Per-video run settings. A video entry may override these before rendering (e.g. the winter short sets its own end,
+ *  flashes and captions); defaults are the drive-left short's values, so older entries are unchanged. */
+export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null } = { end: END, flashes: FLASHES, caps: null };
+
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };
 /** time of day = sky gradient + sun + fog + fill (see world.ts PAL) */

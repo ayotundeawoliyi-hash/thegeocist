@@ -9,7 +9,7 @@ import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, BrightnessContrastEffect, DepthOfFieldEffect, EffectPass, FXAAEffect, HueSaturationEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
 import { World } from "./world";
-import { FPS, FLASHES, SetModule } from "./core";
+import { FPS, RUN, SetModule } from "./core";
 import { CAPS } from "./captions";
 import { loadSprites } from "./cast";
 import { N8AOPostPass } from "n8ao";
@@ -59,7 +59,7 @@ const capSize = (s: string) => { let v = capCache.get(s); if (v) return v; const
 /** one word at a time: heavy white type, thick black outline, a small pop on each word */
 const Captions: React.FC = () => {
   const t = useCurrentFrame() / FPS;
-  const c = CAPS.find((k) => t >= k.s - 0.04 && t < k.e);
+  const c = (RUN.caps ?? CAPS).find((k) => t >= k.s - 0.04 && t < k.e);
   if (!c) return null;
   const age = (t - c.s + 0.04) * FPS, sc = age < 4 ? 0.85 + 0.15 * (age / 4) + 0.05 * Math.sin((age / 4) * Math.PI) : 1;
   const txt = c.w.join(" "), key = c.s > 26.3 && c.s < 28.2 && /path|dependence/i.test(txt); // the key term pops bold yellow
@@ -74,7 +74,7 @@ const Captions: React.FC = () => {
   );
 };
 const Flash: React.FC = () => {
-  const t = useCurrentFrame() / FPS, h = FLASHES.find((x) => t >= x && t < x + 0.14);
+  const t = useCurrentFrame() / FPS, h = RUN.flashes.find((x) => t >= x && t < x + 0.14);
   if (h == null) return null; const o = 0.85 * (1 - (t - h) / 0.14);
   return <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,252,240,0.8) 45%, rgba(255,255,255,0.5) 100%)", opacity: o }} />;
 };

@@ -212,7 +212,7 @@ function card(dir: string, who: string, face: string, head = 0.27) {
 // foot in a walk frame gives a fainter one, and the patch turns with the card. Its strength does not depend on the sun,
 // so a figure standing in shade is still grounded; in sun it sits under the cast shadow like real ambient occlusion.
 const contactCache = new WeakMap<object, THREE.Texture>();
-function contactTex(t: THREE.Texture | null, FEET: number): THREE.Texture | null {
+export function contactTex(t: THREE.Texture | null, FEET: number): THREE.Texture | null {
   const img = t?.image as CanvasImageSource | undefined; if (!img) return null;
   const hit = contactCache.get(img as object); if (hit) return hit;
   const BW = 225, BH = 30, band = document.createElement("canvas"); band.width = BW; band.height = BH;
@@ -221,22 +221,22 @@ function contactTex(t: THREE.Texture | null, FEET: number): THREE.Texture | null
   for (let x = 0; x < BW; x++) { let a = 0; for (let y = 0; y < BH; y++) a += (px[(y * BW + x) * 4 + 3] / 255) * Math.pow((y + 1) / BH, 3); prof[x] = a; }
   const blur = (src: Float32Array, r: number) => { const o = new Float32Array(src.length); for (let x = 0; x < src.length; x++) { let a = 0, w = 0; for (let d = -r; d <= r; d++) { const i = x + d; if (i < 0 || i >= src.length) continue; const k = Math.exp(-(d * d) / (r * r * 0.5)); a += src[i] * k; w += k; } o[x] = a / w; } return o; };
   const tight = blur(prof, 3), wide = blur(prof, 12); let mx = 1e-6; for (let x = 0; x < BW; x++) mx = Math.max(mx, tight[x]);
-  const OW = 128, OH = 48, out = document.createElement("canvas"); out.width = OW; out.height = OH;
-  const ox = out.getContext("2d")!, im = ox.createImageData(OW, OH);
+  const OW = 128, OH = 64, data = new Uint8Array(OW * OH * 4);
   for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
     const sx = Math.min(BW - 1, Math.floor((x / OW) * BW)), dz = (y - OH * 0.5) / (OH * 0.5);
     const core = (tight[sx] / mx) * Math.exp(-dz * dz * 9), halo = (wide[sx] / mx) * Math.exp(-dz * dz * 2.2) * 0.45;
-    im.data[(y * OW + x) * 4 + 3] = Math.round(255 * Math.min(1, core * 0.85 + halo));
+    const v = Math.round(255 * Math.min(1, core * 0.85 + halo)), o = (y * OW + x) * 4; data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = 255;
   }
-  ox.putImageData(im, 0, 0); const ct = new THREE.CanvasTexture(out); ct.colorSpace = THREE.NoColorSpace; contactCache.set(img as object, ct); return ct;
+  const ct = new THREE.DataTexture(data, OW, OH, THREE.RGBAFormat); ct.magFilter = ct.minFilter = THREE.LinearFilter; ct.needsUpdate = true;
+  contactCache.set(img as object, ct); return ct;
 }
 /** Contact shadow patch for a standing card: follows the card's yaw and current texture, fades as the card hops up. */
-function contactShadow(card: THREE.Mesh, mat: THREE.MeshStandardMaterial, W: number, FEET: number) {
-  const depth = W * 0.42, cm = new THREE.MeshBasicMaterial({ color: "#05060a", transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export function contactShadow(card: THREE.Mesh, mat: THREE.MeshStandardMaterial, W: number, FEET: number) {
+  const depth = W * 0.3, cm = new THREE.MeshBasicMaterial({ color: "#05060a", transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const d = new THREE.Mesh(new THREE.PlaneGeometry(W, depth).rotateX(-Math.PI / 2), cm); d.position.y = 0.004; d.renderOrder = 0; d.userData.noInk = true;
-  let last: THREE.Texture | null = null;
-  d.onBeforeRender = () => { if (mat.map !== last) { last = mat.map; cm.map = contactTex(last, FEET); cm.needsUpdate = true; }
-    d.rotation.y = card.rotation.y; const lift = Math.max(0, card.position.y); cm.opacity = 0.62 * Math.max(0, 1 - lift / 0.35); d.scale.setScalar(1 + lift * 1.2); };
+  let last: THREE.Texture | null = mat.map; cm.alphaMap = contactTex(last, FEET);
+  d.onBeforeRender = () => { if (mat.map !== last) { last = mat.map; cm.alphaMap = contactTex(last, FEET); cm.needsUpdate = true; }
+    d.rotation.y = card.rotation.y; const lift = Math.max(0, card.position.y); cm.opacity = 0.85 * Math.max(0, 1 - lift / 0.35); d.scale.setScalar(1 + lift * 1.2); };
   return d;
 }
 /** A standing character card (whole figure, feet at the origin), turned to the camera. head = head width in metres. */

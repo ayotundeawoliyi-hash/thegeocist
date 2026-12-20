@@ -19,14 +19,20 @@ export function needPH(names: string[]) {
   }
 }
 
-export type PHOpts = { ry?: number; rx?: number; rz?: number; s?: number; sy?: number; shadow?: boolean; tint?: THREE.ColorRepresentation };
+export type PHOpts = { aged?: boolean; ry?: number; rx?: number; rz?: number; s?: number; sy?: number; shadow?: boolean; tint?: THREE.ColorRepresentation };
 /** Place a clone of a Poly Haven model at (x, y, z) under parent. Returns the clone (an empty group if it failed to load). */
 export function ph(parent: THREE.Object3D, name: string, x: number, y: number, z: number, o: PHOpts = {}) {
   const src = cache.get(name), g = src ? src.clone(true) : new THREE.Group();
   g.position.set(x, y, z); g.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0); g.scale.set(o.s ?? 1, (o.sy ?? 1) * (o.s ?? 1), o.s ?? 1);
+  pickVariant(g, !!o.aged);
   if (o.shadow === false) g.traverse((c) => { c.castShadow = false; });
   if (o.tint) g.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.material = (m.material as THREE.MeshStandardMaterial).clone(); (m.material as THREE.MeshStandardMaterial).color.set(o.tint!); } });
   g.userData.noInk = true; parent.add(g); return g;
+}
+/** Some Poly Haven files carry two versions side by side (X and X_aged). Show one: clean by default, aged on request. */
+function pickVariant(g: THREE.Object3D, aged: boolean) {
+  const names = new Set<string>(); g.traverse((c) => names.add(c.name));
+  g.traverse((c) => { if (c.name.endsWith("_aged") && names.has(c.name.slice(0, -5))) { if (!aged) c.visible = false; else { const twin = g.getObjectByName(c.name.slice(0, -5)); if (twin) twin.visible = false; } } });
 }
 /** Bounding box size of a loaded model (for fitting). */
 export function phSize(name: string) { const s = cache.get(name); const v = new THREE.Vector3(); if (s) new THREE.Box3().setFromObject(s).getSize(v); return v; }

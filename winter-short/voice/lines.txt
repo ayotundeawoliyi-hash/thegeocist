@@ -4,8 +4,8 @@ N|Air fill. Twenty dollars a tire. By lunch, he'd bought a boat.
 N|Next frosty morning? Same thing. Every car. Every light.
 N|The sheriff was sure someone was slashing tires at night. So he hid by the parking lot with a flashlight, and caught nobody.
 N|By sunrise, his own tire light was on.
-N|So he checked his tires at midnight, and again at dawn. No hole. No nail. Just less air.
+N|So he checked his tires at midnight, and again at dawn. No hole. No nail. Just less pressure.
 N|So, why does this keep happening? Well, it's called Gay-Lussac's law.
-N|Cold air shrinks. For every ten degrees Fahrenheit colder, a tire loses about one PSI, and the car thinks it's going flat.
+N|Cold air pushes softer. For every ten degrees Fahrenheit colder, a tire loses about one PSI, and the car thinks it's going flat.
 N|When spring came, every tire in town fixed itself.
 N|And the mechanic? He named his boat, Winter.
