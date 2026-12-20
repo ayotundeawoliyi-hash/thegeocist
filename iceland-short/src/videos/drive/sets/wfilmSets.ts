@@ -251,7 +251,7 @@ const townShots = (): ShotSpec[] => [
   mkShot("w04", 4, tcam(() => { const S = signP().toArray() as V3; return mv([-1.2, 2.6, S[2] + 6.5], [-1.0, 2.9, S[2] + 5.2], S, [S[0], S[1] + 0.1, S[2]], 40); }), { shadowR: 40, shake: (t) => 0.07 * Math.max(0, 1 - (t - A(4)) / 0.5) * Math.sin(t * 120) }),
   // 6 blue hour, Ron hauls the shutter up, pulls on his cap
   // 6: from the side, so both arms read: Ron crouches, grips the bottom bar two-handed, stands up lifting it, the door rolls on alone
-  mkShot("w06", 6, (u, t) => keys([[A(6), [11.0, 1.0, B2 + 3.9], [9.7, 1.5, B2 + 0.0], 50], [B(6), [10.9, 1.1, B2 + 3.4], [9.7, 1.7, B2 + 0.0], 46]])(u, t), { shadowR: 14 }, -1.3),
+  mkShot("w06", 6, (u, t) => keys([[A(6), [11.4, 1.05, B2 + 3.7], [10.05, 1.35, B2 + 0.3], 50], [B(6), [11.3, 1.15, B2 + 3.3], [10.0, 1.55, B2 + 0.3], 47]])(u, t), { shadowR: 14 }, -1.3),
   // 7 bumper-height dolly down the queue, ends on Ron turning
   mkShot("w07", 7, sm([-1.8, 0.55, -4], [0.6, 0.6, -32], [1.5, 0.6, -14], [4.5, 1.1, -38], 58), { shadowR: 30 }),
   // 8 air fill: chuck on the valve, thermostat 68F
@@ -313,6 +313,9 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
   // two people facing each other on the forecourt: x = gloveOut.x + 0.3, Ron at -z of the glove, Dale at +z
   const g0 = sp.gloveOut, RX = g0.x + 0.3, ronP = v3(RX, g0.y, g0.z - 0.85), daleP = v3(RX, g0.y, g0.z + 0.85);
 
+  {   // the street tree in front of the bank sign: its branches cross the digits in the opening push-in, so it steps out for shot 1 only
+    const S0 = signP(); for (const tr of (r.ms?.street?.trees?.winter ?? []) as THREE.Object3D[]) { const d = Math.hypot(tr.position.x - S0.x, tr.position.z - S0.z);
+      if (n === 1 && d < 9) { if (tr.visible) { tr.userData.hidSign = true; tr.visible = false; } } else if (tr.userData.hidSign) { tr.visible = true; tr.userData.hidSign = false; } } }
   if (n === 1) {
     const nn = signN(), S = signP(), Hp = S.clone().addScaledVector(nn, 7).setY(1.6), yaw = Math.atan2(nn.x, nn.z);
     r.pane.visible = true; r.pane.rotation.y = yaw; r.pane.position.copy(Hp).sub(v3(0, 0.315, -0.19).applyAxisAngle(v3(0, 1, 0), yaw));
@@ -364,10 +367,10 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     const k = (t - A(9)) / D(9); r.board.setFront({ wipe: cl(k * 3), write: cl((k - 0.35) * 2.2) }); r.board.pose({ rock: k > 0.8 ? 0.05 * Math.sin((t - A(9)) * 14) * (1 - k) : 0 });
     // Ron stands at the board's right edge (camera side), turned three-quarters to us, so the chalk arm and the letters both read
     const camP = v3(bp.x - 4.3, 1.3, bp.z + 2.35), toCam = camP.clone().sub(bp).setY(0).normalize(), rgt = v3(-toCam.z, 0, toCam.x).negate();
-    ron.position.copy(bp).addScaledVector(rgt, 0.62).addScaledVector(toCam, 0.6).setY(SW);
+    ron.position.copy(bp).addScaledVector(rgt, 0.64).addScaledVector(toCam, 0.22).setY(SW);
     const tip = r.board.chalkTip(); const hand = tip ? tip.clone() : bp.clone().setY(0.85).addScaledVector(rgt, 0.15 * Math.sin((t - A(9)) * 18)).addScaledVector(toCam, 0.12);
     const done = cl((k - 0.86) / 0.1), toBoard = heading(ron.position, hand), dU = heading(ron.position, camP) - toBoard, toUs = toBoard + Math.atan2(Math.sin(dU), Math.cos(dU));
-    ron.pose = { heading: toBoard + (toUs - toBoard) * 0.3 * (1 - done) + (toUs - toBoard) * 0.75 * done, lean: 0.08 * (1 - done), face: done > 0.5 ? "m_happy" : "m_smirk", lookAt: done > 0.5 ? camP : hand,
+    ron.pose = { heading: toBoard + (toUs - toBoard) * (0.55 + 0.35 * done), lean: 0.1 * (1 - done), face: done > 0.5 ? "m_happy" : "m_smirk", lookAt: done > 0.5 ? camP : hand,
       left: { at: hand.clone().addScaledVector(toCam, 0.04).lerp(v3(ron.position.x, 1.0, ron.position.z).addScaledVector(toCam, 0.25).addScaledVector(rgt, -0.15), ease(done)), hand: "pinch" }, blink: k > 0.9 && k < 0.95 };
     if (k > 0.55) { const e = extras[0]; e.visible = true; e.position.set(bp.x - 2.4, SW, bp.z - 1.4); e.pose = { heading: Math.PI / 2, face: "m_worried", right: { at: v3(bp.x - 1.9, 1.2, bp.z - 1.4), hand: "open" } }; r.cash.visible = true; r.cash.position.set(bp.x - 1.9, 1.2, bp.z - 1.4); r.cash.rotation.set(0, Math.PI / 2, 0.2); }
   } else if (n === 12) {
