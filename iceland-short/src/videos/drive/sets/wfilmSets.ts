@@ -209,15 +209,17 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
 
 // ------------------------------------------------------------------------------------------------ seat helper
 const SEAT = { x: 0.1, y: 0.56, z: -0.37, floor: 0.31 };
+/** cartoon heads are tall: an actor shrinks to this while seated so the hat clears the cruiser roof */
+const CAR_S = 0.76;
 const carPt = (car: THREE.Group, x: number, y: number, z: number) => car.localToWorld(v3(x, y, z));
 /** seat an actor behind the wheel of a cruiser, both hands on the rim; look = world point to look at */
 function seatIn(a: Actor, car: THREE.Group, face: string, look: THREE.Vector3 | undefined, o: { talk?: boolean; hands?: boolean } = {}) {
-  car.updateMatrixWorld(true); a.position.copy(carPt(car, SEAT.x, SEAT.floor, SEAT.z));
+  car.updateMatrixWorld(true); a.position.copy(carPt(car, SEAT.x, SEAT.floor, SEAT.z)); a.scale.setScalar(CAR_S);
   const fwd = Math.atan2(carPt(car, 1, 0, 0).x - car.position.x, carPt(car, 1, 0, 0).z - car.position.z);
   const sw = car.userData.steerSpin as THREE.Object3D | undefined; sw?.updateWorldMatrix(true, false);
   const rim = (an: number) => sw ? sw.localToWorld(v3(Math.cos(an) * 0.19, Math.sin(an) * 0.19, 0)) : carPt(car, 0.62, 0.9, -0.37);
   const up = carPt(car, 0, 1, 0).sub(carPt(car, 0, 0, 0));
-  a.pose = { heading: fwd, legs: "sit", sit: { height: SEAT.y - SEAT.floor }, face, talk: o.talk, lookAt: look,
+  a.pose = { heading: fwd, legs: "sit", sit: { height: (SEAT.y - SEAT.floor) / CAR_S }, face, talk: o.talk, lookAt: look,
     ...(o.hands === false ? {} : { right: { at: rim(Math.PI * 0.8), hand: { grip: 0.013 }, aim: up }, left: { at: rim(Math.PI * 0.2), hand: { grip: 0.013 }, aim: up } }) };
 }
 
@@ -296,7 +298,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
   const { ron, dale, earl, extras, cruiser, cars, icons, G } = r;
   cars.forEach((c) => { c.visible = !spr; });
   const all = [ron, dale, earl, ...extras];
-  for (const a of all) { a.pose = {}; a.clearWalk(); a.visible = false; }
+  for (const a of all) { a.pose = {}; a.clearWalk(); a.visible = false; a.scale.setScalar(1); }
   for (const o of [r.glove, r.board, r.gauge, r.card, r.pane, r.thermo, r.clock, r.therm, r.cup, r.bubble, r.bag, r.wheel, r.cash, r.fx, r.visor, r.pil, r.chuck]) o.visible = false;
   r.lens.mesh.visible = false; for (const ic of icons) ic.visible = false;
   cruiser.position.set(-3.8, 0, -80); poseRealCar(cruiser, 0, 0); setCruiser(cruiser, { t, door: 0 });
@@ -511,12 +513,13 @@ const lotMod = (): SetModule => {
     const lsmoke = ltops.length ? new DT.ChimneySmoke(ltops.slice(0, 6), [0.4, 0, 0.1]) : null; if (lsmoke) R.add(lsmoke.obj); console.warn("LOT chimneys", ltops.length);
     const fa = anchor(fl, [0, 0, 0], 0, Math.PI / 2), sa = anchor(spray, [0, 0.1, 0], Math.PI / 2), da = anchor(det, [0, 0.35, 0], Math.PI / 2);
     return { root, update: (ctx) => { inst.update!(ctx); const t = ctx.t, key = ctx.shot.key, n = parseInt(key.slice(1)), k = (t - A(n)) / D(n);
-      const car = lotCruiser(); dale.pose = {}; dale.clearWalk(); dale.visible = true; gauge.visible = spray.visible = foam.visible = det.visible = false; fl.visible = false; snow.visible = false; bs.group.visible = n === 18;
+      const car = lotCruiser(); dale.pose = {}; dale.clearWalk(); dale.visible = true; dale.scale.setScalar(1); gauge.visible = spray.visible = foam.visible = det.visible = false; fl.visible = false; snow.visible = false; bs.group.visible = n === 18;
       const cp = v3(LC.pos[0], LC.pos[1], LC.pos[2]); const wheel = v3(cp.x + 0.88, 0.32, cp.z + 1.35); const stand = wheel.clone().add(v3(0.62, 0, 0.5)).setY(0);
       let ground: number | null = 0;
       if (n === 14 && t - A(14) < 1.2 && car) {   // the door swings open and Dale climbs out (the camera holds on the car, then whips to the hedge)
         car.updateMatrixWorld(true); const seat = carPt(car, SEAT.x, SEAT.floor, SEAT.z), out = carPt(car, -0.05, 0, -1.25);
-        dale.position.copy(seat); dale.exit({ t0: A(14) + 0.55, seat, to: out, height: SEAT.y - SEAT.floor, heading: Math.PI / 2, dur: 0.62 });
+        dale.position.copy(seat); dale.exit({ t0: A(14) + 0.55, seat, to: out, height: (SEAT.y - SEAT.floor) / CAR_S, heading: Math.PI / 2, dur: 0.62 });
+        dale.scale.setScalar(CAR_S + (1 - CAR_S) * ease(cl((t - A(14) - 0.75) / 0.4)));
         dale.pose = { face: "m_worried", lookAt: v3(2, 1, -3) }; ground = null;
       } else if (n === 14) { dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]); snow.visible = true; snow.set(cl((t - A(14) - 1.3) / 0.8)); snow.position.copy(dale.position);
         fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.55, dale.position.z - 0.1); fl.lookAt(v3(2, 0.5, -3)); fl.updateMatrixWorld(true);
