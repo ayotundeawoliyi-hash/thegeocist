@@ -21,7 +21,7 @@ needPH(["street_lamp_01", "fire_hydrant", "metal_trash_can", "painted_wooden_ben
   "modular_electricity_poles", "modular_street_seating", "trashbag", "shrub_03", "security_camera_01"]);
 needTex(["asphalt_02", "asphalt_04", "cracked_concrete", "concrete_pavement", "snow_03", "dirt", "granite_tile", "withered_grass", "sparse_grass", "metal_plate", "rusty_metal_02"]);
 
-export type StreetOut = { wires: THREE.Curve<THREE.Vector3>[]; update?: (t: number) => void };
+export type StreetOut = { wires: THREE.Curve<THREE.Vector3>[]; update?: (t: number) => void; trees: { winter: THREE.Object3D[]; spring: THREE.Object3D[] } };
 type SOpts = { spring: boolean; cross: number[]; crossW: number; garageGap: [number, number] | null; buildings: Placed[] };
 const ROAD_Z: [number, number] = [210, -330], KERB_X = 5.05, SW0 = 5.2, SW1 = 9.0;
 export const CROSS_NAMES = ["ELM ST", "FROST AVE"];
@@ -335,10 +335,12 @@ export function buildStreet(R: THREE.Group, o: SOpts): StreetOut {
   bikeRack(F, 8.4, 12, Math.PI / 2); bikeRack(F, -8.4, -100, Math.PI / 2);
   newsBox(F, -8.5, 13.2, Math.PI / 2, "#b3141c", "THE DAILY FROST"); newsBox(F, -8.5, 14.0, Math.PI / 2, "#1d4f8a", "VALLEY TIMES"); mailbox(F, 8.5, 1.0, -Math.PI / 2);
   for (const z of [12, -36, -88, -150]) ph(F, "water_manhole_cover", 1.3, 0.024, z, { ry: z });
-  // street trees in grates (bare in winter, blossom in spring)
+  // street trees in grates (bare in winter, blossom in spring; the winter street also holds hidden blossom twins for the spring shot)
+  const trees: StreetOut["trees"] = { winter: [], spring: [] };
   for (let z = 26, k = 0; z > -200; z -= 16, k++) { const sd = k % 2 ? 1 : -1; if (inCross(z, 3) || inGap(z, sd) || (sd > 0 && z < -24 && z > -54)) continue; treeGrate(F, sd * 6.1, z);
-    const t = bareTree(k * 7 + 3, 5.5 + (k % 3) * 0.6, spring ? "blossom" : "winter"); t.position.set(sd * 6.1, SW_Y, z); F.add(t); }
-  return { wires, update: undefined };
+    const t = bareTree(k * 7 + 3, 5.5 + (k % 3) * 0.6, spring ? "blossom" : "winter"); t.position.set(sd * 6.1, SW_Y, z); F.add(t); (spring ? trees.spring : trees.winter).push(t);
+    if (!spring) { const b = bareTree(k * 7 + 3, 5.5 + (k % 3) * 0.6, "blossom"); b.position.copy(t.position); b.visible = false; F.add(b); trees.spring.push(b); } }
+  return { wires, update: undefined, trees };
 }
 
 /** Road strip along x (cross streets). */

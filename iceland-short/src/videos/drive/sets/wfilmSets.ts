@@ -122,10 +122,13 @@ function buildTownDetail(root: THREE.Group, R: THREE.Group, ms: MainStreet, G: G
   const parked: THREE.Group[] = [], sn = F.snowMat();
   ([["teslamodel3", "#2c6aa8", -3.95, -47.5, 1], ["teslamodel3", "#d8d8d4", -3.95, -53.0, 1], ["mercedesbenzsprinter", "#6b7075", -3.95, -60.5, 1], ["teslamodel3", "#3f7a4b", 3.95, -60.0, -1], ["teslamodel3", "#b3262e", 3.95, -66.0, -1]] as ["teslamodel3" | "mercedesbenzsprinter", string, number, number, number][])
     .forEach(([kind, col, x, z, dir]) => { const c = DT.parkedCar(kind, col, sn); c.position.set(x, 0, z); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; group.add(c); parked.push(c); });
-  // chimneys of the far houses
-  root.updateMatrixWorld(true); const tops: THREE.Vector3[] = []; root.traverse((o) => { const c = o.userData.chim as THREE.Vector3 | undefined; if (c) tops.push(o.localToWorld(c.clone())); });
-  console.warn("DETAIL chimneys", tops.length);
-  const smoke = tops.length ? new DT.ChimneySmoke(tops.sort((a, b) => Math.hypot(a.x, a.z + 30) - Math.hypot(b.x, b.z + 30)).slice(0, 12)) : null; if (smoke) group.add(smoke.obj);
+  // chimneys on the rooftops of the street buildings: a small brick stack with a snow cap each (the shops have none of their own), smoke curls from the tops
+  const tops: THREE.Vector3[] = [], brickM = phMat("red_brick_03", 1.0), capM = F.snowMat();
+  [...ms.buildings].filter((b) => b.z < 20 && b.z > -85 && b.w > 3.5).sort((a, b) => Math.hypot(a.z + 28, a.side > 0 ? 6 : 0) - Math.hypot(b.z + 28, b.side > 0 ? 6 : 0)).slice(0, 12).forEach((b, i) => {
+    const x = b.side * (11.4 + 0.5 * (i % 3)), z = b.z + b.w * (0.18 * ((i % 3) - 1)), y0 = SW_Y + b.h - 0.2;
+    const st = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.4, 1.0), brickM); st.position.set(x, y0 + 1.2, z); st.castShadow = true; group.add(st);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 1.15), capM); cap.position.set(x, y0 + 2.46, z); group.add(cap); tops.push(v3(x, y0 + 2.6, z)); });
+  console.warn("DETAIL chimneys", tops.length); const smoke = tops.length ? new DT.ChimneySmoke(tops) : null; if (smoke) group.add(smoke.obj);
   const shov = new DT.Shoveller(v3(-7.1, SW_Y + 0.006, -33), Math.PI); group.add(shov.obj);
   // gutter icicles on the cornices facing the road
   const rows: { a: THREE.Vector3; b: THREE.Vector3 }[] = [];
@@ -159,6 +162,7 @@ function springSet(r: TownRefs, root: THREE.Object3D, on: boolean) {
     console.warn("SPRING swap ground", S.ground.length, "hide", S.hide.length, "wet", S.wet.length);
   }
   if (S.on === on) return; S.on = on;
+  r.ms.street.trees.winter.forEach((o) => { o.visible = !on; }); r.ms.street.trees.spring.forEach((o) => { o.visible = on; });
   for (const g of S.ground) g.m.material = on ? S.grass! : g.mat;
   for (const h of S.hide) h.o.visible = on ? false : h.vis;
   for (const w of S.wet) { w.m.roughness = on ? 0.16 : w.rough; w.m.color.copy(w.color).multiplyScalar(on ? 0.62 : 1); w.m.envMapIntensity = on ? 1.5 : w.env; }
@@ -193,7 +197,7 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   const wheel = new THREE.Group(); R.add(wheel); const lens = lensFrost(); R.add(lens.mesh); lens.mesh.visible = false;
   const cash = F.cashFan(4, 0.8); R.add(cash);
   const fx = new THREE.Group(); R.add(fx); const snow = makeSnow(); R.add(snow.obj);
-  const breaths = [ron, dale, earl, ...extras].map((a, i) => { const b = F.breath(() => MOUTH[i], () => v3(Math.sin(a.pose.heading ?? 0), 0.06, Math.cos(a.pose.heading ?? 0)), { period: 2.6 + 0.3 * i, phase: i * 0.7, alpha: 0.7, size: [0.03, 0.34], shade: "#9db4d6", life: 1.9 }); R.add(b.obj); return b; });
+  const breaths = [ron, dale, earl, ...extras].map((a, i) => { const b = F.breath(() => MOUTH[i], () => v3(Math.sin(a.pose.heading ?? 0), 0.06, Math.cos(a.pose.heading ?? 0)), { period: 1.7 + 0.25 * i, phase: i * 0.7, alpha: 0.9, size: [0.05, 0.46], shade: "#9db4d6", life: 1.9 }); R.add(b.obj); return b; });
   const shelf = new F.SnowShelf({ edge: [-9.2, 5.6, -36], yaw: Math.PI / 2, pitch: 0, w: 5, depth: 1.0, thick: 0.2, groundY: 0.12, start: A(4) + 0.1 }); fx.add(shelf.obj);
   const icicles = new F.Icicles({ edge: [-8.4, 3.9, -41.5], yaw: Math.PI / 2, width: 3, count: 12, groundY: 0.12, breakAt: A(4) + 0.05, stagger: 0.2 }); fx.add(icicles.obj);
   const birds = new F.BirdFlock({ a: [-4, 8, -22], b: [4, 8, -22], sag: 0.3, count: 8, burstAt: A(4) + 0.1, away: [0.4, 0.5, 1] }); fx.add(birds.obj);
@@ -247,12 +251,13 @@ const townShots = (): ShotSpec[] => [
   // 7 bumper-height dolly down the queue, ends on Ron turning
   mkShot("w07", 7, sm([-1.8, 0.55, -4], [0.6, 0.6, -32], [1.5, 0.6, -14], [4.5, 1.1, -38], 58), { shadowR: 30 }),
   // 8 air fill: chuck on the valve, thermostat 68F
-  mkShot("w08", 8, mv([9.2, 1.15, -41.6], [8.3, 0.85, -42.5], [6.0, 0.45, -44.4], [5.8, 0.4, -44.5], 38), { shadowR: 14, near: 0.03 }, -1.3),
+  mkShot("w08", 8, mv([8.6, 1.05, -41.8], [7.7, 0.8, -42.8], [5.9, 0.6, -44.8], [5.8, 0.5, -44.9], 40), { shadowR: 14, near: 0.03 }, -1.3),
   // 9 sandwich board: wipe AIR: FREE, chalk $20 PER TIRE
   mkShot("w09", 9, tcam((r) => { const b = r.G.spots.board.pos; return sm([b.x - 4.6, 1.35, b.z + 2.6], [b.x - 4.0, 1.25, b.z + 2.1], [b.x - 0.4, 0.85, b.z + 0.5], [b.x - 0.3, 0.85, b.z + 0.3], 40); }), { shadowR: 14, near: 0.03 }, -1.3),
   // 12 three punch-ins: Earl + sticky note, plow driver, Dale's coffee
-  mkShot("w12", 12, keys([[A(12), [QX - 2.4, 1.3, -5.5], [QX, 1.0, -8], 36], [A(12) + 0.7, [QX - 2.2, 1.28, -5.6], [QX, 1.0, -8], 36], [A(12) + 0.78, [QX - 2.6, 1.3, -13.4], [QX, 1.05, -19.4], 34], [A(12) + 1.5, [QX - 2.4, 1.3, -13.5], [QX, 1.05, -19.4], 33],
-    [A(12) + 1.58, [-2.4, 1.4, -22], [-3.7, 1.05, -28.4], 34], [B(12), [-2.6, 1.35, -22.2], [-3.7, 1.05, -28.4], 30]]), { shadowR: 20 }),
+  mkShot("w12", 12, keys([[A(12), [QX - 5.2, 1.45, QZ[0] + 3.0], [QX - 0.8, 1.4, QZ[0] - 0.2], 44], [A(12) + 0.7, [QX - 4.9, 1.42, QZ[0] + 2.7], [QX - 0.8, 1.4, QZ[0] - 0.2], 42],
+    [A(12) + 0.78, [QX - 5.2, 1.45, QZ[2] + 3.0], [QX - 1.2, 1.4, QZ[2] - 0.2], 42], [A(12) + 1.5, [QX - 4.9, 1.42, QZ[2] + 2.7], [QX - 1.2, 1.4, QZ[2] - 0.2], 40],
+    [A(12) + 1.58, [-6.4, 1.35, -25.4], [-4.1, 1.2, -28.4], 34], [B(12), [-6.2, 1.35, -25.6], [-4.0, 1.2, -28.4], 32]]), { shadowR: 20 }),
   // 13 Dale's cruiser rolls down Main Street, spotlight sweeping; cut inside over his shoulder, pin in Ron's photo
   mkShot("w13", 13, (u, t) => { const k = (t - A(13)) / D(13); const z = -2 - 28 * ease(k * 0.97);
     // tracking alongside the cruiser, then swung round to its front-left: Dale at the wheel seen through the windscreen, visor photos above him
@@ -269,8 +274,9 @@ const townShots = (): ShotSpec[] => [
   // 26 TIME-LAPSE · 1 HOUR: Ron and Dale on stools by the sealed wheel, clock + thermometer
   mkShot("w26", 26, sm([3.9, 1.45, B2 + 2.9], [4.7, 1.35, B2 + 2.5], [9.4, 0.95, B2 - 0.3], [9.6, 0.95, B2 - 0.3], 46), { shadowR: 14 }, -1.3),
   // 27 Earl at the front of the queue: thought bubble, round tire, "26 PSI"
-  mkShot("w27", 27, keys([[A(27), [QX + 0.95, 1.3, QZ[0] + 1.3], [QX - 0.2, 1.1, QZ[0] - 0.2], 48], [A(27) + 0.75, [QX + 1.0, 1.28, QZ[0] + 1.25], [QX - 0.2, 1.1, QZ[0] - 0.2], 48],
-    [A(27) + 0.85, [QX + 1.8, 0.5, QZ[0] + 2.4], [QX + 0.9, 0.35, QZ[0] + 1.3], 42], [A(27) + 1.4, [QX + 1.7, 0.5, QZ[0] + 2.3], [QX + 0.9, 0.35, QZ[0] + 1.3], 40], [A(27) + 1.5, [QX + 1.0, 1.3, QZ[0] + 1.3], [QX - 0.2, 1.1, QZ[0] - 0.2], 48], [B(27), [QX + 1.1, 1.3, QZ[0] + 1.2], [QX - 0.2, 1.15, QZ[0] - 0.2], 44]]), { shadowR: 12, near: 0.02 }),
+  mkShot("w27", 27, keys([[A(27), [QX - 5.3, 1.45, QZ[0] + 3.4], [QX - 1.3, 1.5, QZ[0] - 0.4], 44], [A(27) + 0.75, [QX - 5.0, 1.42, QZ[0] + 3.1], [QX - 1.3, 1.5, QZ[0] - 0.4], 42],
+    [A(27) + 0.85, [QX - 4.6, 0.95, QZ[0] - 4.4], [QX - 0.9, 0.85, QZ[0] - 0.9], 46], [A(27) + 1.45, [QX - 4.3, 0.95, QZ[0] - 4.1], [QX - 0.9, 0.85, QZ[0] - 0.9], 44],
+    [A(27) + 1.55, [QX - 5.0, 1.42, QZ[0] + 3.2], [QX - 1.3, 1.5, QZ[0] - 0.4], 42], [B(27), [QX - 4.8, 1.4, QZ[0] + 3.0], [QX - 1.3, 1.5, QZ[0] - 0.4], 40]]), { shadowR: 12, near: 0.02 }),
 ];
 const townSpringShots = (): ShotSpec[] => [mkShot("w29", 29, S6(29), { shadowR: 14 }, -1.3)];
 
@@ -286,7 +292,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
   // exterior details (wdetail.ts): all off in the spring shot; the shoveller is a far extra, so it only shows on exterior street shots
   const det = r.det, ext = [1, 3, 4, 6, 7, 8, 9, 12, 13, 23, 24, 25, 26, 27].includes(n), spr = n === 29;
   springSet(r, det.root, spr); det.group.visible = !spr; det.grass.visible = spr; det.shov.obj.visible = ext;
-  if (!spr) { det.smoke?.update(t, cam); det.smoke?.setLight(n === 6 ? "#9db4e0" : "#f4f7fb", n === 6 ? "#5a6a90" : "#a6b0be"); det.ice?.update(t, cam); if (ext) det.shov.update(t, cam); F.frostBright(n === 6 ? 0.5 : n === 12 || n === 13 ? 0.78 : 0.92); }
+  if (!spr) { det.smoke?.update(t, cam); det.smoke?.setLight(n === 6 ? "#9db4e0" : "#f4f7fb", n === 6 ? "#5a6a90" : "#a6b0be"); det.ice?.update(t, cam); if (ext) { const sv = det.shov; if (n === 3 || n === 7) { sv.pos.set(7.6, SW_Y + 0.006, n === 3 ? -9 : -19); sv.heading = -Math.PI / 2; } else { sv.pos.set(-7.1, SW_Y + 0.006, -33); sv.heading = Math.PI; } sv.update(t, cam); } F.frostBright(n === 6 ? 0.5 : n === 12 || n === 13 ? 0.78 : 0.92); }
   const { ron, dale, earl, extras, cruiser, cars, icons, G } = r;
   cars.forEach((c) => { c.visible = !spr; });
   const all = [ron, dale, earl, ...extras];
@@ -295,7 +301,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
   r.lens.mesh.visible = false; for (const ic of icons) ic.visible = false;
   cruiser.position.set(-3.8, 0, -80); poseRealCar(cruiser, 0, 0); setCruiser(cruiser, { t, door: 0 });
   G.setShutter(1, 1); G.setShutter(0.5, 2); G.setLights("day"); G.interior?.setClock(10 + t * 0.2); G.interior?.setDrawer(0);
-  cars.forEach((c, i) => { c.position.set(QX, 0, QZ[i]); c.rotation.y = Math.PI / 2; poseRealCar(c, 0, 0); });
+  cars.forEach((c, i) => { c.position.set(QX, 0, QZ[i]); c.rotation.y = Math.PI / 2; poseRealCar(c, 0, 0); const d = c.userData.realDriver as THREE.Object3D | undefined; if (d) d.visible = !((n === 12 && (i === 0 || i === 2)) || (n === 27 && i === 0)); });
   const sp = G.spots, isp = G.interior?.spots as NonNullable<typeof G.interior>["spots"], sg = r.sign; sg.setGlow(0);
   const show = (a: Actor) => { a.visible = true; };
   const icon = (i: number, on: boolean) => { const ic = icons[i]; ic.visible = on; if (on) { const c = cars[i]; ic.position.set(c.position.x, 2.35, c.position.z); ic.lookAt(cam.position); } };
@@ -352,8 +358,10 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     if (k > 0.55) { const e = extras[0]; e.visible = true; e.position.set(bp.x - 2.4, SW, bp.z - 1.4); e.pose = { heading: Math.PI / 2, face: "m_worried", right: { at: v3(bp.x - 1.9, 1.2, bp.z - 1.4), hand: "open" } }; r.cash.visible = true; r.cash.position.set(bp.x - 1.9, 1.2, bp.z - 1.4); r.cash.rotation.set(0, Math.PI / 2, 0.2); }
   } else if (n === 12) {
     sg.show({ time: "7:20", temp: -6 }); cars.forEach((c, i) => icon(i, true)); const k = t - A(12);
-    show(earl); earl.position.set(QX - 3.6, 0, QZ[0] - 0.4); earl.pose = { heading: Math.PI / 2, face: k < 0.5 ? "m_worried" : "rest" };
-    extras[0].visible = true; extras[0].position.set(QX - 3.4, 0, QZ[2] + 0.3); extras[0].pose = { heading: Math.PI / 2, face: "m_angry", talk: true };
+    // Earl and the plow driver stand at their driver doors (their seated twins are hidden), the dash icon glowing over each car
+    const camAt0 = v3(QX - 5.2, 0, QZ[0] + 3.0), camAt2 = v3(QX - 5.2, 0, QZ[2] + 3.0);
+    show(earl); earl.position.set(QX - 1.6, 0, QZ[0] - 0.2); earl.pose = { heading: heading(earl.position, camAt0), face: k < 0.5 ? "m_worried" : "rest", lookAt: v3(QX, 2.3, QZ[0]), left: k > 0.25 ? { at: v3(QX - 1.2, 1.85, QZ[0] - 0.1), hand: "point" } : undefined };
+    extras[0].visible = true; extras[0].position.set(QX - 1.6, 0, QZ[2] - 0.2); extras[0].pose = { heading: heading(extras[0].position, camAt2), face: "m_angry", talk: k > 0.9 && k < 1.5, lookAt: v3(QX, 2.3, QZ[2]) };
     cruiser.position.set(-3.8, 0, -28.4); cruiser.rotation.y = Math.PI / 2; cruiser.updateMatrixWorld(true); setCruiser(cruiser, { t, door: 0, icon: true, bar: "off" });
     show(dale); seatIn(dale, cruiser, k > 1.9 ? "m_shock" : "m_angry", v3(-3.8, 1.4, -34)); r.cup.visible = true;
     r.cup.position.copy(carPt(cruiser, 0.5, 1.0, -0.2)).lerp(dale.headWorld().add(v3(0, -0.15, 0.15)), 0.45 * (1 - cl((k - 1.95) / 0.1))); r.cup.update(t, cam);
@@ -403,10 +411,13 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     dale.pose = { heading: heading(dale.position, ron.position), legs: "sit", sit, face: kk > 2.0 ? "m_shock" : k > 0.5 ? "m_worried" : "m_angry", lookAt: kk < 1.5 ? wo : ron.position, lean: 0.1 };
     (r.clock.userData.setTime as (h: number, m: number, s: number) => void)(10 + (t - A(26)), ((t - A(26)) * 120) % 60, 0);
   } else if (n === 27) {
-    sg.show({ time: "7:30", temp: -4 }); const k = t - A(27); cars.forEach((c, i) => icon(i, i > 0)); r.bubble.visible = true; r.bubble.position.set(QX, 1.4, QZ[0]);
-    r.bubble.set(F.wfxUtil.sst(0, 0.6, k), F.wfxUtil.sst(0.9, 1.1, k)); r.bubble.update(t, cam);
-    show(earl); earl.position.set(QX, 0, QZ[0] + 2.3); earl.pose = { heading: Math.PI, face: k > 0.9 ? "m_happy" : "m_worried", lookAt: v3(QX, 1.2, QZ[0] - 0.2), right: k > 0.8 && k < 1.2 ? { at: v3(QX - 0.1, 1.5, QZ[0] + 0.5), hand: "point" } : undefined };
-    r.gauge.visible = true; r.gauge.userData.setValue(26); r.gauge.position.set(QX + 1.5, 0.9, QZ[0] + 1.2); r.gauge.rotation.set(0, 0.6, 0);
+    sg.show({ time: "7:30", temp: -4 }); const k = t - A(27); cars.forEach((c, i) => icon(i, i > 0));
+    // Earl stands by his front wheel; the thought bubble of a flat tire rises over his car, pops, and he checks the real, round tyre
+    const wheelP = carPt(cars[0], 1.2, 0.33, -0.9), camW = v3(QX - 5.3, 0, QZ[0] + 3.4), bow = cl((k - 0.8) / 0.2), pt = ease(bow);
+    r.bubble.visible = true; r.bubble.position.set(QX - 0.4, 1.15, QZ[0] - 0.5); r.bubble.set(F.wfxUtil.sst(0, 0.6, k), F.wfxUtil.sst(0.9, 1.1, k)); r.bubble.scale.setScalar(1.5); r.bubble.update(t, cam);
+    show(earl); earl.position.set(QX - 1.4, 0, QZ[0] - 0.3);
+    earl.pose = { heading: lerp(heading(earl.position, camW), heading(earl.position, wheelP), pt), face: k > 0.9 ? "m_happy" : "m_worried", lookAt: k < 0.85 ? v3(QX - 0.4, 2.1, QZ[0] - 0.5) : wheelP.clone().setY(0.5), bend: 0.45 * pt,
+      right: k > 0.8 ? { at: v3(wheelP.x - 0.1, 0.62, wheelP.z + 0.25), hand: "point", aim: v3(1, -0.4, -0.5) } : undefined };
   }
   if (n === 22 || n === 29 || n === 6) { r.thermo.visible = true; r.clock.visible = true; r.clock.position.copy(isp.clock); r.thermo.position.copy(isp.thermostat); }
   for (const a of all) if (a.visible) { a.update(t, cam); if (a.pose.legs !== "sit") supports.push([a.who, a, a.position.y]); }
@@ -415,7 +426,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
       trails.push({ from: a === ron ? [12.0, a.position.z - 0.3] : [5.4, a.position.z + 0.5], to: [a.position.x, a.position.z] });
     det.feet.setFresh(trails); }
   // breath fog on exterior shots: a puff from each visible character's mouth (idle every ~2.6 s, more while the narration plays)
-  [ron, dale, earl, ...extras].forEach((a, i) => { const b = r.breaths[i], on = a.visible && [3, 4, 7, 9, 12, 24, 25, 27].includes(n); b.obj.visible = on; if (on) { MOUTH[i].copy(a.mouthWorld()); b.update(t, cam); } });
+  [ron, dale, earl, ...extras].forEach((a, i) => { const b = r.breaths[i], on = a.visible && [1, 3, 4, 6, 7, 8, 9, 12, 23, 24, 25, 26, 27].includes(n); b.obj.visible = on; if (on) { MOUTH[i].copy(a.mouthWorld()); b.update(t, cam); } });
   if (n === 23 || n === 9) supports.push(["board", r.board, sp.board.pos.y]);
   if (n === 24) supports.push(["glove", r.glove, sp.gloveOut.y]);
   if (n === 26) { supports.push(["wheel", r.wheel, sp.wheelOut.y]); supports.push(["thermometer", r.therm, sp.wheelOut.y]); }
@@ -475,8 +486,9 @@ const lsh = (key: string, n: number, cam: ShotSpec["cam"], tod: ShotSpec["tod"],
 const shot_tod = (s: ShotSpec) => s.tod;
 const lotShots: ShotSpec[] = [
   // cruiser at LC.pos, nose to +z; driver side faces +x. local (lx, lz) -> world (6.2 - lz, 3.2 + lx)
-  lsh("l14", 14, keys([[A(14), [8.6, 1.3, 10], [6.2, 0.9, 3.5], 44], [A(14) + 1.5, [9.7, 1.2, 6.9], [7.2, 0.9, 3.6], 40], [A(14) + 1.8, [-0.3, 0.9, 4.4], [-2.2, 0.9, 0.95], 40], [B(14), [-0.7, 0.85, 4.0], [-2.2, 0.9, 0.95], 36]]), "night"),
-  lsh("l15", 15, keys([[A(15), [-0.4, 1.0, 3.4], [-2.2, 1.0, 0.95], 44], [A(15) + 0.5, [-1.0, 1.4, 3.6], [2.0, 1.0, 5.5], 52], [B(15), [-2.5, 1.5, 3.4], [3.0, 1.0, 6.0], 52]]), "night"),
+  lsh("l14", 14, keys([[A(14), [8.6, 1.3, 10], [6.2, 0.9, 3.5], 44], [A(14) + 1.1, [9.7, 1.2, 6.9], [7.2, 0.9, 3.6], 40], [A(14) + 1.35, [-0.3, 0.9, 4.4], [-2.2, 0.9, 0.95], 40], [B(14), [-0.7, 0.85, 4.0], [-2.2, 0.9, 0.95], 36]]), "night"),
+  // 15 Dale bursts out of the snow (seen from the street, as shot 14 ends), then the camera whips round behind him: the beam sweeps the lot, icons click on, the cat on a hood
+  lsh("l15", 15, keys([[A(15), [-0.4, 1.0, 3.4], [-2.2, 1.0, 0.95], 44], [A(15) + 0.4, [-0.5, 1.05, 3.3], [-2.1, 1.0, 0.95], 44], [A(15) + 0.52, [-3.4, 2.5, 3.2], [0.2, 0.5, -4.6], 58], [B(15), [-3.2, 2.5, 3.0], [2.0, 0.5, -5.0], 58]]), "night"),
   lsh("l16", 16, sm([11.2, 1.55, 0.9], [10.2, 1.4, 1.5], [6.5, 1.05, 3.4], [6.5, 1.05, 3.4], 40), "sunrise"),
   lsh("l17", 17, keys([[A(17), [8.7, 1.35, 8.1], [6.6, 1.15, 3.6], 40], [A(17) + 0.7, [8.3, 1.3, 7.6], [6.6, 1.1, 3.5], 36], [B(17), [7.9, 1.25, 7.2], [6.6, 1.1, 3.5], 34]]), "sunrise", { near: 0.03, dof: 0.5 }),
   lsh("l18", 18, keys([[A(18), [12.6, 1.5, 1.2], [6.6, 2.0, 5.2], 48], [B(18), [11.0, 1.2, 2.6], [7.4, 1.0, 4.7], 40]]), "night", { near: 0.03 }),
@@ -487,7 +499,7 @@ const lotShots: ShotSpec[] = [
 const lotMod = (): SetModule => {
   const L = makeLotSet(lotShots, (t, shot) => { const n = parseInt(shot.key.slice(1)); const p = LC.pos;
     const f: LotFrame = { mode: shot.tod === "sunrise" ? "dawn" : "night", exhaust: n >= 16 ? 0.7 : 0.4, icons: n === 15 ? Math.floor((t - A(15)) * 6) : n >= 16 ? 6 : 0, cat: n === 15 ? (t - A(15) > 0.6 ? "look" : "blink") : "open" };
-    f.cruiser = { pos: n === 14 ? [p[0], 0, p[2] + 10 * (1 - ease((t - A(14)) / 0.6))] as V3 : p, t, headlights: n === 14 && t - A(14) < 0.6, bar: "off", door: n === 14 ? ease(cl((t - A(14) - 0.62) / 0.35)) : n === 15 ? 1 : 0, icon: n >= 17 && (n > 17 || t - A(17) > 0.3) };
+    f.cruiser = { pos: n === 14 ? [p[0], 0, p[2] + 10 * (1 - ease((t - A(14)) / 0.45))] as V3 : p, t, headlights: n === 14 && t - A(14) < 0.45, bar: "off", door: n === 14 ? ease(cl((t - A(14) - 0.42) / 0.3)) : n === 15 ? 1 : 0, icon: n >= 17 && (n > 17 || t - A(17) > 0.3) };
     return f; });
   return { ...L, build: (root) => { const inst = L.build(root); const R = new THREE.Group(); root.add(R);
     const dale = createActor("dale"); R.add(dale); const fl = F.flashlight({ intensity: 60 }); R.add(fl); const snow = F.snowHatPile({ headY: 1.7, hatR: 0.18 }); R.add(snow);
@@ -502,11 +514,11 @@ const lotMod = (): SetModule => {
       const car = lotCruiser(); dale.pose = {}; dale.clearWalk(); dale.visible = true; gauge.visible = spray.visible = foam.visible = det.visible = false; fl.visible = false; snow.visible = false; bs.group.visible = n === 18;
       const cp = v3(LC.pos[0], LC.pos[1], LC.pos[2]); const wheel = v3(cp.x + 0.88, 0.32, cp.z + 1.35); const stand = wheel.clone().add(v3(0.62, 0, 0.5)).setY(0);
       let ground: number | null = 0;
-      if (n === 14 && t - A(14) < 1.65 && car) {   // the door swings open and Dale climbs out (the camera holds on the car, then whips to the hedge)
+      if (n === 14 && t - A(14) < 1.2 && car) {   // the door swings open and Dale climbs out (the camera holds on the car, then whips to the hedge)
         car.updateMatrixWorld(true); const seat = carPt(car, SEAT.x, SEAT.floor, SEAT.z), out = carPt(car, -0.05, 0, -1.25);
-        dale.position.copy(seat); dale.exit({ t0: A(14) + 0.78, seat, to: out, height: SEAT.y - SEAT.floor, heading: Math.PI / 2, dur: 0.85 });
+        dale.position.copy(seat); dale.exit({ t0: A(14) + 0.55, seat, to: out, height: SEAT.y - SEAT.floor, heading: Math.PI / 2, dur: 0.62 });
         dale.pose = { face: "m_worried", lookAt: v3(2, 1, -3) }; ground = null;
-      } else if (n === 14) { dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]); snow.visible = true; snow.set(cl((t - A(14) - 1.8) / 0.9)); snow.position.copy(dale.position);
+      } else if (n === 14) { dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]); snow.visible = true; snow.set(cl((t - A(14) - 1.3) / 0.8)); snow.position.copy(dale.position);
         fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.55, dale.position.z - 0.1); fl.lookAt(v3(2, 0.5, -3)); fl.updateMatrixWorld(true);
         dale.pose = { heading: heading(dale.position, v3(2, 0, -3)), legs: "crouch", face: "m_worried", lookAt: v3(2, 1, -3), right: { obj: fa, hand: { grip: 0.016 } } };
       } else if (n === 15) { dale.position.set(LOT.crouch[0] + 0.4 * ease(k), 0, LOT.crouch[2]); snow.visible = k < 0.3; snow.burst(cl(k / 0.25)); snow.position.copy(dale.position); fl.visible = true; fl.setOn(true);

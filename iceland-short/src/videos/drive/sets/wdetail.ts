@@ -95,7 +95,7 @@ export function parkedCar(kind: "teslamodel3" | "mercedesbenzsprinter", color: s
 export class ChimneySmoke {
   obj = new THREE.Group(); private v: F.Vapour[] = [];
   constructor(tops: THREE.Vector3[], wind: V3 = [0.32, 0, 0.08]) {
-    tops.forEach((p, i) => { const s = F.steam(p.clone(), { count: 30, life: 6.5, speed: 0.55, spread: 0.12, drag: 0.5, rise: 0.22, wind, size: [0.14, 1.25], alpha: 0.3, swirl: 0.12, grow: 0.6, color: "#eef1f5", shade: "#a2acb9", seed: 3 + i * 5, fadeIn: 0.25,
+    tops.forEach((p, i) => { const s = F.steam(p.clone(), { count: 30, life: 6.5, speed: 0.55, spread: 0.12, drag: 0.5, rise: 0.22, wind, size: [0.2, 1.8], alpha: 0.5, swirl: 0.12, grow: 0.6, color: "#eef1f5", shade: "#a2acb9", seed: 3 + i * 5, fadeIn: 0.25,
       env: (tE) => 0.65 + 0.35 * Math.sin(tE * 0.7 + i * 1.9) }); this.v.push(s); this.obj.add(s.obj); });
   }
   update(t: number, cam: THREE.Camera) { for (const v of this.v) v.update(t, cam); }
