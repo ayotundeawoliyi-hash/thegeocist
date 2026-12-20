@@ -470,7 +470,10 @@ const hillMod = (): SetModule => {
   const shots: ShotSpec[] = [
     // 2 dash icon -> whip to the round tire -> whip back
     { key: "h02", a: A(2), tod: "day", sunEl: 22, sunAz: 2.2, shadowR: 26, near: 0.03, cam: hcam((r, u, t) => { const h = r.heroes[0], tr = h.tire, c = h.carPos, k = t - A(2);
-      const dash: Cam = { pos: [tr.x + 0.9 * (1 - u * 0.2), c.y + 1.45, c.z + 2.2], look: [c.x, c.y + 1.05, c.z + 0.4], fov: 34 };
+      // through the windshield onto the glowing tyre icon on the dash (icon at car-local (0.86, 1.02, -0.3), facing the car's +x / nose)
+      h.car.updateMatrixWorld(true); const icW = h.car.localToWorld(v3(0.86, 1.02, -0.3)), fw = v3(1, 0, 0).transformDirection(h.car.matrixWorld).setY(0).normalize(), sd = v3(-fw.z, 0, fw.x);
+      const dP = icW.clone().addScaledVector(fw, 2.3 - 0.45 * u).addScaledVector(sd, -0.35).add(v3(0, 0.32, 0));
+      const dash: Cam = { pos: dP.toArray() as V3, look: icW.toArray() as V3, fov: 30 };
       const tyre: Cam = { pos: [tr.x - 2.6 + 0.3 * u, tr.y + 0.9, tr.z + 2.4], look: [tr.x + 0.6, tr.y + 0.75, tr.z - 0.6], fov: 40 };
       const w1 = cl((k - 1.26) / 0.12), w2 = cl((k - 2.06) / 0.12), m = ease(w1) * (1 - ease(w2));
       return { pos: lerp3(dash.pos, tyre.pos, m), look: lerp3(dash.look, tyre.look, m), fov: lerp(dash.fov, tyre.fov, m), roll: 0.05 * Math.sin(m * Math.PI) }; }) },
