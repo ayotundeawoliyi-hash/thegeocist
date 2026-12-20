@@ -423,7 +423,7 @@ function build(root: THREE.Group): Built {
     const dr = berm(len * 0.8, 0.5, 0.18, si + ri * 20, pileM); dr.rotation.y = Math.PI / 2; dr.position.set(car.position.x - 1.05, 0, car.position.z); R.add(dr); }));
   const iconOrder = [3, 9, 1, 6, 11, 0, 7, 4, 12, 2, 10, 5, 8].filter((i) => i < icons.length);
   // ---- the cruiser (idles in the front row)
-  const cruiser = makeCruiser({ driver: false }); R.add(cruiser); lastCruiser = cruiser;
+  const cruiser = makeCruiser({ driver: false, visorDown: false }); R.add(cruiser); lastCruiser = cruiser;
   // ---- exhaust: soft puffs that rise, grow and fade from the tail pipe (deterministic in t)
   const puffM = new THREE.MeshBasicMaterial({ map: puffTex(), transparent: true, depthWrite: false, color: "#dfe5ec", opacity: 1 });
   const puffs = Array.from({ length: 16 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), puffM.clone()); m.renderOrder = 7; m.userData.noInk = true; R.add(m); return m; });

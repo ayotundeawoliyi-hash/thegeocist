@@ -6,6 +6,9 @@ import React, { useEffect, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import { FPS } from "./core";
+import { Watermark } from "../common/Watermark";
+// the watermark: top-left first, then top-right, upper-left, upper-right; never the centre, clear of captions and panels
+const WM_SPOTS: React.CSSProperties[] = [{ left: 48, top: 150 }, { right: 48, top: 150 }, { left: 48, top: 520 }, { right: 48, top: 520 }];
 import { camAt, LABELS, PANELS, townReady } from "./sets/wfilmSets";
 
 let fontsReady = false;
@@ -41,11 +44,13 @@ export const WinterOverlay: React.FC = () => {
         const len = Math.max(2, d.num.length), fs = Math.max(96, Math.min(190, 280 / (0.66 * len)));
         const wpx = 70 + 0.62 * fs * len + (d.unit ? 22 + 0.7 * 52 * d.unit.length : 0), half = wpx / 2 + 26;   // the panel's width (estimate), kept fully on screen
         const x = Math.min(1080 - half, Math.max(half, pt[0] + (p.dx ?? 0))), y = Math.min(1450, Math.max(380, pt[1] + (p.dy ?? 0)));
-        return <div key={i} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) scale(${popScale(t - p.s).toFixed(3)})`, display: "flex", alignItems: "baseline", gap: 12, padding: "10px 30px 14px", borderRadius: 30,
+        return <div key={i} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) scale(${popScale(t - p.s).toFixed(3)})`, display: "flex", flexWrap: "wrap", justifyContent: "center", maxWidth: 520, alignItems: "baseline", columnGap: 12, padding: "10px 30px 14px", borderRadius: 30,
           border: "5px solid #37d4ff", background: "rgba(6,14,26,0.72)", boxShadow: "0 0 24px rgba(55,212,255,0.35)" }}>
           <span style={{ fontFamily: "WMont", fontWeight: 900, fontSize: fs, lineHeight: 1, color: p.col ?? "#ff3b30", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em", textShadow: SHADOW }}>{d.num}</span>
           {d.unit ? <span style={{ fontFamily: "WMont", fontWeight: 800, fontSize: 52, color: "#ffffff", textTransform: "uppercase", letterSpacing: "0.04em", textShadow: SHADOW }}>{d.unit}</span> : null}
+          {p.label ? <div style={{ flexBasis: "100%", textAlign: "center", marginTop: 6, fontFamily: "WMont", fontWeight: 800, fontSize: 38, lineHeight: 1.1, color: "#ffffff", letterSpacing: "0.03em", textShadow: SHADOW }}>{p.label}</div> : null}
         </div>; })}
+      <Watermark spots={WM_SPOTS} />
     </AbsoluteFill>
   );
 };

@@ -475,7 +475,7 @@ const lsh = (key: string, n: number, cam: ShotSpec["cam"], tod: ShotSpec["tod"],
 const shot_tod = (s: ShotSpec) => s.tod;
 const lotShots: ShotSpec[] = [
   // cruiser at LC.pos, nose to +z; driver side faces +x. local (lx, lz) -> world (6.2 - lz, 3.2 + lx)
-  lsh("l14", 14, keys([[A(14), [8.6, 1.3, 10], [6.2, 0.9, 3.5], 44], [A(14) + 1.0, [-0.3, 0.9, 4.4], [-2.2, 0.9, 0.95], 40], [B(14), [-0.7, 0.85, 4.0], [-2.2, 0.9, 0.95], 36]]), "night"),
+  lsh("l14", 14, keys([[A(14), [8.6, 1.3, 10], [6.2, 0.9, 3.5], 44], [A(14) + 1.5, [9.7, 1.2, 6.9], [7.2, 0.9, 3.6], 40], [A(14) + 1.8, [-0.3, 0.9, 4.4], [-2.2, 0.9, 0.95], 40], [B(14), [-0.7, 0.85, 4.0], [-2.2, 0.9, 0.95], 36]]), "night"),
   lsh("l15", 15, keys([[A(15), [-0.4, 1.0, 3.4], [-2.2, 1.0, 0.95], 44], [A(15) + 0.5, [-1.0, 1.4, 3.6], [2.0, 1.0, 5.5], 52], [B(15), [-2.5, 1.5, 3.4], [3.0, 1.0, 6.0], 52]]), "night"),
   lsh("l16", 16, sm([11.2, 1.55, 0.9], [10.2, 1.4, 1.5], [6.5, 1.05, 3.4], [6.5, 1.05, 3.4], 40), "sunrise"),
   lsh("l17", 17, keys([[A(17), [8.7, 1.35, 8.1], [6.6, 1.15, 3.6], 40], [A(17) + 0.7, [8.3, 1.3, 7.6], [6.6, 1.1, 3.5], 36], [B(17), [7.9, 1.25, 7.2], [6.6, 1.1, 3.5], 34]]), "sunrise", { near: 0.03, dof: 0.5 }),
@@ -487,7 +487,7 @@ const lotShots: ShotSpec[] = [
 const lotMod = (): SetModule => {
   const L = makeLotSet(lotShots, (t, shot) => { const n = parseInt(shot.key.slice(1)); const p = LC.pos;
     const f: LotFrame = { mode: shot.tod === "sunrise" ? "dawn" : "night", exhaust: n >= 16 ? 0.7 : 0.4, icons: n === 15 ? Math.floor((t - A(15)) * 6) : n >= 16 ? 6 : 0, cat: n === 15 ? (t - A(15) > 0.6 ? "look" : "blink") : "open" };
-    f.cruiser = { pos: n === 14 ? [p[0], 0, p[2] + 10 * (1 - ease((t - A(14)) / 0.6))] as V3 : p, t, headlights: n === 14 && t - A(14) < 0.6, bar: "off", door: n === 14 && t - A(14) > 0.7 ? 1 : 0, icon: n >= 17 && (n > 17 || t - A(17) > 0.3) };
+    f.cruiser = { pos: n === 14 ? [p[0], 0, p[2] + 10 * (1 - ease((t - A(14)) / 0.6))] as V3 : p, t, headlights: n === 14 && t - A(14) < 0.6, bar: "off", door: n === 14 ? ease(cl((t - A(14) - 0.62) / 0.35)) : n === 15 ? 1 : 0, icon: n >= 17 && (n > 17 || t - A(17) > 0.3) };
     return f; });
   return { ...L, build: (root) => { const inst = L.build(root); const R = new THREE.Group(); root.add(R);
     const dale = createActor("dale"); R.add(dale); const fl = F.flashlight({ intensity: 60 }); R.add(fl); const snow = F.snowHatPile({ headY: 1.7, hatR: 0.18 }); R.add(snow);
@@ -502,7 +502,11 @@ const lotMod = (): SetModule => {
       const car = lotCruiser(); dale.pose = {}; dale.clearWalk(); dale.visible = true; gauge.visible = spray.visible = foam.visible = det.visible = false; fl.visible = false; snow.visible = false; bs.group.visible = n === 18;
       const cp = v3(LC.pos[0], LC.pos[1], LC.pos[2]); const wheel = v3(cp.x + 0.88, 0.32, cp.z + 1.35); const stand = wheel.clone().add(v3(0.62, 0, 0.5)).setY(0);
       let ground: number | null = 0;
-      if (n === 14) { dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]); snow.visible = true; snow.set(cl((t - A(14) - 0.7) / 1.0)); snow.position.copy(dale.position);
+      if (n === 14 && t - A(14) < 1.65 && car) {   // the door swings open and Dale climbs out (the camera holds on the car, then whips to the hedge)
+        car.updateMatrixWorld(true); const seat = carPt(car, SEAT.x, SEAT.floor, SEAT.z), out = carPt(car, -0.05, 0, -1.25);
+        dale.position.copy(seat); dale.exit({ t0: A(14) + 0.78, seat, to: out, height: SEAT.y - SEAT.floor, heading: Math.PI / 2, dur: 0.85 });
+        dale.pose = { face: "m_worried", lookAt: v3(2, 1, -3) }; ground = null;
+      } else if (n === 14) { dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]); snow.visible = true; snow.set(cl((t - A(14) - 1.8) / 0.9)); snow.position.copy(dale.position);
         fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.55, dale.position.z - 0.1); fl.lookAt(v3(2, 0.5, -3)); fl.updateMatrixWorld(true);
         dale.pose = { heading: heading(dale.position, v3(2, 0, -3)), legs: "crouch", face: "m_worried", lookAt: v3(2, 1, -3), right: { obj: fa, hand: { grip: 0.016 } } };
       } else if (n === 15) { dale.position.set(LOT.crouch[0] + 0.4 * ease(k), 0, LOT.crouch[2]); snow.visible = k < 0.3; snow.burst(cl(k / 0.25)); snow.position.copy(dale.position); fl.visible = true; fl.setOn(true);
@@ -551,14 +555,14 @@ export const LABELS = [
   { s: A(11), e: B(11), text: "OVERNIGHT" }, { s: A(24), e: B(24), text: "TIME-LAPSE · 15 MIN" },
   { s: A(25), e: B(25), text: "OVERNIGHT · TIME-LAPSE" }, { s: A(26), e: B(26), text: "TIME-LAPSE · 1 HOUR" },
 ];
-export type PanelSpec = { s: number; e: number; txt: (t: number) => { num: string; unit: string }; at: (t: number) => THREE.Vector3 | null; dx?: number; dy?: number; col?: string };
+export type PanelSpec = { s: number; e: number; txt: (t: number) => { num: string; unit: string }; label?: string; at: (t: number) => THREE.Vector3 | null; dx?: number; dy?: number; col?: string };
 const clicks25 = (t: number) => Math.floor(cl((t - A(25) - 0.2) / 1.7) * 6);
 export const PANELS: PanelSpec[] = [
-  { s: A(21), e: B(21), txt: () => ({ num: "26", unit: "PSI" }), at: () => LOTG.clone().add(v3(0, 0.0, 0)), dx: -262, dy: 20 },
-  { s: A(21), e: B(21), txt: () => ({ num: "35", unit: "PSI" }), at: () => LOTG.clone().add(v3(0, 0.0, 0)), dx: 262, dy: 20, col: "#ffffff" },
-  { s: A(24) + 0.25, e: B(24), txt: () => ({ num: "−14%", unit: "" }), at: () => (TW ? TW.G.spots.gloveOut.clone().add(v3(0, 0.55, 0)) : null), dy: -120 },
-  { s: A(25) + 0.2, e: B(25), txt: (t) => ({ num: String(Math.max(-4, 56 - clicks25(t) * 10)), unit: "°F" }), at: () => (TW ? signP() : null), dx: -150, dy: 330 },
-  { s: A(25) + 0.2, e: B(25), txt: (t) => ({ num: String(32 - clicks25(t)), unit: "PSI" }), at: () => (TW ? v3(5.55, 1.3, -32.95) : null), dx: 120, dy: -215 },
-  { s: A(26) + 0.6, e: B(26), txt: () => ({ num: "−10", unit: "°F" }), at: () => (TW ? TW.G.spots.wheelOut.clone().add(v3(0, 0.6, 0)) : null), dx: -250, dy: 10 },
-  { s: A(26) + 0.9, e: B(26), txt: () => ({ num: "−1", unit: "PSI" }), at: () => (TW ? TW.G.spots.wheelOut.clone().add(v3(0, 0.6, 0)) : null), dx: 250, dy: 10 },
+  { s: A(21), e: B(21), txt: () => ({ num: "26", unit: "PSI" }), label: "IN HIS TIRE", at: () => LOTG.clone().add(v3(0, 0.0, 0)), dx: -262, dy: 20 },
+  { s: A(21), e: B(21), txt: () => ({ num: "35", unit: "PSI" }), label: "WHAT IT NEEDS", at: () => LOTG.clone().add(v3(0, 0.0, 0)), dx: 262, dy: 20, col: "#ffffff" },
+  { s: A(24) + 0.25, e: B(24), txt: () => ({ num: "−14%", unit: "" }), label: "COLD AIR SHRINKS", at: () => (TW ? TW.G.spots.gloveOut.clone().add(v3(0, 0.55, 0)) : null), dy: -120 },
+  { s: A(25) + 0.2, e: B(25), txt: (t) => ({ num: String(Math.max(-4, 56 - clicks25(t) * 10)), unit: "°F" }), label: "OUTSIDE", at: () => (TW ? signP() : null), dx: -150, dy: 330 },
+  { s: A(25) + 0.2, e: B(25), txt: (t) => ({ num: String(32 - clicks25(t)), unit: "PSI" }), label: "AIR IN THE TIRE", at: () => (TW ? v3(5.55, 1.3, -32.95) : null), dx: 120, dy: -215 },
+  { s: A(26) + 0.6, e: B(26), txt: () => ({ num: "−10", unit: "°F" }), label: "10 DEGREES COLDER", at: () => (TW ? TW.G.spots.wheelOut.clone().add(v3(0, 0.6, 0)) : null), dx: -250, dy: 10 },
+  { s: A(26) + 0.9, e: B(26), txt: () => ({ num: "−1", unit: "PSI" }), label: "= 1 PSI LESS AIR", at: () => (TW ? TW.G.spots.wheelOut.clone().add(v3(0, 0.6, 0)) : null), dx: 250, dy: 10 },
 ];

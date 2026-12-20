@@ -7,7 +7,7 @@
 //     torso stays put. The hat is a separate layer on the head: the cap bill points sideways in profile, the campaign brim
 //     reads as a disc, and from behind the back of the hat and the hair show.
 //   - arms, hands, legs and boots are real 3D: thick ink tubes on two-bone IK (elbows and knees bend the natural way),
-//     chunky ink hands with three fingers and a thumb that close round what they hold, lit boots with an ink outline.
+//     round solid ink-ball hands (2D style, no fingers; held props sit in the ball), lit boots with an ink outline.
 //     Shoulders and hips are real points on the turning body, so limbs follow the turned body and the far ones are hidden
 //     behind it.
 //   - feet are planted on the ground by a gait driven by distance walked (no skating): each foot stays still through its
@@ -166,6 +166,7 @@ class InkTube {
 // x = y cross z (the thumb is on +x for a right hand, -x for a left hand). Three chunky fingers and a thumb, two segments
 // each, curl toward +z. A grip closes each segment until it touches a cylinder (axis along x) in front of the palm.
 type Chain = { root: THREE.Group; j2: THREE.Group; base: THREE.Vector3; bx: THREE.Vector3; by: THREE.Vector3; bz: THREE.Vector3; l1: number; l2: number; r: number };
+const BALL_HANDS = true, BALL_R = 13, FLAT_FEET = true;   // drawing units
 const FU = { palm: [15, 14.5, 10], palmY: 10, knY: 20, fx: [-9.5, 0, 9.5], fr: 5.6, l1: 10.5, l2: 9.5, tr: 6.0, tl1: 9.5, tl2: 8.5 };
 class InkHand {
   readonly g = new THREE.Group(); readonly socket = new THREE.Object3D();
@@ -186,6 +187,10 @@ class InkHand {
     for (const fx of FU.fx) this.fingers.push(mk(new THREE.Vector3(s * fx * u, FU.knY * u, 0.5 * u), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), FU.l1 * u, FU.l2 * u, FU.fr * u));
     this.thumb = mk(new THREE.Vector3(s * 13 * u, 5 * u, 5 * u), new THREE.Vector3(s * 0.62, 0.72, 0.3).normalize(), new THREE.Vector3(-s * 0.45, 0, 1).normalize(), FU.tl1 * u, FU.tl2 * u, FU.tr * u);
     g.add(this.socket);
+    if (BALL_HANDS) {   // 2D-style hands: one round solid ink ball, no fingers (user note); props pass into the ball
+      for (const c of [...this.fingers, this.thumb]) c.root.visible = false;
+      palm.scale.setScalar(BALL_R * u); palm.position.set(0, FU.palmY * u, 0); wrist.visible = false;
+    }
     g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.noInk = true; } });
   }
   private set(c: Chain, a1: number, a2: number, splay = 0) {
@@ -209,6 +214,10 @@ class InkHand {
   pose(p: HandPose, t = 0) {
     const u = this.u, F = this.fingers, T = this.thumb;
     this.socket.position.set(0, FU.palmY * u, (FU.palm[2] + 2) * u); this.socket.quaternion.identity();
+    if (BALL_HANDS) {   // the held prop sits in the ball: its grip axis through the ball, a little in front of the centre
+      const R = typeof p === "object" ? Math.max(0.004, p.grip) : 0.006;
+      this.socket.position.set(0, FU.palmY * u, Math.min(R * 0.6, BALL_R * u * 0.5)); return;
+    }
     if (typeof p === "object") {   // power grip round a cylinder of radius p.grip along the hand x axis
       const R = Math.max(0.004, p.grip), cy = (FU.knY - 6) * u, cz = FU.palm[2] * u * 0.86 + R;
       F.forEach((c, i) => { const [a1, a2] = this.wrap(c, cy, cz, R); this.set(c, a1, a2, (i - 1) * 0.04 * this.s); });
@@ -239,17 +248,18 @@ class InkHand {
 function makeBoot(k: number, color: string, slipper: boolean) {
   const g = new THREE.Group();   // origin: ground under the ankle, +z = toe
   const w = 40 * k, h = (slipper ? 30 : 56) * k, l = (slipper ? 76 : 70) * k, fwd = 13 * k;
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: slipper ? 0.95 : 0.62, metalness: 0, envMapIntensity: 0.7 }); mat.userData.noInk = true;
+  // 2D look (user note): the feet are solid ink like the legs, the end of the drawn leg line, not a lit 3D boot
+  const mat = FLAT_FEET ? INK : new THREE.MeshStandardMaterial({ color, roughness: slipper ? 0.95 : 0.62, metalness: 0, envMapIntensity: 0.7 }); if (!FLAT_FEET) mat.userData.noInk = true;
   const shaft = new THREE.Mesh(new RoundedBoxGeometry(w, h, l * 0.62, 3, 12 * k), mat); shaft.position.set(0, h / 2, -l * 0.1);
   const toe = new THREE.Mesh(new RoundedBoxGeometry(w * 1.04, h * (slipper ? 0.8 : 0.5), l * 0.62, 3, 11 * k), mat); toe.position.set(0, h * (slipper ? 0.4 : 0.25), fwd + l * 0.12);
-  const sole = new THREE.Mesh(new RoundedBoxGeometry(w * 1.1, 7 * k, l * 1.08, 2, 3 * k), new THREE.MeshStandardMaterial({ color: slipper ? "#d9cbb4" : "#211b1a", roughness: 0.85 }));
+  const sole = new THREE.Mesh(new RoundedBoxGeometry(w * 1.1, 7 * k, l * 1.08, 2, 3 * k), FLAT_FEET ? INK : new THREE.MeshStandardMaterial({ color: slipper ? "#d9cbb4" : "#211b1a", roughness: 0.85 }));
   sole.position.set(0, 3.5 * k, fwd * 0.55);
   g.add(shaft, toe, sole);
   for (const m of [shaft, toe, sole]) {   // inverted-hull ink outline, like the drawn boots
     m.castShadow = true; m.receiveShadow = true; m.userData.noInk = true;
     const o = new THREE.Mesh(m.geometry, OUTLINE); o.scale.setScalar(1 + 5.5 * k / Math.max(0.02, Math.min(w, h))); o.userData.noInk = true; m.add(o);
   }
-  if (!slipper) {   // a lighter wear stripe on the shaft
+  if (!slipper && !FLAT_FEET) {   // a lighter wear stripe on the shaft
     const s = new THREE.Mesh(new THREE.PlaneGeometry(6 * k, h * 0.55), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).lerp(new THREE.Color("#ffffff"), 0.35), transparent: true, opacity: 0.55 }));
     s.position.set(-w * 0.18, h * 0.55, -l * 0.1 + l * 0.31 + 0.0008); s.userData.noInk = true; g.add(s);
   }
