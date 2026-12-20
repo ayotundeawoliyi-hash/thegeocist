@@ -11,7 +11,9 @@ import { B, Bs, cyl, std, flat, panel, rbox, ctex, fit, LAT, metal, brickTex, pl
 import { makeCar, addDashboard, setDashText, CarType } from "../cars";
 import { makeRealCar, preloadRealCars, preloadDriver, preloadPax, poseRealCar, standCard, RealCar } from "../realcars";
 import { garageInterior, garageFront } from "./winterGarage";
-import { shop, ShopSpec, phMat, WB } from "./winterTown";
+import { shop, ShopSpec, phMat, WB, blob } from "./winterTown";
+import { needPH, ph } from "./phProps";
+needPH(["street_lamp_01", "fire_hydrant", "metal_trash_can", "utility_box_01", "painted_wooden_bench", "water_manhole_cover", "exterior_aircon_unit", "security_light", "planter_box_01", "potted_plant_01", "old_military_compressor", "hand_truck", "Barrel_01", "cardboard_box_01", "plastic_broom", "korean_fire_extinguisher_01", "power_box_01", "garden_hose_wall_mounted_01"]);
 preloadRealCars();
 const DRV: [string, string][] = [["earl", "m_worried"], ["hank", "m_shock"], ["walt", ""], ["benny", "m_worried"], ["lou", "m_angry"], ["frank", ""], ["dale", "m_smirk"]];
 for (const [w, f] of DRV) preloadDriver(w, f);
@@ -139,8 +141,16 @@ function build(root: THREE.Group) {
     flat(R, 3, 420, phMat("asphalt_04", 2, { rx: 1.5, ry: 210, bright: 1.25, rough: 0.85 }), s * 7.4, 0.12, -110);
     for (let z = 46; z > -90; z -= 1.6) flat(R, 3, 0.025, new THREE.MeshStandardMaterial({ color: "#7e7f80", roughness: 0.9 }), s * 7.4, 0.125, z);
   }
-  // street lights
-  for (let z = 40; z > -300; z -= 32) for (const s of [-1, 1]) { cyl(R, 0.08, 0.11, 7, metal("#3b3f45", 0.5), s * 6.3, 3.5, z + (s > 0 ? 16 : 0)); B(R, 1.4, 0.08, 0.08, metal("#3b3f45", 0.5), s * 5.7, 7, z + (s > 0 ? 16 : 0)); B(R, 0.6, 0.14, 0.3, "#d5d8dc", s * 5.1, 6.93, z + (s > 0 ? 16 : 0)); }
+  // street lights: Poly Haven post lanterns (3.9 m, real small-town scale) at the kerb, none in front of Ron's sign
+  for (let z = 44; z > -300; z -= 22) for (const sd of [-1, 1]) { const lz = z + (sd > 0 ? 11 : 0); if (sd > 0 && lz < -24 && lz > -56) continue;
+    ph(R, "street_lamp_01", sd * 5.55, 0.12, lz, { ry: sd > 0 ? Math.PI : 0 }); }
+  // street furniture: hydrants, bins, benches, planters, utility boxes; manholes in the road
+  const furn: [string, number, number, number][] = [["fire_hydrant", 5.6, 4, 0], ["metal_trash_can", -5.75, 9, 0.4], ["painted_wooden_bench", -8.6, 2.5, Math.PI / 2], ["planter_box_01", -8.7, 6.2, Math.PI / 2],
+    ["metal_trash_can", 5.75, -21.5, 1.2], ["painted_wooden_bench", 8.5, -16.5, -Math.PI / 2], ["utility_box_01", 8.6, -20.4, -Math.PI / 2], ["fire_hydrant", -5.6, -27, 0.3],
+    ["planter_box_01", -8.7, -12.5, Math.PI / 2], ["metal_trash_can", -5.75, -46, 2], ["fire_hydrant", 5.6, -57.5, 1], ["painted_wooden_bench", 8.5, -64, -Math.PI / 2],
+    ["planter_box_01", 8.7, -70, -Math.PI / 2], ["utility_box_01", -8.6, -60, Math.PI / 2], ["painted_wooden_bench", -8.6, -78, Math.PI / 2], ["metal_trash_can", 5.75, -84, 0.7]];
+  for (const [n, x, z, ry] of furn) ph(R, n, x, 0.12, z, { ry });
+  for (const z of [12, -36, -88]) ph(R, "water_manhole_cover", 1.3, 0.02, z, { ry: z });
   // shops both sides (photo-less but lit windows), snow on every roof
   const specs: ShopSpec[] = [
     { name: "DINER", wall: "beige_wall_001", wallTint: "#f2e6d6", trim: "#2a5f8f", awn: "#2a6db0", band: "#1f4466", floors: 2, blade: true },
@@ -155,7 +165,7 @@ function build(root: THREE.Group) {
   };
   let n = 0; for (let z = 34; z > -260; z -= 12.5) { shopAt(-9, z, n++, -1); if (z > -26 || z < -76) shopAt(9, z, n + 3, 1); }
   // ---- Ron's garage (right side, z -31 .. -49), two bays facing the street
-  const gx = 9.2, gz = -40, GW = 19, GH = 6.4, GD = 14;
+  const gx = 9.2, gz = -40, GW = 19, GH = 7.3, GD = 14;   // tall header: the sign sits clear between the door tops and the cornice
   const gwall = phMat("red_brick_03", 1.6, { nscale: 1.2 }), gtrim = new THREE.MeshStandardMaterial({ color: "#e9e4d8", roughness: 0.6 });
   const G = new THREE.Group(); R.add(G);
   for (const [zz, ww] of [[gz + 8.6, 1.8], [gz, 1.6], [gz - 8.6, 1.8]] as [number, number][]) WB(G, 0.6, GH, ww, gwall, gx + 0.3, 0, zz);
@@ -165,7 +175,7 @@ function build(root: THREE.Group) {
   B(G, 0.9, 0.3, GW + 0.6, gtrim, gx + 0.15, GH - 0.1, gz, 0.03);
   for (const zz of [gz + 8.6, gz, gz - 8.6]) B(G, 0.7, 0.5, zz === gz ? 1.7 : 1.9, new THREE.MeshStandardMaterial({ color: "#a9a7a2", roughness: 0.9 }), gx + 0.3, 0.25, zz, 0.02);
   for (const bz of [gz + 4.3, gz - 4.3]) { B(G, 0.16, 0.18, 7.0, gtrim, gx - 0.04, 4.6, bz, 0.02);
-    for (const s of [-1, 1]) { B(G, 0.25, 0.12, 0.12, metal("#2b2e33", 0.4), gx - 0.1, 5.15, bz + s * 2.2, 0.01); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.2, 18, 1, true), metal("#2b2e33", 0.4)); sh.position.set(gx - 0.25, 5.05, bz + s * 2.2); sh.userData.noInk = true; G.add(sh); } }
+    for (const s of [-1, 1]) { B(G, 0.25, 0.12, 0.12, metal("#2b2e33", 0.4), gx - 0.1, 4.98, bz + s * 2.4, 0.01); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.17, 18, 1, true), metal("#2b2e33", 0.4)); sh.position.set(gx - 0.25, 4.88, bz + s * 2.4); sh.userData.noInk = true; G.add(sh); } }
   cyl(G, 0.07, 0.07, 19.4, metal("#8a8f95", 0.4), gx - 0.15, GH + 0.05, gz).rotation.x = Math.PI / 2;
   for (const s of [-1, 1]) cyl(G, 0.05, 0.05, GH, metal("#8a8f95", 0.4), gx - 0.1, GH / 2, gz + s * 9.4);
   Bs(G, GD, 0.3, GW, "#6f747a", gx + GD / 2, GH, gz, 0.03);
@@ -180,7 +190,10 @@ function build(root: THREE.Group) {
     B(G, 0.35, 0.35, 7.0, metal("#b9bec4", 0.4), gx + 0.45, 4.75, bz, 0.05);
     const pl = new THREE.PointLight("#ffe7c2", 60, 16, 1.6); pl.position.set(gx + 4.5, GH - 1.2, bz); G.add(pl);
   }
-  panel(G, 9.5, 2.4, new THREE.MeshStandardMaterial({ map: signTex(), roughness: 0.55 }), gx - 0.02, 5.4, gz, -Math.PI / 2);
+  // the sign: a 10 cm deep box (metal edge) carrying the printed face, mounted on two rails, clear of doors, lamps and bay numbers
+  { const SW = 8.0, SH = 1.9, SY = 6.02; B(G, 0.1, SH + 0.08, SW + 0.08, metal("#d9dce0", 0.35), gx - 0.06, SY, gz, 0.02);
+    for (const ry of [SY - 0.55, SY + 0.55]) B(G, 0.06, 0.06, SW - 0.6, metal("#3a3d42", 0.4), gx + 0.02, ry, gz, 0.01);
+    panel(G, SW, SH, new THREE.MeshStandardMaterial({ map: signTex(), roughness: 0.5, envMapIntensity: 0.5 }), gx - 0.115, SY, gz, -Math.PI / 2); }
   // concrete apron from the road to the bays
   flat(R, 4.6, 18, phMat("asphalt_04", 2, { rx: 2.3, ry: 9, bright: 1.15, rough: 0.8 }), 7.0, 0.13, gz);
   // sandwich board on the sidewalk: "$20 PER TIRE"
@@ -200,7 +213,7 @@ function build(root: THREE.Group) {
   // ---- the queue: every car in town, snow on the roof, waiting for air
   const snowCarM = new THREE.MeshStandardMaterial({ color: "#f6f9ff", roughness: 0.72, normalMap: photo("snow_02_n.jpg", 1, 1, false) });
   // real everyday cars (Webots library, Apache-2.0), see-through glass, snow on roof/hood/trunk only
-  const Q: [RealCar, string][] = [["teslamodel3", "#a50f18"], ["teslamodel3", "#8d949c"], ["mercedesbenzsprinter", "#eef0f2"], ["teslamodel3", "#1f4f8f"], ["teslamodel3", "#f3f3f1"], ["mercedesbenzsprinter", "#9a1b1f"], ["teslamodel3", "#18191c"]];
+  const Q: [RealCar, string][] = [["teslamodel3", "#7c1c20"], ["teslamodel3", "#8d949c"], ["mercedesbenzsprinter", "#eef0f2"], ["teslamodel3", "#1f4f8f"], ["teslamodel3", "#f3f3f1"], ["mercedesbenzsprinter", "#9a1b1f"], ["teslamodel3", "#18191c"]];
   let cursor = -32.3; const queue: THREE.Group[] = [];
   // drivers: the Japan short cast (the rookie driver with hands on the wheel, then the extras), each with a reaction
   // kids in the back seats (a full minibus in the vans)
@@ -273,10 +286,10 @@ function look(scene: THREE.Scene) {
   skyDome.position.copy(camPos);
   // soft bright daylight like the reference: neutral white fill from the snow, softer warm-white sun, more sky light
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.groundColor.set("#f3f1ec"); h.color.set("#f1f4f8"); h.intensity = 1.55; }
-    if (d.isDirectionalLight) { d.color.set("#fff4e6"); d.intensity = 2.9; if (d.shadow) { d.shadow.radius = 6; d.shadow.bias = -0.0004; } } });
-  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 1.15;
-  scene.fog = new THREE.Fog("#dfe6ee", 60, 520);
+    if (h.isHemisphereLight) { h.groundColor.set("#c9ccd0"); h.color.set("#c4d6ee"); h.intensity = 0.62; }
+    if (d.isDirectionalLight) { d.color.set("#ffe6c8"); d.intensity = 5.2; if (d.shadow) { d.shadow.radius = 3; d.shadow.bias = -0.0003; } } });
+  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.72;
+  scene.fog = new THREE.Fog("#c3d1e0", 28, 330);   // aerial haze: distant blocks fade to the sky colour
   for (const o of scene.children) { const m = o as THREE.Mesh; if (o !== skyDome && (m.isMesh && (m.material as THREE.Material).type === "ShaderMaterial") || (o.type === "Group" && o.children.length === 26)) o.visible = false; }
 }
 const shot = (key: string, a: number, pos: V3, lk: V3, fov: number, extra: Record<string, unknown> = {}) => ({
@@ -285,7 +298,7 @@ const shot = (key: string, a: number, pos: V3, lk: V3, fov: number, extra: Recor
 
 const SHOTS = [
   shot("w_wide", 0, [-3.6, 1.5, 30], [3.2, 2.0, -38], 48),
-  shot("w_garage", 3, [-4.6, 1.7, -34.0], [9.5, 2.7, -43.4], 47),
+  shot("w_garage", 3, [-6.2, 1.75, -29.5], [9.4, 3.3, -40.6], 47),
   shot("w_red", 6, [0.3, 1.35, -35.6], [2.4, 1.0, -30.3], 42, { dof: 0.5 }),
   { key: "w_pov", a: 9, tod: "day" as const, near: 0.02, sunEl: SUN_EL, sunAz: SUN_AZ + Math.PI / 2, autoDrivers: true,
     cam: (): Cam => { const c = povCar!; const e = c.localToWorld((c.userData.eye as THREE.Vector3).clone()), l = c.localToWorld((c.userData.look as THREE.Vector3).clone());
@@ -294,10 +307,11 @@ const SHOTS = [
   shot("w_real", 18, [1.2, 1.5, -48.5], [7.0, 0.7, -40.0], 46),
   shot("w_real2", 21, [3.2, 1.0, -45.6], [7.0, 0.6, -43.0], 40),
   shot("w_back", 24, [0.4, 1.55, -23.0], [2.4, 1.05, -30.0], 40, { dof: 0.4 }),
+  shot("w_cabin", 27, [0.9, 1.3, -30.0], [2.6, 0.95, -30.7], 40, { dof: 0.6, near: 0.02, shadowR: 8 }),
   shot("w_boat", 15, [7.6, 2.3, -66.5], [14.5, 1.0, -58], 42, { dof: 0.4 }),
 ];
 export const SETS: SetModule[] = [{
-  name: "winter", ink: 0.0001, grade: { sat: -0.1, con: -0.12, bright: 0.07, vig: 0.1, bloom: 0.35 }, build: (root) => { const inst = build(root); const up = inst.update; let sc: THREE.Scene | null = null;
+  name: "winter", ink: 0.0001, grade: { sat: -0.2, con: -0.04, bright: 0.03, vig: 0.14, bloom: 0.3, ao: 2.4, film: true }, build: (root) => { const inst = build(root); const up = inst.update; let sc: THREE.Scene | null = null;
     return { root: inst.root, update: (ctx) => { up(ctx.t); if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } camPos.copy(ctx.cam.position); look(sc); } }; },
   shots: SHOTS,
 }];

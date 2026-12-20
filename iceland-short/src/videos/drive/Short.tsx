@@ -12,33 +12,42 @@ import { World } from "./world";
 import { FPS, FLASHES, SetModule } from "./core";
 import { CAPS } from "./captions";
 import { loadSprites } from "./cast";
+import { N8AOPostPass } from "n8ao";
+import { GradeEffect } from "../yahoo/grade";
 
 const Inner: React.FC<{ handle: number; sets: SetModule[] }> = ({ handle, sets }) => {
   const f = useCurrentFrame();
-  const { camera, scene, gl } = useThree();
+  const { camera, scene, gl, size } = useThree();
   const world = useMemo(() => new World(sets), [sets]);
   const fx = useMemo(() => {
     const dof = new DepthOfFieldEffect(camera, { focusDistance: 0.01, focusRange: 0.005, bokehScale: 2.0, resolutionScale: 0.5 });
-    return { dof, dofPass: new EffectPass(camera, dof),
+    // optional per-set extras (Grade.ao / Grade.film): N8AO contact occlusion, and a film grade (warm highlights, cool shadows, grain)
+    const ao = new N8AOPostPass(scene, camera, size.width * gl.getPixelRatio(), size.height * gl.getPixelRatio());
+    Object.assign(ao.configuration, { aoRadius: 1.2, distanceFalloff: 1.0, intensity: 2.4, halfRes: true, denoiseSamples: 8, denoiseRadius: 10, aoSamples: 16, gammaCorrection: false, color: new THREE.Color("#141a22") });
+    ao.enabled = false; const film = new GradeEffect({ grain: 0.012, vig: 0.0, ca: 0.0012, perc: 1 }), filmPass = new EffectPass(camera, film); filmPass.enabled = false;
+    return { ao, film, filmPass, dof, dofPass: new EffectPass(camera, dof),
       grade: new HueSaturationEffect({ saturation: 0.16 }), con: new BrightnessContrastEffect({ brightness: 0.0, contrast: 0.08 }),
       bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.6, luminanceThreshold: 0.92, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.65 }),
-      tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), vig: new VignetteEffect({ offset: 0.32, darkness: 0.28 }), fxaa: new EffectPass(camera, new FXAAEffect()) }; }, [camera]);
+      tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), vig: new VignetteEffect({ offset: 0.32, darkness: 0.28 }), fxaa: new EffectPass(camera, new FXAAEffect()) }; }, [camera, scene, gl, size]);
   world.update(f, camera as THREE.PerspectiveCamera, scene, gl);
   { const cm = fx.dof.cocMaterial, d = camera.position.distanceTo(world.focus); cm.adoptCameraSettings(camera); cm.worldFocusDistance = d; cm.worldFocusRange = Math.max(0.3, d * 0.45); fx.dof.bokehScale = world.dofScale;
     fx.dofPass.enabled = world.dofScale > 0.01; const G = world.grade; fx.con.brightness = (world.exposure - 1) * 0.5 + (G.bright ?? 0); fx.con.contrast = G.con ?? 0.08;
-    fx.grade.saturation = G.sat ?? 0.16; fx.vig.darkness = G.vig ?? 0.28; fx.bloom.intensity = G.bloom ?? 0.6; }
+    fx.grade.saturation = G.sat ?? 0.16; fx.vig.darkness = G.vig ?? 0.28; fx.bloom.intensity = G.bloom ?? 0.6;
+    fx.ao.enabled = !!G.ao; if (G.ao) fx.ao.configuration.intensity = G.ao; fx.filmPass.enabled = !!G.film; fx.film.seed = (f * 7.31) % 97; }
   useEffect(() => { continueRender(handle); }, [handle]);
   return (
     <>
       <primitive object={world.scene} dispose={null} />
       <EffectComposer multisampling={0}>
         <primitive object={fx.dofPass} dispose={null} />
+        <primitive object={fx.ao} dispose={null} />
         <primitive object={fx.bloom} dispose={null} />
         <primitive object={fx.tone} dispose={null} />
         <primitive object={fx.grade} dispose={null} />
         <primitive object={fx.con} dispose={null} />
         <primitive object={fx.vig} dispose={null} />
         <primitive object={fx.fxaa} dispose={null} />
+        <primitive object={fx.filmPass} dispose={null} />
       </EffectComposer>
     </>
   );

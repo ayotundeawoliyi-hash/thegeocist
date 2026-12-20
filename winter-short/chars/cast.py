@@ -99,12 +99,14 @@ def _person(cid, seed, coat, wt, wb, bot, eyes, brow, headwear, puffer=True, zip
     head(d); head_line(d)
     if BACK["on"]:
         d.clean = True; back_headwear(d, BACK["kind"], BACK["hair"], BACK["quiff"]); d.clean = False
+        if getattr(d, "post", None): d.body.extend(d.post); d.post = []
         d.rbot = bot; return d
     d.clean = True; headwear(d); d.clean = False
     face_mark(d)
     if under_face: under_face(d)   # a beard: drawn on the face, under the eyes and mouth
     if not mood_face(d, brow=brow, ey=14, my=60, bt=9):
         eyes(d)
+    if getattr(d, "post", None): d.body.extend(d.post); d.post = []   # front arms (a wave) over the face
     d.rbot = bot
     return d
 
@@ -218,6 +220,18 @@ CHARS = {
     "sam": lambda: kid_as("sam", 82, "#D8453A", "#2E2622", lambda d: hair_cap(d, "#2E2622", quiff=14), None),
     "leo": lambda: kid_as("leo", 83, "#6A4FB0", "#B8862A", lambda d: beanie(d, "#3E9A5A", band="#F1ECE0"), "#F1ECE0"),
     "max": lambda: kid_as("max", 84, "#2F6FB8", "#7A3E1C", lambda d: hair_cap(d, "#B5562A", quiff=6), "#F2C230"),
+    "ben": lambda: kid_as("ben", 85, "#E2A52A", "#2E2622", lambda d: beanie(d, "#C8352B", band="#F1ECE0"), None),
+    "cal": lambda: kid_as("cal", 86, "#3F8A4E", "#9A7A3A", lambda d: hair_cap(d, "#C9A35A", quiff=10), "#2C4A7A"),
+    "joe": lambda: kid_as("joe", 87, "#8A8F98", "#2E2622", lambda d: beanie(d, "#2C4A7A", band="#E2A52A", pom=False), "#C8352B"),
+    "dan": lambda: kid_as("dan", 88, "#C85A8A", "#5A3A22", lambda d: hair_cap(d, "#5A3A22", quiff=2), None),
+    "eli": lambda: kid_as("eli", 89, "#2C4A7A", "#7A3E1C", lambda d: beanie(d, "#E8E6E0", band="#C8352B"), "#3E9A5A"),
+    # more townsmen: two more drivers (oncoming traffic) and four men on the sidewalks
+    "pete": lambda: _man("pete", 67, "#7A4FA0", lambda d: hair_cap(d, "#2E2622"), "calm"),
+    "gil": lambda: _man("gil", 68, "#3A7CA5", lambda d: beanie(d, "#C8352B"), "eager", glasses=True),
+    "otis": lambda: _man("otis", 69, "#B8562E", lambda d: flat_cap(d, "#3A3D44"), "tired", brow="#8E8A94", stache="#B5B1B9"),
+    "ned": lambda: _man("ned", 70, "#4A5A3A", lambda d: hair_cap(d, "#C9A35A", quiff=14), "calm", brow="#9A7A3A", wt=168, wb=226),
+    "abe": lambda: _man("abe", 72, "#1F3F6B", lambda d: beanie(d, "#E2A52A"), "grumpy", scarf_col="#E8E6E0"),
+    "sol": lambda: _man("sol", 73, "#A03A4A", lambda d: hair_cap(d, "#7A3E1C", quiff=6), "eager", brow="#7A3E1C", stache="#7A3E1C"),
 }
 
 # hair colour, back headwear, scarf colour, quiff for each back view
@@ -227,6 +241,8 @@ BACKS = {
     "benny": ("#3A2E26", "beanie:#2C4A7A", "#F2C230", 0), "lou": ("#3A2E26", "flat:#6E6458", None, 0), "frank": ("#7A3E1C", "beanie:#3A3D44:#2C2E33:nopom", None, 0),
     "timmy": ("#4A2E1A", "beanie:#F2C230:#E2702A", "#E2702A", 0),
     "sam": ("#2E2622", "hair", None, 14), "leo": ("#B8862A", "beanie:#3E9A5A:#F1ECE0", "#F1ECE0", 0), "max": ("#B5562A", "hair", "#F2C230", 6),
+    "ben": ("#2E2622", "beanie:#C8352B:#F1ECE0", None, 0), "cal": ("#C9A35A", "hair", "#2C4A7A", 10), "joe": ("#2E2622", "beanie:#2C4A7A:#E2A52A:nopom", "#C8352B", 0), "dan": ("#5A3A22", "hair", None, 2),
+    "pete": ("#2E2622", "hair", None, 0), "gil": ("#3A2E26", "beanie:#C8352B", None, 0),
 }
 def _back(n):
     def f():
@@ -243,10 +259,16 @@ if __name__ == "__main__":
         out = sys.argv[1]; names = sys.argv[2:]; os.makedirs(out, exist_ok=True); args = []
         for n in names:
             for v0 in ([""] if n.endswith("_back") else faces):
-                FACE.update(fan=None, spear=None, walk=None, turn=0, happy=False); FACE["blink"], FACE["talk"] = "blink" in v0, (2 if "talk2" in v0 else "talk" in v0)
-                FACE["mood"] = v0[2:] if v0.startswith("m_") else None
-                name = n + ("_" + v0 if v0 else "")
+                parts = [x for x in v0.split("+") if x]
+                FACE.update(fan=None, spear=None, walk=None, turn=0, happy=False, mood=None); FACE["blink"], FACE["talk"] = "blink" in parts, "talk" in parts
+                RIG.clear()
+                for x in parts:
+                    if x.startswith("m_"): FACE["mood"] = x[2:]
+                    elif x.startswith("wk"): FACE["walk"] = int(x[2:])
+                    elif x.startswith("wv"): RIG["a0"] = [((34, -6), (78, -92)), ((46, -10), (104, -74))][int(x[2:])]   # a raised hand, two wave frames
+                name = n + "".join("_" + x for x in parts)
                 open(f"{out}/{name}.svg", "w").write(CHARS[n]().svg()); args += [f"{out}/{name}.svg", f"{out}/{name}.png"]
+        RIG.clear(); FACE.update(walk=None, mood=None, blink=False, talk=False)
         subprocess.run(["node", os.path.join(HERE, "../../dipper-short/chars2d/render_svg.js"), "1.5"] + args, check=True)
         for k in range(0, len(args), 2): os.remove(args[k])
         print("done", len(args) // 2); sys.exit(0)
