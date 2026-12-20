@@ -73,7 +73,7 @@ export const makeShort = (sets: SetModule[]) => {
   const C: React.FC = () => {
     const [ready, setReady] = useState(false);
     const [handle] = useState(() => delayRender("drive assets"));
-    useEffect(() => { Promise.all([loadSprites(), document.fonts.load('900 40px Inter')]).then(() => setReady(true)); }, []);
+    useEffect(() => { Promise.all([loadSprites(), document.fonts.load('900 40px Inter'), ...(((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload) ?? [])]).then(() => setReady(true)); }, []);
     return (
       <AbsoluteFill style={{ background: "#7fb2ee" }}>
         {ready ? <ThreeCanvas width={1080} height={1920} shadows="soft" gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.08, far: 6000 }}>
