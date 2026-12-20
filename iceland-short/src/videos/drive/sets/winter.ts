@@ -4,6 +4,7 @@
 // a tire gauge close-up and the mechanic's new boat.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { staticFile } from "remotion";
 import { SetModule, V3, Cam } from "../core";
 import { B, Bs, cyl, std, flat, panel, rbox, ctex, fit, LAT, metal, brickTex, plasterTex, lit } from "../kit";
@@ -18,6 +19,8 @@ const PRE: Promise<unknown>[] = ((globalThis as unknown as { __preload?: Promise
 const TEX_FILES = ["snow_02.jpg", "snow_02_n.jpg", "asphalt_snow.jpg", "asphalt_snow_n.jpg", "sky.jpg"], PROPS = ["tire_pump", "metal_toolbox", "old_tyre"];
 const baseTex = new Map<string, THREE.Texture>();
 for (const f of TEX_FILES) PRE.push(new THREE.TextureLoader().loadAsync(staticFile("winter/" + f)).then((t) => { baseTex.set(f, t); }));
+const draco = new DRACOLoader(); draco.setDecoderPath(staticFile("winter/draco/"));
+for (const d of ["ferrari", "concept"]) { const L = new GLTFLoader(); L.setDRACOLoader(draco); PRE.push(L.loadAsync(staticFile(`winter/cars/${d}.glb`)).then((g) => { gltfCache.set("car_" + d, g.scene); })); }
 for (const d of PROPS) PRE.push(new GLTFLoader().loadAsync(staticFile(`winter/${d}/model.gltf`)).then((g) => { gltfCache.set(d, g.scene); }));
 function photo(name: string, rx = 1, ry = 1, color = true) {
   const key = name + rx + ry; let t = texCache.get(key); if (t) return t;
@@ -192,6 +195,15 @@ function build(root: THREE.Group) {
   tag.rotation.z = 0.15;
   boat.traverse((o) => { o.userData.noInk = true; if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true; });
 
+  // ---- real downloaded car models on the garage apron (for comparison with the code-built ones)
+  const fitLen = (g: THREE.Object3D, len: number) => { const b = new THREE.Box3().setFromObject(g), sz = b.getSize(new THREE.Vector3()); const k = len / Math.max(sz.x, sz.z); g.scale.multiplyScalar(k); const b2 = new THREE.Box3().setFromObject(g); g.position.y -= b2.min.y; };
+  const fsrc = gltfCache.get("car_ferrari"); if (fsrc) { const f = fsrc.clone(true); const wrap = new THREE.Group(); wrap.add(f); fitLen(f, 4.53);
+    const paint = new THREE.MeshPhysicalMaterial({ color: "#b0101c", metalness: 0.9, roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.03 }), rim = new THREE.MeshStandardMaterial({ color: "#d8dce2", metalness: 1, roughness: 0.25 }), glass = new THREE.MeshPhysicalMaterial({ color: "#20262c", metalness: 0.2, roughness: 0.05, transmission: 0.4, transparent: true, opacity: 0.7 });
+    f.traverse((o) => { const m = o as THREE.Mesh; o.userData.noInk = true; if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; if (o.name === "body") m.material = paint; else if (/^rim_/.test(o.name) || o.name === "trim") m.material = rim; else if (o.name === "glass") m.material = glass; });
+    wrap.position.set(7.0, 0.13, -43.0); wrap.rotation.y = -Math.PI / 2; R.add(wrap); }
+  const csrc = gltfCache.get("car_concept"); if (csrc) { const c = csrc.clone(true); const wrap = new THREE.Group(); wrap.add(c); fitLen(c, 4.6); c.traverse((o) => { o.userData.noInk = true; o.castShadow = o.receiveShadow = true; });
+    wrap.position.set(7.0, 0.13, -36.8); wrap.rotation.y = -Math.PI / 2; R.add(wrap); }
+
   let ready = false;
   return { root: R, update: () => {
     setDashText(povCar!, "LOW TIRE", "PRESSURE");
@@ -224,6 +236,8 @@ const SHOTS = [
     cam: (): Cam => { const c = povCar!; const e = c.localToWorld((c.userData.eye as THREE.Vector3).clone()), l = c.localToWorld((c.userData.look as THREE.Vector3).clone());
       return { pos: [e.x, e.y, e.z], look: [l.x, l.y - 0.12, l.z], fov: 78 }; } },
   shot("w_tire", 12, [-0.35, 0.62, -33.5], [1.5, 0.33, -31.35], 36, { dof: 1.4, near: 0.02, focus: [1.33, 0.24, -31.32] as V3, shadowR: 8 }),
+  shot("w_real", 18, [1.2, 1.5, -48.5], [7.0, 0.7, -40.0], 46),
+  shot("w_real2", 21, [3.2, 1.0, -45.6], [7.0, 0.6, -43.0], 40),
   shot("w_boat", 15, [7.6, 2.3, -66.5], [14.5, 1.0, -58], 42, { dof: 0.4 }),
 ];
 export const SETS: SetModule[] = [{
