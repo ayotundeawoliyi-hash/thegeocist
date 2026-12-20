@@ -6,310 +6,310 @@ export const WSHOTS: WShot[] = [
 "a": 0.0,
 "say": [
 0.0,
-1.92
+1.72
 ],
 "line": "On the first freezing morning of the year,",
-"b": 2.02
+"b": 1.74
 },
 {
 "n": 2,
-"a": 2.02,
+"a": 1.74,
 "say": [
-2.14,
-4.62
+1.84,
+4.2
 ],
 "line": "every car in this town said it had a flat tire.",
-"b": 5.0
+"b": 4.5
 },
 {
 "n": 3,
-"a": 5.0,
+"a": 4.5,
 "say": [
-5.12,
-5.9
+4.6,
+5.22
 ],
 "line": "All of them.",
-"b": 6.16
+"b": 5.3
 },
 {
 "n": 4,
-"a": 6.16,
+"a": 5.3,
 "say": [
-6.28,
-6.78
+5.4,
+5.84
 ],
 "line": "At once.",
-"b": 7.06
+"b": 6.48
 },
 {
 "n": 5,
-"a": 7.06,
+"a": 6.48,
 "say": [
-7.18,
-10.24
+6.58,
+9.38
 ],
 "line": "You see, warning lights came on in every driveway.",
-"b": 10.68
+"b": 9.54
 },
 {
 "n": 6,
-"a": 10.68,
+"a": 9.54,
 "say": [
-10.8,
-13.78
+9.64,
+12.3
 ],
 "line": "And the only mechanic in town opened his garage",
-"b": 13.78
+"b": 12.2
 },
 {
 "n": 7,
-"a": 13.78,
+"a": 12.2,
 "say": [
-13.78,
-15.36
+12.3,
+13.72
 ],
 "line": "to a line around the block.",
-"b": 15.6
+"b": 14.1
 },
 {
 "n": 8,
-"a": 15.6,
+"a": 14.1,
 "say": [
-15.72,
-16.14
+14.2,
+14.58
 ],
 "line": "Air fill.",
-"b": 16.22
+"b": 14.62
 },
 {
 "n": 9,
-"a": 16.22,
+"a": 14.62,
 "say": [
-16.34,
-17.4
+14.72,
+15.58
 ],
 "line": "Twenty dollars a tire.",
-"b": 17.72
+"b": 15.86
 },
 {
 "n": 10,
-"a": 17.72,
+"a": 15.86,
 "say": [
-17.84,
-19.28
+15.96,
+17.04
 ],
 "line": "By lunch, he'd bought a boat.",
-"b": 19.5
+"b": 17.52
 },
 {
 "n": 11,
-"a": 19.5,
+"a": 17.52,
 "say": [
-19.62,
-20.52
+17.62,
+18.44
 ],
 "line": "Next frosty morning?",
-"b": 20.86
+"b": 18.66
 },
 {
 "n": 12,
-"a": 20.86,
+"a": 18.66,
 "say": [
-20.98,
-23.04
+18.76,
+20.62
 ],
 "line": "Same thing. Every car. Every light.",
-"b": 23.18
+"b": 20.98
 },
 {
 "n": 13,
-"a": 23.18,
+"a": 20.98,
 "say": [
-23.3,
-26.34
+21.08,
+24.0
 ],
 "line": "The sheriff was sure someone was slashing tires at night.",
-"b": 26.34
+"b": 24.12
 },
 {
 "n": 14,
-"a": 26.34,
+"a": 24.12,
 "say": [
-26.34,
-29.22
+24.22,
+26.44
 ],
 "line": "So he hid by the parking lot with a flashlight,",
-"b": 29.22
+"b": 26.34
 },
 {
 "n": 15,
-"a": 29.22,
+"a": 26.34,
 "say": [
-29.22,
-30.54
+26.44,
+27.56
 ],
 "line": "and caught nobody.",
-"b": 30.84
+"b": 27.98
 },
 {
 "n": 16,
-"a": 30.84,
+"a": 27.98,
 "say": [
-30.96,
-31.5
+28.08,
+28.94
 ],
 "line": "By sunrise,",
-"b": 31.78
+"b": 29.12
 },
 {
 "n": 17,
-"a": 31.78,
+"a": 29.12,
 "say": [
-31.9,
-33.56
+29.22,
+30.42
 ],
 "line": "his own tire light was on.",
-"b": 33.68
+"b": 30.72
 },
 {
 "n": 18,
-"a": 33.68,
+"a": 30.72,
 "say": [
-33.8,
-36.54
+30.82,
+33.3
 ],
 "line": "So he checked his tires at midnight, and again at dawn.",
-"b": 37.06
+"b": 33.62
 },
 {
 "n": 19,
-"a": 37.06,
+"a": 33.62,
 "say": [
-37.18,
-37.72
+33.72,
+34.12
 ],
 "line": "No hole.",
-"b": 38.04
+"b": 34.28
 },
 {
 "n": 20,
-"a": 38.04,
+"a": 34.28,
 "say": [
-38.16,
-38.72
+34.38,
+34.86
 ],
 "line": "No nail.",
-"b": 38.78
+"b": 34.92
 },
 {
 "n": 21,
-"a": 38.78,
+"a": 34.92,
 "say": [
-38.9,
-39.76
+35.02,
+35.74
 ],
 "line": "Just less pressure.",
-"b": 39.96
+"b": 36.36
 },
 {
 "n": 22,
-"a": 39.96,
+"a": 36.36,
 "say": [
-40.08,
-41.4
+36.46,
+37.68
 ],
 "line": "So, why does this keep happening?",
-"b": 41.8
+"b": 37.98
 },
 {
 "n": 23,
-"a": 41.8,
+"a": 37.98,
 "say": [
-41.92,
-43.86
+38.08,
+39.66
 ],
 "line": "Well, it's called Gay-Lussac's law.",
-"b": 44.08
+"b": 40.12
 },
 {
 "n": 24,
-"a": 44.08,
+"a": 40.12,
 "say": [
-44.2,
-45.62
+40.22,
+41.7
 ],
 "line": "Cold air pushes softer.",
-"b": 46.14
+"b": 42.02
 },
 {
 "n": 25,
-"a": 46.14,
+"a": 42.02,
 "say": [
-46.26,
-48.52
+42.12,
+44.18
 ],
 "line": "For every ten degrees Fahrenheit colder,",
-"b": 48.86
+"b": 44.32
 },
 {
 "n": 26,
-"a": 48.86,
+"a": 44.32,
 "say": [
-48.98,
-51.7
+44.42,
+46.78
 ],
 "line": "a tire loses about one PSI,",
-"b": 51.7
+"b": 46.98
 },
 {
 "n": 27,
-"a": 51.7,
+"a": 46.98,
 "say": [
-51.7,
-53.84
+47.08,
+48.56
 ],
 "line": "and the car thinks it's going flat.",
-"b": 53.84
+"b": 48.92
 },
 {
 "n": 28,
-"a": 53.84,
+"a": 48.92,
 "say": [
-53.84,
-54.86
+49.02,
+49.7
 ],
 "line": "When spring came,",
-"b": 55.16
+"b": 49.86
 },
 {
 "n": 29,
-"a": 55.16,
+"a": 49.86,
 "say": [
-55.28,
-57.2
+49.96,
+51.62
 ],
 "line": "every tire in town fixed itself.",
-"b": 57.44
+"b": 51.9
 },
 {
 "n": 30,
-"a": 57.44,
+"a": 51.9,
 "say": [
-57.56,
-58.28
+52.0,
+52.62
 ],
 "line": "And the mechanic?",
-"b": 58.62
+"b": 52.76
 },
 {
 "n": 31,
-"a": 58.62,
+"a": 52.76,
 "say": [
-58.74,
-59.92
+52.86,
+53.74
 ],
 "line": "He named his boat, Winter.",
-"b": 60.6
+"b": 54.44
 }
 ];
 export const ws = (n: number) => WSHOTS[n - 1];

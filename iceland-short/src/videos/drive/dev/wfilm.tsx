@@ -6,8 +6,9 @@ import { Composition, registerRoot } from "remotion";
 import { makeShort } from "../Short";
 import { FPS, RUN } from "../core";
 import { WINTER_CAPS, WINTER_END } from "../sets/winterCaps";
-import { SETS } from "../sets/winter";
+import { SETS } from "../sets/wfilmSets";
+import { WinterOverlay } from "../WinterOverlay";
 
-RUN.end = WINTER_END; RUN.flashes = []; RUN.caps = WINTER_CAPS;
+RUN.end = WINTER_END; RUN.flashes = []; RUN.caps = WINTER_CAPS; RUN.overlay = WinterOverlay;
 const C = makeShort(SETS);
 registerRoot(() => <Composition id="Dev" component={C} durationInFrames={Math.round(WINTER_END * FPS)} fps={30} width={1080} height={1920} />);

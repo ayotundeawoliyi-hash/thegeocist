@@ -3,6 +3,7 @@
 // All sets are built at the world origin; only the set of the current shot is visible.
 import type * as THREE from "three";
 import type { Act } from "./cast";
+import type { ComponentType } from "react";
 
 export const FPS = 30;
 export const VOICE_END = 61.28;          // the narration ends here ("...no steering wheel.")
@@ -13,7 +14,7 @@ export const FLASHES = [4.33, CRASH_T];  // white pops (after the hook, and the 
 
 /** Per-video run settings. A video entry may override these before rendering (e.g. the winter short sets its own end,
  *  flashes and captions); defaults are the drive-left short's values, so older entries are unchanged. */
-export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null } = { end: END, flashes: FLASHES, caps: null };
+export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null } = { end: END, flashes: FLASHES, caps: null, overlay: null };
 
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };

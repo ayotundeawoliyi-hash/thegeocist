@@ -90,6 +90,7 @@ export const makeShort = (sets: SetModule[]) => {
           <Inner handle={handle} sets={sets} />
         </ThreeCanvas> : null}
         <Flash />
+        {RUN.overlay ? React.createElement(RUN.overlay) : null}
         {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
       </AbsoluteFill>
     );

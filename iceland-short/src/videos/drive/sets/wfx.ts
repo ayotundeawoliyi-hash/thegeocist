@@ -1158,6 +1158,7 @@ function photoTex(kind: "tire" | "tire2" | "tire3" | "ron" | "sketch") {
       for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "0,0,0" : "255,255,255"},${r() * 0.06})`; g.fillRect(ix + r() * iw, iy + r() * ih, 1, 1); }
       g.strokeStyle = "#d1121c"; g.lineWidth = 7; g.beginPath(); g.ellipse(cx + R * 0.66, cy + R * 0.28, 44, 32, 0.3, 0, 7); g.stroke();
     g.restore();
+    }
     g.fillStyle = "#1a1a1a"; g.textAlign = "center"; g.font = `700 40px ${HAND}`;
     g.fillText(kind === "ron" ? "RON??" : kind === "tire" ? "#1 Main St" : kind === "tire2" ? "#2 Elm" : "#3 lot", W / 2, H - 46);
   });
