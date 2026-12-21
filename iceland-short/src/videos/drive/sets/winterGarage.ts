@@ -192,9 +192,9 @@ const scuffTex = () => ctex("wg_scuff", 512, 128, (g) => { g.clearRect(0, 0, 512
   for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(12,12,12,${0.08 + r() * 0.12})`; g.lineWidth = 10 + r() * 16; g.beginPath(); g.moveTo(0, 30 + r() * 70); g.bezierCurveTo(170, 20 + r() * 90, 340, 20 + r() * 90, 512, 30 + r() * 70); g.stroke(); } });
 /** dry salt-and-grit tread marks tracked in from the street: tread blocks fading out along the length (u = inward) */
 const treadTex = (k: number) => ctex("wg_tread" + k, 1024, 128, (g) => { g.clearRect(0, 0, 1024, 128); const r = rnd(40 + k);
-  for (let x = 0; x < 1024; x += 14) { const fade = Math.pow(1 - x / 1024, 1.6), a = fade * (0.35 + r() * 0.35); if (r() > 0.25 + fade * 0.75) continue;
-    for (const [y0, h] of [[14, 30], [50, 28], [84, 30]] as [number, number][]) { g.fillStyle = `rgba(214,210,198,${a * (0.6 + r() * 0.4)})`; g.save(); g.translate(x + 7, y0 + h / 2); g.transform(1, 0, y0 === 50 ? 0 : (y0 < 50 ? 0.35 : -0.35), 1, 0, 0); g.fillRect(-4, -h / 2, 8, h); g.restore(); } }
-  for (let i = 0; i < 500; i++) { const x = Math.pow(r(), 1.8) * 1024; g.fillStyle = `rgba(${r() < 0.5 ? "225,222,212" : "70,64,56"},${0.2 + r() * 0.5})`; g.fillRect(x, r() * 128, 1 + r() * 3, 1 + r() * 3); } });
+  for (let x = 0; x < 1024; x += 30) { const fade = Math.pow(1 - x / 1024, 1.6), a = fade * (0.35 + r() * 0.35); if (r() > 0.25 + fade * 0.75) continue;
+    for (const [y0, h] of [[14, 30], [50, 28], [84, 30]] as [number, number][]) { g.fillStyle = `rgba(214,210,198,${a * (0.6 + r() * 0.4)})`; g.save(); g.translate(x + 7, y0 + h / 2); g.transform(1, 0, y0 === 50 ? 0 : (y0 < 50 ? 0.35 : -0.35), 1, 0, 0); g.fillRect(-7, -h / 2, 14, h); g.restore(); } }
+  for (let i = 0; i < 90; i++) { const x = Math.pow(r(), 1.8) * 1024; g.fillStyle = `rgba(${r() < 0.5 ? "225,222,212" : "70,64,56"},${0.2 + r() * 0.5})`; g.fillRect(x, r() * 128, 1 + r() * 3, 1 + r() * 3); } });
 /** a dusty boot print with salt crust: sole + heel */
 const bootTex = () => ctex("wg_boot", 128, 256, (g) => { g.clearRect(0, 0, 128, 256); const r = rnd(77); g.fillStyle = "rgba(214,210,198,0.55)";
   g.beginPath(); g.ellipse(64, 80, 38, 70, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(64, 205, 30, 40, 0, 0, Math.PI * 2); g.fill();
@@ -319,7 +319,7 @@ export type GarageSpots = {
   stool1: THREE.Vector3; stool2: THREE.Vector3; thermostat: THREE.Vector3; clock: THREE.Vector3; corkBoard: THREE.Vector3; bay1: THREE.Vector3; bay2: THREE.Vector3; bench: THREE.Vector3;
 };
 export type GarageInterior = { group: THREE.Group; lift: [number, number, number][]; setLift: (i: number, h: number, under?: boolean) => void; setDrawer: (k: number) => void;
-  setClock: (hours: number) => void; setLights: (level: number) => void; lights: THREE.PointLight[]; spots: GarageSpots };
+  setClock: (hours: number) => void; setLights: (level: number) => void; lights: THREE.PointLight[]; spots: GarageSpots; clockObj: THREE.Object3D };
 
 /** Build the workshop interior. gx = world x of the street face of the front wall, gz = centre along z. */
 export function garageInterior(gx: number, gz: number, GW: number, GH: number, GD: number): GarageInterior {
@@ -552,6 +552,9 @@ export function garageInterior(gx: number, gz: number, GW: number, GH: number, G
     K.cyl(0.15, 0.13, 0.36, M("#3a3d42", 0.5, 0.4), cx0 + cL - 0.35, FY + 0.18, cz - 0.55, 0, 0, 20);
   }
   const register = phAt(root, "CashRegister_01", cx0 + 1.55, FY + CH, cz - 0.05, { ry: Math.PI });
+  // a slatted duckboard behind the counter (the server stands on it: dry feet, and his chest clears the counter top)
+  { const wd = new THREE.MeshStandardMaterial({ color: "#7a5a3a", roughness: 0.85 }); for (let i = 0; i < 7; i++) K.box(1.4, 0.035, 0.1, wd, cx0 + 0.8, FY + 0.2, cz - 0.42 - i * 0.13, 0, 0.004);
+    for (const z of [cz - 0.45, cz - 1.17]) K.box(1.4, 0.17, 0.07, wd, cx0 + 0.8, FY + 0.09, z, 0, 0.004); }
   let drawer: THREE.Object3D | undefined, drawerZ = 0; register.traverse((o) => { if (/drawer/i.test(o.name) && (o as THREE.Mesh).isMesh) { drawer = o; drawerZ = o.position.z; } });
   { const t = new THREE.MeshStandardMaterial({ map: terminalTex(), roughness: 0.4 }); const term = new THREE.Group(); const b = new THREE.Mesh(rbox(0.09, 0.03, 0.16, 0.01), M("#1c1d20", 0.4)); term.add(b);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.14), t); f.rotation.x = -Math.PI / 2; f.position.y = 0.016; term.add(f); term.position.set(cx0 + 0.75, FY + CH + 0.02, cz + 0.12); term.rotation.set(0.12, 0.3, 0); term.traverse((o) => { o.castShadow = true; o.receiveShadow = true; }); root.add(term); }
@@ -615,7 +618,7 @@ export function garageInterior(gx: number, gz: number, GW: number, GH: number, G
   const merged = K.merged(); root.add(merged);
   root.traverse((o) => { o.userData.noInk = true; });
   const api: GarageInterior = {
-    group: root,
+    group: root, clockObj: clock,
     lift: [[LX, lifts[0].h, bz1], [LX, lifts[1].h, bz2]],
     setLift: (i, h, under = true) => { lifts[i].set(h, under); api.lift[i][1] = h; },
     setDrawer: (k) => { if (drawer) drawer.position.z = drawerZ + 0.26 * Math.max(0, Math.min(1, k)); },

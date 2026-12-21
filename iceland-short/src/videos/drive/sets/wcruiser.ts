@@ -513,6 +513,7 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
   // cabin light (screen + laptop glow on the faces) and the passenger-seat anchor
   const cabinL = new THREE.PointLight("#bcd2ff", 0, 2.2, 1.4); cabinL.position.set(0.62, 1.0, 0.05); cab.add(cabinL);
   const seat = new THREE.Object3D(); seat.position.set(0.12, 0.52, 0.37); seat.rotation.z = 0.08; cab.add(seat); ud.seatAnchor = seat;
+  { const fill = new THREE.PointLight("#fff0dc", 1.7, 2.6, 1.4); fill.position.set(-0.1, 1.2, 0); fill.castShadow = false; cab.add(fill); }   // soft cabin fill (sky through the glass): the driver and seats never sink to black
   cab.traverse((ob) => { ob.userData.noInk = true; });
   ud.spotHead = spot.pitch; ud.spotLens = new THREE.Vector3(0.44 + 0.07, 1.135 + 0.07, -0.93);
   ud.driverEye = new THREE.Vector3(0.12, 1.09, -0.37);

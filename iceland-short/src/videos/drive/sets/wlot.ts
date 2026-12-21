@@ -110,7 +110,7 @@ const lotPaintTex = () => ctex("lot_paint", 1600, Math.round(D * PX), (g) => {
   for (const [x, dir] of [[-6, 1], [8, -1]] as [number, number][]) { g.fillStyle = "rgba(242,238,222,0.75)"; const cx = lx(x), cy = lz(-10.3), s = PX; g.beginPath();
     g.moveTo(cx + dir * 1.6 * s, cy); g.lineTo(cx + dir * 0.6 * s, cy - 0.55 * s); g.lineTo(cx + dir * 0.6 * s, cy - 0.2 * s); g.lineTo(cx - dir * 1.4 * s, cy - 0.2 * s); g.lineTo(cx - dir * 1.4 * s, cy + 0.2 * s); g.lineTo(cx + dir * 0.6 * s, cy + 0.2 * s); g.lineTo(cx + dir * 0.6 * s, cy + 0.55 * s); g.closePath(); g.fill(); }
   // wear: knock the paint back with asphalt-coloured speckle so it reads old and faded
-  for (let i = 0; i < 40000; i++) { g.fillStyle = `rgba(110,110,112,${0.3 + r() * 0.5})`; g.fillRect(r() * 1600, r() * H, 1 + r() * 3, 1 + r() * 3); }
+  for (let i = 0; i < 900; i++) { const x = r() * 1600, y = r() * H, rr = 8 + r() * 26, gr = g.createRadialGradient(x, y, 1, x, y, rr); gr.addColorStop(0, `rgba(118,118,120,${0.35 + r() * 0.3})`); gr.addColorStop(1, "rgba(118,118,120,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }   // wear: soft scuffed patches (no speckle)
 });
 /** the snow layer: alpha = snow cover (packed in the aisles, bare in the wheel tracks, deep in the stalls and margins),
  *  rgb = tint (grey slush in the tracks, compressed footprints, grit + road salt specks) */
@@ -139,7 +139,7 @@ const lotSnowTex = () => ctex("lot_snow", 1600, Math.round(D * PX), (g) => {
   steps([[-2.2, 0.95], [1.0, 1.8], [4.8, 3.0]]);                         // ... and back (#15)
   steps([[-9.6, -5.5], [-9, -8], [-6, -12], [-4, -16]]); steps([[11, -16], [12.5, -11], [13, -7.5], [16, 1], [17, 6.4]]); steps([[-14, -16], [-14.6, -11], [-17.3, 6.5]]);
   // grit and road salt specks in the aisle and the entrance
-  for (let i = 0; i < 9000; i++) { const x = r() * 1600, y = lz(-12.6) + r() * (lz(6.5) - lz(-12.6)); const inEnt = x > lx(3) && x < lx(9); if (!inEnt && (y > lz(-7.4) || y < lz(-12.6))) continue;
+  for (let i = 0; i < 1500; i++) { const x = r() * 1600, y = lz(-12.6) + r() * (lz(6.5) - lz(-12.6)); const inEnt = x > lx(3) && x < lx(9); if (!inEnt && (y > lz(-7.4) || y < lz(-12.6))) continue;
     g.fillStyle = r() < 0.5 ? "rgba(70,62,55,0.8)" : "rgba(250,250,255,0.9)"; g.fillRect(x, y, 2, 2); }
   // drift noise: soft variation in cover depth
   for (let i = 0; i < 260; i++) { const x = r() * 1600, y = r() * H, rr = 20 + r() * 90, gr = g.createRadialGradient(x, y, 1, x, y, rr); gr.addColorStop(0, `rgba(255,255,255,${0.15 * r()})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
@@ -332,9 +332,9 @@ const sag = (a: THREE.Vector3, b: THREE.Vector3, s: number) => { const pts: THRE
 // ---------------------------------------------------------------- sky + look per time of day
 export type LotMode = "day" | "dusk" | "night" | "dawn";
 const SKY: Record<Exclude<LotMode, "day">, { top: string; mid: string; hor: string; stars: number; moon: number; sun: string; sunI: number; el: number; hemiS: string; hemiG: string; hemiI: number; env: number; fog: string; fogN: number; fogF: number; lamps: number }> = {
-  dusk: { top: "#1d2d6e", mid: "#5a5da8", hor: "#f0a27a", stars: 0.15, moon: 0, sun: "#ff9a62", sunI: 0.9, el: 4, hemiS: "#8a99d6", hemiG: "#5e5468", hemiI: 0.85, env: 0.55, fog: "#6f6a96", fogN: 30, fogF: 300, lamps: 1 },
-  night: { top: "#0b2270", mid: "#1b45b0", hor: "#4a86e0", stars: 1, moon: 1, sun: "#a9c4ff", sunI: 1.25, el: 38, hemiS: "#6a92ea", hemiG: "#3a4880", hemiI: 1.35, env: 0.7, fog: "#16327a", fogN: 26, fogF: 260, lamps: 1 },
-  dawn: { top: "#2c62cc", mid: "#ff9fb6", hor: "#ffb872", stars: 0, moon: 0, sun: "#ffb27a", sunI: 3.0, el: 7, hemiS: "#cfe0ff", hemiG: "#9a8f9a", hemiI: 0.95, env: 0.62, fog: "#f6c4b0", fogN: 40, fogF: 380, lamps: 0.5 },
+  dusk: { top: "#2e3d74", mid: "#6a6f9e", hor: "#dcae92", stars: 0.15, moon: 0, sun: "#ffb886", sunI: 0.9, el: 4, hemiS: "#8a99d6", hemiG: "#5e5468", hemiI: 0.85, env: 0.55, fog: "#6f6a96", fogN: 30, fogF: 300, lamps: 1 },
+  night: { top: "#16213f", mid: "#2b3d66", hor: "#56698f", stars: 1, moon: 1, sun: "#a9c4ff", sunI: 1.25, el: 38, hemiS: "#8396c0", hemiG: "#444c6e", hemiI: 1.45, env: 0.6, fog: "#3a4566", fogN: 16, fogF: 190, lamps: 1 },
+  dawn: { top: "#4c74c0", mid: "#cfb2c0", hor: "#efc9a0", stars: 0, moon: 0, sun: "#ffd2a8", sunI: 3.0, el: 7, hemiS: "#d6e2f6", hemiG: "#a69fae", hemiI: 1.35, env: 0.62, fog: "#e6cfc2", fogN: 40, fogF: 380, lamps: 0.5 },
 };
 const SKY_FS = `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunD; uniform float stars; uniform float moon; uniform vec3 sunC; varying vec3 vD;
   float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
@@ -505,7 +505,7 @@ function build(root: THREE.Group): Built {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = Math.max(0, (-z - 0) / 80); p.setY(i, k * k * (18 + 10 * Math.sin(x * 0.02) + 6 * Math.sin(x * 0.05 + 1)) + Math.sin(x * 0.3) * Math.cos(z * 0.2) * 0.4 * k); }
     g.computeVertexNormals(); const hill = add(R, g, snowMat(60, "#e9eef6"), 0, -0.05, -135, false); hill.receiveShadow = true; }
   // ---- lights: lot pole spots (sodium), sidewalk lanterns, flood, the garage sign wash
-  const spots = poleHeads.map((h, i) => { const L = new THREE.SpotLight("#ffbf7a", 0, 32, 1.05, 0.55, 1.5); L.position.copy(h); const tg = new THREE.Object3D(); tg.position.set(h.x + (h.x > 0 ? 1 : -1) * 0.5, 0, h.z + (i % 2 ? 1.2 : -1.2)); R.add(L, tg); L.target = tg;
+  const spots = poleHeads.map((h, i) => { const L = new THREE.SpotLight("#ffd3a0", 0, 32, 1.05, 0.7, 1.5); L.position.copy(h); const tg = new THREE.Object3D(); tg.position.set(h.x + (h.x > 0 ? 1 : -1) * 0.5, 0, h.z + (i % 2 ? 1.2 : -1.2)); R.add(L, tg); L.target = tg;
     if (i === 2 || i === 3) { L.castShadow = true; L.shadow.mapSize.set(1024, 1024); L.shadow.bias = -0.0004; L.shadow.camera.near = 1; } return L; });
   const lanterns = lampHeads.map((h) => { const L = new THREE.PointLight("#ffb46a", 0, 14, 1.5); L.position.copy(h); R.add(L); return L; });
   const flood = new THREE.SpotLight("#fff0d6", 0, 40, 0.7, 0.5, 1.4); flood.position.set(-15.9, 6.4, -20.6); const ft = new THREE.Object3D(); ft.position.set(-6, 0, -12); R.add(flood, ft); flood.target = ft; flood.castShadow = true; flood.shadow.mapSize.set(1024, 1024); flood.shadow.bias = -0.0004;
@@ -528,7 +528,7 @@ function build(root: THREE.Group): Built {
         if (h.isHemisphereLight) { h.color.set(S.hemiS); h.groundColor.set(S.hemiG); h.intensity = S.hemiI; }
         if (d.isDirectionalLight && d.castShadow) { d.color.set(S.sun); d.intensity = S.sunI; } }); }
     const lamps = f.lampsOn ?? (mode === "day" ? 0 : SKY[mode].lamps);
-    spots.forEach((L) => (L.intensity = 260 * lamps)); lanterns.forEach((L) => (L.intensity = 50 * lamps)); flood.intensity = 190 * lamps; signL.intensity = 30 * lamps;
+    spots.forEach((L) => (L.intensity = 200 * lamps)); lanterns.forEach((L) => (L.intensity = 42 * lamps)); flood.intensity = 150 * lamps; signL.intensity = 30 * lamps;
     sodium.color.set("#ffb04a").multiplyScalar(0.3 + 2.3 * lamps); floodLens.color.set("#fff1d8").multiplyScalar(0.3 + 2.5 * lamps);
     for (const m of lit.glow) m.color.setScalar(mode === "day" ? 0.55 : 0.35 + 0.75 * lamps);
     (gar.userData.signM as THREE.MeshStandardMaterial).emissiveIntensity = 0.1 + 0.8 * lamps;

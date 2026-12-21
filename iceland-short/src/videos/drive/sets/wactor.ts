@@ -169,7 +169,9 @@ class InkTube {
 // x = y cross z (the thumb is on +x for a right hand, -x for a left hand). Three chunky fingers and a thumb, two segments
 // each, curl toward +z. A grip closes each segment until it touches a cylinder (axis along x) in front of the palm.
 type Chain = { root: THREE.Group; j2: THREE.Group; base: THREE.Vector3; bx: THREE.Vector3; by: THREE.Vector3; bz: THREE.Vector3; l1: number; l2: number; r: number };
-const BALL_HANDS = true, BALL_R = 13, FLAT_FEET = true;   // drawing units
+const BALL_HANDS = true, BALL_R = 17, FLAT_FEET = false;
+/** each character's own boot colour (separates the boot from the black ink leg) */
+const BOOT_COLORS: Record<string, string> = { ron: "#8a5424", dale: "#c08a45", earl: "#4f6386", gus: "#6e3b2a", mort: "#5a6b3c", bud: "#7b2f2f", stan: "#3f5a6e", vic: "#8c6a3a" };   // drawing units
 const FU = { palm: [15, 14.5, 10], palmY: 10, knY: 20, fx: [-9.5, 0, 9.5], fr: 5.6, l1: 10.5, l2: 9.5, tr: 6.0, tl1: 9.5, tl2: 8.5 };
 class InkHand {
   readonly g = new THREE.Group(); readonly socket = new THREE.Object3D();
@@ -335,7 +337,7 @@ export class Actor extends THREE.Group {
       const tb = new InkTube(5.4 * k); this.arms[side] = tb; this.add(tb.mesh);
       const lg = new InkTube(5.0 * k, 0.9); this.legsT[side] = lg; this.add(lg.mesh);
       for (const r of [5.4, 5.0]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(r * k, 12, 8), INK); cap.castShadow = true; cap.userData.noInk = true; this.caps.push(cap); this.add(cap); }
-      const b = makeBoot(k, L.boots || "#3a2a20", L.feet === "slippers"); this.boots[side] = b; this.add(b);
+      const b = makeBoot(k, BOOT_COLORS[this.who] ?? L.boots ?? "#6a4a30", L.feet === "slippers"); this.boots[side] = b; this.add(b);
       const fb = blobMesh(62 * k, 96 * k, 0.6); this.footBlob[side] = fb; this.add(fb);
     }
     this.bodyBlob = blobMesh(L.wb * 1.15 * k, L.wb * 0.8 * k, 0.32); this.add(this.bodyBlob);

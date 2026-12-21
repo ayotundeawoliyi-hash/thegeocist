@@ -32,6 +32,7 @@ const heading = (from: V3 | THREE.Vector3, to: V3 | THREE.Vector3) => { const f 
 /** heading toward `to`, turned part of the way (w) toward the camera so the face reads (the Rick's Clips cheat: two people talk, both open to the lens) */
 const cheat = (from: THREE.Vector3, to: THREE.Vector3, camP: THREE.Vector3, w: number) => { const a = heading(from, to), d = heading(from, camP) - a; return a + Math.atan2(Math.sin(d), Math.cos(d)) * w; };
 let STOOLS: THREE.Object3D[] = [];
+let SIGN_T = "9:00";
 const SWAYS: { update(t: number): void }[] = [];
 const saying = (n: number, t: number) => t >= ws(n).say[0] && t <= ws(n).say[1];   // lip flap while the narration of shot n plays
 // the bright sunny look (user-approved): saturated blue sky + cumulus, warm key, cool blue shadows, punchy grade; detail untouched
@@ -58,9 +59,9 @@ export function brightLook(scene: THREE.Scene, p: THREE.Vector3, t = 0) {
     bo.target.position.copy(p); bo.position.copy(p).addScaledVector(sd, -10).add(v3(0, 3, 0)); bo.intensity = 0.95; }   // ground/wall bounce from the far side of the sun
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
     if (h.isHemisphereLight) { h.color.set("#b4cffc"); h.groundColor.set("#c9bce8"); h.intensity = 1.85; }   // cool blue sky fill + violet bounce: shadows go blue-purple, never black
-    if (d.isDirectionalLight) { d.color.set("#ffdfb0"); d.intensity = 4.5; if (d.shadow) { d.shadow.radius = 3; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
+    if (d.isDirectionalLight) { d.color.set("#ffe3bc"); d.intensity = 4.0; if (d.shadow) { d.shadow.radius = 3; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
   satin(scene);
-  scene.fog = new THREE.Fog("#b4dcf8", 45, 420);
+  scene.fog = new THREE.Fog("#c9d7e8", 18, 260);   // aerial haze: the far street softens and recedes, characters in front stay crisp
   if (!cloudG) { cloudG = new THREE.Group(); cloudG.userData.noInk = true; for (let i = 0; i < 4; i++) cloudT.push(cloudTex(i + 3));
     for (let i = 0; i < 16; i++) { const az = (i / 16) * Math.PI * 2 + (i % 3) * 0.2, el = 0.12 + 0.3 * ((i * 7) % 5) / 5, R = 1500, sw = 700 + 320 * ((i * 5) % 4);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudT[i % 4], fog: false, depthWrite: false, transparent: true, opacity: 0.97 })); sp.scale.set(sw, sw / 2, 1);
@@ -79,13 +80,13 @@ const makeSnow = () => new F.SnowFall({ count: 5000, box: [26, 13, 26], wind: [0
 function paint(x: THREE.MeshStandardMaterial) {
   x.userData.painted = true;
   const img = x.map?.image as { width?: number } | undefined, canvas = !!x.map && ((x.map as THREE.CanvasTexture).isCanvasTexture || (typeof HTMLCanvasElement !== "undefined" && img instanceof HTMLCanvasElement));
-  if (x.normalMap && !canvas) x.normalScale.multiplyScalar(0.45);
+  if (x.normalMap && !canvas) x.normalScale.multiplyScalar(0.3);   // flat painted relief: no pitted / porous micro detail
   if (!x.map || canvas || (img?.width ?? 0) < 512) return;
   const prev = x.onBeforeCompile, prevKey = x.customProgramCacheKey.bind(x);
   x.onBeforeCompile = (sh, r) => { prev.call(x, sh, r);
     sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#ifdef USE_MAP
       vec4 tFine = texture2D( map, vMapUv ); vec3 tSoft = texture2D( map, vMapUv, 1.7 ).rgb;
-      vec3 pc = mix( tSoft, tFine.rgb, 0.38 ); float pl = dot( pc, vec3( 0.299, 0.587, 0.114 ) ); pc = max( mix( vec3( pl ), pc, 1.12 ), 0.0 );
+      vec3 pc = mix( tSoft, tFine.rgb, 0.3 ); float pl = dot( pc, vec3( 0.299, 0.587, 0.114 ) ); pc = max( mix( vec3( pl ), pc, 1.12 ), 0.0 );
       diffuseColor *= vec4( pc, tFine.a );
     #endif`); };
   x.customProgramCacheKey = () => prevKey() + "|painted"; x.needsUpdate = true;
@@ -97,7 +98,8 @@ function satin(root: THREE.Object3D) {
       if (x && x.isMeshStandardMaterial && !x.userData.painted) paint(x);
       if (!x || !x.isMeshStandardMaterial || x.userData.matte || x.transparent || (x.transmission ?? 0) > 0) continue; x.userData.matte = true;
       if (x.roughness >= 0.85) x.envMapIntensity = Math.min(x.envMapIntensity ?? 1, 0.38);   // snow, plaster, asphalt: no metallic sheen
-      const metal = x.metalness > 0.5; x.roughness = Math.max(x.roughness, metal ? 0.42 : 0.62); x.metalness *= 0.6; x.envMapIntensity = Math.min(x.envMapIntensity ?? 1, metal ? 0.8 : 0.6);
+      const metal = x.metalness > 0.5; x.roughness = Math.max(x.roughness, metal ? 0.5 : 0.62); x.metalness = Math.min(x.metalness * 0.5, 0.4);
+      if (x.roughness >= 0.8 && x.color.r + x.color.g + x.color.b > 2.55) x.color.multiplyScalar(0.84);   // snow and white plaster: off pure white so they never clip x.envMapIntensity = Math.min(x.envMapIntensity ?? 1, metal ? 0.8 : 0.6);
       if (x.isMeshPhysicalMaterial) { x.clearcoat *= 0.3; x.clearcoatRoughness = Math.max(x.clearcoatRoughness, 0.35); x.sheen = 0; }
       x.needsUpdate = true; }
     for (const c of o.children) walk(c); };
@@ -228,7 +230,7 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   const cols = ["#b3262e", "#2c6aa8", "#d8d8d4", "#3f7a4b", "#e0a21a"], who = ["earl", "benny", "frank", "hank", "lou"], cars: THREE.Group[] = [], icons: THREE.Mesh[] = [];
   QZ.forEach((z, i) => { const c = makeRealCar("teslamodel3", { color: cols[i], driver: { who: who[i], face: "" } }); c.position.set(QX, 0, z); c.rotation.y = Math.PI / 2; R.add(c); cars.push(c);
     const ic = iconCard(); R.add(ic); icons.push(ic); });
-  const sign = bankSign({ mount: "wall" }); ms.bankSignMount.add(sign.group); console.warn("BANKSIGN", JSON.stringify(ms.BANK_SIGN));
+  const sign = bankSign({ mount: "wall" }); { const show0 = sign.show; sign.show = (v) => { SIGN_T = v.time; return show0(v); }; }   // remember the story time for the clocks ms.bankSignMount.add(sign.group); console.warn("BANKSIGN", JSON.stringify(ms.BANK_SIGN));
   const board = sandwichBoard(); R.add(board);
   const box = new THREE.Box3().setFromObject(board); const topY = box.max.y - board.position.y;
   const boardEdge = new THREE.Object3D(); boardEdge.position.set(0.3, topY, 0); (board.children[0] ?? board).add(boardEdge);   // a point on the top edge, rides the flip
@@ -245,7 +247,25 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   const wheel = new THREE.Group(); R.add(wheel);
   { // the sealed spare wheel for the 1-hour test: tyre, steel rim, hub, five nuts, valve stem (local z = the outer face)
     const hubM = new THREE.MeshStandardMaterial({ color: "#6d7177", metalness: 0.9, roughness: 0.35 });
-    wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.1, 20, 48), new THREE.MeshStandardMaterial({ color: "#1b1b1d", roughness: 0.92 })));
+    { // detailed winter tyre (axis = local z): lathe carcass with rounded shoulders and a sidewall bulge, raised V (chevron) tread
+      // blocks with wide, well-spaced grooves and a centre channel, moulded sidewall lettering; no sipes, pores or dense micro pattern
+      const rub = new THREE.MeshStandardMaterial({ color: "#232326", roughness: 0.9 }), blk = new THREE.MeshStandardMaterial({ color: "#2a2a2e", roughness: 0.88 });
+      const prof = [[0.19, -0.1], [0.24, -0.104], [0.29, -0.108], [0.335, -0.1], [0.356, -0.088], [0.362, -0.07], [0.362, 0.07], [0.356, 0.088], [0.335, 0.1], [0.29, 0.108], [0.24, 0.104], [0.19, 0.1]].map(([r, y]) => new THREE.Vector2(r, y));
+      wheel.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 96).rotateX(Math.PI / 2), rub));
+      const N = 22; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2;
+        for (const sz of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.062, 0.066), blk);   // one arm of the V: radial x tangential x axial
+          const piv = new THREE.Group(); piv.rotation.z = a; wheel.add(piv); b.position.set(0.368, 0, sz * 0.04); b.rotation.x = sz * 0.5; piv.add(b); } }
+      const lt = new THREE.CanvasTexture((() => { const c = document.createElement("canvas"); c.width = c.height = 1024; const g = c.getContext("2d")!; g.clearRect(0, 0, 1024, 1024);
+        g.fillStyle = "rgba(70,70,76,0.95)"; g.font = "800 46px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        const arc = (txt: string, a0: number) => { const R = 412, step = 0.072; [...txt].forEach((ch, j) => { const a = a0 + (j - txt.length / 2) * step; g.save(); g.translate(512 + Math.cos(a) * R, 512 + Math.sin(a) * R); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); }); };
+        arc("NORTHPEAK WINTER GRIP", -Math.PI / 2); arc("225/45 R17  M+S", Math.PI / 2 + Math.PI); g.lineWidth = 6; g.strokeStyle = "rgba(60,60,66,0.9)"; g.beginPath(); g.arc(512, 512, 470, 0, Math.PI * 2); g.stroke(); return c; })());
+      lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
+      const side = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.345, 96), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); side.position.z = 0.1085; wheel.add(side);
+      // steel rim face: lip ring, five broad spokes, dished centre
+      const steelM = new THREE.MeshStandardMaterial({ color: "#aeb3b9", metalness: 0.6, roughness: 0.45 });
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(0.192, 0.012, 10, 64), steelM); lip.position.z = 0.088; wheel.add(lip);
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.31, sp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.045, 0.014), steelM); sp.position.set(Math.cos(a) * 0.125, Math.sin(a) * 0.125, 0.084); sp.rotation.z = a; wheel.add(sp); }
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.02, 40).rotateX(Math.PI / 2), steelM); dish.position.z = 0.09; wheel.add(dish); }
     wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.17, 40).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#b9bdc2", metalness: 0.85, roughness: 0.3 })));
     wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 24).rotateX(Math.PI / 2), hubM));
     for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, nut = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.215, 10).rotateX(Math.PI / 2), hubM); nut.position.set(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0); wheel.add(nut); }
@@ -464,11 +484,11 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     show(dale); seatIn(dale, cruiser, k < 0.7 ? "m_angry" : "m_squint", k < 0.7 ? v3(QX, 1.2, z - 4) : v3(8.4, 1.4, z - 12), { talk: saying(13, t) });
   } else if (n === 22) {
     sg.show({ time: "8:40", temp: -4 }); const k = t - A(22); G.setShutter(0.5 + 0.5 * ease(k / 0.5), 2);
-    show(ron); ron.position.set(10.9, FY, CZ - 0.78); show(dale); dale.position.set(12.3, FY, CZ + 0.9); r.cup.visible = true; r.bag.visible = true;
+    show(ron); ron.position.set(10.95, FY + 0.22, CZ - 0.8); show(dale); dale.position.set(12.3, FY, CZ + 0.9); r.cup.visible = true; r.bag.visible = true;
     const slam = ease((k - 0.45) / 0.15); r.bag.position.set(11.45, isp.counterTop.y + 0.02 + 0.5 * (1 - slam), isp.counterTop.z + 0.5); r.bag.rotation.set(-Math.PI / 2, 0, 0.3);
-    r.cup.position.set(ron.position.x - 0.25, FY + 1.0, ron.position.z + 0.15); r.cup.update(t, cam); r.cup.updateMatrixWorld(true);
-    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.4), face: "m_smirk", lookAt: v3(dale.position.x, FY + 1.45, dale.position.z), right: { obj: MUG(r), hand: { grip: 0.04 } } };
-    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.4), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.85, FY + 1.08, CZ + 0.3), hand: "point", aim: v3(-0.6, 0.05, -1).normalize() } };
+    r.cup.position.set(ron.position.x - 0.25, FY + 1.18, ron.position.z + 0.15); r.cup.update(t, cam); r.cup.updateMatrixWorld(true);
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.5), face: "m_smirk", lookAt: v3(dale.position.x, FY + 1.45, dale.position.z), right: { obj: MUG(r), hand: { grip: 0.04 } } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.75), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.85, FY + 1.08, CZ + 0.3), hand: "point", aim: v3(-0.6, 0.05, -1).normalize() } };
   } else if (n === 23) {
     sg.show({ time: "9:10", temp: -4 }); r.board.visible = true; const bp = sp.board.pos; r.board.position.copy(bp); r.board.rotation.y = sp.board.ry; r.board.setFront({ wipe: 1, write: 1 });
     const k = t - A(23), grabT = 0.35, flipT0 = 0.5, flipDur = 0.7, fl = cl((k - flipT0) / flipDur);
@@ -479,7 +499,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     const holdEnd = flipT0 + flipDur + 0.45, rest = v3(bp.x - 0.7, SW + 0.95, bp.z + 0.5);
     const rh = k < holdEnd ? (k < grabT ? { at: rest.clone().lerp(edge, ease(k / grabT)), hand: "open" as const } : { obj: r.boardEdge, hand: { grip: 0.02 } }) : { at: rest, hand: "open" as const };
     ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.45), face: k > 1.5 ? "m_wink" : saying(23, t) ? "m_smirk_talk" : "m_smirk", talk: saying(23, t), lookAt: dale.position, right: rh };
-    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.45), face: k > flipT0 + flipDur ? "m_shock" : "m_angry", lookAt: v3(ron.position.x, ron.position.y + 1.45, ron.position.z), right: { at: v3(bp.x - 0.25, 1.0, bp.z - 0.1), hand: "point", aim: v3(1, 0, 0.1) } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.45), face: k > flipT0 + flipDur ? "m_shock" : "m_angry", lookAt: v3(ron.position.x, ron.position.y + 1.45, ron.position.z), right: { at: v3(dale.position.x - 0.18, 1.18, dale.position.z + 0.42), hand: "point", aim: v3(0.25, 0.08, 1).normalize() } };   // points across at the board (screen right), arm in front of him
   } else if (n === 24) {
     sg.show({ time: "9:20", temp: -4 }); r.glove.visible = true; const sh = ease((t - A(24) - 0.2) / 1.5); r.glove.position.copy(g0); r.glove.shrink(sh); restOn(r.glove, g0.y);
     show(ron); ron.position.copy(ronP); show(dale); dale.position.copy(daleP);
@@ -502,8 +522,8 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
       r.gauge.rotation.set(0, heading(r.gauge.position, cam.position), 0); r.gauge.scale.setScalar(1.9); r.gauge.updateMatrixWorld(true); }
     [ron, dale].forEach((a, i) => { const st = STOOLS[i]; st.visible = true; st.position.set(a.position.x, a.position.y, a.position.z); st.rotation.set(0, 0.4 * i, 0); st.scale.set(1, a.sitHeight / 0.5, 1); });
     const sit = {}, kk = t - A(26);
-    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.5), legs: "sit", sit, face: saying(26, t) ? "m_smirk_talk" : "m_smirk", talk: saying(26, t), lookAt: kk > 1.0 && kk < 1.8 ? wo : dale.position, right: { obj: GA(r.gauge), hand: { grip: 0.02 } }, left: kk > 1.0 && kk < 1.8 ? { at: wo.clone().lerp(ron.position, 0.6).setY(1.0), hand: "point", aim: wo.clone().sub(ron.position).setY(-0.3).normalize() } : undefined };
-    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.55), legs: "sit", sit, face: kk > 2.0 ? "m_shock" : k > 0.5 ? "m_worried" : "m_angry", lookAt: kk < 1.5 ? wo : v3(ron.position.x, ron.position.y + 1.1, ron.position.z) };
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.28), legs: "sit", sit, face: saying(26, t) ? "m_smirk_talk" : "m_smirk", talk: saying(26, t), lookAt: kk > 1.0 && kk < 1.8 ? wo : dale.position, right: { obj: GA(r.gauge), hand: { grip: 0.02 } }, left: kk > 1.0 && kk < 1.8 ? { at: wo.clone().lerp(ron.position, 0.6).setY(1.0), hand: "point", aim: wo.clone().sub(ron.position).setY(-0.3).normalize() } : undefined };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.3), legs: "sit", sit, face: kk > 2.0 ? "m_shock" : k > 0.5 ? "m_worried" : "m_angry", lookAt: kk < 1.5 ? wo : v3(ron.position.x, ron.position.y + 1.1, ron.position.z) };
     (r.clock.userData.setTime as (h: number, m: number, s: number) => void)(10 + (t - A(26)), ((t - A(26)) * 120) % 60, 0);
   } else if (n === 27) {
     sg.show({ time: "7:30", temp: -4 }); const k = t - A(27); cars.forEach((c, i) => icon(i, i > 0));
@@ -514,7 +534,11 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     earl.pose = { heading: lerp(heading(earl.position, camW), heading(earl.position, wheelP), pt), face: k > 0.9 ? "m_happy" : "m_worried", lookAt: k < 0.85 ? v3(QX - 0.4, 2.1, QZ[0] - 0.5) : wheelP.clone().setY(0.5), bend: 0.45 * pt,
       right: k > 0.8 ? { at: v3(wheelP.x - 0.1, 0.62, wheelP.z + 0.25), hand: "point", aim: v3(1, -0.4, -0.5) } : undefined };
   }
-  if (n === 22 || n === 29 || n === 6) { r.thermo.visible = true; r.clock.visible = true; r.clock.position.copy(isp.clock); r.thermo.position.copy(isp.thermostat); }
+  if (n === 22 || n === 29 || n === 6) { r.thermo.visible = true; r.clock.visible = true; r.clock.position.copy(isp.clock); r.thermo.position.copy(isp.thermostat);
+    // one clock on the wall (the built-in one hides under it), showing the story time with a ticking second hand
+    if (G.interior) G.interior.clockObj.visible = false; const [hh, mm] = SIGN_T.split(":").map(Number), el = t - A(n);
+    (r.clock.userData.setTime as (h: number, m: number, s: number) => void)(hh, mm + Math.floor(el / 60), 20 + Math.floor(el * 1.0) % 60 + 0); }
+  else if (G.interior) G.interior.clockObj.visible = true;
   for (const a of all) if (a.visible) { a.update(t, cam); if (a.pose.legs !== "sit") supports.push([a.who, a, a.position.y]); }
   { const trails: { from: [number, number]; to: [number, number] }[] = [];
     if (!spr && [8, 9, 23, 24, 25].includes(n)) for (const a of [ron, dale]) if (a.visible && a.pose.legs !== "sit" && a.position.x > 5.5 && a.position.x < 9.8)

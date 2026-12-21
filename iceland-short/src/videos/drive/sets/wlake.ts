@@ -66,10 +66,10 @@ export function applyLakeLook(scene: THREE.Scene, p: THREE.Vector3) {
   const par = domeParent ?? scene; if (dome && dome.parent !== par) par.add(dome);
   if (dome) { dome.position.copy(_cam); if (dome.parent && dome.parent !== scene) dome.parent.worldToLocal(dome.position); dome.visible = true; }
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#bcd3f0"); h.groundColor.set("#6f7d55"); h.intensity = 0.55; }
-    if (d.isDirectionalLight) { d.color.set("#ffdcae"); d.intensity = 4.8; if (d.shadow) { d.shadow.radius = 2.5; d.shadow.bias = -0.0003; } } });
-  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.85;
-  scene.fog = new THREE.Fog("#a9bfd6", 300, 12000);
+    if (h.isHemisphereLight) { h.color.set("#bcd3f0"); h.groundColor.set("#a3ab8a"); h.intensity = 1.55; }   // lifted sky + grass bounce: shadows stay readable
+    if (d.isDirectionalLight) { d.color.set("#ffe2b8"); d.intensity = 4.1; if (d.shadow) { d.shadow.radius = 2.5; d.shadow.bias = -0.0003; } } });
+  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 1.0;
+  scene.fog = new THREE.Fog("#bccbdb", 40, 2600);   // haze softens the far shore and hills behind the boat
   // hide the painted world sky / clouds and any other set's photo dome
   for (const o of scene.children) { const m = o as THREE.Mesh;
     if (o === dome || o.userData.lakeSky) continue;

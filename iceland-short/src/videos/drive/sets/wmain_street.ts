@@ -247,7 +247,8 @@ export function buildStreet(R: THREE.Group, o: SOpts): StreetOut {
     for (let z = 60; z > -210; z -= 3 + r() * 6) { const g = new THREE.PlaneGeometry(1.5 + r() * 2.5, 1.5 + r() * 2.5); g.rotateX(-Math.PI / 2); g.rotateY(r() * 3); addMesh(S, g, saltM, (r() - 0.5) * 9, 0.028, z, false).renderOrder = 6; }
     // salt crystals: instanced grit near the kerbs and crossings (visible in close-ups)
     const grit = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.006, 0), cm("grit", () => new THREE.MeshStandardMaterial({ color: "#f6f4ee", roughness: 0.4 })), 9000); const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3();
-    for (let i = 0; i < 9000; i++) { const zz = 40 - r() * 120, xx = (r() < 0.5 ? -1 : 1) * (3.5 + r() * 1.5) * (r() < 0.2 ? 0.3 : 1); sv.setScalar(0.6 + r() * 1.4); mt.compose(new THREE.Vector3(xx, 0.028, zz), q.setFromEuler(new THREE.Euler(r() * 3, r() * 3, 0)), sv); grit.setMatrixAt(i, mt); }
+    for (let i = 0; i < 9000; i++) { const zz = 40 - r() * 120, xx = (r() < 0.5 ? -1 : 1) * (3.5 + r() * 1.5) * (r() < 0.2 ? 0.3 : 1); sv.setScalar(0.6 + r() * 1.4); mt.compose(new THREE.Vector3(xx, 0.028, zz), q.setFromEuler(new THREE.Euler(r() * 3, r() * 3, 0)), sv); if (i < 1800) grit.setMatrixAt(i, mt); }
+    grit.count = 1800;   // sparse, scattered grit (no dense speckle); the loop still draws all 9000 randoms so the rest of the street keeps its layout
     grit.receiveShadow = true; S.add(grit);
   }
   // ---- kerbs (granite blocks with joints), sidewalks (slabs), ramps, drains
