@@ -10,7 +10,7 @@ import { WSHOTS } from "./winterShots";
 import { applyWinterLook } from "./winter";
 import { buildMainStreet, MainStreet } from "./wmain";
 import { buildGarageFront, applyGarageEvening, resetGarageSky, GarageFront, GAR } from "./wgarageFront";
-import { FY } from "./winterGarage";
+import { FY, phAt } from "./winterGarage";
 import { preloadActor, createActor, Actor } from "./wactor";
 import { preloadCruiser, makeCruiser, setCruiser, makeEvidenceBag } from "./wcruiser";
 import { preloadRealCars, makeRealCar, poseRealCar, preloadDriver } from "../realcars";
@@ -29,6 +29,9 @@ const ws = (n: number) => WSHOTS[n - 1];
 const A = (n: number) => ws(n).a, B = (n: number) => ws(n).b, D = (n: number) => B(n) - A(n);
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const heading = (from: V3 | THREE.Vector3, to: V3 | THREE.Vector3) => { const f = Array.isArray(from) ? from : [from.x, from.y, from.z], t = Array.isArray(to) ? to : [to.x, to.y, to.z]; return Math.atan2(t[0] - f[0], t[2] - f[2]); };
+/** heading toward `to`, turned part of the way (w) toward the camera so the face reads (the Rick's Clips cheat: two people talk, both open to the lens) */
+const cheat = (from: THREE.Vector3, to: THREE.Vector3, camP: THREE.Vector3, w: number) => { const a = heading(from, to), d = heading(from, camP) - a; return a + Math.atan2(Math.sin(d), Math.cos(d)) * w; };
+let STOOLS: THREE.Object3D[] = [];
 const saying = (n: number, t: number) => t >= ws(n).say[0] && t <= ws(n).say[1];   // lip flap while the narration of shot n plays
 // the bright sunny look (user-approved): saturated blue sky + cumulus, warm key, cool blue shadows, punchy grade; detail untouched
 const BRIGHT = { sat: 0.22, con: 0.07, bright: 0.045, vig: 0.07, bloom: 0.4, ao: 2.4, film: true };
@@ -194,10 +197,25 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   const thermo = wallThermostat(), clock = wallClock(); R.add(thermo, clock);
   const pil = snowPillow(1.4, 0.12, 1.0, 5); R.add(pil); const therm = dialThermometer(); R.add(therm);
   const chuck = F.airChuck(); R.add(chuck); const cup = F.coffeeCup({ kind: "mug" }); R.add(cup); const bubble = F.thoughtBubble(); R.add(bubble); const bag = F.evidenceBag({ item: "GAUGE" }); R.add(bag);
-  const wheel = new THREE.Group(); R.add(wheel); const lens = lensFrost(); R.add(lens.mesh); lens.mesh.visible = false;
+  const wheel = new THREE.Group(); R.add(wheel);
+  { // the sealed spare wheel for the 1-hour test: tyre, steel rim, hub, five nuts, valve stem (local z = the outer face)
+    const hubM = new THREE.MeshStandardMaterial({ color: "#6d7177", metalness: 0.9, roughness: 0.35 });
+    wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.1, 20, 48), new THREE.MeshStandardMaterial({ color: "#1b1b1d", roughness: 0.92 })));
+    wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.17, 40).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#b9bdc2", metalness: 0.85, roughness: 0.3 })));
+    wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 24).rotateX(Math.PI / 2), hubM));
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, nut = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.215, 10).rotateX(Math.PI / 2), hubM); nut.position.set(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0); wheel.add(nut); }
+    const vs = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 10).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#151515", roughness: 0.8 })); vs.position.set(0, -0.17, 0.1); wheel.add(vs);
+    const vp = new THREE.Object3D(); vp.position.set(0, -0.17, 0.13); wheel.add(vp); wheel.userData.valve = vp;
+    wheel.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } }); }
+  { // the outdoor dial thermometer stands on a heavy cast base, not a bare spike
+    const bm = new THREE.MeshStandardMaterial({ color: "#2e3134", metalness: 0.6, roughness: 0.5 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.035, 32), bm); base.position.set(0, -0.06, -0.03); therm.add(base);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.06, 16), bm); collar.position.set(0, -0.02, -0.03); therm.add(collar);
+    for (const m of [base, collar]) { m.castShadow = true; m.receiveShadow = true; } }
+  STOOLS = [0, 1].map(() => { const st = phAt(R, "metal_stool_01", 0, 0, 0, { h: 0.5 }); st.visible = false; return st; }); const lens = lensFrost(); R.add(lens.mesh); lens.mesh.visible = false;
   const cash = F.cashFan(4, 0.8); R.add(cash);
   const fx = new THREE.Group(); R.add(fx); const snow = makeSnow(); R.add(snow.obj);
-  const breaths = [ron, dale, earl, ...extras].map((a, i) => { const b = F.breath(() => MOUTH[i], () => v3(Math.sin(a.pose.heading ?? 0), 0.06, Math.cos(a.pose.heading ?? 0)), { period: 1.7 + 0.25 * i, phase: i * 0.7, alpha: 0.9, size: [0.05, 0.46], shade: "#9db4d6", life: 1.9 }); R.add(b.obj); return b; });
+  const breaths = [ron, dale, earl, ...extras].map((a, i) => { const b = F.breath(() => MOUTH[i], () => v3(Math.sin(a.pose.heading ?? 0), 0.06, Math.cos(a.pose.heading ?? 0)), { period: 1.7 + 0.25 * i, phase: i * 0.7, alpha: 0.6, size: [0.04, 0.3], shade: "#9db4d6", life: 1.9 }); R.add(b.obj); return b; });
   const shelf = new F.SnowShelf({ edge: [-9.2, 5.6, -36], yaw: Math.PI / 2, pitch: 0, w: 5, depth: 1.0, thick: 0.2, groundY: 0.12, start: A(4) + 0.1 }); fx.add(shelf.obj);
   const icicles = new F.Icicles({ edge: [-8.4, 3.9, -41.5], yaw: Math.PI / 2, width: 3, count: 12, groundY: 0.12, breakAt: A(4) + 0.05, stagger: 0.2 }); fx.add(icicles.obj);
   const birds = new F.BirdFlock({ a: [-4, 8, -22], b: [4, 8, -22], sag: 0.3, count: 8, burstAt: A(4) + 0.1, away: [0.4, 0.5, 1] }); fx.add(birds.obj);
@@ -268,7 +286,7 @@ const townShots = (): ShotSpec[] => [
     if (k < 0.45) return { pos: [-0.5, 1.3, z + 3.6 - 3 * k], look: [-3.9, 1.0, z - 0.2], fov: 46 };
     const kk = (k - 0.45) / 0.55; return { pos: [-2.6 + 0.5 * kk, 1.25, z - 4.7 + 0.7 * kk], look: [-4.0, 1.15, z - 0.3], fov: 42 - 4 * kk }; }, { shadowR: 24, near: 0.03 }),
   // 22 Dale kicks the shutter up, slams his evidence on the counter, jabs at Ron
-  mkShot("w22", 22, mv([14.9, 1.35, CZ + 3.6], [13.6, 1.15, CZ + 2.7], [11.1, 1.2, CZ + 0.2], [11.1, 1.25, CZ + 0.0], 52), { shadowR: 12, near: 0.03 }, -1.3),
+  mkShot("w22", 22, mv([14.4, 1.4, CZ + 1.7], [13.7, 1.3, CZ + 1.2], [11.1, 1.2, CZ + 0.1], [11.1, 1.25, CZ + 0.0], 46), { shadowR: 12, near: 0.03 }, -1.3),
   // 23 the board flips: GAY-LUSSAC'S LAW (Ron's hand stays on the top edge through the whole flip)
   mkShot("w23", 23, tcam((r) => { const b = r.G.spots.board.pos; return mv([b.x - 7.0, 1.3, b.z + 0.2], [b.x - 6.2, 1.2, b.z + 0.1], [b.x - 0.5, 0.85, b.z], [b.x - 0.4, 0.9, b.z], 40); }), { shadowR: 10 }, -1.3),
   // 24 Ron explains: the glove on the snow between them (over-the-shoulder), TIME-LAPSE · 15 MIN
@@ -301,7 +319,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
   cars.forEach((c) => { c.visible = !spr; });
   const all = [ron, dale, earl, ...extras];
   for (const a of all) { a.pose = {}; a.clearWalk(); a.visible = false; a.scale.setScalar(1); }
-  for (const o of [r.glove, r.board, r.gauge, r.card, r.pane, r.thermo, r.clock, r.therm, r.cup, r.bubble, r.bag, r.wheel, r.cash, r.fx, r.visor, r.pil, r.chuck]) o.visible = false;
+  for (const o of [r.glove, r.board, r.gauge, r.card, r.pane, r.thermo, r.clock, r.therm, r.cup, r.bubble, r.bag, r.wheel, r.cash, r.fx, r.visor, r.pil, r.chuck, ...STOOLS]) o.visible = false;
   r.lens.mesh.visible = false; for (const ic of icons) ic.visible = false;
   cruiser.position.set(-3.8, 0, -80); poseRealCar(cruiser, 0, 0); setCruiser(cruiser, { t, door: 0 });
   G.setShutter(1, 1); G.setShutter(0.5, 2); G.setLights("day"); G.interior?.setClock(10 + t * 0.2); G.interior?.setDrawer(0);
@@ -341,7 +359,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
       ron.pose = { heading: Math.atan2(-0.91, 0.41), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: k < 1.45 ? v3(10.05, 1.1, B2 + 3.2) : v3(8, 2.4, B2 + 0.4),   // strains at us while lifting, then looks out into the cold
         right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : hand(-0.28, v3(10.2, FY + 0.7, B2 + 0.05)), left: hand(0.3, v3(10.2, FY + 0.7, B2 + 0.6)) };
     }
-    else { const sh = cl((k - 1.45) / 0.5); ron.pose = { heading: heading(ron.position, v3(8, 0, B2)), face: k < 0.9 ? "m_shock" : "m_happy", lookAt: v3(7, 1.6, B2 - 1), right: sh > 0 ? { at: v3(10.4, FY + 0.5, B2 + 0.5), hand: "open" } : rightHand };
+    else { const sh = cl((k - 1.45) / 0.5), tw = ease(cl((k - 0.9) / 0.35)); ron.pose = { heading: cheat(ron.position, v3(8, 0, B2), cam.position, 0.35 + 0.35 * tw), face: k < 0.9 ? "m_shock" : "m_happy", lookAt: tw > 0.5 ? cam.position.clone() : v3(7, 1.6, B2 - 1), right: sh > 0 ? { at: v3(10.4, FY + 0.5, B2 + 0.5), hand: "open" } : rightHand };
       if (sh > 0) { r.gauge.visible = true; r.gauge.position.set(10.4, FY + 0.55 - 0.5 * sh * sh, B2 + 0.5); r.gauge.rotation.set(0, 0.5, 0); } }
   } else if (n === 7) {
     sg.show({ time: "8:15", temp: -4 }); show(ron); ron.position.set(8.2, SW, -29.5); extras.forEach(show);
@@ -360,7 +378,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     ron.position.set(valve.x + 0.5, 0.0, valve.z - 0.5);
     ch.visible = true; ch.scale.setScalar(2.0); ch.position.copy(valve).add(v3(0.19, 0.0, 0.02)); ch.lookAt(valve); ch.updateMatrixWorld(true);
     ch.setFlow(kk > 0.08 ? 1 : 0); ch.setHose(v3(valve.x + 3.9, 0.03, valve.z + 2.3));
-    ron.pose = { heading: heading(ron.position, valve), legs: "squat", face: "m_smirk", lookAt: valve, right: { obj: ch.userData.holdA as THREE.Object3D, hand: { grip: 0.034 } }, left: { at: v3(ron.position.x + 0.15, 0.42, ron.position.z + 0.2), hand: "open" } };
+    ron.pose = { heading: cheat(ron.position, valve, cam.position, 0.35), legs: "squat", face: "m_smirk", lookAt: valve, right: { obj: ch.userData.holdA as THREE.Object3D, hand: { grip: 0.034 } }, left: { at: v3(ron.position.x + 0.15, 0.42, ron.position.z + 0.2), hand: "open" } };
     r.thermo.position.set(11.2, 1.5, B2 - 1.0);
   } else if (n === 9) {
     sg.show({ time: "9:40", temp: -4 }); r.board.visible = true; const bp = sp.board.pos; r.board.position.copy(bp); r.board.rotation.y = sp.board.ry; show(ron); ron.position.set(bp.x - 0.8, SW, bp.z + 0.9);
@@ -401,8 +419,8 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     show(ron); ron.position.set(11.3, FY, CZ - 0.78); show(dale); dale.position.set(11.0, FY, CZ + 0.8); r.cup.visible = true; r.bag.visible = true;
     const slam = ease((k - 0.45) / 0.15); r.bag.position.set(10.6, isp.counterTop.y + 0.02 + 0.5 * (1 - slam), isp.counterTop.z + 0.5); r.bag.rotation.set(-Math.PI / 2, 0, 0.3);
     r.cup.position.set(ron.position.x - 0.25, FY + 1.0, ron.position.z + 0.15); r.cup.update(t, cam); r.cup.updateMatrixWorld(true);
-    ron.pose = { heading: heading(ron.position, dale.position), face: "m_smirk", lookAt: dale.position, right: { obj: MUG(r), hand: { grip: 0.04 } } };
-    dale.pose = { heading: heading(dale.position, ron.position), face: "m_angry", talk: saying(22, t), lookAt: ron.position, right: { at: v3(11.0, FY + 1.05, CZ - 0.2), hand: "point", aim: v3(0.05, 0.05, -1) } };
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.4), face: "m_smirk", lookAt: v3(dale.position.x, FY + 1.45, dale.position.z), right: { obj: MUG(r), hand: { grip: 0.04 } } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.4), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.0, FY + 1.05, CZ - 0.2), hand: "point", aim: v3(0.05, 0.05, -1) } };
   } else if (n === 23) {
     sg.show({ time: "9:10", temp: -4 }); r.board.visible = true; const bp = sp.board.pos; r.board.position.copy(bp); r.board.rotation.y = sp.board.ry; r.board.setFront({ wipe: 1, write: 1 });
     const k = t - A(23), grabT = 0.35, flipT0 = 0.5, flipDur = 0.7, fl = cl((k - flipT0) / flipDur);
@@ -412,8 +430,8 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     show(ron); ron.position.set(bp.x - 0.9, SW, bp.z + 0.8); show(dale); dale.position.set(bp.x - 0.9, SW, bp.z - 0.7);
     const holdEnd = flipT0 + flipDur + 0.45, rest = v3(bp.x - 0.7, SW + 0.95, bp.z + 0.5);
     const rh = k < holdEnd ? (k < grabT ? { at: rest.clone().lerp(edge, ease(k / grabT)), hand: "open" as const } : { obj: r.boardEdge, hand: { grip: 0.02 } }) : { at: rest, hand: "open" as const };
-    ron.pose = { heading: heading(ron.position, dale.position), face: k > 1.5 ? "m_wink" : saying(23, t) ? "m_smirk_talk" : "m_smirk", talk: saying(23, t), lookAt: dale.position, right: rh };
-    dale.pose = { heading: heading(dale.position, ron.position), face: k > flipT0 + flipDur ? "m_shock" : "m_angry", lookAt: ron.position, right: { at: v3(bp.x - 0.25, 1.0, bp.z - 0.1), hand: "point", aim: v3(1, 0, 0.1) } };
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.45), face: k > 1.5 ? "m_wink" : saying(23, t) ? "m_smirk_talk" : "m_smirk", talk: saying(23, t), lookAt: dale.position, right: rh };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.45), face: k > flipT0 + flipDur ? "m_shock" : "m_angry", lookAt: v3(ron.position.x, ron.position.y + 1.45, ron.position.z), right: { at: v3(bp.x - 0.25, 1.0, bp.z - 0.1), hand: "point", aim: v3(1, 0, 0.1) } };
   } else if (n === 24) {
     sg.show({ time: "9:20", temp: -4 }); r.glove.visible = true; const sh = ease((t - A(24) - 0.2) / 1.5); r.glove.position.copy(g0); r.glove.shrink(sh); restOn(r.glove, g0.y);
     show(ron); ron.position.copy(ronP); show(dale); dale.position.copy(daleP);
@@ -424,16 +442,17 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     sg.show({ time: "9:00", temp: Math.max(-4, temp) }); cars.forEach((c, i) => icon(i, k >= 0.99)); r.gauge.visible = true; r.gauge.userData.setValue(32 - clicks);
     show(ron); ron.position.set(5.7, 0.0, -33.5); show(dale); dale.position.set(5.7, 0.0, -32.0);
     r.gauge.position.set(5.55, 1.12 + 0.03 * Math.sin(kk * 9 * (clicks > 0 ? 1 : 0)), -32.95); r.gauge.rotation.set(0, Math.PI / 2, 0); r.gauge.updateMatrixWorld(true);
-    ron.pose = { heading: heading(ron.position, dale.position), face: saying(25, t) ? "m_smirk_talk" : "m_smirk", talk: saying(25, t), lookAt: dale.position, right: { obj: GA(r.gauge), hand: { grip: 0.014 } }, left: { at: v3(8.0, 1.2, -33.0), hand: "open" } };
-    dale.pose = { heading: heading(dale.position, ron.position), face: "m_baffled", lookAt: v3(5.55, 1.1, -32.95), lean: 0.2 };
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.45), face: saying(25, t) ? "m_smirk_talk" : "m_smirk", talk: saying(25, t), lookAt: v3(dale.position.x, 1.45, dale.position.z), right: { obj: GA(r.gauge), hand: { grip: 0.014 } }, left: { at: v3(8.0, 1.2, -33.0), hand: "open" } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.6), face: "m_baffled", lookAt: v3(5.55, 1.1, -32.95) };
   } else if (n === 26) {
     const k = ease((t - A(26)) / D(26)); sg.show({ time: "10:00", temp: -4 }); r.wheel.visible = true; r.therm.visible = true; r.clock.visible = true; r.therm.userData.setTemp(-4 - 10 * k);
-    const wo = sp.wheelOut; r.wheel.position.copy(wo); r.therm.position.set(wo.x - 0.9, wo.y, wo.z + 0.5); restOn(r.therm, wo.y); r.clock.position.set(sp.stoolLine1.x - 0.4, 2.0, sp.stoolLine1.z - 1.2);
-    r.gauge.visible = true; r.gauge.userData.setValue(26 - Math.floor(k)); r.gauge.position.set(wo.x + 0.1, 0.5, wo.z + 0.2); r.gauge.rotation.set(0, Math.PI / 2, 0);
+    const wo = sp.wheelOut, yc = heading(wo, cam.position); r.wheel.position.copy(wo); r.wheel.rotation.set(0, yc, 0); restOn(r.wheel, wo.y); r.therm.position.set(wo.x, wo.y, wo.z + 0.75); r.therm.rotation.set(0, yc, 0); restOn(r.therm, wo.y); r.clock.position.set(sp.stoolLine1.x - 0.4, 2.0, sp.stoolLine1.z - 1.2);
+    r.gauge.visible = true; r.gauge.userData.setValue(26 - Math.floor(k)); r.wheel.updateMatrixWorld(true); { const vw = (r.wheel.userData.valve as THREE.Object3D).getWorldPosition(v3(0, 0, 0)); r.gauge.position.copy(vw).add(v3(0, -0.055, 0)); r.gauge.rotation.set(0, yc, 0); r.gauge.updateMatrixWorld(true); }   // pressed onto the valve stem
     show(ron); ron.position.copy(sp.stoolLine1); show(dale); dale.position.copy(sp.stoolLine2);
-    const sit = { height: 0.45 }, kk = t - A(26);
-    ron.pose = { heading: heading(ron.position, dale.position), legs: "sit", sit, face: saying(26, t) ? "m_smirk_talk" : "m_smirk", talk: saying(26, t), lookAt: kk > 1.0 && kk < 1.8 ? wo : dale.position, right: kk > 1.0 && kk < 1.8 ? { at: v3(ron.position.x, 1.15, ron.position.z + 0.25), hand: "point", aim: v3(0, 1, 0) } : { at: v3(ron.position.x, 0.8, ron.position.z + 0.3), hand: "open" } };
-    dale.pose = { heading: heading(dale.position, ron.position), legs: "sit", sit, face: kk > 2.0 ? "m_shock" : k > 0.5 ? "m_worried" : "m_angry", lookAt: kk < 1.5 ? wo : ron.position, lean: 0.1 };
+    [ron, dale].forEach((a, i) => { const st = STOOLS[i]; st.visible = true; st.position.set(a.position.x, a.position.y, a.position.z); st.rotation.set(0, 0.4 * i, 0); st.scale.set(1, a.sitHeight / 0.5, 1); });
+    const sit = {}, kk = t - A(26);
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.5), legs: "sit", sit, face: saying(26, t) ? "m_smirk_talk" : "m_smirk", talk: saying(26, t), lookAt: kk > 1.0 && kk < 1.8 ? wo : dale.position, right: kk > 1.0 && kk < 1.8 ? { at: v3(ron.position.x, 1.15, ron.position.z + 0.25), hand: "point", aim: v3(0, 1, 0) } : { at: v3(ron.position.x, 0.8, ron.position.z + 0.3), hand: "open" } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.55), legs: "sit", sit, face: kk > 2.0 ? "m_shock" : k > 0.5 ? "m_worried" : "m_angry", lookAt: kk < 1.5 ? wo : v3(ron.position.x, ron.position.y + 1.1, ron.position.z) };
     (r.clock.userData.setTime as (h: number, m: number, s: number) => void)(10 + (t - A(26)), ((t - A(26)) * 120) % 60, 0);
   } else if (n === 27) {
     sg.show({ time: "7:30", temp: -4 }); const k = t - A(27); cars.forEach((c, i) => icon(i, i > 0));
@@ -549,7 +568,7 @@ const lotMod = (): SetModule => {
         dale.pose = { face: "m_worried", lookAt: v3(2, 1, -3) }; ground = null;
       } else if (n === 14) {   // hiding: squatted low behind the hedge, peeks at the lot, a nervous look back over his shoulder (toward us), then scans the lot left-right
         const kt = t - A(14), lot = v3(2, 0, -3); dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]);
-        const back = ease(cl((kt - 1.45) / 0.12)) * (1 - ease(cl((kt - 1.8) / 0.12))), scan = Math.sin((kt - 1.85) * 7) * cl((kt - 1.85) / 0.1);
+        const back = ease(cl((kt - 1.45) / 0.12)) * (1 - ease(cl((kt - 1.8) / 0.12))), scan = 0.6 * Math.sin((kt - 1.85) * 3.5) * ease(cl((kt - 1.85) / 0.3));
         const hL = heading(dale.position, lot), dH = heading(dale.position, v3(-0.5, 0, 4.2)) - hL, hB = hL + Math.atan2(Math.sin(dH), Math.cos(dH));
         fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.55, dale.position.z - 0.1); fl.lookAt(v3(2, 0.5, -3)); fl.updateMatrixWorld(true);   // the proven fixed aim: sweeping the beam flashed white frames   // never toggled: switching a light recompiles the shaders (a white frame)
         dale.pose = { heading: hL + (hB - hL) * 0.4 * back, crouch: 0.7 + 0.3 * ease(cl((kt - 1.2) / 0.3)), blink: (kt > 1.36 && kt < 1.43) || (kt > 2.02 && kt < 2.09),

@@ -104,7 +104,8 @@ const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const lerpA = (a: number, b: number, u: number) => a + wrapA(b - a) * u;
 const bump = (a: number, b: number, x: number) => (x <= a || x >= b ? 0 : Math.sin(((x - a) / (b - a)) * Math.PI));
 const yawOf = (x: number, z: number) => Math.atan2(x, z);
-const INK = new THREE.MeshStandardMaterial({ color: "#1d1823", roughness: 0.72, metalness: 0, envMapIntensity: 0.55 });
+// flat 2D ink, like the drawn character sheets: unlit, so arms, legs and ball hands stay solid dark under any light (no grey sheen, no flashlight glare)
+const INK = new THREE.MeshBasicMaterial({ color: "#1d1823" });
 INK.userData.noInk = true;
 const OUTLINE = new THREE.MeshBasicMaterial({ color: "#16121a", side: THREE.BackSide });
 OUTLINE.userData.noInk = true;
