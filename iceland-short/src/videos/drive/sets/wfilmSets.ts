@@ -338,7 +338,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     if (n === 6) {   // two-handed lift seen from the side: reach down from a crouch, rise with the bar to chest height, push it on overhead, then the cap
       const bz = (dz: number) => v3(9.6, edgeY + 0.05, B2 + 0.3 + dz), up = cl((k - 1.5) / 0.35), crouch = k < 0.3 ? 0.55 * ease(k / 0.3) : 0.55 * (1 - ease((k - 0.3) / 1.1));
       const hand = (dz: number, rest0: THREE.Vector3) => k < 1.5 ? { at: rest0.clone().lerp(bz(dz), reach), hand: (reach < 1 ? "open" : "fist") as "open" | "fist" } : { at: v3(9.75, FY + 1.55 + 0.35 * up, B2 + 0.3 + dz), hand: "open" as const };
-      ron.pose = { heading: Math.atan2(-0.91, 0.41), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: v3(8, k < 1.5 ? 1.0 : 2.4, B2 + 0.4),
+      ron.pose = { heading: Math.atan2(-0.91, 0.41), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: k < 1.45 ? v3(10.05, 1.1, B2 + 3.2) : v3(8, 2.4, B2 + 0.4),   // strains at us while lifting, then looks out into the cold
         right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : hand(-0.28, v3(10.2, FY + 0.7, B2 + 0.05)), left: hand(0.3, v3(10.2, FY + 0.7, B2 + 0.6)) };
     }
     else { const sh = cl((k - 1.45) / 0.5); ron.pose = { heading: heading(ron.position, v3(8, 0, B2)), face: k < 0.9 ? "m_shock" : "m_happy", lookAt: v3(7, 1.6, B2 - 1), right: sh > 0 ? { at: v3(10.4, FY + 0.5, B2 + 0.5), hand: "open" } : rightHand };
