@@ -226,7 +226,7 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   if (G.interior) { const lifted = makeRealCar("teslamodel3", { color: "#1f4fa8", driver: false }); const L0 = G.interior.lift[0]; lifted.position.set(L0[0], L0[1], L0[2]); lifted.userData.noDriver = true; R.add(lifted); }
   const ron = createActor("ron"), dale = createActor("dale"), earl = createActor("earl"), extras = ["gus", "mort", "bud"].map((w) => createActor(w));
   for (const a of [ron, dale, earl, ...extras]) R.add(a);
-  const cruiser = makeCruiser({ driver: false }); R.add(cruiser); (cruiser.userData.seatAnchor as THREE.Object3D).add(makeEvidenceBag());
+  const cruiser = makeCruiser({ driver: false, visorDown: false }); R.add(cruiser); (cruiser.userData.seatAnchor as THREE.Object3D).add(makeEvidenceBag());
   const cols = ["#b3262e", "#2c6aa8", "#d8d8d4", "#3f7a4b", "#e0a21a"], who = ["earl", "benny", "frank", "hank", "lou"], cars: THREE.Group[] = [], icons: THREE.Mesh[] = [];
   QZ.forEach((z, i) => { const c = makeRealCar("teslamodel3", { color: cols[i], driver: { who: who[i], face: "" } }); c.position.set(QX, 0, z); c.rotation.y = Math.PI / 2; R.add(c); cars.push(c);
     const ic = iconCard(); R.add(ic); icons.push(ic); });
@@ -518,7 +518,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     r.gauge.visible = true; r.gauge.userData.setValue(26 - Math.floor(k)); r.wheel.updateMatrixWorld(true); show(ron); ron.position.copy(sp.stoolLine1); show(dale); dale.position.copy(sp.stoolLine2);
     { // Ron holds the gauge up at chest height, dial turned to the camera, so the reading is legible (a little bob as he lifts it)
       const toC = cam.position.clone().sub(ron.position).setY(0).normalize(), side = v3(toC.z, 0, -toC.x), lift = ease(cl((t - A(26)) / 0.4));
-      r.gauge.position.copy(ron.position).addScaledVector(toC, 0.42).addScaledVector(side, -0.12).setY(ron.position.y + 0.82 + 0.28 * lift + 0.006 * Math.sin((t - A(26)) * 3));
+      r.gauge.position.copy(ron.position).addScaledVector(toC, 0.42).addScaledVector(side, -0.12).setY(ron.position.y + 0.52 + 0.24 * lift + 0.006 * Math.sin((t - A(26)) * 3));
       r.gauge.rotation.set(0, heading(r.gauge.position, cam.position), 0); r.gauge.scale.setScalar(1.9); r.gauge.updateMatrixWorld(true); }
     [ron, dale].forEach((a, i) => { const st = STOOLS[i]; st.visible = true; st.position.set(a.position.x, a.position.y, a.position.z); st.rotation.set(0, 0.4 * i, 0); st.scale.set(1, a.sitHeight / 0.5, 1); });
     const sit = {}, kk = t - A(26);

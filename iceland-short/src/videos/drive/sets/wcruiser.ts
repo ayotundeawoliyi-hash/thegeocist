@@ -372,7 +372,7 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uToCar; varying float vCarX;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCarX = (uToCar * vec4(position, 1.0)).x;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vCarX;").replace("void main() {", `void main() { if (${keepFront ? "vCarX < " : "vCarX > "}${HX.toFixed(2)}) discard;`); };
         mat.customProgramCacheKey = () => key; return mat; };
-      const glass = m.clone(); glass.userData.windscreen = true; glass.material = cut((m.material as THREE.Material).clone(), true, "cruiserWindscreen"); m.parent?.add(glass);
+      const glass = m.clone(); glass.userData.windscreen = true; glass.geometry = g; const gm = (m.material as THREE.Material).clone(); gm.side = THREE.DoubleSide; glass.material = cut(gm, true, "cruiserWindscreen"); m.parent?.add(glass);
       m.geometry = g; inner.geometry = g; inner.material = cut(inner.material as THREE.Material, false, "cruiserHeadliner");
       m.material = cut(new THREE.MeshStandardMaterial({ color: "#eceeee", roughness: 0.62, metalness: 0.05, side: THREE.FrontSide, envMapIntensity: 0.6 }), false, "cruiserRoof"); m.renderOrder = 0; return; }
     if (ob.name === "part1" && mat.map) {   // painted body: badge-free atlas + the black/white two-tone (black nose, fenders and tail; white doors and roof)
