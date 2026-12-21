@@ -34,8 +34,9 @@ const cheat = (from: THREE.Vector3, to: THREE.Vector3, camP: THREE.Vector3, w: n
 let STOOLS: THREE.Object3D[] = [];
 const saying = (n: number, t: number) => t >= ws(n).say[0] && t <= ws(n).say[1];   // lip flap while the narration of shot n plays
 // the bright sunny look (user-approved): saturated blue sky + cumulus, warm key, cool blue shadows, punchy grade; detail untouched
-const BRIGHT = { sat: 0.22, con: 0.07, bright: 0.045, vig: 0.07, bloom: 0.4, ao: 2.4, film: true };
-const NIGHTG = { sat: 0.3, con: 0.07, bright: 0.07, vig: 0.1, bloom: 0.7, ao: 2.2, film: true };
+// grade (reference look): rich colour, moderate contrast, low bloom so faces never blow out; contact occlusion tinted violet-blue so shadows read coloured, not black
+const BRIGHT = { sat: 0.24, con: 0.05, bright: 0.015, vig: 0.08, bloom: 0.2, ao: 2.9, aoColor: "#2c2552", film: true };
+const NIGHTG = { sat: 0.3, con: 0.06, bright: 0.07, vig: 0.1, bloom: 0.42, ao: 2.6, aoColor: "#1f2452", film: true };
 let skyT: THREE.CanvasTexture | null = null; const cloudT: THREE.CanvasTexture[] = []; let cloudG: THREE.Group | null = null;
 function skyGrad() { if (skyT) return skyT; const c = document.createElement("canvas"); c.width = 16; c.height = 512; const g = c.getContext("2d")!; const gr = g.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, "#2a85e0"); gr.addColorStop(0.3, "#2f8fe6"); gr.addColorStop(0.48, "#8cc8f5"); gr.addColorStop(0.5, "#bfe2fa"); gr.addColorStop(0.62, "#dcecf8"); gr.addColorStop(1, "#f2f7fc"); g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
@@ -51,8 +52,9 @@ export function brightLook(scene: THREE.Scene, p: THREE.Vector3) {
   for (const o of scene.children) { const m = o as THREE.Mesh; if (m.isMesh && m.renderOrder === -20) { const mm = m.material as THREE.MeshBasicMaterial; if (mm.map !== sky) { mm.map = sky; mm.needsUpdate = true; } mm.color.set("#ffffff"); } }
   scene.environment = sky; (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.95;
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#c4e0ff"); h.groundColor.set("#a9c4ee"); h.intensity = 0.95; }
-    if (d.isDirectionalLight) { d.color.set("#fff0d6"); d.intensity = 6.8; } });
+    if (h.isHemisphereLight) { h.color.set("#b4cffc"); h.groundColor.set("#b3a1da"); h.intensity = 1.0; }   // cool blue sky fill + violet bounce: shadows go blue-purple, never black
+    if (d.isDirectionalLight) { d.color.set("#ffdfb0"); d.intensity = 6.3; if (d.shadow) { d.shadow.radius = 2; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
+  satin(scene);
   scene.fog = new THREE.Fog("#b4dcf8", 45, 420);
   if (!cloudG) { cloudG = new THREE.Group(); cloudG.userData.noInk = true; for (let i = 0; i < 4; i++) cloudT.push(cloudTex(i + 3));
     for (let i = 0; i < 16; i++) { const az = (i / 16) * Math.PI * 2 + (i % 3) * 0.2, el = 0.12 + 0.3 * ((i * 7) % 5) / 5, R = 1500, sw = 700 + 320 * ((i * 5) % 4);
@@ -63,10 +65,18 @@ export function brightLook(scene: THREE.Scene, p: THREE.Vector3) {
 const GRADE = BRIGHT;
 const MOUTH: THREE.Vector3[] = Array.from({ length: 6 }, () => new THREE.Vector3(0, 1.5, 0));
 const makeSnow = () => new F.SnowFall({ count: 5000, box: [26, 13, 26], wind: [0.5, 0, 0.15], opacity: 0.8, size: [0.004, 0.011], sway: 0.2 });
+/** a subtle satin finish on the big flat ground surfaces (snow, road, pavement, floors): a soft sky sheen, never a mirror or wet plastic. Once per mesh. */
+function satin(root: THREE.Object3D) {
+  if (root.userData.satinDone) return; root.userData.satinDone = true; root.updateMatrixWorld(true); const b = new THREE.Box3(), sz = new THREE.Vector3();
+  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return; const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
+    if (!mats.every((x) => x && x.isMeshStandardMaterial && !x.transparent)) return;
+    b.setFromObject(m); b.getSize(sz); if (!(sz.y < 0.45 && sz.x * sz.z > 6)) return;
+    for (const x of mats) { if (x.userData.satin) continue; x.userData.satin = true; if (x.roughness > 0.72) x.roughness = 0.72; x.envMapIntensity = Math.max(x.envMapIntensity ?? 1, 1.05); x.needsUpdate = true; } });
+}
 const sceneOf = (o: THREE.Object3D) => { while (o.parent) o = o.parent; return o as THREE.Scene; };
 /** wrap a set: grade, optional bright sky, falling snow on the listed shot keys */
 const bright = (m: SetModule, o: { sky?: boolean; snow?: string[]; grade?: SetModule["grade"] }): SetModule => ({ ...m, grade: o.grade ?? BRIGHT, build: (root) => { const inst = m.build(root); const sn = makeSnow(); inst.root.add(sn.obj);
-  return { ...inst, update: (ctx) => { inst.update?.(ctx); if (o.sky) brightLook(sceneOf(inst.root), ctx.cam.position); const on = !!o.snow?.includes(ctx.shot.key); sn.obj.visible = on; if (on) sn.update(ctx.t, ctx.cam); } }; } });
+  return { ...inst, update: (ctx) => { inst.update?.(ctx); satin(inst.root); if (o.sky) brightLook(sceneOf(inst.root), ctx.cam.position); const on = !!o.snow?.includes(ctx.shot.key); sn.obj.visible = on; if (on) sn.update(ctx.t, ctx.cam); } }; } });
 
 const FACES = ["rest", "blink", "talk", "m_happy", "m_shock", "m_angry", "m_angry_talk", "m_worried", "m_smirk", "m_smirk_talk", "m_squint", "m_baffled", "m_wink"];
 preloadCruiser(); preloadRealCars();
@@ -308,7 +318,7 @@ let scN: THREE.Scene | null = null;
 function townUpdate(r: TownRefs, ctx: Ctx) {
   if (!scN) { let o: THREE.Object3D = r.fx; while (o.parent) o = o.parent; scN = o as THREE.Scene; }
   const sc = scN, t = ctx.t, key = ctx.shot.key, n = parseInt(key.slice(1)), u = ctx.u, cam = ctx.cam;
-  resetGarageSky(sc); applyWinterLook(sc, cam.position); if (n === 6) applyGarageEvening(sc, "blue"); else brightLook(sc, cam.position);
+  satin(sc); resetGarageSky(sc); applyWinterLook(sc, cam.position); if (n === 6) applyGarageEvening(sc, "blue"); else brightLook(sc, cam.position);
   const snowy = [3, 4, 7, 9, 12, 13, 23, 24, 25, 26, 27].includes(n); r.snow.obj.visible = snowy; if (snowy) r.snow.update(t, cam);
   r.ms.update(cam.position, t);
   // exterior details (wdetail.ts): all off in the spring shot; the shoveller is a far extra, so it only shows on exterior street shots
@@ -356,7 +366,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     if (n === 6) {   // two-handed lift seen from the side: reach down from a crouch, rise with the bar to chest height, push it on overhead, then the cap
       const bz = (dz: number) => v3(9.6, edgeY + 0.05, B2 + 0.3 + dz), up = cl((k - 1.5) / 0.35), crouch = k < 0.3 ? 0.55 * ease(k / 0.3) : 0.55 * (1 - ease((k - 0.3) / 1.1));
       const hand = (dz: number, rest0: THREE.Vector3) => k < 1.5 ? { at: rest0.clone().lerp(bz(dz), reach), hand: (reach < 1 ? "open" : "fist") as "open" | "fist" } : { at: v3(9.75, FY + 1.55 + 0.35 * up, B2 + 0.3 + dz), hand: "open" as const };
-      ron.pose = { heading: Math.atan2(-0.91, 0.41), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: k < 1.45 ? v3(10.05, 1.1, B2 + 3.2) : v3(8, 2.4, B2 + 0.4),   // strains at us while lifting, then looks out into the cold
+      ron.pose = { heading: cheat(ron.position, v3(9.6, 0, B2 + 0.3), cam.position, 0.35), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: k < 1.45 ? v3(10.05, 1.1, B2 + 3.2) : v3(8, 2.4, B2 + 0.4),   // strains at us while lifting, then looks out into the cold
         right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : hand(-0.28, v3(10.2, FY + 0.7, B2 + 0.05)), left: hand(0.3, v3(10.2, FY + 0.7, B2 + 0.6)) };
     }
     else { const sh = cl((k - 1.45) / 0.5), tw = ease(cl((k - 0.9) / 0.35)); ron.pose = { heading: cheat(ron.position, v3(8, 0, B2), cam.position, 0.35 + 0.35 * tw), face: k < 0.9 ? "m_shock" : "m_happy", lookAt: tw > 0.5 ? cam.position.clone() : v3(7, 1.6, B2 - 1), right: sh > 0 ? { at: v3(10.4, FY + 0.5, B2 + 0.5), hand: "open" } : rightHand };

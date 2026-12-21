@@ -33,7 +33,7 @@ const Inner: React.FC<{ handle: number; sets: SetModule[] }> = ({ handle, sets }
   { const cm = fx.dof.cocMaterial, d = camera.position.distanceTo(world.focus); cm.adoptCameraSettings(camera); cm.worldFocusDistance = d; cm.worldFocusRange = Math.max(0.3, d * 0.45); fx.dof.bokehScale = world.dofScale;
     fx.dofPass.enabled = world.dofScale > 0.01; const G = world.grade; fx.con.brightness = (world.exposure - 1) * 0.5 + (G.bright ?? 0); fx.con.contrast = G.con ?? 0.08;
     fx.grade.saturation = G.sat ?? 0.16; fx.vig.darkness = G.vig ?? 0.28; fx.bloom.intensity = G.bloom ?? 0.6;
-    fx.ao.enabled = !!G.ao; if (G.ao) fx.ao.configuration.intensity = G.ao; fx.filmPass.enabled = !!G.film; fx.film.seed = (f * 7.31) % 97; }
+    fx.ao.enabled = !!G.ao; if (G.ao) { fx.ao.configuration.intensity = G.ao; (fx.ao.configuration.color as THREE.Color).set(G.aoColor ?? "#141a22"); } fx.filmPass.enabled = !!G.film; fx.film.seed = (f * 7.31) % 97; }
   useEffect(() => { continueRender(handle); }, [handle]);
   return (
     <>
