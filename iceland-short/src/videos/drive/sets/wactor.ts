@@ -639,14 +639,18 @@ export class Actor extends THREE.Group {
     const L = this.L!, k = this.k, U = this.U, hand = this.hands[side];
     const sg = side === "right" ? -1 : 1;
     // the shoulder: a real point on the turned body, nudged toward the camera so the arm draws over the torso's edge
-    const Sh = fl(sg * L.shoulder[0] * k, (U.hip - L.shoulder[1]) * k, 0).addScaledVector(toCam, 0.014);
+    // the body is a flat card facing the camera: anything behind its plane is hidden, so a far shoulder, elbow or hand
+    // (sideways turns, reaching behind) is slid along the view direction to just in front of the card. On screen it
+    // stays where it was; it just never vanishes behind the torso.
+    const front = (p: THREE.Vector3, m: number) => { const d = p.clone().sub(hip).dot(toCam); if (d < m) p.addScaledVector(toCam, m - d); return p; };
+    const Sh = front(fl(sg * L.shoulder[0] * k, (U.hip - L.shoulder[1]) * k, 0).addScaledVector(toCam, 0.014), 0.012);
     const L1 = 80 * k, L2 = 70 * k, up = new THREE.Vector3(0, 1, 0);
     const hp: HandPose = (goal && goal.hand) ?? "relaxed";
     hand.pose(hp, t);
     const sock = hand.socket.position.clone(), sockQ = hand.socket.quaternion.clone();
     let W = new THREE.Vector3(), R = new THREE.Quaternion(), E = new THREE.Vector3();
     const outV = lft.clone().multiplyScalar(sg);
-    let pole = outV.clone().addScaledVector(up, -0.55).addScaledVector(f, -0.4);
+    let pole = outV.clone().addScaledVector(up, -0.55).addScaledVector(f, -0.4).addScaledVector(toCam, 0.6);   // elbows bend toward the camera
     if (goal && goal.elbow) pole = v3(goal.elbow);
     const solve = (wr: THREE.Vector3) => {
       const E2 = this.ik2(Sh, wr, L1, L2, pole, 1.3); const D = wr.distanceTo(Sh);
@@ -667,6 +671,7 @@ export class Actor extends THREE.Group {
       } else {   // hanging at the side; swings opposite the legs while walking
         T = fl(sg * (L.hand[0] - 4) * k, (U.hip - L.hand[1] + 6) * k, 0).addScaledVector(f, sg * S.swing * -0.055).addScaledVector(toCam, 0.016);
       }
+      front(T, 0.035);
       if (hp === "wave") { aim = up.clone().addScaledVector(outV, 0.25); palm = toCam.clone(); T = T.clone().addScaledVector(outV, Math.sin(t * 9) * 0.035); }
       const chest = fl(0, (U.hip - L.shoulder[1] - 40) * k, 0);
       let fy = (aim ?? T.clone().sub(Sh)).clone().normalize();
@@ -678,7 +683,7 @@ export class Actor extends THREE.Group {
       }
       if (hp === "wave") R.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.sin(t * 9) * 0.35));
     }
-    void hip;
+    front(E, 0.022);
     hand.g.position.copy(W); hand.g.quaternion.copy(R);
     this.arms[side].set(Sh, E, W); this.caps[side === "right" ? 0 : 2].position.copy(Sh);
   }

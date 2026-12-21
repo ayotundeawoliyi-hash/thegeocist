@@ -36,8 +36,8 @@ const SWAYS: { update(t: number): void }[] = [];
 const saying = (n: number, t: number) => t >= ws(n).say[0] && t <= ws(n).say[1];   // lip flap while the narration of shot n plays
 // the bright sunny look (user-approved): saturated blue sky + cumulus, warm key, cool blue shadows, punchy grade; detail untouched
 // grade (reference look): rich colour, moderate contrast, low bloom so faces never blow out; contact occlusion tinted violet-blue so shadows read coloured, not black
-const BRIGHT = { sat: 0.2, con: -0.02, bright: 0.0, vig: 0.07, bloom: 0.16, ao: 1.7, aoColor: "#2c2552", film: true };
-const NIGHTG = { sat: 0.26, con: -0.02, bright: 0.02, vig: 0.08, bloom: 0.22, ao: 1.6, aoColor: "#1f2452", film: true };
+const BRIGHT = { sat: 0.2, con: -0.1, bright: 0.0, vig: 0.05, bloom: 0.12, ao: 1.3, aoColor: "#2c2552", film: true };
+const NIGHTG = { sat: 0.26, con: -0.08, bright: 0.02, vig: 0.07, bloom: 0.2, ao: 1.3, aoColor: "#1f2452", film: true };
 let skyT: THREE.CanvasTexture | null = null; const cloudT: THREE.CanvasTexture[] = []; let cloudG: THREE.Group | null = null;
 function skyGrad() { if (skyT) return skyT; const c = document.createElement("canvas"); c.width = 16; c.height = 512; const g = c.getContext("2d")!; const gr = g.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, "#2a85e0"); gr.addColorStop(0.3, "#2f8fe6"); gr.addColorStop(0.48, "#8cc8f5"); gr.addColorStop(0.5, "#bfe2fa"); gr.addColorStop(0.62, "#dcecf8"); gr.addColorStop(1, "#f2f7fc"); g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
@@ -55,10 +55,10 @@ export function brightLook(scene: THREE.Scene, p: THREE.Vector3, t = 0) {
   { let sun: THREE.DirectionalLight | null = null; scene.traverse((o) => { const d = o as THREE.DirectionalLight; if (d.isDirectionalLight && d.castShadow && !sun) sun = d; });
     let bo = scene.userData.bounce as THREE.DirectionalLight | undefined; if (!bo) { bo = new THREE.DirectionalLight("#cbc3ec", 0); bo.castShadow = false; scene.add(bo, bo.target); scene.userData.bounce = bo; }
     const sd = sun ? (sun as THREE.DirectionalLight).position.clone().sub((sun as THREE.DirectionalLight).target.position).setY(0).normalize() : v3(1, 0, 0);
-    bo.target.position.copy(p); bo.position.copy(p).addScaledVector(sd, -10).add(v3(0, 3, 0)); bo.intensity = 0.75; }   // ground/wall bounce from the far side of the sun
+    bo.target.position.copy(p); bo.position.copy(p).addScaledVector(sd, -10).add(v3(0, 3, 0)); bo.intensity = 0.95; }   // ground/wall bounce from the far side of the sun
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#b4cffc"); h.groundColor.set("#c3b4e4"); h.intensity = 1.5; }   // cool blue sky fill + violet bounce: shadows go blue-purple, never black
-    if (d.isDirectionalLight) { d.color.set("#ffdfb0"); d.intensity = 5.2; if (d.shadow) { d.shadow.radius = 3; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
+    if (h.isHemisphereLight) { h.color.set("#b4cffc"); h.groundColor.set("#c9bce8"); h.intensity = 1.85; }   // cool blue sky fill + violet bounce: shadows go blue-purple, never black
+    if (d.isDirectionalLight) { d.color.set("#ffdfb0"); d.intensity = 4.5; if (d.shadow) { d.shadow.radius = 3; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
   satin(scene);
   scene.fog = new THREE.Fog("#b4dcf8", 45, 420);
   if (!cloudG) { cloudG = new THREE.Group(); cloudG.userData.noInk = true; for (let i = 0; i < 4; i++) cloudT.push(cloudTex(i + 3));
@@ -73,11 +73,30 @@ const makeSnow = () => new F.SnowFall({ count: 5000, box: [26, 13, 26], wind: [0
 /** stylized, matte rendering (visual refinement only, no geometry touched): every set material goes soft and matte, metals turn satin,
  *  car clear-coats and sky reflections are tamed, so the world reads as polished painted 3D instead of glossy realism. Characters are left as drawn.
  *  Glass, water and other transparent / mirror-like surfaces keep their finish. Once per material. */
+/** hand-painted look for photo textures (Poly Haven / model maps, not drawn canvases with text): the photo grain is
+ *  softened toward its broad colour shapes (a blurrier mip blended with a little of the full detail), colour is a touch
+ *  richer, and the normal-map relief is flattened so surfaces read painted rather than scanned. Geometry is untouched. */
+function paint(x: THREE.MeshStandardMaterial) {
+  x.userData.painted = true;
+  const img = x.map?.image as { width?: number } | undefined, canvas = !!x.map && ((x.map as THREE.CanvasTexture).isCanvasTexture || (typeof HTMLCanvasElement !== "undefined" && img instanceof HTMLCanvasElement));
+  if (x.normalMap && !canvas) x.normalScale.multiplyScalar(0.45);
+  if (!x.map || canvas || (img?.width ?? 0) < 512) return;
+  const prev = x.onBeforeCompile, prevKey = x.customProgramCacheKey.bind(x);
+  x.onBeforeCompile = (sh, r) => { prev.call(x, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#ifdef USE_MAP
+      vec4 tFine = texture2D( map, vMapUv ); vec3 tSoft = texture2D( map, vMapUv, 1.7 ).rgb;
+      vec3 pc = mix( tSoft, tFine.rgb, 0.38 ); float pl = dot( pc, vec3( 0.299, 0.587, 0.114 ) ); pc = max( mix( vec3( pl ), pc, 1.12 ), 0.0 );
+      diffuseColor *= vec4( pc, tFine.a );
+    #endif`); };
+  x.customProgramCacheKey = () => prevKey() + "|painted"; x.needsUpdate = true;
+}
 function satin(root: THREE.Object3D) {
   if (root.userData.satinDone) return; root.userData.satinDone = true;
   const walk = (o: THREE.Object3D) => { if (o instanceof Actor) return; const m = o as THREE.Mesh;
     if (m.isMesh) for (const x of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshPhysicalMaterial[]) {
+      if (x && x.isMeshStandardMaterial && !x.userData.painted) paint(x);
       if (!x || !x.isMeshStandardMaterial || x.userData.matte || x.transparent || (x.transmission ?? 0) > 0) continue; x.userData.matte = true;
+      if (x.roughness >= 0.85) x.envMapIntensity = Math.min(x.envMapIntensity ?? 1, 0.38);   // snow, plaster, asphalt: no metallic sheen
       const metal = x.metalness > 0.5; x.roughness = Math.max(x.roughness, metal ? 0.42 : 0.62); x.metalness *= 0.6; x.envMapIntensity = Math.min(x.envMapIntensity ?? 1, metal ? 0.8 : 0.6);
       if (x.isMeshPhysicalMaterial) { x.clearcoat *= 0.3; x.clearcoatRoughness = Math.max(x.clearcoatRoughness, 0.35); x.sheen = 0; }
       x.needsUpdate = true; }
@@ -314,7 +333,7 @@ const townShots = (): ShotSpec[] => [
     if (k < 0.45) return { pos: [-0.5, 1.3, z + 3.6 - 3 * k], look: [-3.9, 1.0, z - 0.2], fov: 46 };
     const kk = (k - 0.45) / 0.55; return { pos: [-2.6 + 0.5 * kk, 1.25, z - 4.7 + 0.7 * kk], look: [-4.0, 1.15, z - 0.3], fov: 42 - 4 * kk }; }, { shadowR: 24, near: 0.03 }),
   // 22 Dale kicks the shutter up, slams his evidence on the counter, jabs at Ron
-  mkShot("w22", 22, mv([14.4, 1.4, CZ + 1.7], [13.7, 1.3, CZ + 1.2], [11.1, 1.2, CZ + 0.1], [11.1, 1.25, CZ + 0.0], 46), { shadowR: 12, near: 0.03 }, -1.3),
+  mkShot("w22", 22, mv([12.45, 1.7, CZ + 4.8], [12.25, 1.62, CZ + 4.3], [11.55, 1.15, CZ - 0.3], [11.5, 1.15, CZ - 0.25], 48), { shadowR: 12, near: 0.03 }, -1.3),
   // 23 the board flips: GAY-LUSSAC'S LAW (Ron's hand stays on the top edge through the whole flip)
   mkShot("w23", 23, tcam((r) => { const b = r.G.spots.board.pos; return mv([b.x - 7.0, 1.3, b.z + 0.2], [b.x - 6.2, 1.2, b.z + 0.1], [b.x - 0.5, 0.85, b.z], [b.x - 0.4, 0.9, b.z], 40); }), { shadowR: 10 }, -1.3),
   // 24 Ron explains: the glove on the snow between them (over-the-shoulder), TIME-LAPSE · 15 MIN
@@ -322,7 +341,7 @@ const townShots = (): ShotSpec[] => [
   // 25 OVERNIGHT · TIME-LAPSE: Ron taps the gauge for Dale, the queue and the bank sign behind
   mkShot("w25", 25, sm([9.3, 1.4, -28.6], [8.6, 1.35, -29.2], [5.6, 1.3, -32.9], [5.4, 1.4, -33.0], 44), { shadowR: 30, near: 0.03 }, -1.3),
   // 26 TIME-LAPSE · 1 HOUR: Ron and Dale on stools by the sealed wheel, clock + thermometer
-  mkShot("w26", 26, sm([3.9, 1.45, B2 + 2.9], [4.7, 1.35, B2 + 2.5], [9.4, 0.95, B2 - 0.3], [9.6, 0.95, B2 - 0.3], 46), { shadowR: 14 }, -1.3),
+  mkShot("w26", 26, sm([5.6, 1.4, B2 + 2.2], [6.3, 1.32, B2 + 1.75], [9.5, 1.0, B2 - 0.45], [9.6, 1.0, B2 - 0.45], 44), { shadowR: 14 }, -1.3),
   // 27 Earl at the front of the queue: thought bubble, round tire, "26 PSI"
   mkShot("w27", 27, keys([[A(27), [QX - 5.3, 1.45, QZ[0] + 3.4], [QX - 1.3, 1.5, QZ[0] - 0.4], 44], [A(27) + 0.75, [QX - 5.0, 1.42, QZ[0] + 3.1], [QX - 1.3, 1.5, QZ[0] - 0.4], 42],
     [A(27) + 0.85, [QX - 4.6, 0.95, QZ[0] - 4.4], [QX - 0.9, 0.85, QZ[0] - 0.9], 46], [A(27) + 1.45, [QX - 4.3, 0.95, QZ[0] - 4.1], [QX - 0.9, 0.85, QZ[0] - 0.9], 44],
@@ -445,11 +464,11 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     show(dale); seatIn(dale, cruiser, k < 0.7 ? "m_angry" : "m_squint", k < 0.7 ? v3(QX, 1.2, z - 4) : v3(8.4, 1.4, z - 12), { talk: saying(13, t) });
   } else if (n === 22) {
     sg.show({ time: "8:40", temp: -4 }); const k = t - A(22); G.setShutter(0.5 + 0.5 * ease(k / 0.5), 2);
-    show(ron); ron.position.set(11.3, FY, CZ - 0.78); show(dale); dale.position.set(11.85, FY, CZ + 0.85); r.cup.visible = true; r.bag.visible = true;
+    show(ron); ron.position.set(10.9, FY, CZ - 0.78); show(dale); dale.position.set(12.3, FY, CZ + 0.9); r.cup.visible = true; r.bag.visible = true;
     const slam = ease((k - 0.45) / 0.15); r.bag.position.set(11.45, isp.counterTop.y + 0.02 + 0.5 * (1 - slam), isp.counterTop.z + 0.5); r.bag.rotation.set(-Math.PI / 2, 0, 0.3);
     r.cup.position.set(ron.position.x - 0.25, FY + 1.0, ron.position.z + 0.15); r.cup.update(t, cam); r.cup.updateMatrixWorld(true);
     ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.4), face: "m_smirk", lookAt: v3(dale.position.x, FY + 1.45, dale.position.z), right: { obj: MUG(r), hand: { grip: 0.04 } } };
-    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.4), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.55, FY + 1.05, CZ + 0.05), hand: "point", aim: v3(-0.2, 0.05, -1) } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.4), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.85, FY + 1.08, CZ + 0.3), hand: "point", aim: v3(-0.6, 0.05, -1).normalize() } };
   } else if (n === 23) {
     sg.show({ time: "9:10", temp: -4 }); r.board.visible = true; const bp = sp.board.pos; r.board.position.copy(bp); r.board.rotation.y = sp.board.ry; r.board.setFront({ wipe: 1, write: 1 });
     const k = t - A(23), grabT = 0.35, flipT0 = 0.5, flipDur = 0.7, fl = cl((k - flipT0) / flipDur);
