@@ -385,7 +385,8 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
       right: { at: earl.position.clone().add(v3(-0.1, 0.75, 0.3)).lerp(earl.position.clone().add(v3(-0.42, 1.05, 0.38)), ease(cl((k - 0.28) / 0.15))), hand: k > 0.35 ? "open" : "relaxed" }, blink: k > 0.5 && k < 0.56 };
     const pd = extras[0], k2 = k - 0.78; pd.visible = true; pd.position.set(QX - 1.6, 0, QZ[2] - 0.2); const toss = ease(cl((k2 - 0.12) / 0.15)) * (1 - ease(cl((k2 - 0.6) / 0.15)));
     pd.pose = { heading: heading(pd.position, camAt2) + 0.35, face: "m_angry", talk: k2 > 0.1 && k2 < 0.7, lookAt: k2 < 0.1 ? ic2 : eye2, bend: 0.04 * toss,
-      left: { at: pd.position.clone().add(v3(0.05, 0.75, -0.3)).lerp(v3(QX - 1.35, 1.9, QZ[2] - 0.35), ease(cl((k2 - 0.0) / 0.15))), hand: "point" }, right: { at: pd.position.clone().add(v3(-0.4, 1.0 + 0.6 * toss, 0.4)), hand: "open" } };
+      // the car-side (right) arm points up at the icon, so it never crosses his face; the near arm throws an open hand up
+      right: { at: pd.position.clone().add(v3(0.0, 0.75, 0.3)).lerp(v3(QX - 1.2, 1.95, QZ[2] + 0.35), ease(cl(k2 / 0.15))), hand: "point" }, left: { at: pd.position.clone().add(v3(-0.45, 0.95 + 0.55 * toss, -0.35)), hand: "open" } };
     cruiser.position.set(-3.8, 0, -28.4); cruiser.rotation.y = Math.PI / 2; cruiser.updateMatrixWorld(true); setCruiser(cruiser, { t, door: 0, icon: true, bar: "off" });
     show(dale); seatIn(dale, cruiser, k > 1.9 ? "m_shock" : "m_angry", v3(-3.8, 1.4, -34)); r.cup.visible = true;
     r.cup.position.copy(carPt(cruiser, 0.5, 1.0, -0.2)).lerp(dale.headWorld().add(v3(0, -0.15, 0.15)), 0.45 * (1 - cl((k - 1.95) / 0.1))); r.cup.update(t, cam);
