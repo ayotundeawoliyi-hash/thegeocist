@@ -350,7 +350,7 @@ type CruiserData = { bar: Bar; spot: Spot; push: THREE.MeshStandardMaterial[]; h
   screen: THREE.MeshBasicMaterial; texOn: THREE.Texture; texOff: THREE.Texture; laptop: THREE.MeshBasicMaterial; cabinL: THREE.PointLight; pin: THREE.Group; pinFrom: THREE.Vector3; pinTo: THREE.Vector3; antennas: THREE.Group[] };
 
 export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
-  const car = makeRealCar("teslamodel3", { color: "#f4f4f2", snow: o.snow ?? false, driver: o.driver === undefined ? { who: "dale", face: "m_angry" } : o.driver });
+  const car = makeRealCar("teslamodel3", { wideRoof: true, color: "#f4f4f2", snow: o.snow ?? false, driver: o.driver === undefined ? { who: "dale", face: "m_angry" } : o.driver });
   const body = car.children[0] as THREE.Group | undefined; if (!body) return car;
   car.userData.kind = "cruiser"; car.updateMatrixWorld(true);
   let bodyMesh: THREE.Mesh | null = null;
@@ -359,12 +359,12 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
     const mat = m.material as THREE.MeshStandardMaterial;
     if (m.renderOrder === 4 && mat.transparent && mat.opacity > 0.8 && !m.userData.windscreen) {   // the Tesla glass roof: a cruiser has a solid white roof outside and a grey-beige fabric headliner inside
       const inner = m.clone(); inner.material = new THREE.MeshStandardMaterial({ map: feltTex(), color: "#cfc8b8", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.25 }); inner.renderOrder = 0; inner.castShadow = false; inner.userData.noInk = true; m.parent?.add(inner);
-      // the glass mesh has mixed triangle winding (front-face culling left a sawtooth of white/dark triangles), so wind every face outward (+y in car space)
+      // the glass mesh has mixed triangle winding (front-face culling left a sawtooth of white/dark triangles), so wind every face outward (away from a point low in the cabin: the front edge curves down, where +y alone picked the wrong side)
       const g = m.geometry.clone(), pos = g.attributes.position as THREE.BufferAttribute, toCar = new THREE.Matrix4().copy(car.matrixWorld).invert().multiply(m.matrixWorld);
       if (!g.index) g.setIndex([...Array(pos.count).keys()]);
       const ix = g.index!, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
       for (let f = 0; f < ix.count; f += 3) { A.fromBufferAttribute(pos, ix.getX(f)).applyMatrix4(toCar); B.fromBufferAttribute(pos, ix.getX(f + 1)).applyMatrix4(toCar); C.fromBufferAttribute(pos, ix.getX(f + 2)).applyMatrix4(toCar);
-        if (B.sub(A).cross(C.sub(A)).y < 0) { const t = ix.getX(f + 1); ix.setX(f + 1, ix.getX(f + 2)); ix.setX(f + 2, t); } }
+        const O = A.clone().add(B).add(C).divideScalar(3).sub(new THREE.Vector3(-0.3, 0.8, 0)); if (B.sub(A).cross(C.sub(A)).dot(O) < 0) { const t = ix.getX(f + 1); ix.setX(f + 1, ix.getX(f + 2)); ix.setX(f + 2, t); } }
       ix.needsUpdate = true; g.computeVertexNormals();
       // this one glass mesh also runs down into the windscreen: the solid roof stops on a straight line at the windscreen
       // header (car x 0.32), and a glass copy covers the windscreen part only (before, the jagged triangle boundary showed as white teeth)
@@ -372,7 +372,7 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uToCar; varying float vCarX;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCarX = (uToCar * vec4(position, 1.0)).x;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vCarX;").replace("void main() {", `void main() { if (${keepFront ? "vCarX < " : "vCarX > "}${HX.toFixed(2)}) discard;`); };
         mat.customProgramCacheKey = () => key; return mat; };
-      const glass = m.clone(); glass.userData.windscreen = true; glass.geometry = g; const gm = (m.material as THREE.Material).clone(); gm.side = THREE.DoubleSide; glass.material = cut(gm, true, "cruiserWindscreen"); m.parent?.add(glass);
+      const glass = m.clone(); glass.userData.windscreen = true; glass.geometry = g; const gm = (m.material as THREE.Material).clone(); gm.side = THREE.DoubleSide; (gm as THREE.MeshPhysicalMaterial).opacity = 0.36; glass.material = cut(gm, true, "cruiserWindscreen"); m.parent?.add(glass);
       m.geometry = g; inner.geometry = g; inner.material = cut(inner.material as THREE.Material, false, "cruiserHeadliner");
       m.material = cut(new THREE.MeshStandardMaterial({ color: "#eceeee", roughness: 0.62, metalness: 0.05, side: THREE.FrontSide, envMapIntensity: 0.6 }), false, "cruiserRoof"); m.renderOrder = 0; return; }
     if (ob.name === "part1" && mat.map) {   // painted body: badge-free atlas + the black/white two-tone (black nose, fenders and tail; white doors and roof)

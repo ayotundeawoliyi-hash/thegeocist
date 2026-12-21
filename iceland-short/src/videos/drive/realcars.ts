@@ -98,15 +98,17 @@ function prep(scene: THREE.Group) {
 const glass = () => new THREE.MeshPhysicalMaterial({ color: "#0a1015", roughness: 0.0, metalness: 0, transparent: true, opacity: 0.36,
   envMapIntensity: 2.6, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0, depthWrite: false, side: THREE.DoubleSide });
 const roofGlass = new THREE.MeshPhysicalMaterial({ color: "#05080b", roughness: 0.0, transparent: true, opacity: 0.9, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0, depthWrite: false, side: THREE.DoubleSide });
-const roofSplit = new WeakMap<THREE.BufferGeometry, [THREE.BufferGeometry, THREE.BufferGeometry | null]>();
-function splitRoof(g0: THREE.BufferGeometry): [THREE.BufferGeometry, THREE.BufferGeometry | null] {
-  const hit = roofSplit.get(g0); if (hit) return hit;
+const roofSplit = new WeakMap<THREE.BufferGeometry, [THREE.BufferGeometry, THREE.BufferGeometry | null]>(), roofSplitW = new WeakMap<THREE.BufferGeometry, [THREE.BufferGeometry, THREE.BufferGeometry | null]>();
+// wide: the whole raked windscreen goes with the roof too (its normal sits right on the 0.9 line, so the plain split left a sawtooth of
+// roof and glass triangles at the header); the caller then cuts roof from windscreen on a straight line in its shader (the cruiser)
+function splitRoof(g0: THREE.BufferGeometry, wide = false): [THREE.BufferGeometry, THREE.BufferGeometry | null] {
+  const cache = wide ? roofSplitW : roofSplit, hit = cache.get(g0); if (hit) return hit;
   const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position as THREE.BufferAttribute, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), up: number[] = [], side: number[] = [];
-  g.computeBoundingBox(); const top = g.boundingBox!.max.y;
-  for (let t = 0; t < P.count; t += 3) { a.fromBufferAttribute(P, t); b.fromBufferAttribute(P, t + 1).sub(a); c.fromBufferAttribute(P, t + 2).sub(a); const n = b.cross(c).normalize(); (Math.abs(n.y) > 0.9 && a.y > top - 0.1 ? up : side).push(t); }
+  g.computeBoundingBox(); const top = g.boundingBox!.max.y, cx = (g.boundingBox!.min.x + g.boundingBox!.max.x) / 2;
+  for (let t = 0; t < P.count; t += 3) { a.fromBufferAttribute(P, t); b.fromBufferAttribute(P, t + 1).sub(a); c.fromBufferAttribute(P, t + 2).sub(a); const n = b.cross(c).normalize(); ((Math.abs(n.y) > 0.9 && a.y > top - 0.1) || (wide && n.y * Math.sign(n.y) > 0.45 && a.y > top - 0.45 && a.x > cx) ? up : side).push(t); }
   const pick = (list: number[]) => { const ng = new THREE.BufferGeometry(); for (const [name, at] of Object.entries(g.attributes)) { const A = at as THREE.BufferAttribute, out = new Float32Array(list.length * 3 * A.itemSize);
     list.forEach((t, i) => { for (let k = 0; k < 3 * A.itemSize; k++) out[i * 3 * A.itemSize + k] = A.array[t * A.itemSize + k]; }); ng.setAttribute(name, new THREE.BufferAttribute(out, A.itemSize)); } return ng; };
-  const res: [THREE.BufferGeometry, THREE.BufferGeometry | null] = up.length > 6 ? [pick(side), pick(up)] : [g0, null]; roofSplit.set(g0, res); return res;
+  const res: [THREE.BufferGeometry, THREE.BufferGeometry | null] = up.length > 6 ? [pick(side), pick(up)] : [g0, null]; cache.set(g0, res); return res;
 }
 const rubber = new THREE.MeshStandardMaterial({ color: "#1e1e20", roughness: 0.82, envMapIntensity: 0.6 });
 const groove = new THREE.MeshStandardMaterial({ color: "#0b0b0c", roughness: 1 });
@@ -297,7 +299,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 const armSeg = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 8), INK); m.userData.noInk = true; m.castShadow = true; return m; };
 function place(m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.scale.set(1, L, 1); }
 
-export type RealOpts = { color?: string; snow?: THREE.Material | false; lights?: boolean; driver?: { who: string; face?: string } | false; shadow?: boolean;
+export type RealOpts = { wideRoof?: boolean; color?: string; snow?: THREE.Material | false; lights?: boolean; driver?: { who: string; face?: string } | false; shadow?: boolean;
   /** passengers: seat = index into the car's passenger spots (0 = front passenger, then the rows behind) */
   pax?: { who: string; face?: string; seat: number; head?: number }[] };
 /** Turn the front wheels (steer, radians, + = left), roll all wheels (roll = distance driven / tyre radius) and turn the steering wheel with the driver's hands. */
@@ -320,7 +322,7 @@ export function makeRealCar(name: RealCar, opts: RealOpts = {}): THREE.Group {
     if (/HIDER/.test(names)) { m.visible = false; return; }
     if (mat.map && !mat.metalnessMap && mat.metalness > 0.9 && mat.roughness < 0.05) { mat.metalness = 0.15; mat.roughness = 0.55; mat.normalMap = null; mat.needsUpdate = true; }
     const teslaBody = name === "teslamodel3" && o.name === "part1";
-    if (/(^|,)(WINDOWS|INNER_WINDOWS)(,|$)/.test(names) || (mat.transparent && mat.opacity < 0.95 && !/LIGHT|INDICATOR/.test(names))) { const [sideG, roofG] = splitRoof(m.geometry); m.geometry = sideG; m.material = gl; m.castShadow = false; m.renderOrder = 3;
+    if (/(^|,)(WINDOWS|INNER_WINDOWS)(,|$)/.test(names) || (mat.transparent && mat.opacity < 0.95 && !/LIGHT|INDICATOR/.test(names))) { const [sideG, roofG] = splitRoof(m.geometry, !!opts.wideRoof); m.geometry = sideG; m.material = gl; m.castShadow = false; m.renderOrder = 3;
       if (roofG) roofs.push([m, roofG]); return; }
     if (paint && teslaBody) { const pm = paint.clone(); pm.map = mat.map; pm.normalMap = mat.normalMap; pm.normalScale.copy(mat.normalScale); pm.aoMap = mat.aoMap; pm.aoMapIntensity = 1; m.material = pm; return; }
     if (paint && isPaint) { m.material = paint; return; }
