@@ -251,7 +251,7 @@ const townShots = (): ShotSpec[] => [
   mkShot("w04", 4, tcam(() => { const S = signP().toArray() as V3; return mv([-1.2, 2.6, S[2] + 6.5], [-1.0, 2.9, S[2] + 5.2], S, [S[0], S[1] + 0.1, S[2]], 40); }), { shadowR: 40, shake: (t) => 0.07 * Math.max(0, 1 - (t - A(4)) / 0.5) * Math.sin(t * 120) }),
   // 6 blue hour, Ron hauls the shutter up, pulls on his cap
   // 6: from the side, so both arms read: Ron crouches, grips the bottom bar two-handed, stands up lifting it, the door rolls on alone
-  mkShot("w06", 6, (u, t) => keys([[A(6), [11.4, 1.05, B2 + 3.7], [10.05, 1.35, B2 + 0.3], 50], [B(6), [11.3, 1.15, B2 + 3.3], [10.0, 1.55, B2 + 0.3], 47]])(u, t), { shadowR: 14 }, -1.3),
+  mkShot("w06", 6, (u, t) => keys([[A(6), [10.05, 1.0, B2 + 3.3], [10.2, 1.35, B2 + 0.2], 52], [B(6), [10.05, 1.1, B2 + 3.0], [10.15, 1.6, B2 + 0.2], 48]])(u, t), { shadowR: 14 }, -1.3),
   // 7 bumper-height dolly down the queue, ends on Ron turning
   mkShot("w07", 7, sm([-1.8, 0.55, -4], [0.6, 0.6, -32], [1.5, 0.6, -14], [4.5, 1.1, -38], 58), { shadowR: 30 }),
   // 8 air fill: chuck on the valve, thermostat 68F
@@ -370,7 +370,7 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     ron.position.copy(bp).addScaledVector(rgt, 0.64).addScaledVector(toCam, 0.22).setY(SW);
     const tip = r.board.chalkTip(); const hand = tip ? tip.clone() : bp.clone().setY(0.85).addScaledVector(rgt, 0.15 * Math.sin((t - A(9)) * 18)).addScaledVector(toCam, 0.12);
     const done = cl((k - 0.86) / 0.1), toBoard = heading(ron.position, hand), dU = heading(ron.position, camP) - toBoard, toUs = toBoard + Math.atan2(Math.sin(dU), Math.cos(dU));
-    ron.pose = { heading: toBoard + (toUs - toBoard) * (0.55 + 0.35 * done), lean: 0.1 * (1 - done), face: done > 0.5 ? "m_happy" : "m_smirk", lookAt: done > 0.5 ? camP : hand,
+    ron.pose = { heading: toBoard + (toUs - toBoard) * (0.55 + 0.35 * done), lean: 0.1 * (1 - done), face: done > 0.5 ? "m_happy" : "m_smirk", lookAt: done > 0.5 || (k > 0.5 && k < 0.62) ? camP : hand,
       left: { at: hand.clone().addScaledVector(toCam, 0.04).lerp(v3(ron.position.x, 1.0, ron.position.z).addScaledVector(toCam, 0.25).addScaledVector(rgt, -0.15), ease(done)), hand: "pinch" }, blink: k > 0.9 && k < 0.95 };
     if (k > 0.55) { const e = extras[0]; e.visible = true; e.position.set(bp.x - 2.4, SW, bp.z - 1.4); e.pose = { heading: Math.PI / 2, face: "m_worried", right: { at: v3(bp.x - 1.9, 1.2, bp.z - 1.4), hand: "open" } }; r.cash.visible = true; r.cash.position.set(bp.x - 1.9, 1.2, bp.z - 1.4); r.cash.rotation.set(0, Math.PI / 2, 0.2); }
   } else if (n === 12) {
@@ -550,7 +550,7 @@ const lotMod = (): SetModule => {
         const kt = t - A(14), lot = v3(2, 0, -3); dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]);
         const back = ease(cl((kt - 1.45) / 0.12)) * (1 - ease(cl((kt - 1.8) / 0.12))), scan = Math.sin((kt - 1.85) * 7) * cl((kt - 1.85) / 0.1);
         const hL = heading(dale.position, lot), dH = heading(dale.position, v3(-0.5, 0, 4.2)) - hL, hB = hL + Math.atan2(Math.sin(dH), Math.cos(dH));
-        fl.visible = true; fl.setOn(kt > 1.95); fl.position.set(dale.position.x + 0.3, 0.42, dale.position.z - 0.1); fl.lookAt(v3(2 + 3 * scan, 0.5, -3)); fl.updateMatrixWorld(true);
+        fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.42, dale.position.z - 0.1); fl.lookAt(v3(2 + 3 * scan, 0.5, -3)); fl.updateMatrixWorld(true);   // never toggled: switching a light recompiles the shaders (a white frame)
         dale.pose = { heading: hL + (hB - hL) * 0.4 * back, crouch: 0.7 + 0.3 * ease(cl((kt - 1.2) / 0.3)), blink: (kt > 1.36 && kt < 1.43) || (kt > 2.02 && kt < 2.09),
           face: back > 0.5 ? "m_worried" : "m_squint", lookAt: v3(2 + 3.5 * scan, 1.0, -3).lerp(v3(-0.5, 0.9, 4.2), back), right: { obj: fa, hand: { grip: 0.016 } } };
       } else if (n === 15) { dale.position.set(LOT.crouch[0] + 0.4 * ease(k), 0, LOT.crouch[2]); snow.visible = false; fl.visible = true; fl.setOn(true);

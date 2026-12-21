@@ -99,8 +99,8 @@ const tShot = (key: string, a: number, cam: (u: number, t: number) => Cam, extra
 const trailerShots = [
   tShot("tSnow", 8, (): Cam => ({ pos: [4.2, 1.3, 13.5], look: [8.6, 1.0, 5.8], fov: 46 })),
   // 10: Ron at the wheel in the windscreen with the boat in tow behind him, the queue's drivers looking on; then it swings back along the hull
-  tShot("tTrack", 10, (u, t): Cam => { const x = -12 + (t - 10) * 4.0, k = ease((u - 0.7) / 0.25);
-    const a: Cam = { pos: [x + 6.0, 2.4, -6.8], look: [x - 1.8, 1.35, -1.8], fov: 44 } /* high front three-quarter: Ron waving in the cab AND the boat in tow behind */, b: Cam = { pos: [x - 6.2, 0.95, 4.2], look: [x - 6.6, 0.9, -1.8], fov: 44 };
+  tShot("tTrack", 10, (u, t): Cam => { const x = -12 + (t - 10) * 4.0, k = ease((u - 0.4) / 0.55);
+    const a: Cam = { pos: [x + 6.0, 2.4, -6.8], look: [x - 1.8, 1.35, -1.8], fov: 44 } /* high front three-quarter: Ron waving in the cab AND the boat in tow behind */, b: Cam = { pos: [x + 1.0, 2.1, -7.6], look: [x - 5.2, 1.2, -1.8], fov: 46 };   // stays on the same side (the old swing passed through the van): pans back along to the boat
     return { pos: L3(a.pos, b.pos, k), look: L3(a.look, b.look, k), fov: a.fov + (b.fov - a.fov) * k }; }),
   tShot("tHitch", 12, (u, t): Cam => { const x = -12 + (t - 10) * 4.0; return { pos: [x - 3.4, 0.9, 1.0], look: [x - 3.7, 0.55, -1.8], fov: 40 }; }, { dof: 0.5 }),
   tShot("tSpring", 13, (): Cam => ({ pos: [4.2, 1.3, 13.5], look: [8.6, 1.0, 5.8], fov: 46 })),
