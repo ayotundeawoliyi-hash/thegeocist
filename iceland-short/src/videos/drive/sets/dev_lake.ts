@@ -88,7 +88,7 @@ function buildTrailerDev(root: THREE.Group) {
     let o: THREE.Object3D = root; while (o.parent) o = o.parent;
     applyWinterLook(o as THREE.Scene, ctx.cam.position);
     const t = ctx.t, k = ctx.shot.key;
-    const snow = k === "tSnow" ? 0.15 + 0.85 * ease(ctx.u) : k === "tSpring" ? 0.9 * (1 - ease(ctx.u)) : 0.6;
+    const snow = k === "tSnow" ? 0.15 + 0.85 * ease(ctx.u) : k === "tSpring" ? 0.5 * (1 - ease(ctx.u)) : 0.6;
     pApi.setSnow(snow); ptApi.setSnow(snow); pApi.update(t);
     SPR.visible = k === "tSpring"; g.visible = !SPR.visible;
     queue.forEach((q) => { q.visible = k === "tTrack"; });   // the queue is only for the tow past (shot 10); in 11 / 28 it would sit under the parked boat

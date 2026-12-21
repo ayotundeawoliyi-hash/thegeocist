@@ -139,6 +139,7 @@ function hullGeos() {
   for (let i = 0; i < full.length - 1; i++) { const [z1, y1] = full[i], [z2, y2] = full[i + 1];
     tp.push(px(0, cy, yk0), cy, 0, px(0, y2, yk0), y2, z2, px(0, y1, yk0), y1, z1); }
   // close the top of the transom between the two sheer points
+  { const [z1, y1] = full[full.length - 1], [z2, y2] = full[0]; tp.push(px(0, cy, yk0), cy, 0, px(0, y2, yk0), y2, z2, px(0, y1, yk0), y1, z1); }
   const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3)); tg.computeVertexNormals();
   return { bottom: mergeGeometries(bottom), top: mergeGeometries(top), transom: tg, secs, ks };
 }
@@ -298,7 +299,9 @@ export type BoatOpts = { name?: BoatName; sold?: boolean; snow?: number; chair?:
 export function makeBoat(o: BoatOpts = {}): THREE.Group {
   const B = new THREE.Group(); B.name = "ronBoat";
   const hull = hullGeos(), white = gel("#f4f4f1"), navy = gel(NAVY, 0.14);
-  add(B, hull.bottom, white); add(B, hull.top, navy); add(B, hull.transom, navy);
+  add(B, hull.bottom, white); add(B, hull.top, navy);
+  // the transom fan is wound inward: draw it from both sides, or it vanishes from astern and shows the white liner behind it
+  { const nv = navy.clone(); nv.side = THREE.DoubleSide; add(B, hull.transom, nv); }
   // boot stripe at the chine and a white pinstripe under the gunwale
   const stripeAt = (yOff: number, r: number, mat: THREE.Material) => { for (const s of [1, -1]) { const pts: THREE.Vector3[] = [];
     for (let i = 0; i <= 30; i++) { const k = Math.min(0.985, i / 30); const sc = section(k), pt = sc.pts[sc.pts.length - 1 - yOff]; pts.push(new THREE.Vector3(px(k, pt[1], sc.pts[0][1]), pt[1] - 0.002, s * (pt[0] + 0.004))); }
