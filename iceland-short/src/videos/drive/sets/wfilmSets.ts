@@ -550,7 +550,7 @@ const lotMod = (): SetModule => {
         const kt = t - A(14), lot = v3(2, 0, -3); dale.position.set(LOT.crouch[0], 0, LOT.crouch[2]);
         const back = ease(cl((kt - 1.45) / 0.12)) * (1 - ease(cl((kt - 1.8) / 0.12))), scan = Math.sin((kt - 1.85) * 7) * cl((kt - 1.85) / 0.1);
         const hL = heading(dale.position, lot), dH = heading(dale.position, v3(-0.5, 0, 4.2)) - hL, hB = hL + Math.atan2(Math.sin(dH), Math.cos(dH));
-        fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.42, dale.position.z - 0.1); fl.lookAt(v3(2 + 3 * scan, 0.5, -3)); fl.updateMatrixWorld(true);   // never toggled: switching a light recompiles the shaders (a white frame)
+        fl.visible = true; fl.setOn(true); fl.position.set(dale.position.x + 0.3, 0.55, dale.position.z - 0.1); fl.lookAt(v3(2, 0.5, -3)); fl.updateMatrixWorld(true);   // the proven fixed aim: sweeping the beam flashed white frames   // never toggled: switching a light recompiles the shaders (a white frame)
         dale.pose = { heading: hL + (hB - hL) * 0.4 * back, crouch: 0.7 + 0.3 * ease(cl((kt - 1.2) / 0.3)), blink: (kt > 1.36 && kt < 1.43) || (kt > 2.02 && kt < 2.09),
           face: back > 0.5 ? "m_worried" : "m_squint", lookAt: v3(2 + 3.5 * scan, 1.0, -3).lerp(v3(-0.5, 0.9, 4.2), back), right: { obj: fa, hand: { grip: 0.016 } } };
       } else if (n === 15) { dale.position.set(LOT.crouch[0] + 0.4 * ease(k), 0, LOT.crouch[2]); snow.visible = false; fl.visible = true; fl.setOn(true);
