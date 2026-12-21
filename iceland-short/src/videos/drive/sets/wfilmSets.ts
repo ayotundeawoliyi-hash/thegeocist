@@ -230,7 +230,8 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   const cols = ["#b3262e", "#2c6aa8", "#d8d8d4", "#3f7a4b", "#e0a21a"], who = ["earl", "benny", "frank", "hank", "lou"], cars: THREE.Group[] = [], icons: THREE.Mesh[] = [];
   QZ.forEach((z, i) => { const c = makeRealCar("teslamodel3", { color: cols[i], driver: { who: who[i], face: "" } }); c.position.set(QX, 0, z); c.rotation.y = Math.PI / 2; R.add(c); cars.push(c);
     const ic = iconCard(); R.add(ic); icons.push(ic); });
-  const sign = bankSign({ mount: "wall" }); { const show0 = sign.show; sign.show = (v) => { SIGN_T = v.time; return show0(v); }; }   // remember the story time for the clocks ms.bankSignMount.add(sign.group); console.warn("BANKSIGN", JSON.stringify(ms.BANK_SIGN));
+  const sign = bankSign({ mount: "wall" }); { const show0 = sign.show; sign.show = (v) => { SIGN_T = v.time; return show0(v); }; }   // remember the story time for the clocks
+  ms.bankSignMount.add(sign.group);
   const board = sandwichBoard(); R.add(board);
   const box = new THREE.Box3().setFromObject(board); const topY = box.max.y - board.position.y;
   const boardEdge = new THREE.Object3D(); boardEdge.position.set(0.3, topY, 0); (board.children[0] ?? board).add(boardEdge);   // a point on the top edge, rides the flip

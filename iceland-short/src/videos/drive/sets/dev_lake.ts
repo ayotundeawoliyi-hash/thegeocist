@@ -14,13 +14,13 @@ import type { SetModule, V3, Cam, Ctx } from "../core";
 import { buildLake, lakeShot, LAKE } from "./wlake";
 import { makeBoatOnTrailer, BoatApi, TrailerApi } from "./wlake_boat";
 import { applyWinterLook } from "./winter";
-import { phMat } from "./winterTown";
+import { phMat, needTex } from "./winterTown";
 import { makeRealCar, preloadRealCars, poseRealCar, preloadDriver } from "../realcars";
 import { needPH, ph } from "./phProps";
 import { preloadActor, createActor } from "./wactor";
 
 preloadRealCars(); preloadDriver("ron", "m_happy"); for (const w of ["earl", "benny", "frank", "hank"]) preloadDriver(w, "m_angry");
-needPH(["street_lamp_01", "fire_hydrant"]);
+needPH(["street_lamp_01", "fire_hydrant", "tree_small_02", "island_tree_01", "shrub_01", "shrub_03"]); needTex(["leafy_grass"]);
 const PRE: Promise<unknown>[] = ((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload ??= []);
 preloadActor("ron", ["rest", "blink", "talk", "m_happy", "m_happy_talk"]);
 const snowT: THREE.Texture[] = [];
@@ -68,6 +68,13 @@ function buildTrailerDev(root: THREE.Group) {
   ph(R, "fire_hydrant", 6.1, 0, -3);
   // parked: boat on trailer in the snow (shot 11 / 28)
   const parked = makeBoatOnTrailer({ name: "tape", sold: false, snow: 0.5 }); parked.group.position.set(9, 0, 6); parked.group.rotation.y = 0.35; R.add(parked.group);
+  // spring dressing for shot 28 (the snow plane hides): a lawn under the trailer, shrubs and trees behind it.
+  // Placed along the shot's view ray from (4.2, 13.5) toward (0.5, -0.87): base + d * dir + lat * (0.87, 0.5)
+  const SPR = new THREE.Group(); SPR.visible = false; R.add(SPR);
+  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), phMat("leafy_grass", 2.4, { rx: 200 / 2.4, ry: 200 / 2.4, rough: 0.92, color: "#9fd06e" })); lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.004; lawn.receiveShadow = true; SPR.add(lawn);
+  const at = (d: number, lat: number): [number, number] => [4.2 + 0.5 * d + 0.87 * lat, 13.5 - 0.87 * d + 0.5 * lat];
+  for (const [d, lat, n, sc] of [[13, -3.2, "shrub_01", 1.2], [13.5, 0.8, "shrub_03", 1.1], [14, 3.6, "shrub_01", 1.0], [12.5, -5.5, "shrub_03", 1.0]] as [number, number, string, number][]) { const [x, z] = at(d, lat); ph(SPR, n, x, 0, z, { s: sc, ry: d * 1.7 }); }
+  for (const [d, lat, n, sc] of [[19, -3.5, "tree_small_02", 1.3], [22, 3.8, "tree_small_02", 1.5], [28, -0.5, "island_tree_01", 1.0], [33, 6.5, "island_tree_01", 0.9], [35, -7.5, "tree_small_02", 1.6]] as [number, number, string, number][]) { const [x, z] = at(d, lat); ph(SPR, n, x, 0, z, { s: sc, ry: d }); }
   // towed: van + trailer + boat (shot 10)
   const van = makeRealCar("mercedesbenzsprinter", { color: "#eef0f2", lights: true, driver: { who: "ron", face: "m_happy" } }); R.add(van);
   // the queue the van tows past (shot 10): frosted cars on the far side with their drivers staring at the boat
@@ -83,6 +90,7 @@ function buildTrailerDev(root: THREE.Group) {
     const t = ctx.t, k = ctx.shot.key;
     const snow = k === "tSnow" ? 0.15 + 0.85 * ease(ctx.u) : k === "tSpring" ? 0.9 * (1 - ease(ctx.u)) : 0.6;
     pApi.setSnow(snow); ptApi.setSnow(snow); pApi.update(t);
+    SPR.visible = k === "tSpring"; g.visible = !SPR.visible;
     queue.forEach((q) => { q.visible = k === "tTrack"; });   // the queue is only for the tow past (shot 10); in 11 / 28 it would sit under the parked boat
     // the van drives along +x at 4 m/s; the trailer follows the hitch ball
     const x = -12 + (t - 10) * 4.0, rear = (van.userData.rear as number) ?? -2.9;
