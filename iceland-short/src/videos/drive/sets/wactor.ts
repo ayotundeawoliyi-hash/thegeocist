@@ -645,7 +645,13 @@ export class Actor extends THREE.Group {
     // (sideways turns, reaching behind) is slid along the view direction to just in front of the card. On screen it
     // stays where it was; it just never vanishes behind the torso.
     const front = (p: THREE.Vector3, m: number) => { const d = p.clone().sub(hip).dot(toCam); if (d < m) p.addScaledVector(toCam, m - d); return p; };
-    const Sh = front(fl(sg * L.shoulder[0] * k, (U.hip - L.shoulder[1]) * k, 0).addScaledVector(toCam, 0.014), 0.012);
+    const Sh0 = fl(sg * L.shoulder[0] * k, (U.hip - L.shoulder[1]) * k, 0), cr = new THREE.Vector3(0, 1, 0).cross(toCam).normalize();
+    // 2D rule for side views: the far arm is hidden behind the body when it has nothing to do; when it holds or points at
+    // something, its shoulder sits on the back edge of the body, so the two arms never grow out of the same side
+    const far = Sh0.clone().sub(hip).dot(toCam) < 0, profile = Math.abs(lft.dot(cr)) < 0.45, capI = side === "right" ? 0 : 2;
+    const vis = !(far && profile && !goal); this.arms[side].mesh.visible = vis; this.hands[side].g.visible = vis; this.caps[capI].visible = vis; if (!vis) return;
+    if (far && profile) { const back = -Math.sign(f.dot(cr) || 1), cur = Sh0.clone().sub(hip).dot(cr); Sh0.addScaledVector(cr, back * L.shoulder[0] * k * 0.9 - cur); }
+    const Sh = front(Sh0.addScaledVector(toCam, 0.014), 0.012);
     const L1 = 80 * k, L2 = 70 * k, up = new THREE.Vector3(0, 1, 0);
     const hp: HandPose = (goal && goal.hand) ?? "relaxed";
     hand.pose(hp, t);
