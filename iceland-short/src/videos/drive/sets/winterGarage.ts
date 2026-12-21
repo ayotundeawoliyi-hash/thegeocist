@@ -605,6 +605,12 @@ export function garageInterior(gx: number, gz: number, GW: number, GH: number, G
   for (const bz of [bz1, bz2]) for (const x of [XI + 2.0, XI + 5.6, XI + 9.2]) for (const dz of [-1.5, 1.5]) tubeFixture(K, x, FIXY, bz + dz, HC - 0.05, tubeM, true);
   const lights: THREE.PointLight[] = [];
   for (const [x, z, p] of [[XI + 3.0, bz1, 1], [XI + 3.0, bz2, 1], [XI + 8.6, gz, 1.1], [cxc, cz - 0.2, 0.55]] as number[][]) { const l = new THREE.PointLight("#ffe8c8", 0, 15, 1.6); l.position.set(x, x === cxc ? 2.4 : FIXY - 0.25, z); l.userData.base = p; l.castShadow = false; root.add(l); lights.push(l); }
+  // shadow-casting keys under the tube rows (over the counter and bay 2): characters and props get a defined, soft contact shadow on the floor
+  const keys: THREE.SpotLight[] = [];
+  for (const [x, z, tx, tz, p] of [[cxc + 0.9, cz + 1.6, cxc + 0.2, cz + 0.9, 1], [XI + 2.6, bz2 + 0.4, XI + 1.4, bz2 - 0.2, 0.9]] as number[][]) {
+    const k = new THREE.SpotLight("#ffe4bf", 0, 12, 0.95, 0.85, 1.4); k.position.set(x, FIXY - 0.35, z); k.target.position.set(tx, FY, tz); k.userData.base = p;
+    k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.bias = -0.0004; k.shadow.normalBias = 0.02; k.shadow.radius = 4; k.shadow.camera.near = 0.5; k.shadow.camera.far = 12;
+    root.add(k, k.target); keys.push(k); }
 
   const merged = K.merged(); root.add(merged);
   root.traverse((o) => { o.userData.noInk = true; });
@@ -615,7 +621,7 @@ export function garageInterior(gx: number, gz: number, GW: number, GH: number, G
     setDrawer: (k) => { if (drawer) drawer.position.z = drawerZ + 0.26 * Math.max(0, Math.min(1, k)); },
     setClock: (hours) => { const h = ((hours % 12) + 12) % 12, mn = (hours * 60) % 60;
       if (hands.hours) hands.hours.rotation.z = -(h / 12) * Math.PI * 2; if (hands.minute) hands.minute.rotation.z = -(mn / 60) * Math.PI * 2; if (hands.second) hands.second.rotation.z = -((hours * 3600) % 60 / 60) * Math.PI * 2; },
-    setLights: (level) => { tubeM.emissiveIntensity = 0.1 + 1.9 * level; for (const l of lights) l.intensity = 30 * level * (l.userData.base as number); },
+    setLights: (level) => { tubeM.emissiveIntensity = 0.1 + 1.5 * level; for (const l of lights) l.intensity = 27 * level * (l.userData.base as number); for (const k of keys) k.intensity = 55 * level * (k.userData.base as number); },
     lights,
     spots: { ronCounter: new THREE.Vector3(cxc + 0.1, FY, cz - 0.75), daleCounter: new THREE.Vector3(cxc - 0.2, FY, cz + 0.8), counterTop: new THREE.Vector3(cxc, FY + CH, cz), register: register.position.clone(),
       stool1: new THREE.Vector3(XI + 0.75, FY, bz2 - 0.8), stool2: new THREE.Vector3(XI + 0.75, FY, bz2 + 0.4), thermostat: thermo, clock: clockP, corkBoard: new THREE.Vector3(cx0 + 1.45, 1.78, wallZ),

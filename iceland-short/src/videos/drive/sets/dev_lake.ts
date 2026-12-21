@@ -39,7 +39,7 @@ const lakeShots = [
     return { pos: [BX + 0.3 + Math.sin(th) * r * 0.85, h, BZ - Math.cos(th) * r], look: L3([BX - 0.3, 0.9, BZ + 0.6], [BX + 0.3, 1.05, BZ + 1.3], k), fov: 40 }; }, { dof: 0.3 }),
   // s31: arc round the stern from the port quarter to the starboard quarter, ending square on the WINTER lettering
   lakeShot("s31", 2, (u) => { const k = ease(u), th = -0.9 + 1.12 * k, r = 5.6 - 1.5 * k;
-    return { pos: [STERN[0] + 0.5 + Math.sin(th) * r, 1.45 - 0.45 * k, STERN[2] + Math.cos(th) * r], look: L3([BX, 1.0, BZ + 1.6], [BX + 0.45, 0.62, BZ + 2.7], k), fov: 40 }; }, { dof: 0.3 }),
+    return { pos: [STERN[0] + 0.5 + Math.sin(th) * r, 1.95 - 0.95 * k, STERN[2] + Math.cos(th) * r], look: L3([BX, 1.0, BZ + 1.6], [BX + 0.45, 0.62, BZ + 2.7], k), fov: 40 }; }, { dof: 0.3 }),
   lakeShot("wide", 4, (): Cam => ({ pos: [24, 5.5, 22], look: [-4, 1.0, -30], fov: 50 })),
   lakeShot("transom", 5, (): Cam => ({ pos: [STERN[0] + 1.3, 0.75, STERN[2] + 3.0], look: [BX, 0.5, BZ + 2.9], fov: 36 })),
   lakeShot("boat", 6, (): Cam => ({ pos: [BX + 6.5, 0.7, BZ - 3.5], look: [BX, 0.8, BZ + 0.2], fov: 42 })),

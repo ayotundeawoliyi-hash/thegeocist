@@ -32,11 +32,12 @@ const heading = (from: V3 | THREE.Vector3, to: V3 | THREE.Vector3) => { const f 
 /** heading toward `to`, turned part of the way (w) toward the camera so the face reads (the Rick's Clips cheat: two people talk, both open to the lens) */
 const cheat = (from: THREE.Vector3, to: THREE.Vector3, camP: THREE.Vector3, w: number) => { const a = heading(from, to), d = heading(from, camP) - a; return a + Math.atan2(Math.sin(d), Math.cos(d)) * w; };
 let STOOLS: THREE.Object3D[] = [];
+const SWAYS: { update(t: number): void }[] = [];
 const saying = (n: number, t: number) => t >= ws(n).say[0] && t <= ws(n).say[1];   // lip flap while the narration of shot n plays
 // the bright sunny look (user-approved): saturated blue sky + cumulus, warm key, cool blue shadows, punchy grade; detail untouched
 // grade (reference look): rich colour, moderate contrast, low bloom so faces never blow out; contact occlusion tinted violet-blue so shadows read coloured, not black
-const BRIGHT = { sat: 0.24, con: 0.05, bright: 0.015, vig: 0.08, bloom: 0.2, ao: 2.9, aoColor: "#2c2552", film: true };
-const NIGHTG = { sat: 0.3, con: 0.06, bright: 0.07, vig: 0.1, bloom: 0.42, ao: 2.6, aoColor: "#1f2452", film: true };
+const BRIGHT = { sat: 0.2, con: -0.02, bright: 0.0, vig: 0.07, bloom: 0.16, ao: 1.7, aoColor: "#2c2552", film: true };
+const NIGHTG = { sat: 0.26, con: -0.02, bright: 0.02, vig: 0.08, bloom: 0.22, ao: 1.6, aoColor: "#1f2452", film: true };
 let skyT: THREE.CanvasTexture | null = null; const cloudT: THREE.CanvasTexture[] = []; let cloudG: THREE.Group | null = null;
 function skyGrad() { if (skyT) return skyT; const c = document.createElement("canvas"); c.width = 16; c.height = 512; const g = c.getContext("2d")!; const gr = g.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, "#2a85e0"); gr.addColorStop(0.3, "#2f8fe6"); gr.addColorStop(0.48, "#8cc8f5"); gr.addColorStop(0.5, "#bfe2fa"); gr.addColorStop(0.62, "#dcecf8"); gr.addColorStop(1, "#f2f7fc"); g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
@@ -47,36 +48,49 @@ function cloudTex(seed: number) { const c = document.createElement("canvas"); c.
   for (const [x, y, rr] of blobs) { const gr = g.createRadialGradient(x - rr * 0.1, y - rr * 0.28, rr * 0.05, x, y - rr * 0.1, rr * 0.9); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.65, "rgba(255,255,255,0.92)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y - rr * 0.08, rr * 0.92, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 /** bright sunny sky: deep blue gradient dome + environment, puffy cumulus sprites around the camera, warm key, lifted cool fill, blue haze. Call after applyWinterLook. */
-export function brightLook(scene: THREE.Scene, p: THREE.Vector3) {
+export function brightLook(scene: THREE.Scene, p: THREE.Vector3, t = 0) {
   const sky = skyGrad();
   for (const o of scene.children) { const m = o as THREE.Mesh; if (m.isMesh && m.renderOrder === -20) { const mm = m.material as THREE.MeshBasicMaterial; if (mm.map !== sky) { mm.map = sky; mm.needsUpdate = true; } mm.color.set("#ffffff"); } }
   scene.environment = sky; (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.95;
+  { let sun: THREE.DirectionalLight | null = null; scene.traverse((o) => { const d = o as THREE.DirectionalLight; if (d.isDirectionalLight && d.castShadow && !sun) sun = d; });
+    let bo = scene.userData.bounce as THREE.DirectionalLight | undefined; if (!bo) { bo = new THREE.DirectionalLight("#cbc3ec", 0); bo.castShadow = false; scene.add(bo, bo.target); scene.userData.bounce = bo; }
+    const sd = sun ? (sun as THREE.DirectionalLight).position.clone().sub((sun as THREE.DirectionalLight).target.position).setY(0).normalize() : v3(1, 0, 0);
+    bo.target.position.copy(p); bo.position.copy(p).addScaledVector(sd, -10).add(v3(0, 3, 0)); bo.intensity = 0.75; }   // ground/wall bounce from the far side of the sun
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#b4cffc"); h.groundColor.set("#b3a1da"); h.intensity = 1.0; }   // cool blue sky fill + violet bounce: shadows go blue-purple, never black
-    if (d.isDirectionalLight) { d.color.set("#ffdfb0"); d.intensity = 6.3; if (d.shadow) { d.shadow.radius = 2; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
+    if (h.isHemisphereLight) { h.color.set("#b4cffc"); h.groundColor.set("#c3b4e4"); h.intensity = 1.5; }   // cool blue sky fill + violet bounce: shadows go blue-purple, never black
+    if (d.isDirectionalLight) { d.color.set("#ffdfb0"); d.intensity = 5.2; if (d.shadow) { d.shadow.radius = 3; d.shadow.bias = -0.0003; } } });   // warm, strong, directional sun with defined shadow edges
   satin(scene);
   scene.fog = new THREE.Fog("#b4dcf8", 45, 420);
   if (!cloudG) { cloudG = new THREE.Group(); cloudG.userData.noInk = true; for (let i = 0; i < 4; i++) cloudT.push(cloudTex(i + 3));
     for (let i = 0; i < 16; i++) { const az = (i / 16) * Math.PI * 2 + (i % 3) * 0.2, el = 0.12 + 0.3 * ((i * 7) % 5) / 5, R = 1500, sw = 700 + 320 * ((i * 5) % 4);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudT[i % 4], fog: false, depthWrite: false, transparent: true, opacity: 0.97 })); sp.scale.set(sw, sw / 2, 1);
       sp.position.set(Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R, Math.cos(az) * Math.cos(el) * R); sp.renderOrder = -15; sp.userData.noInk = true; cloudG.add(sp); } }
-  if (cloudG.parent !== scene) scene.add(cloudG); cloudG.position.copy(p);
+  if (cloudG.parent !== scene) scene.add(cloudG); cloudG.position.copy(p); cloudG.rotation.y = t * 0.004;   // clouds drift slowly across the sky in every shot
 }
 const GRADE = BRIGHT;
 const MOUTH: THREE.Vector3[] = Array.from({ length: 6 }, () => new THREE.Vector3(0, 1.5, 0));
 const makeSnow = () => new F.SnowFall({ count: 5000, box: [26, 13, 26], wind: [0.5, 0, 0.15], opacity: 0.8, size: [0.004, 0.011], sway: 0.2 });
-/** a subtle satin finish on the big flat ground surfaces (snow, road, pavement, floors): a soft sky sheen, never a mirror or wet plastic. Once per mesh. */
+/** stylized, matte rendering (visual refinement only, no geometry touched): every set material goes soft and matte, metals turn satin,
+ *  car clear-coats and sky reflections are tamed, so the world reads as polished painted 3D instead of glossy realism. Characters are left as drawn.
+ *  Glass, water and other transparent / mirror-like surfaces keep their finish. Once per material. */
 function satin(root: THREE.Object3D) {
-  if (root.userData.satinDone) return; root.userData.satinDone = true; root.updateMatrixWorld(true); const b = new THREE.Box3(), sz = new THREE.Vector3();
-  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return; const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
-    if (!mats.every((x) => x && x.isMeshStandardMaterial && !x.transparent)) return;
-    b.setFromObject(m); b.getSize(sz); if (!(sz.y < 0.45 && sz.x * sz.z > 6)) return;
-    for (const x of mats) { if (x.userData.satin) continue; x.userData.satin = true; if (x.roughness > 0.72) x.roughness = 0.72; x.envMapIntensity = Math.max(x.envMapIntensity ?? 1, 1.05); x.needsUpdate = true; } });
+  if (root.userData.satinDone) return; root.userData.satinDone = true;
+  const walk = (o: THREE.Object3D) => { if (o instanceof Actor) return; const m = o as THREE.Mesh;
+    if (m.isMesh) for (const x of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshPhysicalMaterial[]) {
+      if (!x || !x.isMeshStandardMaterial || x.userData.matte || x.transparent || (x.transmission ?? 0) > 0) continue; x.userData.matte = true;
+      const metal = x.metalness > 0.5; x.roughness = Math.max(x.roughness, metal ? 0.42 : 0.62); x.metalness *= 0.6; x.envMapIntensity = Math.min(x.envMapIntensity ?? 1, metal ? 0.8 : 0.6);
+      if (x.isMeshPhysicalMaterial) { x.clearcoat *= 0.3; x.clearcoatRoughness = Math.max(x.clearcoatRoughness, 0.35); x.sheen = 0; }
+      x.needsUpdate = true; }
+    for (const c of o.children) walk(c); };
+  walk(root);
 }
+// subtle cel shading on every lit surface: the light-to-shadow turn gets a soft painted step instead of a long photographic gradient
+THREE.ShaderChunk.lights_physical_pars_fragment = THREE.ShaderChunk.lights_physical_pars_fragment.replace("vec3 irradiance = dotNL * directLight.color;",
+  "float celNL = mix( dotNL, smoothstep( 0.02, 0.34, dotNL ), 0.45 );\n\tvec3 irradiance = celNL * directLight.color;");
 const sceneOf = (o: THREE.Object3D) => { while (o.parent) o = o.parent; return o as THREE.Scene; };
 /** wrap a set: grade, optional bright sky, falling snow on the listed shot keys */
 const bright = (m: SetModule, o: { sky?: boolean; snow?: string[]; grade?: SetModule["grade"] }): SetModule => ({ ...m, grade: o.grade ?? BRIGHT, build: (root) => { const inst = m.build(root); const sn = makeSnow(); inst.root.add(sn.obj);
-  return { ...inst, update: (ctx) => { inst.update?.(ctx); satin(inst.root); if (o.sky) brightLook(sceneOf(inst.root), ctx.cam.position); const on = !!o.snow?.includes(ctx.shot.key); sn.obj.visible = on; if (on) sn.update(ctx.t, ctx.cam); } }; } });
+  return { ...inst, update: (ctx) => { inst.update?.(ctx); satin(inst.root); if (o.sky) brightLook(sceneOf(inst.root), ctx.cam.position, ctx.t); const on = !!o.snow?.includes(ctx.shot.key); sn.obj.visible = on; if (on) sn.update(ctx.t, ctx.cam); } }; } });
 
 const FACES = ["rest", "blink", "talk", "m_happy", "m_shock", "m_angry", "m_angry_talk", "m_worried", "m_smirk", "m_smirk_talk", "m_squint", "m_baffled", "m_wink"];
 preloadCruiser(); preloadRealCars();
@@ -183,6 +197,8 @@ function springSet(r: TownRefs, root: THREE.Object3D, on: boolean) {
 
 function buildTown(root: THREE.Group, spring: boolean): TownRefs {
   const ms = buildMainStreet(root, { spring }); const R = new THREE.Group(); root.add(R);
+  // the street trees move in the wind in every shot (subtle: bare winter branches, blossom in spring), never frozen behind the dialogue
+  { const tr = (ms as unknown as { street?: { trees?: { winter: THREE.Object3D[]; spring: THREE.Object3D[] } } }).street?.trees; if (tr) for (const o of [...tr.winter, ...tr.spring]) SWAYS.push(F.windSway(o, { amp: 0.05, freq: 1.1, flutter: 0.004, gust: 0.4 })); }
   const SK = ((getInputProps() as { skip?: string }).skip ?? "").split(",");
   const G = buildGarageFront(R, { interior: !SK.includes("int") });
   if (G.interior) { G.interior.setLift(0, 1.45, true); G.interior.setLift(1, FY, false); }
@@ -219,13 +235,15 @@ function buildTown(root: THREE.Group, spring: boolean): TownRefs {
     wheel.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } }); }
   { // the outdoor dial thermometer stands on a heavy cast base, not a bare spike
     const bm = new THREE.MeshStandardMaterial({ color: "#2e3134", metalness: 0.6, roughness: 0.5 });
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.035, 32), bm); base.position.set(0, -0.06, -0.03); therm.add(base);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.06, 16), bm); collar.position.set(0, -0.02, -0.03); therm.add(collar);
-    for (const m of [base, collar]) { m.castShadow = true; m.receiveShadow = true; } }
+    // a short folding tripod: three splayed legs from a collar on the stem, rubber feet on the ground
+    const top = v3(0, 0.42, -0.03), collar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 16), bm); collar.position.copy(top); therm.add(collar); collar.castShadow = true;
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.5, foot = v3(Math.cos(a) * 0.3, -0.075, -0.03 + Math.sin(a) * 0.3), d = foot.clone().sub(top), L = d.length();
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, L, 10), bm); leg.position.copy(top).addScaledVector(d, 0.5); leg.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize()); leg.castShadow = true; therm.add(leg);
+      const ft = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), new THREE.MeshStandardMaterial({ color: "#121212", roughness: 0.9 })); ft.position.copy(foot).add(v3(0, 0.01, 0)); ft.castShadow = true; therm.add(ft); } }
   STOOLS = [0, 1].map(() => { const st = phAt(R, "metal_stool_01", 0, 0, 0, { h: 0.5 }); st.visible = false; return st; }); const lens = lensFrost(); R.add(lens.mesh); lens.mesh.visible = false;
   const cash = F.cashFan(4, 0.8); R.add(cash);
   const fx = new THREE.Group(); R.add(fx); const snow = makeSnow(); R.add(snow.obj);
-  const breaths = [ron, dale, earl, ...extras].map((a, i) => { const b = F.breath(() => MOUTH[i], () => v3(Math.sin(a.pose.heading ?? 0), 0.06, Math.cos(a.pose.heading ?? 0)), { period: 1.7 + 0.25 * i, phase: i * 0.7, alpha: 0.6, size: [0.04, 0.3], shade: "#9db4d6", life: 1.9 }); R.add(b.obj); return b; });
+  const breaths = [ron, dale, earl, ...extras].map((a, i) => { const b = F.breath(() => MOUTH[i], () => v3(Math.sin(a.pose.heading ?? 0), 0.06, Math.cos(a.pose.heading ?? 0)), { period: 1.7 + 0.25 * i, phase: i * 0.7, alpha: 0.42, size: [0.025, 0.17], shade: "#9db4d6", life: 1.5 }); R.add(b.obj); return b; });
   const shelf = new F.SnowShelf({ edge: [-9.2, 5.6, -36], yaw: Math.PI / 2, pitch: 0, w: 5, depth: 1.0, thick: 0.2, groundY: 0.12, start: A(4) + 0.1 }); fx.add(shelf.obj);
   const icicles = new F.Icicles({ edge: [-8.4, 3.9, -41.5], yaw: Math.PI / 2, width: 3, count: 12, groundY: 0.12, breakAt: A(4) + 0.05, stagger: 0.2 }); fx.add(icicles.obj);
   const birds = new F.BirdFlock({ a: [-4, 8, -22], b: [4, 8, -22], sag: 0.3, count: 8, burstAt: A(4) + 0.1, away: [0.4, 0.5, 1] }); fx.add(birds.obj);
@@ -318,8 +336,8 @@ let scN: THREE.Scene | null = null;
 function townUpdate(r: TownRefs, ctx: Ctx) {
   if (!scN) { let o: THREE.Object3D = r.fx; while (o.parent) o = o.parent; scN = o as THREE.Scene; }
   const sc = scN, t = ctx.t, key = ctx.shot.key, n = parseInt(key.slice(1)), u = ctx.u, cam = ctx.cam;
-  satin(sc); resetGarageSky(sc); applyWinterLook(sc, cam.position); if (n === 6) applyGarageEvening(sc, "blue"); else brightLook(sc, cam.position);
-  const snowy = [3, 4, 7, 9, 12, 13, 23, 24, 25, 26, 27].includes(n); r.snow.obj.visible = snowy; if (snowy) r.snow.update(t, cam);
+  satin(sc); SWAYS.forEach((w) => w.update(t)); resetGarageSky(sc); applyWinterLook(sc, cam.position); if (n === 6) applyGarageEvening(sc, "blue"); else brightLook(sc, cam.position, t);
+  const snowy = [1, 3, 4, 7, 8, 9, 12, 13, 23, 24, 25, 26, 27].includes(n); r.snow.obj.visible = snowy; if (snowy) r.snow.update(t, cam);
   r.ms.update(cam.position, t);
   // exterior details (wdetail.ts): all off in the spring shot; the shoveller is a far extra, so it only shows on exterior street shots
   const det = r.det, ext = [1, 3, 4, 6, 7, 8, 9, 12, 13, 23, 24, 25, 26, 27].includes(n), spr = n === 29;
@@ -367,10 +385,11 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
       const bz = (dz: number) => v3(9.6, edgeY + 0.05, B2 + 0.3 + dz), up = cl((k - 1.5) / 0.35), crouch = k < 0.3 ? 0.55 * ease(k / 0.3) : 0.55 * (1 - ease((k - 0.3) / 1.1));
       const hand = (dz: number, rest0: THREE.Vector3) => k < 1.5 ? { at: rest0.clone().lerp(bz(dz), reach), hand: (reach < 1 ? "open" : "fist") as "open" | "fist" } : { at: v3(9.75, FY + 1.55 + 0.35 * up, B2 + 0.3 + dz), hand: "open" as const };
       ron.pose = { heading: cheat(ron.position, v3(9.6, 0, B2 + 0.3), cam.position, 0.35), crouch, lean: k > 0.4 && k < 1.5 ? -0.06 : 0, face: k < 1.3 ? "m_angry" : "m_shock", lookAt: k < 1.45 ? v3(10.05, 1.1, B2 + 3.2) : v3(8, 2.4, B2 + 0.4),   // strains at us while lifting, then looks out into the cold
-        right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : hand(-0.28, v3(10.2, FY + 0.7, B2 + 0.05)), left: hand(0.3, v3(10.2, FY + 0.7, B2 + 0.6)) };
+        right: k > 2.0 ? { at: v3(10.45, FY + 1.75, B2 + 0.1), hand: "open" } : hand(-0.28, v3(10.2, FY + 0.7, B2 + 0.05)),
+        left: k < 2.0 ? { at: v3(10.62, FY + 0.82, B2 + 0.55), hand: "fist" } : hand(0.3, v3(10.2, FY + 0.7, B2 + 0.6)) };   // the door-side hand lifts; the far fist stays down at his side so no arm crosses his face
     }
     else { const sh = cl((k - 1.45) / 0.5), tw = ease(cl((k - 0.9) / 0.35)); ron.pose = { heading: cheat(ron.position, v3(8, 0, B2), cam.position, 0.35 + 0.35 * tw), face: k < 0.9 ? "m_shock" : "m_happy", lookAt: tw > 0.5 ? cam.position.clone() : v3(7, 1.6, B2 - 1), right: sh > 0 ? { at: v3(10.4, FY + 0.5, B2 + 0.5), hand: "open" } : rightHand };
-      if (sh > 0) { r.gauge.visible = true; r.gauge.position.set(10.4, FY + 0.55 - 0.5 * sh * sh, B2 + 0.5); r.gauge.rotation.set(0, 0.5, 0); } }
+      if (sh > 0) { r.gauge.visible = true; r.gauge.scale.setScalar(1); r.gauge.position.set(10.4, FY + 0.55 - 0.5 * sh * sh, B2 + 0.5); r.gauge.rotation.set(0, 0.5, 0); } }
   } else if (n === 7) {
     sg.show({ time: "8:15", temp: -4 }); show(ron); ron.position.set(8.2, SW, -29.5); extras.forEach(show);
     cars.forEach((c, i) => { c.position.set(QX, 0, QZ[i] - 4 * i); });
@@ -426,11 +445,11 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     show(dale); seatIn(dale, cruiser, k < 0.7 ? "m_angry" : "m_squint", k < 0.7 ? v3(QX, 1.2, z - 4) : v3(8.4, 1.4, z - 12), { talk: saying(13, t) });
   } else if (n === 22) {
     sg.show({ time: "8:40", temp: -4 }); const k = t - A(22); G.setShutter(0.5 + 0.5 * ease(k / 0.5), 2);
-    show(ron); ron.position.set(11.3, FY, CZ - 0.78); show(dale); dale.position.set(11.0, FY, CZ + 0.8); r.cup.visible = true; r.bag.visible = true;
-    const slam = ease((k - 0.45) / 0.15); r.bag.position.set(10.6, isp.counterTop.y + 0.02 + 0.5 * (1 - slam), isp.counterTop.z + 0.5); r.bag.rotation.set(-Math.PI / 2, 0, 0.3);
+    show(ron); ron.position.set(11.3, FY, CZ - 0.78); show(dale); dale.position.set(11.85, FY, CZ + 0.85); r.cup.visible = true; r.bag.visible = true;
+    const slam = ease((k - 0.45) / 0.15); r.bag.position.set(11.45, isp.counterTop.y + 0.02 + 0.5 * (1 - slam), isp.counterTop.z + 0.5); r.bag.rotation.set(-Math.PI / 2, 0, 0.3);
     r.cup.position.set(ron.position.x - 0.25, FY + 1.0, ron.position.z + 0.15); r.cup.update(t, cam); r.cup.updateMatrixWorld(true);
     ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.4), face: "m_smirk", lookAt: v3(dale.position.x, FY + 1.45, dale.position.z), right: { obj: MUG(r), hand: { grip: 0.04 } } };
-    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.4), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.0, FY + 1.05, CZ - 0.2), hand: "point", aim: v3(0.05, 0.05, -1) } };
+    dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.4), face: "m_angry", talk: saying(22, t), lookAt: v3(ron.position.x, FY + 1.45, ron.position.z), right: { at: v3(11.55, FY + 1.05, CZ + 0.05), hand: "point", aim: v3(-0.2, 0.05, -1) } };
   } else if (n === 23) {
     sg.show({ time: "9:10", temp: -4 }); r.board.visible = true; const bp = sp.board.pos; r.board.position.copy(bp); r.board.rotation.y = sp.board.ry; r.board.setFront({ wipe: 1, write: 1 });
     const k = t - A(23), grabT = 0.35, flipT0 = 0.5, flipDur = 0.7, fl = cl((k - flipT0) / flipDur);
@@ -449,19 +468,22 @@ function townUpdate(r: TownRefs, ctx: Ctx) {
     dale.pose = { heading: heading(daleP, ronP), face: sh > 0.5 ? "m_worried" : "m_angry", lookAt: v3(g0.x, g0.y + 0.3, g0.z), lean: 0.15 * sh, right: { at: v3(RX - 0.1, g0.y + 1.05, g0.z + 0.55), hand: "fist" }, left: { at: v3(RX + 0.1, g0.y + 1.1, g0.z + 0.6), hand: "fist" } };
   } else if (n === 25) {
     const k = cl((t - A(25) - 0.2) / 1.7), clicks = Math.floor(k * 6), temp = Math.round(56 - clicks * 10), kk = t - A(25);
-    sg.show({ time: "9:00", temp: Math.max(-4, temp) }); cars.forEach((c, i) => icon(i, k >= 0.99)); r.gauge.visible = true; r.gauge.userData.setValue(32 - clicks);
+    sg.show({ time: "9:00", temp: Math.max(-4, temp) }); cars.forEach((c, i) => icon(i, k >= 0.99)); r.gauge.visible = true; r.gauge.scale.setScalar(1); r.gauge.userData.setValue(32 - clicks);
     show(ron); ron.position.set(5.7, 0.0, -33.5); show(dale); dale.position.set(5.7, 0.0, -32.0);
     r.gauge.position.set(5.55, 1.12 + 0.03 * Math.sin(kk * 9 * (clicks > 0 ? 1 : 0)), -32.95); r.gauge.rotation.set(0, Math.PI / 2, 0); r.gauge.updateMatrixWorld(true);
     ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.45), face: saying(25, t) ? "m_smirk_talk" : "m_smirk", talk: saying(25, t), lookAt: v3(dale.position.x, 1.45, dale.position.z), right: { obj: GA(r.gauge), hand: { grip: 0.014 } }, left: { at: v3(8.0, 1.2, -33.0), hand: "open" } };
     dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.6), face: "m_baffled", lookAt: v3(5.55, 1.1, -32.95) };
   } else if (n === 26) {
     const k = ease((t - A(26)) / D(26)); sg.show({ time: "10:00", temp: -4 }); r.wheel.visible = true; r.therm.visible = true; r.clock.visible = true; r.therm.userData.setTemp(-4 - 10 * k);
-    const wo = sp.wheelOut, yc = heading(wo, cam.position); r.wheel.position.copy(wo); r.wheel.rotation.set(0, yc, 0); restOn(r.wheel, wo.y); r.therm.position.set(wo.x, wo.y, wo.z + 0.75); r.therm.rotation.set(0, yc, 0); restOn(r.therm, wo.y); r.clock.position.set(sp.stoolLine1.x - 0.4, 2.0, sp.stoolLine1.z - 1.2);
-    r.gauge.visible = true; r.gauge.userData.setValue(26 - Math.floor(k)); r.wheel.updateMatrixWorld(true); { const vw = (r.wheel.userData.valve as THREE.Object3D).getWorldPosition(v3(0, 0, 0)); r.gauge.position.copy(vw).add(v3(0, -0.055, 0)); r.gauge.rotation.set(0, yc, 0); r.gauge.updateMatrixWorld(true); }   // pressed onto the valve stem
-    show(ron); ron.position.copy(sp.stoolLine1); show(dale); dale.position.copy(sp.stoolLine2);
+    const wo = sp.wheelOut, yc = heading(wo, cam.position); r.wheel.position.copy(wo); r.wheel.rotation.set(0, yc, 0); restOn(r.wheel, wo.y); r.therm.position.set(wo.x + 0.1, wo.y, wo.z - 0.8); r.therm.rotation.set(0, yc, 0); restOn(r.therm, wo.y); r.clock.position.set(sp.stoolLine1.x - 0.4, 2.0, sp.stoolLine1.z - 1.2);
+    r.gauge.visible = true; r.gauge.userData.setValue(26 - Math.floor(k)); r.wheel.updateMatrixWorld(true); show(ron); ron.position.copy(sp.stoolLine1); show(dale); dale.position.copy(sp.stoolLine2);
+    { // Ron holds the gauge up at chest height, dial turned to the camera, so the reading is legible (a little bob as he lifts it)
+      const toC = cam.position.clone().sub(ron.position).setY(0).normalize(), side = v3(toC.z, 0, -toC.x), lift = ease(cl((t - A(26)) / 0.4));
+      r.gauge.position.copy(ron.position).addScaledVector(toC, 0.42).addScaledVector(side, -0.12).setY(ron.position.y + 0.82 + 0.28 * lift + 0.006 * Math.sin((t - A(26)) * 3));
+      r.gauge.rotation.set(0, heading(r.gauge.position, cam.position), 0); r.gauge.scale.setScalar(1.9); r.gauge.updateMatrixWorld(true); }
     [ron, dale].forEach((a, i) => { const st = STOOLS[i]; st.visible = true; st.position.set(a.position.x, a.position.y, a.position.z); st.rotation.set(0, 0.4 * i, 0); st.scale.set(1, a.sitHeight / 0.5, 1); });
     const sit = {}, kk = t - A(26);
-    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.5), legs: "sit", sit, face: saying(26, t) ? "m_smirk_talk" : "m_smirk", talk: saying(26, t), lookAt: kk > 1.0 && kk < 1.8 ? wo : dale.position, right: kk > 1.0 && kk < 1.8 ? { at: v3(ron.position.x, 1.15, ron.position.z + 0.25), hand: "point", aim: v3(0, 1, 0) } : { at: v3(ron.position.x, 0.8, ron.position.z + 0.3), hand: "open" } };
+    ron.pose = { heading: cheat(ron.position, dale.position, cam.position, 0.5), legs: "sit", sit, face: saying(26, t) ? "m_smirk_talk" : "m_smirk", talk: saying(26, t), lookAt: kk > 1.0 && kk < 1.8 ? wo : dale.position, right: { obj: GA(r.gauge), hand: { grip: 0.02 } }, left: kk > 1.0 && kk < 1.8 ? { at: wo.clone().lerp(ron.position, 0.6).setY(1.0), hand: "point", aim: wo.clone().sub(ron.position).setY(-0.3).normalize() } : undefined };
     dale.pose = { heading: cheat(dale.position, ron.position, cam.position, 0.55), legs: "sit", sit, face: kk > 2.0 ? "m_shock" : k > 0.5 ? "m_worried" : "m_angry", lookAt: kk < 1.5 ? wo : v3(ron.position.x, ron.position.y + 1.1, ron.position.z) };
     (r.clock.userData.setTime as (h: number, m: number, s: number) => void)(10 + (t - A(26)), ((t - A(26)) * 120) % 60, 0);
   } else if (n === 27) {
@@ -601,8 +623,8 @@ const lotMod = (): SetModule => {
       if (n === 18) { bs.show(k > 0.5 ? { time: "7:00", temp: -6 } : { time: "12:00", temp: 14 }); bs.setGlow(k > 0.5 ? 0 : 1); }
       fl.update(t, ctx.cam); dale.update(t, ctx.cam); if (lsmoke) { lsmoke.update(t, ctx.cam); lsmoke.setLight(shot_tod(ctx.shot) === "night" ? "#7f9ad0" : "#ffe6d6", shot_tod(ctx.shot) === "night" ? "#2a3f78" : "#b08a9a"); }
       { const night = shot_tod(ctx.shot) === "night", hd = dale.headWorld(), tc = ctx.cam.position.clone().sub(hd).normalize();
-        fill.position.copy(hd).addScaledVector(tc, 1.7).add(v3(0, 0.45, 0)); fill.intensity = night ? 16 : 6;
-        rim.position.copy(hd).addScaledVector(tc, -3).add(v3(0, 2.6, 0)); rimT.position.copy(hd); rim.intensity = night ? 2.6 : 1.1; rim.color.set(night ? "#86adff" : "#ffc8a0"); }
+        fill.position.copy(hd).addScaledVector(tc, 1.7).add(v3(0, 0.45, 0)); fill.intensity = night ? 7 : 4;
+        rim.position.copy(hd).addScaledVector(tc, -3).add(v3(0, 2.6, 0)); rimT.position.copy(hd); rim.intensity = night ? 1.8 : 0.9; rim.color.set(night ? "#86adff" : "#ffc8a0"); }
       if (ground !== null) floatChk(key, "dale", dale, ground); floatChk(key, "cruiser", car, 0); } }; } };
 };
 
@@ -613,7 +635,7 @@ function lakeMod(): SetModule[]  { const lk = DEVLAKE[0], tr = DEVLAKE[1], pick 
     { ...tr, name: "trailerW", shots: [re(pick(tr, "tTrack"), A(10), "tTrack"), re(pick(tr, "tSnow"), A(11), "tSnow"), re(pick(tr, "tSpring"), A(28), "tSpring")] }]; };
 
 const [lakeM, trailerM] = lakeMod();
-export const SETS: SetModule[] = [townMod(false), bright(hillMod(), { sky: true, snow: ["h05"] }), bright(lotMod(), { snow: ["l14", "l15", "l18"], grade: NIGHTG }),
+export const SETS: SetModule[] = [townMod(false), bright(hillMod(), { sky: true, snow: ["h02", "h05"] }), bright(lotMod(), { snow: ["l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21"], grade: NIGHTG }),
   bright(lakeM, {}), bright(trailerM, { sky: true, snow: ["tTrack", "tSnow"] })];
 
 // ------------------------------------------------------------------------------------------------ overlay data (WinterOverlay.tsx)

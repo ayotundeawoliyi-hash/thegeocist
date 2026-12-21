@@ -359,7 +359,14 @@ export function makeCruiser(o: CruiserOpts = {}): THREE.Group {
     const mat = m.material as THREE.MeshStandardMaterial;
     if (m.renderOrder === 4 && mat.transparent && mat.opacity > 0.8) {   // the Tesla glass roof: a cruiser has a solid white roof outside and a grey-beige fabric headliner inside
       const inner = m.clone(); inner.material = new THREE.MeshStandardMaterial({ map: feltTex(), color: "#cfc8b8", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.25 }); inner.renderOrder = 0; inner.castShadow = false; inner.userData.noInk = true; m.parent?.add(inner);
-      m.material = new THREE.MeshStandardMaterial({ color: "#eceeee", roughness: 0.32, metalness: 0.1, side: THREE.FrontSide, envMapIntensity: 1 }); m.renderOrder = 0; return; }
+      // the glass mesh has mixed triangle winding (front-face culling left a sawtooth of white/dark triangles), so wind every face outward (+y in car space)
+      const g = m.geometry.clone(), pos = g.attributes.position as THREE.BufferAttribute, toCar = new THREE.Matrix4().copy(car.matrixWorld).invert().multiply(m.matrixWorld);
+      if (!g.index) g.setIndex([...Array(pos.count).keys()]);
+      const ix = g.index!, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+      for (let f = 0; f < ix.count; f += 3) { A.fromBufferAttribute(pos, ix.getX(f)).applyMatrix4(toCar); B.fromBufferAttribute(pos, ix.getX(f + 1)).applyMatrix4(toCar); C.fromBufferAttribute(pos, ix.getX(f + 2)).applyMatrix4(toCar);
+        if (B.sub(A).cross(C.sub(A)).y < 0) { const t = ix.getX(f + 1); ix.setX(f + 1, ix.getX(f + 2)); ix.setX(f + 2, t); } }
+      ix.needsUpdate = true; g.computeVertexNormals(); m.geometry = g; inner.geometry = g;
+      m.material = new THREE.MeshStandardMaterial({ color: "#eceeee", roughness: 0.62, metalness: 0.05, side: THREE.FrontSide, envMapIntensity: 0.6 }); m.renderOrder = 0; return; }
     if (ob.name === "part1" && mat.map) {   // painted body: badge-free atlas + the black/white two-tone (black nose, fenders and tail; white doors and roof)
       bodyMesh = m; const pm = mat as THREE.MeshPhysicalMaterial; pm.map = cleanAtlas(mat.map, "body", [[0.742, 0.166, 0.016, "#ffffff"], [0.166, 0.85, 0.016, "#ffffff"]], false).map;
       pm.onBeforeCompile = (sh) => {

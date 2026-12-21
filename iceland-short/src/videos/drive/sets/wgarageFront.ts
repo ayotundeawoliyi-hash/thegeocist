@@ -387,7 +387,7 @@ export function buildGarageFront(parent: THREE.Object3D, o: { interior?: boolean
       openM.emissiveIntensity = mode === "off" ? 0.05 : eve ? 2.2 : 1.1;
     },
     spots: { ...(interior?.spots ?? {}),
-      board: { pos: new THREE.Vector3(gx + 0.25, apronY(gx), bz2 - 3.0), ry: -Math.PI / 2 }, wheelOut: new THREE.Vector3(gx - 0.8, apronY(gx - 0.8), bz2 + 0.1),
+      board: { pos: new THREE.Vector3(gx + 0.25, apronY(gx), bz2 - 2.3), ry: -Math.PI / 2 }, wheelOut: new THREE.Vector3(gx - 0.8, apronY(gx - 0.8), bz2 + 0.1),
       gloveOut: new THREE.Vector3(gx + 0.25, apronY(gx), bz2 - 1.2), stoolLine1: new THREE.Vector3(xC + 0.65, FY, bz2 - 0.8), stoolLine2: new THREE.Vector3(xC + 0.65, FY, bz2 + 0.4) },
   };
   api.setLights("day");

@@ -98,6 +98,14 @@ const lotPaintTex = () => ctex("lot_paint", 1600, Math.round(D * PX), (g) => {
   for (const row of [ROWA, ROWB]) for (let i = 0; i <= row.length; i++) { const x = -15.5 - 1.375 + i * 2.75, z = row[0].z; paint(x, z - 2.6, x, z + 2.6); }
   for (let i = 0; i <= 7; i++) { const x = -15.5 - 1.375 + i * 2.75; paint(x, 0.8, x, 6.0); }   // front row stalls (west of the entrance)
   for (const x of [9.4, 12.15, 14.9, 17.65]) paint(x, 0.8, x, 6.0);
+  for (const row of [ROWA, ROWB]) { const zh = row[0].z + row[0].face * 2.6; paint(-15.5 - 1.375, zh, -15.5 - 1.375 + row.length * 2.75, zh); }   // the head line along each row
+  { const s = ROWA[3], blue = "rgba(40,92,190,0.9)"; g.strokeStyle = blue; g.lineWidth = 0.11 * PX; g.strokeRect(lx(s.x - 1.32), lz(s.z - 2.55), 2.64 * PX, 5.1 * PX);
+    const cx = lx(s.x), cy = lz(s.z + 0.6), u = 0.36 * PX; g.fillStyle = blue; g.fillRect(cx - 1.4 * u, cy - 1.6 * u, 2.8 * u, 3.2 * u);   // blue square, white wheelchair figure
+    g.strokeStyle = "rgba(242,238,222,0.92)"; g.fillStyle = "rgba(242,238,222,0.92)"; g.lineWidth = 0.18 * u; g.beginPath(); g.arc(cx - 0.1 * u, cy + 0.45 * u, 0.75 * u, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(cx + 0.15 * u, cy - 1.0 * u, 0.22 * u, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(cx + 0.1 * u, cy - 0.7 * u); g.lineTo(cx, cy + 0.2 * u); g.lineTo(cx + 0.8 * u, cy + 0.2 * u); g.lineTo(cx + 1.0 * u, cy + 1.0 * u); g.stroke(); }
+  g.fillStyle = "rgba(242,238,222,0.7)"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${Math.round(0.5 * PX)}px sans-serif`;
+  [ROWA, ROWB].forEach((row, ri) => row.forEach((s, i) => { if (ri === 0 && i === 3) return; g.save(); g.translate(lx(s.x), lz(s.z + s.face * 2.0)); if (s.face < 0) g.rotate(Math.PI); g.fillText(String(ri * 11 + i + 1), 0, 0); g.restore(); }));
+  g.strokeStyle = "rgba(214,176,52,0.8)"; g.lineWidth = 0.12 * PX; for (let k = 0; k < 9; k++) { const x0 = 9.5 + k * 0.9; g.beginPath(); g.moveTo(lx(x0), lz(-6.8)); g.lineTo(lx(x0 + 0.9), lz(-7.4)); g.stroke(); }   // yellow no-parking hatch by the entrance
   // directional arrows in the aisle
   for (const [x, dir] of [[-6, 1], [8, -1]] as [number, number][]) { g.fillStyle = "rgba(242,238,222,0.75)"; const cx = lx(x), cy = lz(-10.3), s = PX; g.beginPath();
     g.moveTo(cx + dir * 1.6 * s, cy); g.lineTo(cx + dir * 0.6 * s, cy - 0.55 * s); g.lineTo(cx + dir * 0.6 * s, cy - 0.2 * s); g.lineTo(cx - dir * 1.4 * s, cy - 0.2 * s); g.lineTo(cx - dir * 1.4 * s, cy + 0.2 * s); g.lineTo(cx + dir * 0.6 * s, cy + 0.2 * s); g.lineTo(cx + dir * 0.6 * s, cy + 0.55 * s); g.closePath(); g.fill(); }
@@ -110,6 +118,8 @@ const lotSnowTex = () => ctex("lot_snow", 1600, Math.round(D * PX), (g) => {
   const H = Math.round(D * PX), r = rnd(23);
   g.fillStyle = "rgba(255,255,255,0.97)"; g.fillRect(0, 0, 1600, H);
   const band = (z0: number, z1: number, a: number, tint = "236,238,242") => { g.fillStyle = `rgba(${tint},${a})`; g.globalCompositeOperation = "copy"; g.fillRect(0, lz(z0), 1600, lz(z1) - lz(z0)); g.globalCompositeOperation = "source-over"; };
+  for (const [z0, z1] of [[-7.4, -1.9], [-18.5, -12.6], [0.8, 6.0]] as [number, number][]) { g.globalCompositeOperation = "copy"; g.fillStyle = "rgba(240,243,248,0.3)"; g.fillRect(lx(-17.0), lz(z0), lx(17.0) - lx(-17.0), lz(z1) - lz(z0)); g.globalCompositeOperation = "source-over"; }
+  for (let i = 0; i < 900; i++) { const x = lx(-17 + r() * 34), y = lz(-18.5 + r() * 24.5), rr = 6 + r() * 30, gr = g.createRadialGradient(x, y, 1, x, y, rr); gr.addColorStop(0, `rgba(246,248,252,${0.25 * r()})`); gr.addColorStop(1, "rgba(246,248,252,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }   // wind-blown dusting
   // plowed aisle (packed, thin) and the entrance
   g.save(); band(-12.6, -7.4, 0.8, "222,228,238"); g.restore();
   g.globalCompositeOperation = "copy"; g.fillStyle = "rgba(222,228,238,0.8)"; g.fillRect(lx(3), lz(-12.6), lx(9) - lx(3), lz(6.5) - lz(-12.6)); g.globalCompositeOperation = "source-over";
@@ -322,8 +332,8 @@ const sag = (a: THREE.Vector3, b: THREE.Vector3, s: number) => { const pts: THRE
 // ---------------------------------------------------------------- sky + look per time of day
 export type LotMode = "day" | "dusk" | "night" | "dawn";
 const SKY: Record<Exclude<LotMode, "day">, { top: string; mid: string; hor: string; stars: number; moon: number; sun: string; sunI: number; el: number; hemiS: string; hemiG: string; hemiI: number; env: number; fog: string; fogN: number; fogF: number; lamps: number }> = {
-  dusk: { top: "#1d2d6e", mid: "#5a5da8", hor: "#f0a27a", stars: 0.15, moon: 0, sun: "#ff9a62", sunI: 0.9, el: 4, hemiS: "#7f8fd0", hemiG: "#4a4250", hemiI: 0.55, env: 0.45, fog: "#6f6a96", fogN: 30, fogF: 300, lamps: 1 },
-  night: { top: "#0b2270", mid: "#1b45b0", hor: "#4a86e0", stars: 1, moon: 1, sun: "#a9c4ff", sunI: 1.25, el: 38, hemiS: "#5a86e6", hemiG: "#1d2a5a", hemiI: 0.85, env: 0.55, fog: "#16327a", fogN: 26, fogF: 260, lamps: 1 },
+  dusk: { top: "#1d2d6e", mid: "#5a5da8", hor: "#f0a27a", stars: 0.15, moon: 0, sun: "#ff9a62", sunI: 0.9, el: 4, hemiS: "#8a99d6", hemiG: "#5e5468", hemiI: 0.85, env: 0.55, fog: "#6f6a96", fogN: 30, fogF: 300, lamps: 1 },
+  night: { top: "#0b2270", mid: "#1b45b0", hor: "#4a86e0", stars: 1, moon: 1, sun: "#a9c4ff", sunI: 1.25, el: 38, hemiS: "#6a92ea", hemiG: "#3a4880", hemiI: 1.35, env: 0.7, fog: "#16327a", fogN: 26, fogF: 260, lamps: 1 },
   dawn: { top: "#2c62cc", mid: "#ff9fb6", hor: "#ffb872", stars: 0, moon: 0, sun: "#ffb27a", sunI: 3.0, el: 7, hemiS: "#cfe0ff", hemiG: "#9a8f9a", hemiI: 0.95, env: 0.62, fog: "#f6c4b0", fogN: 40, fogF: 380, lamps: 0.5 },
 };
 const SKY_FS = `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunD; uniform float stars; uniform float moon; uniform vec3 sunC; varying vec3 vD;
@@ -363,10 +373,10 @@ function build(root: THREE.Group): Built {
   const lit: Lit = { glow: [] };
   // ---- ground: wide snow field, the lot (asphalt + paint + snow cover), sidewalks, kerbs, the street
   const field = add(R, new THREE.PlaneGeometry(700, 700), snowMat(140), 0, -0.01, -150, false); field.rotation.x = -Math.PI / 2;
-  const asph = phMat("asphalt_02", 3.5, { rx: W / 3.5, ry: D / 3.5, bright: 0.75, rough: 0.78, env: 0.4, nscale: 0.5 });
+  const asph = phMat("asphalt_02", 3.5, { rx: W / 3.5, ry: D / 3.5, bright: 0.72, rough: 0.9, env: 0.22, nscale: 0.5 });
   const paintT = lotPaintTex(); asph.onBeforeCompile = (sh) => { sh.uniforms.tPaint = { value: paintT };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vLot;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvLot = uv;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D tPaint; varying vec2 vLot;").replace("#include <map_fragment>", "#include <map_fragment>\n{ vec4 pt = texture2D(tPaint, vec2(vLot.x, 1.0 - vLot.y)); diffuseColor.rgb = (pt.r > 0.85 && pt.r - pt.b > 0.05) ? pt.rgb * 0.95 : diffuseColor.rgb * pt.rgb; }"); };
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D tPaint; varying vec2 vLot;").replace("#include <map_fragment>", "#include <map_fragment>\n{ vec4 pt = texture2D(tPaint, vec2(vLot.x, 1.0 - vLot.y)); diffuseColor.rgb = ((pt.r > 0.85 && pt.r - pt.b > 0.05) || (pt.b > 0.5 && pt.b - pt.r > 0.25)) ? pt.rgb * 0.95 : diffuseColor.rgb * pt.rgb; }"); };
   asph.customProgramCacheKey = () => "lotAsphalt";
   const lot = add(R, new THREE.PlaneGeometry(W, D), asph, 0, 0, Z0 + D / 2, false); lot.rotation.x = -Math.PI / 2;
   const snowCover = snowMat(18, "#eef2f8"); snowCover.transparent = true; snowCover.depthWrite = false; snowCover.polygonOffset = true; snowCover.polygonOffsetFactor = -2;
@@ -376,9 +386,20 @@ function build(root: THREE.Group): Built {
   snowCover.customProgramCacheKey = () => "lotSnowCover";
   const cov = add(R, new THREE.PlaneGeometry(W, D), snowCover, 0, 0.006, Z0 + D / 2, false); cov.rotation.x = -Math.PI / 2; cov.renderOrder = 1;
   // ice patches (glossy black ice where meltwater refroze)
-  const ice = new THREE.MeshPhysicalMaterial({ color: "#8fa3b5", roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.55, envMapIntensity: 2.2, depthWrite: false }); ice.userData.noInk = true;
+  const ice = new THREE.MeshPhysicalMaterial({ color: "#9aa7b2", roughness: 0.36, clearcoat: 0.25, clearcoatRoughness: 0.45, transparent: true, opacity: 0.4, envMapIntensity: 0.4, depthWrite: false }); ice.userData.noInk = true;
   for (const [x, z, sx, sz] of [[4.6, -9.6, 2.2, 1.2], [-7.5, -11.6, 1.4, 0.8], [7.8, 2.0, 1.0, 1.6], [13, -10.5, 1.6, 0.7]]) { const c = new THREE.CircleGeometry(1, 28); const p = c.attributes.position as THREE.BufferAttribute; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), k = 1 + 0.25 * Math.sin(a * 3 + x) + 0.1 * Math.sin(a * 7); p.setXY(i, p.getX(i) * k, p.getY(i) * k); }
     const m = add(R, c, ice, x, 0.011, z, false); m.rotation.x = -Math.PI / 2; m.scale.set(sx, sz, 1); m.renderOrder = 2; }
+  { const concM = phMat("concrete_floor_painted", 1, { bright: 0.85, rough: 0.92 }), capS = MM("#f2f5fa", 0.9), ylw = MM("#c9a43a", 0.8);
+    for (const s of [...ROWA, ...ROWB]) { const z = s.z + s.face * 1.95, ws = add(R, new THREE.BoxGeometry(1.75, 0.12, 0.2), concM, s.x, 0.06, z); ws.receiveShadow = true;
+      add(R, new THREE.BoxGeometry(1.75, 0.006, 0.06), ylw, s.x, 0.121, z - s.face * 0.05, false);
+      const cap = add(R, new THREE.BoxGeometry(1.3 + (s.x % 3) * 0.1, 0.025, 0.16), capS, s.x + 0.12 * Math.sin(s.x), 0.132, z, false); cap.scale.x = 0.7 + 0.3 * Math.abs(Math.sin(s.x * 1.7)); }
+    const as = ROWA[3], post = add(R, new THREE.CylinderGeometry(0.035, 0.035, 2.2, 12), MM("#8a8f96", 0.5, 0.6), as.x, 1.1, -0.95);
+    const signT = ctex("lot_accessSign", 256, 384, (g) => { g.fillStyle = "#f6f6f2"; g.fillRect(0, 0, 256, 384); g.fillStyle = "#2a5cbe"; g.fillRect(28, 24, 200, 200); g.strokeStyle = "#fff"; g.fillStyle = "#fff"; g.lineWidth = 12;
+      g.beginPath(); g.arc(118, 150, 46, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(134, 64, 15, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(130, 84); g.lineTo(122, 140); g.lineTo(170, 140); g.lineTo(184, 190); g.stroke();
+      g.fillStyle = "#1d2230"; g.textAlign = "center"; g.font = "800 44px sans-serif"; g.fillText("RESERVED", 128, 280); g.font = "700 30px sans-serif"; g.fillText("PARKING", 128, 324); g.strokeStyle = "#1d2230"; g.lineWidth = 6; g.strokeRect(6, 6, 244, 372); });
+    const sg = add(R, new THREE.PlaneGeometry(0.45, 0.68), new THREE.MeshStandardMaterial({ map: signT, roughness: 0.6, side: THREE.DoubleSide }), as.x, 1.85, -1.0, true); sg.rotation.y = Math.PI; post.castShadow = true;
+    const grate = add(R, new THREE.BoxGeometry(0.9, 0.02, 0.6), MM("#2c2d30", 0.6, 0.7), -2.5, 0.008, -12.35, false);
+    for (let k = -3; k <= 3; k++) add(R, new THREE.BoxGeometry(0.03, 0.022, 0.52), MM("#0c0c0d", 0.9), -2.5 + k * 0.11, 0.01, -12.35, false); grate.receiveShadow = true; }
   // sidewalks (concrete slabs with joints), kerbs, the street with a faded centre line and slushy wheel tracks
   const walkM = phMat("concrete_floor_painted", 1.5, { rx: 40 / 1.5, ry: 2 / 1.5, bright: 0.95, rough: 0.85 });
   for (const [z0, z1] of [[6.5, 8.5], [17, 19.6]]) { const s = add(R, new THREE.BoxGeometry(80, 0.14, z1 - z0), walkM, 0, 0.07, (z0 + z1) / 2); s.castShadow = false;
@@ -386,7 +407,7 @@ function build(root: THREE.Group): Built {
     add(R, new THREE.BoxGeometry(80, 0.16, 0.18), MM("#b9bcc0", 0.8), 0, 0.08, z0 === 6.5 ? 8.5 : 17); }
   const sideSnow = snowMat(10); sideSnow.transparent = true; sideSnow.opacity = 0.92;
   for (const [x, z, w2, d2] of [[-24, 7.5, 32, 2], [21, 7.5, 24, 2], [0, 18.3, 80, 2.6]]) { const s = add(R, new THREE.PlaneGeometry(w2, d2), sideSnow, x, 0.146, z, false); s.rotation.x = -Math.PI / 2; s.renderOrder = 1; }
-  const streetM = phMat("asphalt_02", 3.5, { rx: 80 / 3.5, ry: 8.5 / 3.5, bright: 1.05, rough: 0.6, env: 0.6 }); const st = add(R, new THREE.PlaneGeometry(80, 8.5), streetM, 0, 0.002, 12.75, false); st.rotation.x = -Math.PI / 2;
+  const streetM = phMat("asphalt_02", 3.5, { rx: 80 / 3.5, ry: 8.5 / 3.5, bright: 0.95, rough: 0.9, env: 0.25 }); const st = add(R, new THREE.PlaneGeometry(80, 8.5), streetM, 0, 0.002, 12.75, false); st.rotation.x = -Math.PI / 2;
   const yl = MM("#d9b03a", 0.6); for (let x = -40; x < 40; x += 1) add(R, new THREE.PlaneGeometry(0.11, 0.6), yl, x + 0.3, 0.006, 12.75, false).rotation.set(-Math.PI / 2, 0, Math.PI / 2);
   const slush = ctex("lot_slush", 1024, 256, (g) => { const r = rnd(4); g.fillStyle = "rgba(235,238,242,0.9)"; g.fillRect(0, 0, 1024, 256); g.globalCompositeOperation = "destination-out";
     for (const y of [40, 92, 160, 212]) { g.fillStyle = "rgba(0,0,0,0.95)"; for (let x = 0; x < 1024; x += 4) g.fillRect(x, y + Math.sin(x * 0.01) * 3 + (r() - 0.5) * 3, 5, 16 + r() * 4); } g.globalCompositeOperation = "source-over"; });
@@ -484,7 +505,7 @@ function build(root: THREE.Group): Built {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = Math.max(0, (-z - 0) / 80); p.setY(i, k * k * (18 + 10 * Math.sin(x * 0.02) + 6 * Math.sin(x * 0.05 + 1)) + Math.sin(x * 0.3) * Math.cos(z * 0.2) * 0.4 * k); }
     g.computeVertexNormals(); const hill = add(R, g, snowMat(60, "#e9eef6"), 0, -0.05, -135, false); hill.receiveShadow = true; }
   // ---- lights: lot pole spots (sodium), sidewalk lanterns, flood, the garage sign wash
-  const spots = poleHeads.map((h, i) => { const L = new THREE.SpotLight("#ffa94e", 0, 32, 1.05, 0.55, 1.5); L.position.copy(h); const tg = new THREE.Object3D(); tg.position.set(h.x + (h.x > 0 ? 1 : -1) * 0.5, 0, h.z + (i % 2 ? 1.2 : -1.2)); R.add(L, tg); L.target = tg;
+  const spots = poleHeads.map((h, i) => { const L = new THREE.SpotLight("#ffbf7a", 0, 32, 1.05, 0.55, 1.5); L.position.copy(h); const tg = new THREE.Object3D(); tg.position.set(h.x + (h.x > 0 ? 1 : -1) * 0.5, 0, h.z + (i % 2 ? 1.2 : -1.2)); R.add(L, tg); L.target = tg;
     if (i === 2 || i === 3) { L.castShadow = true; L.shadow.mapSize.set(1024, 1024); L.shadow.bias = -0.0004; L.shadow.camera.near = 1; } return L; });
   const lanterns = lampHeads.map((h) => { const L = new THREE.PointLight("#ffb46a", 0, 14, 1.5); L.position.copy(h); R.add(L); return L; });
   const flood = new THREE.SpotLight("#fff0d6", 0, 40, 0.7, 0.5, 1.4); flood.position.set(-15.9, 6.4, -20.6); const ft = new THREE.Object3D(); ft.position.set(-6, 0, -12); R.add(flood, ft); flood.target = ft; flood.castShadow = true; flood.shadow.mapSize.set(1024, 1024); flood.shadow.bias = -0.0004;
@@ -507,7 +528,7 @@ function build(root: THREE.Group): Built {
         if (h.isHemisphereLight) { h.color.set(S.hemiS); h.groundColor.set(S.hemiG); h.intensity = S.hemiI; }
         if (d.isDirectionalLight && d.castShadow) { d.color.set(S.sun); d.intensity = S.sunI; } }); }
     const lamps = f.lampsOn ?? (mode === "day" ? 0 : SKY[mode].lamps);
-    spots.forEach((L) => (L.intensity = 330 * lamps)); lanterns.forEach((L) => (L.intensity = 60 * lamps)); flood.intensity = 260 * lamps; signL.intensity = 30 * lamps;
+    spots.forEach((L) => (L.intensity = 260 * lamps)); lanterns.forEach((L) => (L.intensity = 50 * lamps)); flood.intensity = 190 * lamps; signL.intensity = 30 * lamps;
     sodium.color.set("#ffb04a").multiplyScalar(0.3 + 2.3 * lamps); floodLens.color.set("#fff1d8").multiplyScalar(0.3 + 2.5 * lamps);
     for (const m of lit.glow) m.color.setScalar(mode === "day" ? 0.55 : 0.35 + 0.75 * lamps);
     (gar.userData.signM as THREE.MeshStandardMaterial).emissiveIntensity = 0.1 + 0.8 * lamps;
