@@ -18,6 +18,7 @@ for (const w of ["brute", "soldier1", "lord", "peasant1"]) preloadActor(w, FACES
 
 const A: Record<string, Actor> = {};
 let axe: THREE.Object3D;
+let flyer: THREE.Group | null = null;
 let CL: THREE.Group | null = null;
 /** cloth that moves in the wind: the mesh, its rest positions, how it is pinned (top edge or left edge) */
 const WIND: { m: THREE.Mesh; rest: Float32Array; pin: "top" | "left"; w: number; h: number; ph: number }[] = [];
@@ -383,14 +384,24 @@ function animate(t: number, cam: THREE.Camera) {
   A.peasant1.position.set(-0.46, 0, 0.3); A.peasant1.pose = { heading: 0.85, face: "m_smirk", crouch: 0.2, bend: -0.12,
     right: { at: v(-0.17, 0.9, 0.42), hand: "open", palm: v(0.75, 0, 0.66), aim: v(0.2, 1, 0) } };
   if (t >= 2) {
-    // side shot at the ice wall: the brute winds up and chops the ice (strike at 2.7 s), the axe bounces back
-    const k = t < 2.55 ? 0 : t < 2.7 ? (t - 2.55) / 0.15 : Math.max(0, 1 - (t - 2.7) / 0.5);
-    const L = (x: number, y: number) => x + (y - x) * k;
-    A.brute.position.set(-0.37, 0, -1.68); A.brute.pose = { heading: 1.45, face: "m_angry", crouch: 0.15, bend: L(-0.08, 0.14),
-      right: { at: v(L(-0.3, -0.08), L(1.22, 0.8), L(-1.55, -1.98)), hand: { grip: 0.016 }, aim: v(L(-0.2, 0.1), L(-1, -0.35), L(-0.3, 0.93)) },
-      left: { at: v(-0.25, 0.5, -1.85), hand: "fist" } };
-    if (axe.parent !== A.brute.socket("right")) A.brute.socket("right").add(axe);
-    // the rival: the lord's farmer stands apart, arms down, smirking at the useless chop
+    // side shot at the ice wall: the brute winds up and THROWS the hatchet at the ice like a dagger at a target
+    // (release 2.45 s, hits the ice at 2.72 s, bounces off and drops to the sand by 3.2 s)
+    const thrown = t >= 2.45;
+    A.brute.position.set(-1.05, 0, 0.0); A.brute.pose = { heading: 1.75, face: "m_angry", crouch: 0.15, bend: thrown ? 0.16 : -0.1,
+      right: thrown ? { at: v(-0.72, 1.15, -0.2), hand: "open" } : { at: v(-1.22, 1.2, 0.1), hand: { grip: 0.016 }, aim: v(-0.2, -1, 0.3) },
+      left: { at: v(-0.95, 0.5, -0.18), hand: "fist" } };
+    if (!thrown) { if (axe.parent !== A.brute.socket("right")) A.brute.socket("right").add(axe); }
+    else {
+      if (!flyer) { flyer = new THREE.Group(); A.brute.parent!.add(flyer); }
+      if (axe.parent !== flyer) { flyer.add(axe); axe.position.set(0, 0, 0); }
+      const P0 = v(-0.62, 1.25, -0.3), P1 = v(0.0, 1.42, -2.2), P2 = v(0.2, 0.03, -1.92);
+      const view = v(-0.7, 0, -0.71);
+      if (t < 2.85) { const u = (t - 2.45) / 0.4; flyer.position.copy(P0).lerp(P1, u); flyer.position.y += Math.sin(u * Math.PI) * 0.08;
+        flyer.quaternion.setFromAxisAngle(view, -u * Math.PI * 3); }
+      else { const u = Math.min(1, (t - 2.85) / 0.45); flyer.position.copy(P1).lerp(P2, u); flyer.position.y = P1.y + (P2.y - P1.y) * u * u + Math.sin(u * Math.PI) * 0.15;
+        flyer.quaternion.setFromAxisAngle(view, -Math.PI * 3 + u * Math.PI * 2.5); if (u >= 1) flyer.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0.6)); }
+    }
+    // the rival: the lord's farmer stands apart, arms down, smirking at the useless throw
     A.peasant1.position.set(0.9, 0, -1.5); A.peasant1.pose = { heading: 0.15, face: "m_smirk" };
     A.soldier1.position.set(-6, 0, 3);
     A.lord.position.set(-0.9, 1.0, -3.15); A.lord.pose = { heading: 0.6, face: "m_smirk" };
@@ -415,7 +426,7 @@ const SHOTS = [
   // low medium two-shot: sun low behind the action (sheen on the sand), castle soft behind
   shot("iw_duel", 0, [0.1, 1.0, 4.55], [0.06, 1.0, 4.3], [0, 1.0, 0.3], [0, 1.0, 0.3], 38, { sunAz: 0.75, sunEl: 20, dof: 4.2, focus: [0, 1.0, 0.35] }),
   // side shot along the castle: the ice wall runs across the frame, the brute chops it in profile
-  shot("iw_chop", 2, [4.3, 1.35, 2.5], [4.1, 1.35, 2.3], [0.2, 1.0, -1.75], [0.2, 1.0, -1.75], 38, { sunAz: 0.9, sunEl: 22, dof: 1.8, focus: [0.2, 0.9, -1.6] }),
+  shot("iw_chop", 2, [5.4, 1.55, 3.6], [5.2, 1.55, 3.4], [-0.25, 1.25, -1.1], [-0.25, 1.25, -1.1], 42, { sunAz: 0.9, sunEl: 22, dof: 1.2, focus: [0.0, 0.9, -1.2] }),
 ];
 
 export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.24, con: 0.04, bright: 0.08, vig: 0.16, bloom: 0.9, bloomT: 0.32, ao: 1.6, aoColor: "#3a2418", film: true },
