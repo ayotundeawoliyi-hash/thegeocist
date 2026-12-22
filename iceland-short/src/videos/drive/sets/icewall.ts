@@ -276,7 +276,7 @@ function build(root: THREE.Group) {
   // polished sand: a soft, low-resolution mirror of the scene laid over the sand at low opacity, so men, wall and
   // torches show as a gentle glossy reflection (fades out toward the wall)
   const RS = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader
-    .replace("gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );", "float fade = smoothstep(0.0, 0.55, vUv.w > 0.0 ? 1.0 - vUv.y / vUv.w : 0.0) * 0.6 + 0.4; gl_FragColor = vec4( base.rgb * vec3(1.0, 0.9, 0.75), 0.2 * fade );") };
+    .replace("gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );", "float fade = smoothstep(0.0, 0.55, vUv.w > 0.0 ? 1.0 - vUv.y / vUv.w : 0.0) * 0.6 + 0.4; gl_FragColor = vec4( base.rgb * vec3(1.0, 0.82, 0.6), 0.12 * fade );") };
   const mirror = new Reflector(new THREE.PlaneGeometry(40, 40), { textureWidth: 300, textureHeight: 540, color: 0xffffff, shader: RS });
   (mirror.material as THREE.ShaderMaterial).transparent = true; (mirror.material as THREE.ShaderMaterial).depthWrite = false;
   mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0.0035, 0); mirror.renderOrder = 2; R.add(mirror);
@@ -373,11 +373,13 @@ function build(root: THREE.Group) {
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function animate(t: number, cam: THREE.Camera) {
   for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); }
-  A.brute.position.set(0.44, 0, 0.3); A.brute.pose = { heading: -0.85, face: "m_angry",
-    left: { at: v(0.56, 0.46, 0.55), hand: { grip: 0.016 }, aim: v(0.25, -1, -0.2) }, right: { at: v(0.27, 0.46, 0.1) } };
+  // rivals: the brute rests the hatchet on his shoulder and glares; the farmer leans back, hand out, unbothered
+  A.brute.position.set(0.44, 0, 0.3); A.brute.pose = { heading: -0.85, face: "m_angry", crouch: 0.1, bend: -0.04,
+    left: { at: v(0.5, 0.86, 0.6), hand: { grip: 0.016 }, aim: v(-0.5, -0.7, 0.45) }, right: { at: v(0.22, 0.52, 0.42), hand: "fist" } };
   A.soldier1.position.set(-3.6, 0, -1.2); A.soldier1.pose = { heading: 0.6, face: "rest" };
   A.lord.position.set(-1.2, 1.0, -3.15); A.lord.pose = { heading: 1.2, face: "m_smirk", lookAt: v(0.2, 1.3, -1.5) };
-  A.peasant1.position.set(-0.44, 0, 0.3); A.peasant1.pose = { heading: 0.85, face: "m_smirk" };
+  A.peasant1.position.set(-0.46, 0, 0.3); A.peasant1.pose = { heading: 0.85, face: "m_smirk", crouch: 0.2, bend: -0.12,
+    right: { at: v(-0.17, 0.9, 0.42), hand: "open", palm: v(0.75, 0, 0.66), aim: v(0.2, 1, 0) } };
   for (const a of Object.values(A)) a.update(t, cam);
 }
 
@@ -396,7 +398,7 @@ const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: numbe
   cam: (u: number): Cam => { const k = u * u * (3 - 2 * u); return { pos: [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, p0[2] + (p1[2] - p0[2]) * k], look: [l0[0] + (l1[0] - l0[0]) * k, l0[1] + (l1[1] - l0[1]) * k, l0[2] + (l1[2] - l0[2]) * k], fov }; } });
 const SHOTS = [
   // low medium two-shot: sun low behind the action (sheen on the sand), castle soft behind
-  shot("iw_duel", 0, [0.1, 1.0, 4.55], [0.06, 1.0, 4.3], [0, 1.0, 0.3], [0, 1.0, 0.3], 38, { sunAz: 0.75, sunEl: 20, dof: 2.6, focus: [0, 1.1, 0.3] }),
+  shot("iw_duel", 0, [0.1, 1.0, 4.55], [0.06, 1.0, 4.3], [0, 1.0, 0.3], [0, 1.0, 0.3], 38, { sunAz: 0.75, sunEl: 20, dof: 4.2, focus: [0, 1.0, 0.35] }),
   shot("iw_wall", 2, [6.4, 1.35, 2.4], [6.0, 1.35, 2.1], [-1.6, 2.3, -3.4], [-1.6, 2.3, -3.4], 52),
 ];
 
@@ -416,5 +418,5 @@ function sandMat() {
         g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
-  return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.3, metalness: 0, envMapIntensity: 0.8, clearcoat: 0.7, clearcoatRoughness: 0.18 });
+  return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.3, metalness: 0, envMapIntensity: 0.8, clearcoat: 0.55, clearcoatRoughness: 0.2 });
 }
