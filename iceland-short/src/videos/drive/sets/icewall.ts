@@ -7,6 +7,7 @@ import { SetModule, V3, Cam } from "../core";
 import { needTex, phMat } from "./winterTown";
 import { needPH, ph } from "./phProps";
 import { preloadActor, createActor, Actor, ACTOR_STYLE } from "./wactor";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 ACTOR_STYLE.flatBoots = true;   // 2D boots (user note)
 
 needTex(["sandstone_blocks_08", "baseball_playground", "dark_wooden_planks", "snow_02"]);
@@ -272,6 +273,13 @@ function build(root: THREE.Group) {
       g.fillStyle = gr; g.fillRect(0, 0, 512, 512); } });
   const sheen = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshBasicMaterial({ map: sheenT, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 }));
   sheen.rotation.x = -Math.PI / 2; sheen.position.set(0, 0.003, 0.5); R.add(sheen);
+  // polished sand: a soft, low-resolution mirror of the scene laid over the sand at low opacity, so men, wall and
+  // torches show as a gentle glossy reflection (fades out toward the wall)
+  const RS = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader
+    .replace("gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );", "float fade = smoothstep(0.0, 0.55, vUv.w > 0.0 ? 1.0 - vUv.y / vUv.w : 0.0) * 0.6 + 0.4; gl_FragColor = vec4( base.rgb * vec3(1.0, 0.9, 0.75), 0.2 * fade );") };
+  const mirror = new Reflector(new THREE.PlaneGeometry(40, 40), { textureWidth: 300, textureHeight: 540, color: 0xffffff, shader: RS });
+  (mirror.material as THREE.ShaderMaterial).transparent = true; (mirror.material as THREE.ShaderMaterial).depthWrite = false;
+  mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0.0035, 0); mirror.renderOrder = 2; R.add(mirror);
   // castle wall with an arched gate (opening 2 m wide, 3 m tall), 1 m thick, front face at z = -6
   const WZ = -6, GW = 1.0, GH = 2.0;
   const sh = new THREE.Shape(); sh.moveTo(-16, 0); sh.lineTo(16, 0); sh.lineTo(16, 6.2); sh.lineTo(-16, 6.2); sh.closePath();
@@ -408,5 +416,5 @@ function sandMat() {
         g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.32, metalness: 0, envMapIntensity: 0.7 });
+  return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.3, metalness: 0, envMapIntensity: 0.8, clearcoat: 0.7, clearcoatRoughness: 0.18 });
 }
