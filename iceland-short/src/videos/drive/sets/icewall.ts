@@ -397,9 +397,9 @@ function animate(t: number, cam: THREE.Camera) {
       const P0 = v(-0.62, 1.25, -0.3), P1 = v(0.55, 1.4, -2.2), P2 = v(0.75, 0.03, -1.9);
       const view = v(-0.7, 0, -0.71);
       if (t < 2.85) { const u = (t - 2.45) / 0.4; flyer.position.copy(P0).lerp(P1, u); flyer.position.y += Math.sin(u * Math.PI) * 0.08;
-        flyer.quaternion.setFromAxisAngle(view, -u * Math.PI * 3); }
+        flyer.quaternion.setFromAxisAngle(view, -1.96 + Math.sin(u * Math.PI) * 0.15); }   // blade-first at the ice, like a thrown knife
       else { const u = Math.min(1, (t - 2.85) / 0.45); flyer.position.copy(P1).lerp(P2, u); flyer.position.y = P1.y + (P2.y - P1.y) * u * u + Math.sin(u * Math.PI) * 0.15;
-        flyer.quaternion.setFromAxisAngle(view, -Math.PI * 3 + u * Math.PI * 2.5); if (u >= 1) flyer.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0.6)); }
+        flyer.quaternion.setFromAxisAngle(view, -1.96 + u * Math.PI * 2.5); if (u >= 1) flyer.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0.6)); }
     }
     // the rival: the lord's farmer stands apart, arms down, smirking at the useless throw
     A.peasant1.position.set(0.9, 0, -1.5); A.peasant1.pose = { heading: 0.15, face: "m_smirk" };
