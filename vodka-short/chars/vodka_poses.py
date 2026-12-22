@@ -6,45 +6,46 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vodka_cast as C
 from vodka_cast import W, INK, mix, ink, clean_shape, GOLD, line, gloss
 import mstyle as M
-S = 0.80            # body scale under the head
-SKIN = "#F6F3F8"
+S = 0.76            # body scale under the head
+SKIN = "#F8F5FA"
+HANDC = "#F0CDB6"; HL = "#8A5A48"
 REND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../dipper-short/chars2d/render_svg.js")
 
 
 # ---------------------------------------------------------------- faces (head centre 0,0; radius 103)
-def brows(d, c, l, r, t=15):
+def brows(d, c, l, r, t=11):
     for x, (y, a) in ((-42, l), (28, r)):
         dx, dy = 23 * math.cos(a), 23 * math.sin(a)
-        d.add(f'<path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-4} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="{INK}" stroke-width="{t+5}" stroke-linecap="round"/><path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-4} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="{c}" stroke-width="{t-5}" stroke-linecap="round"/>')
-def ring(d, x, y, r=21, p=6.5, px=0, py=0): d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" {ink(8)}/><circle cx="{x+px}" cy="{y+py}" r="{p}" fill="{INK}"/>')
+        d.add(f'<path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-4} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="{INK}" stroke-width="{t+3}" stroke-linecap="round"/><path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-4} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="{c}" stroke-width="{t-4}" stroke-linecap="round"/>')
+def ring(d, x, y, r=20, p=5, px=0, py=0): d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" {ink(6)}/><circle cx="{x+px}" cy="{y+py}" r="{p}" fill="{INK}"/>')
 def lid(d, x, y, slant=0, look=0, h=17):
-    d.add(f'<path d="M {x-15+look},{y-slant*.4} L {x+15+look},{y+slant*.4} Q {x+14+look},{y+h} {x+look},{y+h} Q {x-14+look},{y+h} {x-15+look},{y-slant*.4} Z" fill="{INK}"/><path d="M {x-25},{y-slant} L {x+25},{y+slant}" {ink(8)}/>')
+    d.add(f'<path d="M {x-15+look},{y-slant*.4} L {x+15+look},{y+slant*.4} Q {x+14+look},{y+h} {x+look},{y+h} Q {x-14+look},{y+h} {x-15+look},{y-slant*.4} Z" fill="{INK}"/><path d="M {x-25},{y-slant} L {x+25},{y+slant}" {ink(6)}/>')
 def teeth(d, x, y, w=62, h=32, tilt=0):
     cid = d.clip(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}"/>')
-    d.add(f'<g transform="rotate({tilt} {x} {y})"><rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}" fill="#fff"/><g clip-path="url(#{cid})"><path d="M {x-w/2},{y} L {x+w/2},{y} ' + " ".join(f"M {x-w/2+k*w/5},{y-h/2} L {x-w/2+k*w/5},{y+h/2}" for k in range(1, 5)) + f'" {ink(4)}/></g><rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}" fill="none" {ink(8)}/></g>')
+    d.add(f'<g transform="rotate({tilt} {x} {y})"><rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}" fill="#fff"/><g clip-path="url(#{cid})"><path d="M {x-w/2},{y} L {x+w/2},{y} ' + " ".join(f"M {x-w/2+k*w/5},{y-h/2} L {x-w/2+k*w/5},{y+h/2}" for k in range(1, 5)) + f'" {ink(2.8)}/></g><rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}" fill="none" {ink(6)}/></g>')
 def mouth_open(d, x, y, w=54, h=34, smile=True):
     p = f"M {x-w/2},{y-h*.35} Q {x},{y-h*.12} {x+w/2},{y-h*.45} Q {x+w*.42},{y+h*.62} {x},{y+h*.62} Q {x-w*.42},{y+h*.62} {x-w/2},{y-h*.35} Z"
     cid = d.clip(f'<path d="{p}"/>')
-    d.add(f'<path d="{p}" fill="#5A1420"/><g clip-path="url(#{cid})"><ellipse cx="{x+3}" cy="{y+h*.62}" rx="{w*.3}" ry="{h*.38}" fill="#E8707A"/><path d="M {x-w/2},{y-h*.55} L {x+w/2},{y-h*.55} L {x+w/2},{y-h*.12} Q {x},{y+h*.08} {x-w/2},{y-h*.05} Z" fill="#fff"/></g><path d="{p}" fill="none" {ink(8)}/>')
-def dots(d, pts, c, r=3.4): d.add("".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>' for x, y in pts))
+    d.add(f'<path d="{p}" fill="#5A1420"/><g clip-path="url(#{cid})"><ellipse cx="{x+3}" cy="{y+h*.62}" rx="{w*.3}" ry="{h*.38}" fill="#E8707A"/><path d="M {x-w/2},{y-h*.55} L {x+w/2},{y-h*.55} L {x+w/2},{y-h*.12} Q {x},{y+h*.08} {x-w/2},{y-h*.05} Z" fill="#fff"/></g><path d="{p}" fill="none" {ink(6)}/>')
+def dots(d, pts, c, r=3.2): d.add(f'<g opacity=".8">' + "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r*(1.25 if i%2 else .8):.1f}" ry="{r*(.8 if i%3 else 1.1):.1f}" fill="{c}"/>' for i, (x, y) in enumerate(pts)) + "</g>")
 STUB = [(-58, 60), (-48, 74), (-34, 84), (44, 74), (54, 58), (30, 86), (-66, 46), (60, 44), (12, 92), (-14, 92)]
 FREC = [(-70, 28), (-60, 36), (-76, 38), (56, 26), (66, 34), (50, 36)]
 
 
 def face(d, kind, brow):
-    if kind == "smug": brows(d, brow, (-42, .12), (-54, -.22)); lid(d, -42, -12, 2, 5); lid(d, 28, -14, -2, 5); mouth_open(d, -2, 66, 60, 34)
-    elif kind == "grit": brows(d, brow, (-32, .42), (-32, -.42), 17); lid(d, -42, -8, 9); lid(d, 28, -8, -9); teeth(d, -6, 66, 64, 34, -4)
+    if kind == "smug": brows(d, brow, (-42, .12), (-54, -.22)); lid(d, -42, -12, 2, 5); lid(d, 28, -14, -2, 5); mouth_open(d, -2, 66, 50, 30)
+    elif kind == "grit": brows(d, brow, (-32, .42), (-32, -.42), 12); lid(d, -42, -8, 9); lid(d, 28, -8, -9); teeth(d, -6, 66, 52, 25, -4)
     elif kind == "strain":
-        brows(d, brow, (-42, .3), (-42, -.3), 17)
-        d.add(f'<path d="M -62,-24 L -32,-8 L -62,8 M 50,-24 L 20,-8 L 50,8" fill="none" {ink(9)}/>'); teeth(d, -6, 68, 70, 34, 3)
+        brows(d, brow, (-42, .3), (-42, -.3), 12)
+        d.add(f'<path d="M -62,-24 L -32,-8 L -62,8 M 50,-24 L 20,-8 L 50,8" fill="none" {ink(7)}/>'); teeth(d, -6, 66, 54, 25, 3)
         d.add('<path d="M -92,-6 q -14,20 0,26 q 13,-6 0,-26 Z M 84,-26 q -12,18 0,24 q 12,-6 0,-24 Z" fill="#8FD0EE" ' + ink(4.5) + '/>')
-    elif kind == "shock": brows(d, brow, (-54, -.2), (-54, .2)); ring(d, -42, -10); ring(d, 28, -10); d.add(f'<ellipse cx="-6" cy="70" rx="15" ry="20" fill="#5A1420" {ink(8)}/><ellipse cx="-6" cy="81" rx="8" ry="6" fill="#E8707A"/>')
-    elif kind == "deadpan": brows(d, brow, (-38, 0), (-38, 0)); lid(d, -42, -12, 0, 6, 15); lid(d, 28, -12, 0, 6, 15); d.add(f'<path d="M -24,70 L 16,67" fill="none" {ink(8)}/>')
+    elif kind == "shock": brows(d, brow, (-54, -.2), (-54, .2)); ring(d, -42, -10); ring(d, 28, -10); d.add(f'<ellipse cx="-6" cy="70" rx="15" ry="20" fill="#5A1420" {ink(6)}/><ellipse cx="-6" cy="81" rx="8" ry="6" fill="#E8707A"/>')
+    elif kind == "deadpan": brows(d, brow, (-38, 0), (-38, 0)); lid(d, -42, -12, 0, 6, 15); lid(d, 28, -12, 0, 6, 15); d.add(f'<path d="M -24,70 L 16,67" fill="none" {ink(6)}/>')
     elif kind == "laugh":
-        brows(d, brow, (-46, -.15), (-46, .15)); d.add(f'<path d="M -62,-2 Q -42,-28 -22,-2 M 8,-2 Q 28,-28 48,-2" fill="none" {ink(9)}/>'); mouth_open(d, -6, 66, 68, 44)
+        brows(d, brow, (-46, -.15), (-46, .15)); d.add(f'<path d="M -62,-2 Q -42,-28 -22,-2 M 8,-2 Q 28,-28 48,-2" fill="none" {ink(7)}/>'); mouth_open(d, -6, 64, 60, 40)
     elif kind == "yuck":
-        brows(d, brow, (-34, .35), (-52, -.3)); d.add(f'<path d="M -62,-20 L -30,-8 L -62,4" fill="none" {ink(9)}/>'); ring(d, 28, -10, 19, 6, -4, 4)
-        d.add(f'<path d="M -34,66 Q -16,54 -4,66 T 26,60" fill="none" {ink(8)}/><path d="M -14,62 L 12,64 L 10,86 Q -2,100 -13,86 Z" fill="#E8707A" {ink(6)}/><path d="M -1,68 L -1,84" stroke="#A8404C" stroke-width="4"/>')
+        brows(d, brow, (-34, .35), (-52, -.3)); d.add(f'<path d="M -62,-20 L -30,-8 L -62,4" fill="none" {ink(7)}/>'); ring(d, 28, -10, 19, 6, -4, 4)
+        d.add(f'<path d="M -34,66 Q -16,54 -4,66 T 26,60" fill="none" {ink(6)}/><path d="M -14,62 L 12,64 L 10,86 Q -2,100 -13,86 Z" fill="#E8707A" {ink(6)}/><path d="M -1,68 L -1,84" stroke="#A8404C" stroke-width="4"/>')
 
 
 def stache(d, kind, c):
@@ -57,16 +58,18 @@ def stache(d, kind, c):
 
 # ---------------------------------------------------------------- hands, arms, boots
 def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
-    """a cuffed hand; a = the way the forearm points (deg, 0 = right)"""
-    g = f'<g transform="translate({x},{y}) rotate({a}) scale(1,{flip})">'
-    g += f'<rect x="-24" y="-17" width="17" height="34" rx="6" fill="{cuff}" {ink(7)}/>'
+    """a skin hand with separate fingers and a shirt cuff; a = the way the forearm points (deg, 0 = right)"""
+    sk = d.lin([(0, mix(HANDC, "#ffffff", .35)), (1, mix(HANDC, "#C07A62", .35))], 0, 0, 0, 1)
+    g = f'<g transform="translate({x},{y}) rotate({a}) scale({1.08},{flip*1.08})">'
+    g += f'<path d="M -30,-15 L -12,-18 L -12,18 L -30,15 Z" fill="#fff" {ink(6)}/><path d="M -24,-15 L -24,15" stroke="{cuff}" stroke-width="5"/>'
     if kind == "fist":
-        g += f'<path d="M -8,-17 Q 8,-26 26,-18 Q 36,-10 35,4 Q 34,20 18,21 L -8,18 Z" fill="{SKIN}" {ink(7)}/><path d="M 33,-6 L 16,-5 M 34,6 L 17,6 M 4,-20 Q 10,-6 0,2" fill="none" {ink(5)}/>'
+        g += f'<path d="M -11,-15 Q 2,-24 16,-22 Q 31,-23 33,-14 Q 39,-9 36,-2 Q 39,5 34,10 Q 33,20 20,20 L -11,16 Z" fill="{sk}" {ink(6)}/>'
+        g += f'<path d="M 34,-12 Q 22,-14 14,-10 M 36,-1 Q 22,-3 13,0 M 34,10 Q 22,8 14,10 M 14,-20 Q 8,-8 12,14" fill="none" stroke="{HL}" stroke-width="2.6" stroke-linecap="round"/><path d="M -2,-19 Q 14,-30 27,-24 Q 33,-19 26,-14 Q 14,-13 6,-6" fill="{sk}" {ink(5)}/>'
     elif kind == "point":
-        g += f'<path d="M -8,-16 L 14,-18 L 54,-16 Q 63,-9 54,-2 L 26,-1 Q 32,20 14,21 L -8,18 Z" fill="{SKIN}" {ink(7)}/><path d="M 26,0 L 10,0 M 26,10 L 11,10" fill="none" {ink(5)}/>'
+        g += f'<path d="M -11,-15 Q 4,-21 16,-18 L 54,-17 Q 62,-11 54,-5 L 30,-3 Q 36,2 32,8 Q 31,20 16,20 L -11,16 Z" fill="{sk}" {ink(6)}/><path d="M 30,-3 L 12,-3 M 32,8 Q 20,6 13,8 M 40,-15 L 40,-8" fill="none" stroke="{HL}" stroke-width="2.6" stroke-linecap="round"/><path d="M 0,8 Q 10,0 24,3" fill="none" {ink(4.5)}/>'
     elif kind == "open":
-        for (fx, fy, r) in ((30, -20, -38), (38, -7, -12), (38, 7, 12)): g += f'<rect x="{fx-20}" y="{fy-7}" width="34" height="14" rx="7" fill="{SKIN}" transform="rotate({r} {fx-14} {fy})" {ink(6.5)}/>'
-        g += f'<rect x="-4" y="14" width="26" height="13" rx="6.5" fill="{SKIN}" transform="rotate(48 0 16)" {ink(6.5)}/><path d="M -8,-16 Q 10,-24 21,-14 L 23,12 Q 12,21 -8,17 Z" fill="{SKIN}" {ink(6.5)}/><rect x="2" y="-10" width="20" height="20" fill="{SKIN}"/>'
+        for (fx, fy, r) in ((29, -20, -40), (38, -8, -14), (38, 5, 8), (31, 16, 30)): g += f'<rect x="{fx-20}" y="{fy-6}" width="34" height="12" rx="6" fill="{sk}" transform="rotate({r} {fx-14} {fy})" {ink(5.5)}/>'
+        g += f'<path d="M -11,-15 Q 8,-24 20,-14 L 23,12 Q 12,21 -11,16 Z" fill="{sk}" {ink(5.5)}/><rect x="4" y="-12" width="19" height="22" fill="{mix(HANDC, "#ffffff", .1)}"/><path d="M 0,14 Q 8,34 20,34" fill="none" {ink(16)}/><path d="M 0,14 Q 8,34 20,34" fill="none" stroke="{HANDC}" stroke-width="9.5" stroke-linecap="round"/><path d="M 4,-4 Q 12,2 8,12" fill="none" stroke="{HL}" stroke-width="3"/>'
     d.add(g + "</g>")
 
 
@@ -78,11 +81,11 @@ def arm(d, p0, p1, p2, kind, cuff, flip=1):
 
 
 def boot(d, x, y, c, dirn=1, rot=0):
-    """a laced ankle boot from the side; (x, y) = the ankle, toe toward dirn"""
-    p = "M -19,-22 L 17,-22 Q 18,2 24,10 Q 58,12 60,34 L 60,38 L -21,38 Q -24,8 -19,-22 Z"
-    dk, lt = mix(c, INK, .4), mix(c, "#ffffff", .3)
-    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({dirn},1)"><path d="{p}" fill="{c}"/><path d="M -19,-22 L -6,-22 Q -8,10 -4,38 L -21,38 Q -24,8 -19,-22 Z" fill="{dk}" opacity=".6"/><path d="M 34,18 Q 48,20 52,28" fill="none" stroke="{lt}" stroke-width="6" stroke-linecap="round"/>'
-          f'<path d="M 2,-12 L 16,-6 M 16,-14 L 3,-2 M 4,2 L 20,6 M 18,-2 L 6,10" stroke="#F2E4C0" stroke-width="4" stroke-linecap="round"/><path d="{p}" fill="none" {ink(9)}/><path d="M -22,38 L 62,38" {ink(13)}/></g>')
+    """a tall laced boot turned a little outward; (x, y) = the ankle"""
+    p = "M -21,-40 Q 0,-47 21,-40 L 20,2 Q 34,18 34,36 Q 34,52 12,52 Q -14,52 -17,38 Q -20,22 -20,2 Z"
+    dk, lt = mix(c, INK, .45), mix(c, "#ffffff", .35); g = d.lin([(0, dk), (.35, c), (.6, mix(c, "#ffffff", .15)), (1, dk)])
+    X = "".join(f'<path d="M -7,{k} L 13,{k+11} M 13,{k} L -7,{k+11}" stroke="{INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M -7,{k} L 13,{k+11} M 13,{k} L -7,{k+11}" stroke="#F4E8CC" stroke-width="3" stroke-linecap="round"/>' for k in (-32, -17, -2))
+    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({dirn},1)"><path d="{p}" fill="{g}"/><path d="M -9,-40 L -8,12 Q 4,18 16,12 L 15,-40 Z" fill="{dk}" opacity=".55"/>{X}<path d="M -13,40 Q 8,46 30,36" fill="none" stroke="{dk}" stroke-width="4"/><path d="M 4,24 Q 18,22 25,31" fill="none" stroke="{lt}" stroke-width="5" stroke-linecap="round"/><path d="{p}" fill="none" {ink(9)}/></g>')
 
 
 def pipe(d, pts, c="#4FA3A0", w=24):
@@ -108,32 +111,35 @@ P = {
 
 def head(d, q, fkind):
     d.add('<g>'); cid = d.clip('<ellipse cx="0" cy="0" rx="106" ry="102"/>')
-    d.add(f'<g clip-path="url(#{cid})"><ellipse cx="0" cy="0" rx="106" ry="102" fill="{SKIN}"/><ellipse cx="-14" cy="-14" rx="110" ry="106" fill="none" stroke="#8F86A8" stroke-width="44" opacity=".75" transform="translate(34 30)" {d.blur(9)}/><path d="M -110,-60 Q 0,-20 110,-60 L 110,-120 L -110,-120 Z" fill="#8F86A8" opacity=".35" {d.blur(9)}/>')
+    d.add(f'<g clip-path="url(#{cid})"><ellipse cx="0" cy="0" rx="106" ry="102" fill="{SKIN}"/><ellipse cx="0" cy="0" rx="108" ry="104" fill="none" stroke="#9A8FC0" stroke-width="40" opacity=".62" {d.blur(14)}/><ellipse cx="-16" cy="-12" rx="112" ry="108" fill="none" stroke="#7E74A0" stroke-width="26" opacity=".45" {d.blur(9)}/><path d="M -110,-60 Q 0,-20 110,-60 L 110,-120 L -110,-120 Z" fill="#8F86A8" opacity=".35" {d.blur(9)}/>')
     if fkind == "yuck": d.add(f'<ellipse cx="0" cy="50" rx="110" ry="60" fill="#A9D08A" opacity=".55" {d.blur(14)}/>')
     if fkind == "strain": d.add(f'<ellipse cx="0" cy="20" rx="110" ry="70" fill="#F08A7A" opacity=".38" {d.blur(14)}/>')
-    d.add(f'</g><ellipse cx="0" cy="0" rx="106" ry="102" fill="none" {ink(14)}/>')
+    d.add(f'</g><ellipse cx="0" cy="0" rx="106" ry="102" fill="none" {ink(11.5)}/>')
     if q["marks"]: dots(d, FREC if q["marks"][0] == "F" else STUB, q["marks"][1])
-    face(d, fkind, q["brow"]); stache(d, *q["st"])
+    dy = {"#7E2430": 11, "#EFE3C6": 9, "#4E617E": 9}.get(q["coat"], 0)
+    d.add(f'<g transform="translate(0,{dy}) scale(.96)">'); face(d, fkind, q["brow"]); stache(d, *q["st"]); d.add("</g>")
     if q["fit"] is C.braces: d.add(f'<g fill="none"><circle cx="-42" cy="-8" r="30" {ink(7)}/><circle cx="28" cy="-8" r="30" {ink(7)}/><path d="M -12,-10 Q -7,-16 -2,-10 M 58,-12 L 98,-20 M -72,-12 L -98,-18" {ink(7)}/><path d="M -58,-20 L -48,-30 M 12,-20 L 22,-30" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>')
-    d.add(f'<g transform="translate(0,{-15 if q["hat"] is C.swim_cap else -6}) scale(1.05)">'); q["hat"](d); d.add('</g></g>')
+    d.add(f'<g transform="translate(0,{-12 if q["hat"] is C.swim_cap else -6 if q["hat"] in (C.slick, C.guard_hat) else -12 if q["hat"] is not P["brother"]["hat"] else -4}) scale({1.17 if q["hat"] is C.swim_cap else 1.0 if q["hat"] is C.slick else 1.04 if q["hat"] is C.guard_hat else 1.1 if q["hat"] is not P["brother"]["hat"] else 1.04})">'); q["hat"](d); d.add('</g></g>')
 
 
 def draw(n, fkind=None, only_head=False):
-    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -250, 620, 700) if not only_head else (-150, -215, 300, 340)
-    d.clean = False
+    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -270, 620, 740) if not only_head else (-150, -215, 300, 340)
+    d.clean = False; d.defs[0] = d.defs[0].replace('scale="3.2"', 'scale="0.9"')
     if only_head: head(d, q, fkind); return d
     top, bot = 90, q["bot"]; wt, wb = q["w"]; hy = top + (bot - top) * S
     for (hx, _), (fx, fy), t in q["legs"]:
-        x0, y0 = hx * S, hy - 4; x1, y1 = fx, hy + fy + 24
-        d.add(f'<path d="M {x0},{y0} Q {(x0+x1)/2 + t*10},{(y0+y1)/2} {x1},{y1}" fill="none" {ink(15)}/>'); boot(d, x1, y1 + 6, q["boots"], t, -14 if (n == "partner" and t == 1) else 0)
+        x0, y0 = hx * S, hy - 4; x1, y1 = fx, hy + fy + 30
+        d.add(f'<path d="M {x0},{y0} Q {(x0+x1)/2 + t*10},{(y0+y1)/2} {x1},{y1}" fill="none" {ink(16)}/>'); boot(d, x1, y1, q["boots"], t, (-26 if (n == "partner" and t == 1) else -5 * t))
     front = []
     # arms behind the body
-    if n == "planner": arm(d, (-58, 118), (-150, 150), (-132, 30), "point", q["cuff"])
+    if n == "planner": arm(d, (-54, 118), (-176, 176), (-176, 56), "point", q["cuff"])
     if n == "guard": arm(d, (62, 118), (140, 176), (84, 196), "fist", q["cuff"], -1)
     if n == "customer": arm(d, (56, 118), (130, 150), (150, 70), "open", q["cuff"], -1)
     d.add(f'<g transform="rotate({q["lean"]} 0 {hy}) translate(0,{top}) scale({S}) translate(0,{-top})">')
     path = M.bell(top, bot, wt, wb); M.painted(d, path, q["coat"], rim="#E4ECF8", rim_op=.55, inner=lambda d: q["fit"](d, top, bot))
-    d.add(f'<path d="{path}" fill="none" {ink(17)}/></g>')
+    cid = d.clip(f'<path d="{path}"/>'); d.defs.append(f'<filter id="{d.cid}_cloth" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.55 0.18" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .06  0 0 0 0 .1  1.6 0 0 0 -.62"/></filter><filter id="{d.cid}_worn" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .9  0 2.4 0 0 -1.15"/></filter>')
+    d.add(f'<g clip-path="url(#{cid})"><rect x="-200" y="60" width="400" height="340" filter="url(#{d.cid}_cloth)" opacity=".5"/><rect x="-200" y="60" width="400" height="340" filter="url(#{d.cid}_worn)" opacity=".12"/><ellipse cx="0" cy="{top-6}" rx="{wt*.62}" ry="52" fill="{INK}" opacity=".5" {d.blur(9)}/></g>')
+    d.add(f'<path d="{path}" fill="none" {ink(14.5)}/></g>')
     if n == "planner":   # the pipe's end on his shoulder, fist round it
         pipe(d, [(120, 330), (190, 260), (128, 196), (90, 130), (150, 60)]); d.add(f'<ellipse cx="152" cy="54" rx="21" ry="12" transform="rotate(20 152 54)" fill="#1F4746" {ink(7)}/>')
         arm(d, (58, 118), (60, 200), (120, 178), "fist", q["cuff"])
@@ -152,7 +158,7 @@ def draw(n, fkind=None, only_head=False):
         d.add(f'<path d="M -176,104 L -120,104 L -128,158 L -168,158 Z" fill="#DCEFF6" fill-opacity=".85" {ink(7)}/><path d="M -172,126 L -124,126 L -130,154 L -166,154 Z" fill="#EADFA0"/><path d="M -168,110 L -164,146" stroke="#fff" stroke-width="6"/>')
         arm(d, (-56, 118), (-70, 210), (-140, 172), "fist", q["cuff"], -1)
         d.add('<path d="M -184,84 l -14,-16 M -148,82 l 0,-22 M -114,86 l 12,-16" stroke="#7FA64E" stroke-width="7" stroke-linecap="round"/>')
-    hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2}) rotate({t} 0 90)">'); head(d, q, fkind or q["face"]); d.add('</g>')
+    hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2+6}) rotate({t} 0 90) scale(1.12)">'); head(d, q, fkind or q["face"]); d.add('</g>')
     return d
 
 
