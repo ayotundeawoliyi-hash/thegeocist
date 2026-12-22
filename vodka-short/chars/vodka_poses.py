@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vodka_cast as C
 from vodka_cast import W, INK, mix, ink, clean_shape, GOLD, line, gloss
 import mstyle as M
-S = 0.76            # body scale under the head
+S = 0.84            # body scale under the head
 SKIN = "#F8F5FA"
 HANDC = "#F0CDB6"; HL = "#8A5A48"
 REND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../dipper-short/chars2d/render_svg.js")
@@ -158,7 +158,7 @@ def draw(n, fkind=None, only_head=False):
         d.add(f'<path d="M -176,104 L -120,104 L -128,158 L -168,158 Z" fill="#DCEFF6" fill-opacity=".85" {ink(7)}/><path d="M -172,126 L -124,126 L -130,154 L -166,154 Z" fill="#EADFA0"/><path d="M -168,110 L -164,146" stroke="#fff" stroke-width="6"/>')
         arm(d, (-56, 118), (-70, 210), (-140, 172), "fist", q["cuff"], -1)
         d.add('<path d="M -184,84 l -14,-16 M -148,82 l 0,-22 M -114,86 l 12,-16" stroke="#7FA64E" stroke-width="7" stroke-linecap="round"/>')
-    hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2+6}) rotate({t} 0 90) scale(1.12)">'); head(d, q, fkind or q["face"]); d.add('</g>')
+    hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2+16}) rotate({t} 0 90) scale(.9)">'); head(d, q, fkind or q["face"]); d.add('</g>')
     return d
 
 
