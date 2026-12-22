@@ -75,9 +75,9 @@ def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
     out = "M -20,-19 C -20,-30 20,-30 20,-19 L 21,12 C 24,22 25,36 23,48 C 20,66 11,79 0,82 C -9,84 -20,82 -27,75 C -33,69 -33,58 -30,44 C -28,34 -22,24 -21,14 Z"
     top = "M -14,-7 Q 0,-1 14,-7 L 15.5,14 C 17,26 16,38 12,50 C 8,62 0,70 -9,71 C -18,71 -24,65 -23.5,56 C -23,44 -19,32 -15,20 Z"
     dk, lt = mix(c, INK, .4), mix(c, "#ffffff", .16); g = d.lin([(0, lt), (.55, c), (1, dk)], .2, 0, .9, 1)
-    if shadow: d.add(f'<ellipse cx="{x-4*dirn}" cy="{y+62}" rx="50" ry="21" fill="#241C38" opacity=".5" {d.blur(9)}/>')
+    if shadow: d.add(f'<ellipse cx="{x-4*dirn}" cy="{y+56}" rx="46" ry="17" fill="#241C38" opacity=".5" {d.blur(9)}/>')
     X = "".join(f'<path d="M {-7+o},{k} L {8+o},{k+11} M {8+o},{k} L {-7+o},{k+11}" stroke="#F6DFC0" stroke-width="2.7" stroke-linecap="round"/>' for k, o in ((-2, 0), (9, 0), (20, -1), (31, -2.5)))
-    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({-dirn*1.12},1.12)"><path d="{out}" fill="{INK}" {ink(3)}/><path d="{top}" fill="{g}"/>{X}<path d="M -3,43 L -7,53" stroke="{mix(c, "#F6DFC0", .55)}" stroke-width="2.7" stroke-linecap="round"/><ellipse cx="0" cy="-14" rx="11" ry="4.6" fill="{mix(c, INK, .25)}"/></g>')
+    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({-dirn*.95},.95)"><path d="{out}" fill="{INK}" {ink(3)}/><path d="{top}" fill="{g}"/>{X}<path d="M -3,43 L -7,53" stroke="{mix(c, "#F6DFC0", .55)}" stroke-width="2.7" stroke-linecap="round"/><ellipse cx="0" cy="-14" rx="11" ry="4.6" fill="{mix(c, INK, .25)}"/></g>')
 
 
 def pipe(d, pts, c="#4FA3A0", w=24):
@@ -87,13 +87,13 @@ def pipe(d, pts, c="#4FA3A0", w=24):
 
 # ---------------------------------------------------------------- the body: a soft bent tube
 def bend_at(y, top, bot, b): return b * math.sin(math.pi * max(0, min(1, (y - top) / (bot - top))))
-def tube(top, bot, wt, wb, b, rt=40, rb=62):
+def tube(top, bot, wt, wb, b, rt=40, rb=46):
     """a narrow bean: round top hidden by the head, almost straight sides, a full round bottom, the spine bent by b"""
     L, R, n = [], [], 90
     for k in range(n + 1):
         u = .5 - .5 * math.cos(math.pi * k / n); y = top + u * (bot - top); e = u * u * (3 - 2 * u); hw = (wt + (wb - wt) * e) / 2
         if y < top + rt: t = (top + rt - y) / rt; hw -= .7 * hw * (1 - math.sqrt(max(0, 1 - t * t)))
-        if y > bot - rb: t = (y - bot + rb) / rb; hw -= .82 * hw * (1 - math.sqrt(max(0, 1 - t * t)))
+        if y > bot - rb: t = (y - bot + rb) / rb; hw -= .62 * hw * (1 - math.sqrt(max(0, 1 - t * t)))
         c = bend_at(y, top, bot, b); L.append(f"{c-hw:.1f},{y:.1f}"); R.append(f"{c+hw:.1f},{y:.1f}")
     return "M " + " L ".join(L + R[::-1]) + " Z"
 def bent_fit(d, q, top, bot):
@@ -108,15 +108,15 @@ def bent_fit(d, q, top, bot):
 # ---------------------------------------------------------------- the cast
 #   coat, outfit, widths, hat, hat-behind, face, brow, stache kind+colour, marks, head (dx, dy, tilt), body lean, boots, legs
 P = {
-    "planner": dict(coat="#7E2430", fit=C.leather, w=(122, 158), bot=330, bend=0, sq=.77, turn=-7, hat=C.swim_cap, face="smug", brow="#2A2028", st=("pencil", "#2A2028"), marks=("F", "#D99A8A"), head=(3, 0, 6), lean=0, boots="#7C4628", cuff="#C9CED6",
+    "planner": dict(coat="#7E2430", fit=C.leather, w=(118, 134), bot=356, bend=0, sq=.70, turn=-7, hat=C.swim_cap, face="smug", brow="#2A2028", st=("pencil", "#2A2028"), marks=("F", "#D99A8A"), head=(3, 0, 6), lean=0, boots="#7C4628", cuff="#C9CED6",
                     legs=[((-32, 0), (-52, 72), -1), ((30, 0), (44, 72), 1)]),
-    "partner": dict(coat="#EFE3C6", fit=C.waders, w=(158, 212), bot=322, bend=0, sq=.74, turn=-8, hat=lambda d: W.beanie(d, "#E8702A", band="#F2934E", pom=True), face="strain", brow="#B5562A", st=("bushy", "#C4622A"), marks=("S", "#C98A6A"), head=(-8, 4, -9), lean=0, boots="#5C7A3E", cuff="#EFE3C6",
+    "partner": dict(coat="#EFE3C6", fit=C.waders, w=(156, 190), bot=346, bend=0, sq=.70, turn=-8, hat=lambda d: W.beanie(d, "#E8702A", band="#F2934E", pom=True), face="strain", brow="#B5562A", st=("bushy", "#C4622A"), marks=("S", "#C98A6A"), head=(-8, 4, -9), lean=0, boots="#5C7A3E", cuff="#EFE3C6",
                     legs=[((-36, 0), (-70, 68), -1), ((44, 0), (88, 50), 1)]),
-    "guard": dict(coat="#4E617E", fit=C.greatcoat, w=(130, 164), bot=346, bend=0, sq=.75, turn=-8, hat=C.guard_hat, face="grit", brow="#4A3A30", st=("walrus", "#5A4638"), marks=None, head=(-6, 2, -5), lean=0, boots="#4A4854", cuff="#3E8A5A",
+    "guard": dict(coat="#4E617E", fit=C.greatcoat, w=(126, 144), bot=368, bend=0, sq=.70, turn=-8, hat=C.guard_hat, face="grit", brow="#4A3A30", st=("walrus", "#5A4638"), marks=None, head=(-6, 2, -5), lean=0, boots="#4A4854", cuff="#3E8A5A",
                   legs=[((-34, 0), (-56, 66), -1), ((34, 0), (52, 66), 1)]),
-    "brother": dict(coat="#F4EFE2", fit=C.braces, w=(134, 180), bot=326, bend=0, sq=.76, turn=-6, hat=lambda d: W.bald(d, "#6A4A30"), face="deadpan", brow="#6A4A30", st=("brush", "#6A4A30"), marks=("S", "#A9A0A8"), head=(0, 4, 4), lean=0, boots="#7A4A28", cuff="#F4EFE2",
+    "brother": dict(coat="#F4EFE2", fit=C.braces, w=(130, 154), bot=350, bend=0, sq=.70, turn=-6, hat=lambda d: W.bald(d, "#6A4A30"), face="deadpan", brow="#6A4A30", st=("brush", "#6A4A30"), marks=("S", "#A9A0A8"), head=(0, 4, 4), lean=0, boots="#7A4A28", cuff="#F4EFE2",
                     legs=[((-34, 0), (-44, 72), -1), ((34, 0), (44, 72), 1)]),
-    "customer": dict(coat="#6E3A92", fit=C.waistcoat, w=(116, 148), bot=332, bend=0, sq=.76, turn=-8, hat=C.slick, face="yuck", brow="#2A2028", st=("curl", "#2A2028"), marks=None, head=(-6, 2, -8), lean=0, boots="#5A3F6C", cuff="#FBF7EC",
+    "customer": dict(coat="#6E3A92", fit=C.waistcoat, w=(110, 126), bot=358, bend=0, sq=.70, turn=-8, hat=C.slick, face="yuck", brow="#2A2028", st=("curl", "#2A2028"), marks=None, head=(-6, 2, -8), lean=0, boots="#5A3F6C", cuff="#FBF7EC",
                      legs=[((-30, 0), (-34, 72), -1), ((30, 0), (62, 66), 1)]),
 }
 
@@ -135,14 +135,14 @@ def head(d, q, fkind):
 
 
 def draw(n, fkind=None, only_head=False):
-    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -235, 620, 775) if not only_head else (-150, -215, 300, 340)
+    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -235, 620, 815) if not only_head else (-150, -215, 300, 340)
     d.clean = False; d.defs[0] = d.defs[0].replace('scale="3.2"', 'scale="0.9"')
     if only_head: head(d, q, fkind); return d
     top, bot = 90, q["bot"]; wt, wb = q["w"]; hy = top + (bot - top) * S
     for (hx, _), (fx, fy), t in q["legs"]:
-        x0, y0 = hx * .68, hy - 4; x1, y1 = fx * .86, hy + fy + 62
-        lift = n == "partner" and t == 1; rot = -22 if lift else -2 * t; a = math.radians(rot)
-        boot(d, x1, y1, q["boots"], t, rot, not lift); ex, ey = x1 + 26 * math.sin(a), y1 - 26 * math.cos(a)   # the leg drops into the boot's opening
+        x0, y0 = hx * .68, hy - 4; x1, y1 = fx * .86, hy + fy + 84 - (9 if t < 0 and n != "partner" else 0)
+        lift = n == "partner" and t == 1; rot = -22 if lift else (20 if t < 0 and n != "partner" else -3 * t); a = math.radians(rot)
+        boot(d, x1, y1, q["boots"], t, rot, not lift); ex, ey = x1 + 22 * math.sin(a), y1 - 22 * math.cos(a)   # the leg drops into the boot's opening
         d.add(f'<path d="M {x0:.1f},{y0:.1f} C {x0+t*3:.1f},{y0+34:.1f} {ex+34*math.sin(a):.1f},{ey-34*math.cos(a):.1f} {ex:.1f},{ey:.1f}" fill="none" {ink(13)}/>')
     front = []
     # arms behind the body
