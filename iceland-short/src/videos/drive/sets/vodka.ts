@@ -5,19 +5,22 @@ import { Lake, buildLake } from "./vlake";
 import { buildDock, buildUnder, dk } from "./vdock";
 import { buildRoad, buildShops } from "./vland";
 import { buildBar, buildCellar } from "./vroom";
+import { FISH_EYE, HEADLAMP } from "./vtruck";
 import { PPose, Puppet, mouthAt, turnK } from "./puppet";
 import { cl, ss } from "./vkit";
 import { EE_AT, GUARD_AT, MapKey, ROUTE_AT, RU_AT } from "./storymap";
 import { FPS } from "../core";
 export const VODKA_END = 58.2;
 type O = Partial<ShotSpec> & { d?: boolean };
-const truckX = (t: number) => 26 + (t - 43.4) * 11.5;
-const ALL: ShotSpec[] = [], WHIP = [21.56, 29.5, 38.8, 43.46, 52.14];
+const stopX = (t: number) => -4.6 + ss(52.1, 53.0, t) * 4.2, truckX = (t: number) => 26 + (t - 43.4) * 11.5;
+const ALL: ShotSpec[] = [], WHIP: [number, "pan" | "drop"][] = [[21.56, "drop"], [29.5, "pan"], [38.8, "drop"]];
 const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: number, o: O = {}): ShotSpec => { const D = o.d ? (p: V3) => dk(...p) : (p: V3) => p, [P0, P1, L0, L1] = [p0, p1, l0, l1].map(D); delete o.d;
   const s: ShotSpec = { key, a, tod: "night", sunAz: 2.4, sunEl: 42, shadowR: 6, dof: 0.6, cam: (u: number, t: number): Cam => { const k = bc(u), pos = lerp3(P0, P1, k), look = lerp3(L0, L1, k);
-    // whip pans: the camera whirls out of one scene and into the next
-    let w = 0; for (const x of WHIP) { if (Math.abs(x - a) < 0.02 && t < a + 0.2) w = Math.pow(1 - (t - a) / 0.2, 2) * 1.1; const n = ALL.find((q) => Math.abs(q.a - x) < 0.02); if (n && ALL[ALL.indexOf(n) - 1] === s && t > n.a - 0.14) w = -Math.pow(cl((t - n.a + 0.14) / 0.14), 2) * 0.9; }
-    if (w) { const x = look[0] - pos[0], z = look[2] - pos[2], c = Math.cos(w), sn = Math.sin(w); look[0] = pos[0] + x * c - z * sn; look[2] = pos[2] + x * sn + z * c; } return { pos, look, fov, roll: 0 }; }, ...o }; return s; };
+    // whips: a pan inside the same place, a drop when the story goes down (into the lake, under the ground)
+    let w = 0, ax = "pan"; for (const [x, m] of WHIP) { if (Math.abs(x - a) < 0.02 && t < a + 0.24) { w = Math.pow(1 - (t - a) / 0.24, 2) * 1.0; ax = m; } const n = ALL.find((q) => Math.abs(q.a - x) < 0.02); if (n && ALL[ALL.indexOf(n) - 1] === s && t > n.a - 0.16) { w = -Math.pow(cl((t - n.a + 0.16) / 0.16), 2) * 0.9; ax = m; } }
+    if (w && ax === "pan") { const x = look[0] - pos[0], z = look[2] - pos[2], c = Math.cos(w), sn = Math.sin(w); look[0] = pos[0] + x * c - z * sn; look[2] = pos[2] + x * sn + z * c; }
+    if (w && ax === "drop") { const x = look[0] - pos[0], z = look[2] - pos[2], h = Math.hypot(x, z), e = Math.atan2(look[1] - pos[1], h) + w, L0 = Math.hypot(h, look[1] - pos[1]); look[0] = pos[0] + (x / h) * L0 * Math.cos(e); look[2] = pos[2] + (z / h) * L0 * Math.cos(e); look[1] = pos[1] + L0 * Math.sin(e); }
+    return { pos, look, fov, roll: 0 }; }, ...o }; return s; };
 const by = (n: string) => ALL.filter((s) => (s as unknown as { set: string }).set === n);
 const S = (set: string, ...a: Parameters<typeof shot>) => { const s = shot(...a); (s as unknown as { set: string }).set = set; ALL.push(s); };
 // ---------------------------------------------------------------- shots
@@ -55,7 +58,7 @@ S("dock", "shoe", 37.68, [-0.2, 1.0, 3.2], [-0.35, 1.05, 2.9], [-0.62, 1.05, 0],
 S("cellar", "november", 38.8, [0.0, 1.5, 4.7], [0.0, 1.6, 4.0], [0, 1.5, 0], [0, 1.6, 0], 48, { shadowR: 9 });
 S("cellar", "tubs", 41.16, [-2.35, 2.3, 2.6], [-2.2, 2.0, -0.6], [-1.9, 0.6, -2.0], [-1.6, 0.8, -6], 50, { shadowR: 9 });
 S("cellar", "rich", 42.38, [0.1, 1.5, 4.7], [0.05, 1.55, 4.3], [0.02, 1.65, 0.8], [0.02, 1.68, 0.8], 44, { dof: 0.7, shadowR: 9 });
-S("road", "drive", 43.46, [0, 0, 0], [0, 0, 0], [0, 0, 1], [0, 0, 1], 48, { shadowR: 12, sunAz: -2.0, sunEl: 26, cam: (_u: number, t: number) => { const x = truckX(t), k = ss(43.6, 45.1, t); return { pos: [x + 6.2 - k * 15, 1.5 + k * 2.2, 5.6 - k * 1.2], look: [x + 0.6 + k * 7, 1.5 + k * 0.9, -0.8 - k * 1.2], fov: 48, roll: 0 }; } });
+S("road", "drive", 43.46, [0, 0, 0], [0, 0, 0], [0, 0, 1], [0, 0, 1], 48, { shadowR: 12, sunAz: -2.0, sunEl: 26, cam: (_u: number, t: number) => { const x = truckX(t), k = ss(43.6, 45.1, t); return { pos: [x + 6.2 - k * 15, 1.5 + k * 2.2, 5.6 - k * 1.2], look: [x + 0.6 + k * k * k * 7, 1.5 + k * 0.9, -0.8 - k * 1.2], fov: 48, roll: 0 }; } });
 S("bar", "pourglass", 45.16, [-0.3, 1.65, 4.3], [-0.15, 1.65, 3.7], [-0.05, 1.55, -0.4], [-0.05, 1.55, -0.4], 45);
 S("bar", "sip", 46.84, [0.1, 1.7, 3.3], [-0.3, 1.72, 2.85], [-0.68, 1.6, 0.3], [-0.68, 1.62, 0.3], 42, { dof: 0.9 });
 S("bar", "water", 47.96, [-1.0, 1.5, 3.9], [-1.15, 1.5, 3.5], [-1.2, 1.45, 0.1], [-1.22, 1.42, 0.1], 43, { dof: 0.6 });
@@ -65,6 +68,14 @@ S("road", "stop", 52.14, [8.6, 1.6, 6.2], [7.6, 1.6, 5.4], [2.6, 1.5, -0.4], [2.
 S("road", "open", 53.56, [-8.6, 1.75, 2.0], [-7.7, 1.75, 1.6], [-3, 1.55, -0.35], [-3, 1.55, -0.45], 46);
 S("road", "sniff", 54.7, [-7.3, 1.65, 1.55], [-6.8, 1.68, 1.4], [-4.1, 1.55, 0.5], [-4.1, 1.6, 0.52], 42, { dof: 0.9 });
 S("road", "forthis", 56.16, [-9.1, 1.65, 1.7], [-8.4, 1.65, 1.55], [-4.1, 1.45, 1.2], [-4.1, 1.5, 1.12], 45, { dof: 1 });
+// match cuts: one round thing becomes another. The hero's goggle lens -> the eye of the fish painted on the truck; the bar lamp -> the headlamp
+const BAR_LAMP: V3 = [1.1, 2.55, -0.1];
+const T0: V3 = [0, 0, -1.0], push = (key: string, end: number, len: number, close: (t: number) => Cam) => { const s = ALL.find((q) => q.key === key)!, base = s.cam; s.cam = (u: number, t: number) => { const b = base(u, t); if (t < end - len) return b; const k = cl((t - end + len) / len); return mixCam(b, close(t), k * k * k * (4 - 3 * k)); }; };
+const pull = (key: string, len: number, close: (t: number) => Cam, arc = 0) => { const s = ALL.find((q) => q.key === key)!, base = s.cam; s.cam = (u: number, t: number) => { const b = base(u, t), k = cl((t - s.a) / len), m = mixCam(close(t), b, 1 - Math.pow(1 - k, 3)); m.pos[1] += Math.sin(Math.sqrt(k) * Math.PI) * arc; return k >= 1 ? b : m; }; };
+push("rich", 43.46, 0.42, (t) => { eye.position.set(0.05, 1.55, 4.3); eye.updateMatrixWorld(true); cellarAct(t, "rich"); CE.hero.update(t, eye); const p = CE.hero.headPoint(43, -121); return { pos: [p.x + 0.02, p.y, p.z + 0.36], look: [p.x, p.y, p.z], fov: 44, roll: 0 }; });
+pull("drive", 0.75, (t) => { const x = truckX(t) + FISH_EYE[0], y = FISH_EYE[1], z = T0[2] + FISH_EYE[2]; return { pos: [x, y, z + 0.34], look: [x, y, z], fov: 44, roll: 0 }; });
+push("nobody", 52.14, 0.42, () => ({ pos: [BAR_LAMP[0], BAR_LAMP[1] - 0.12, BAR_LAMP[2] + 0.5], look: BAR_LAMP, fov: 46, roll: 0 }));
+pull("stop", 0.7, (t) => { const x = stopX(t) + HEADLAMP[0], y = HEADLAMP[1], z = T0[2] + HEADLAMP[2]; return { pos: [x + 0.5, y + 0.04, z + 0.22], look: [x, y, z], fov: 46, roll: 0 }; }, 1.0);
 // ---------------------------------------------------------------- acting
 const pop = (t: number, a: number, k = 1) => (t < a || t > a + 0.3 ? 0 : Math.sin(((t - a) / 0.3) * Math.PI) * 0.09 * k);      // a small squash when something lands
 const go = (p: Puppet, q: PPose) => { p.pose = q; };
@@ -100,13 +111,13 @@ function roadAct(t: number, key: string) {
   if (key === "check") { const w = walkTo(guard, t, 9.3, 10.72, 2.0, 0.7); go(guard, { face: "stern", ...(w ?? {}), L: [-118, 172 + Math.sin(t * 5) * 14] }); go(g2, { face: "deadpan", headTurn: -0.7 + turnK(t, 10.1) * 0.4, turn: -0.4, L: [-92, 262], R: [104, 74 + Math.sin(t * 5) * 4] }); }
   else if (key === "torch") { guard.position.x = 0.5; const s = Math.sin((t - 10.7) * 5); go(guard, { face: "stern", talk: undefined, L: [-128, 130 + s * 26], R: [96, 258], turn: -0.35, headTurn: -0.5 + turnK(t, 11.2) * 0.6, lean: -3 + s * 2 }); }
   else if (dawn) { x = truckX(t); }
-  else if (key === "stop") { const k = ss(52.1, 53.0, t); x = -4.6 + k * 4.2; guard.position.set(4.3, 0, 0.9); g2.position.set(5.3, 0, -1.7); go(guard, { face: "stern", turn: -0.4, headTurn: -0.6, L: [-138, 66 - Math.sin(k * 3.14) * 12], R: [96, 258], squash: pop(t, 52.35) }); go(g2, { face: "deadpan", headTurn: -0.7, turn: -0.4, L: [-92, 262], R: [92, 262] }); T.g.rotation.z = -Math.sin(cl((t - 52.8) / 0.4) * 3.14) * 0.025; }
+  else if (key === "stop") { const k = ss(52.1, 53.0, t); x = stopX(t); guard.position.set(4.3, 0, 0.9); g2.position.set(5.3, 0, -1.7); go(guard, { face: "stern", turn: -0.4, headTurn: -0.6, L: [-138, 66 - Math.sin(k * 3.14) * 12], R: [96, 258], squash: pop(t, 52.35) }); go(g2, { face: "deadpan", headTurn: -0.7, turn: -0.4, L: [-92, 262], R: [92, 262] }); T.g.rotation.z = -Math.sin(cl((t - 52.8) / 0.4) * 3.14) * 0.025; }
   else { const o = ss(53.75, 54.15, t); x = -0.4; dr.forEach((d, i) => (d.rotation.y = (i ? 1 : -1) * o * 1.95 * (1 + 0.06 * Math.sin(cl((t - 54.1) / 0.4) * 9) * (1 - cl((t - 54.1) / 0.4))))); loot.intensity = 2.2 * o; guard.position.set(-4.1, 0, 0.6); g2.visible = false; hero.visible = partner.visible = true; hero.position.set(-3.95, 0, 1.42); partner.position.set(-3.6, 0, 2.0); hero.pose = { face: "shock", headTurn: -0.6, turn: -0.4, L: [-60, 238], R: [60, 238], lean: Math.sin(t * 9) * 0.6 }; partner.pose = { face: "shock", headTurn: -0.7, turn: -0.4, L: [-66, 236], R: [66, 236] };
     if (key === "open") { guard.position.set(-4.1, 0, 0.6); go(guard, { face: t > 54.15 ? "shock" : "stern", headTurn: 0.7, turn: 0.45, R: [128, 150 - o * 30], L: [-96, 258], lean: -o * 3, squash: -pop(t, 54.15) }); }
     if (key === "sniff") { const s = ss(54.9, 55.3, t), v = turnK(t, 55.55); go(guard, { face: v > 0.5 ? "shock" : "deadpan", headTurn: 0.2, front: 0.12, R: [34 + (1 - s) * 70 + v * 56, 186 + (1 - s) * 30 + v * 20], L: [-94, 258], bendR: 1, nod: s * (1 - v) * (5 + Math.sin(t * 22) * 2.4), tilt: s * 5 - v * 9, lean: -v * 6, blink: v > 0.1 && v < 0.9 }); }
     if (key === "forthis") { const m = mouthAt(t, 56.25, 57.42), g = ss(56.95, 57.1, t); go(guard, { face: "deadpan", talk: m, talkEyes: t < 57.0 ? "stern" : "shock", front: 0.12, turn: 0.4 - turnK(t, 57.5) * 0.35, headTurn: 0.65 - turnK(t, 57.44) * 0.65, R: [108, 190 - g * 26 + Math.sin(t * 9) * 5], L: [-120 - g * 10, 230 - g * 70], tilt: g * 6 + Math.sin(t * 7) * 1.5, blink: t > 57.65 && t < 57.8 }); }
     RD.sniffB.visible = key === "sniff" || key === "forthis"; }
-  if (["check", "torch", "drive", "stop"].includes(key)) RD.sniffB.visible = false; const v = x - T.g.position.x; void v; T.g.position.x = x; T.g.position.y = Math.abs(Math.sin(t * 13)) * (dawn ? 0.03 : 0.004); T.wheels.forEach((w) => (w.rotation.z = -x / 0.42)); return dawn;
+  if (["check", "torch", "drive", "stop"].includes(key)) RD.sniffB.visible = false; const v = x - T.g.position.x; void v; T.g.position.x = x; T.g.position.y = Math.abs(Math.sin(t * 13)) * (dawn ? 0.03 : 0.004); T.wheels.forEach((w) => (w.rotation.z = -x / 0.345)); return dawn;
 }
 function shopsAct(t: number) {
   const { hero, shop, cust, guard } = SH; const a = turnK(t, 5.35); go(shop, { face: "smug", L: [-92, 200], R: [90, 200], headTurn: -0.3, tilt: Math.sin(t * 2) * 2 }); go(hero, { face: t < 5.4 ? "smug" : "laugh", back: 1, headTurn: 0.3, R: a > 0 ? [116, 54 + Math.sin(t * 9) * 7] : [104, 168 + Math.sin(t * 3) * 4], L: a > 0 ? [-116, 54 - Math.sin(t * 9) * 7] : [-94, 256], tilt: Math.sin(t * 4) * 2, bob: a > 0 ? -Math.abs(Math.sin(t * 7)) * 5 : 0 });

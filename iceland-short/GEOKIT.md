@@ -41,3 +41,10 @@ Plain paint uses `std()`: roughness .84 by default, with uneven tone built in. O
 
 ## Check motion, not only stills
 A still is always the first frame of a fresh page, so bugs that build up or appear from the second frame on never show in it (lights falling back to the old palette, characters drifting in size). Before a full render, render a 3-frame clip from every location at scale 0.3 and look at the **last** frame, then a 0.3-scale pass of the whole short.
+
+## Joining scenes (from a frame-by-frame look at the benchmark film)
+- Most joins are plain cuts on a new action. A few big ones are carried by an object: something round, moving or handed over fills the frame, and the same shape starts the next scene. `push()` / `pull()` in `sets/vodka.ts` do this: goggle lens -> painted fish eye, bar lamp -> headlamp.
+- Whip only with a reason: a pan inside the same place, a drop when the story goes down.
+- The first half second of a shot is the fastest camera move; then it creeps. Nothing is ever still.
+- Captions: Montserrat 800, 78 px, thin black outline, at 69 % of the height.
+- Vehicles: real models with an open licence (`sets/vtruck.ts`, Sprinter cab, Apache 2.0). Webots "licensed for use only with Webots" files are off limits.

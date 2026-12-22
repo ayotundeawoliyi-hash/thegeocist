@@ -76,6 +76,8 @@ export class Puppet extends THREE.Group {
   hand(side: "L" | "R", v = new THREE.Vector3()) { this.hands[side === "L" ? 0 : 1].getWorldPosition(v); return v; }
   /** a group on the hand that props can hang from: units are metres, x right, y up, facing the camera */
   socket(side: "L" | "R") { const h = this.hands[side === "L" ? 0 : 1]; let s = h.userData.s as THREE.Group | undefined; if (!s) { s = new THREE.Group(); s.scale.set(1 / PK, -1 / PK, 1 / PK); h.add(s); h.userData.s = s; } return s; }
+  /** world position of a point on the head art (px in the head box: x right, y down, 0,0 = the head's pivot) after update() */
+  headPoint(x: number, y: number) { this.updateWorldMatrix(true, true); return this.headG.localToWorld(new THREE.Vector3(x * 0.9, (y - 90) * 0.9, 1)); }
   update(t: number, cam: THREE.Camera) {
     const p = this.pose, q = this.q; if (typeof p.legs === "number") { p.bob = -Math.abs(Math.sin(p.legs * Math.PI * 2)) * (p.run ? 20 : 8); p.lean ??= (p.turn ?? 0) * (p.run ? 11 : 4); }
     const v = this.gaze ? this.gaze.clone() : new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);

@@ -3,7 +3,7 @@
 // Overlays: one-word captions (white, thick black outline), white flash pops. No corner watermark.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, staticFile, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -56,6 +56,7 @@ const Inner: React.FC<{ handle: number; sets: SetModule[] }> = ({ handle, sets }
 const capCache = new Map<string, number>();
 const capSize = (s: string) => { let v = capCache.get(s); if (v) return v; const g = document.createElement("canvas").getContext("2d")!; v = 104;
   const avail = 1080 * 0.86 - 22; for (;;) { g.font = `900 ${v}px Inter, "DejaVu Sans", sans-serif`; if (g.measureText(s).width <= avail || v <= 40) break; v -= 2; } capCache.set(s, v); return v; };
+if (typeof document !== "undefined") { const f = new FontFace("MontserratCap", `url(${staticFile("fonts/montserrat-latin-800-normal.woff2")})`, { weight: "800 900" }); ((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload ??= []).push(f.load().then((x) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(x); }).catch(() => undefined)); }
 /** one word at a time: heavy white type, thick black outline, a small pop on each word */
 const Captions: React.FC = () => {
   const t = useCurrentFrame() / FPS;
@@ -64,11 +65,12 @@ const Captions: React.FC = () => {
   const age = (t - c.s + 0.04) * FPS, sc = age < 4 ? 0.85 + 0.15 * (age / 4) + 0.05 * Math.sin((age / 4) * Math.PI) : 1;
   const txt = c.w.join(" "), key = c.s > 26.3 && c.s < 28.2 && /path|dependence/i.test(txt); // the key term pops bold yellow
   const fs = capSize(txt) * (key ? 1.12 : 1);
-  const base: React.CSSProperties = { position: "absolute", left: 30, right: 30, top: RUN.capY ? RUN.capY * 1920 : 1080, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
-    fontSize: fs, lineHeight: 1.05, letterSpacing: -1, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: key ? "#ffd21a" : "#ffffff" };
+  const px = RUN.capPx, fam = px ? "'MontserratCap', 'DejaVu Sans', sans-serif" : "Inter, 'DejaVu Sans', sans-serif";
+  const base: React.CSSProperties = { position: "absolute", left: 30, right: 30, top: RUN.capY ? RUN.capY * 1920 : 1080, textAlign: "center", fontFamily: fam, fontWeight: px ? 800 : 900,
+    fontSize: px ?? fs, lineHeight: 1.05, letterSpacing: px ? 0 : -1, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: key ? "#ffd21a" : "#ffffff" };
   return (
     <AbsoluteFill>
-      <div style={{ ...base, color: "#000", WebkitTextStroke: "22px #000", textShadow: "0 8px 0 rgba(0,0,0,0.35)" }}>{txt}</div>
+      <div style={{ ...base, color: "#000", WebkitTextStroke: px ? "13px #000" : "22px #000", textShadow: px ? "0 5px 9px rgba(0,0,0,0.55)" : "0 8px 0 rgba(0,0,0,0.35)" }}>{txt}</div>
       <div style={base}>{txt}</div>
     </AbsoluteFill>
   );
