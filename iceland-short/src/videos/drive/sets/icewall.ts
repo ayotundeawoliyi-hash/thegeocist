@@ -9,7 +9,8 @@ import { needPH, ph } from "./phProps";
 import { preloadActor, createActor, Actor, ACTOR_STYLE } from "./wactor";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { buildStages, Stages, BX, CX, DZ, shatter, showCrack } from "./icewall_stages";
-ACTOR_STYLE.flatBoots = true;   // 2D boots (user note)
+import { MOUTH } from "./icewallMouth";
+ACTOR_STYLE.flatBoots = true; ACTOR_STYLE.sideBoots = true; ACTOR_STYLE.bootScale = 0.86; ACTOR_STYLE.legW = 1.35;   // 2D side-view boots, thicker leg lines (user notes)
 
 needTex(["sandstone_blocks_08", "baseball_playground", "dark_wooden_planks", "snow_02"]);
 needPH(["hatchet", "Barrel_01", "wooden_crate_01", "wooden_bucket_01", "rock_07", "stone_01", "wooden_lantern_01"]);
@@ -203,20 +204,39 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   for (let i = 0; i < 22; i++) { const x = -9 + ((i * 7.3) % 18), z = -5 + ((i * 3.7) % 7.5); ph(R, i % 3 ? "stone_01" : "rock_07", x, 0, z, { s: i % 3 ? 0.5 + (i % 4) * 0.15 : 0.18, ry: i }); }
 }
 
-/** soft cartoon clouds far away; they drift to screen-right in every shot */
-function cloudTex() {
-  return canvasTex(512, 256, (g) => {
-    for (const [x, y, r] of [[150, 160, 80], [250, 130, 105], [360, 160, 78], [210, 175, 70], [310, 180, 72]]) {
-      const gr = g.createRadialGradient(x, y - r * 0.3, r * 0.2, x, y, r); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.75, "rgba(250,244,236,0.95)"); gr.addColorStop(1, "rgba(250,244,236,0)");
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+/** soft cartoon clouds far away: puffy white tops, a flat lavender-shaded underside; they drift to screen-right */
+function cloudTex(seed: number) {
+  return canvasTex(512, 256, (g) => { let sd = seed * 7919 + 13; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    const puffs: [number, number, number][] = []; const n = 5 + Math.floor(r() * 3);
+    for (let k = 0; k < n; k++) { const u = k / (n - 1); puffs.push([90 + u * 330 + (r() - 0.5) * 30, 175 - Math.sin(u * Math.PI) * (40 + r() * 35), 46 + Math.sin(u * Math.PI) * 42 + r() * 16]); }
+    g.save(); g.beginPath(); g.rect(0, 0, 512, 196); g.clip();   // flat bottom
+    for (const [x, y, rr] of puffs) { const gr = g.createRadialGradient(x - rr * 0.25, y - rr * 0.45, rr * 0.1, x, y, rr);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.6, "#fff8f0"); gr.addColorStop(0.92, "#f3e2e6"); gr.addColorStop(1, "rgba(243,226,230,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
+    const sh = g.createLinearGradient(0, 120, 0, 196); sh.addColorStop(0, "rgba(206,182,214,0)"); sh.addColorStop(1, "rgba(206,182,214,0.75)");
+    g.globalCompositeOperation = "source-atop"; g.fillStyle = sh; g.fillRect(0, 0, 512, 196); g.restore();
   });
 }
+let SKY: THREE.Mesh | null = null;
+const SKY_U = { hor: { value: new THREE.Color("#ffd9a2") }, mid: { value: new THREE.Color("#a6cbf2") }, top: { value: new THREE.Color("#5b98e2") }, sunD: { value: new THREE.Vector3(0, 0.1, -1) }, glow: { value: new THREE.Color("#fff0c8") } };
+/** this film's own sky: warm cream at the horizon (= the fog colour, so the far sand melts into it), turning blue fast,
+ *  so the narrow vertical frame shows blue sky above the castle instead of a pale band; a soft sun glow low in front */
+function skyDome(R: THREE.Group) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(2000, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: SKY_U,
+    vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform vec3 hor; uniform vec3 mid; uniform vec3 top; uniform vec3 glow; uniform vec3 sunD; varying vec3 vD;
+      void main(){ vec3 d = normalize(vD); float y = d.y;
+        vec3 c = mix(hor, mid, smoothstep(0.0, 0.16, y)); c = mix(c, top, smoothstep(0.12, 0.7, y)); if (y < 0.0) c = hor;
+        float s = max(0.0, dot(d, normalize(sunD))); c = mix(c, glow, pow(s, 6.0) * 0.45);
+        gl_FragColor = vec4(c, 1.0); }` }));
+  m.renderOrder = -9; m.frustumCulled = false; m.userData.noInk = true; R.add(m); SKY = m;
+}
 function clouds(R: THREE.Group) {
-  const G = new THREE.Group(); R.add(G); const t = cloudTex();
-  for (let i = 0; i < 32; i++) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false, opacity: 0.92 }));
-    const a = (i / 32) * Math.PI * 2 + (i % 3) * 0.06, d = 240 + (i % 4) * 30, el = 0.35 + (i % 4) * 0.05, s = 55 + (i % 3) * 20;
-    m.scale.set(s, s, 1); m.position.set(Math.sin(a) * d * Math.cos(el), d * Math.sin(el), Math.cos(a) * d * Math.cos(el)); m.userData.base = m.position.clone(); m.renderOrder = -10; G.add(m);
+  const G = new THREE.Group(); R.add(G); const texs = [0, 1, 2, 3].map(cloudTex);
+  for (let i = 0; i < 44; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: texs[i % 4], transparent: true, depthWrite: false, fog: false, opacity: 0.96 }));
+    const a = (i / 44) * Math.PI * 2 + (i % 3) * 0.05, d = 300 + (i % 4) * 45, el = 0.045 + ((i * 7) % 5) * 0.03 + (i % 2) * 0.012, s = 38 + ((i * 5) % 4) * 16;
+    m.scale.set(s, s, 1); m.position.set(Math.sin(a) * d * Math.cos(el), d * Math.sin(el), Math.cos(a) * d * Math.cos(el)); m.userData.base = m.position.clone(); m.renderOrder = -8; G.add(m);
   }
   return G;
 }
@@ -249,6 +269,7 @@ function windAndFire(t: number) {
   }
 }
 function driftClouds(t: number, cam: THREE.Camera) {
+  if (SKY) { cam.getWorldPosition(SKY.position); SKY.parent?.worldToLocal(SKY.position); }
   if (!CL) return; _r.setFromMatrixColumn(cam.matrixWorld, 0); _r.y = 0; _r.normalize();   // the camera's right
   for (const c of CL.children) { c.position.copy(c.userData.base as THREE.Vector3).addScaledVector(_r, t * 6); c.quaternion.copy(cam.quaternion); }
 }
@@ -260,6 +281,8 @@ function build(root: THREE.Group) {
   // floor: packed arena sand
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), sandMat());
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; R.add(floor);
+  { const fm = sandMat(); (fm.map as THREE.Texture).repeat.set(14 * 1400 / 120, 14 * 1400 / 120); const far = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), fm);
+    far.rotation.x = -Math.PI / 2; far.position.y = -0.015; R.add(far); }
   // pebbles and grit scattered on the sand (a tiled decal of small dots)
   const grit = canvasTex(1024, 1024, (g) => { let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     for (let c = 0; c < 9; c++) { const cx = r() * 1024, cy = r() * 1024, n = 3 + Math.floor(r() * 6);
@@ -298,6 +321,28 @@ function build(root: THREE.Group) {
   // battlements and a string course
   for (let x = -15.6; x < 16; x += 1.3) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.8, 1.0), stone); m.position.set(x, 6.6, WZ - 0.5); m.castShadow = true; R.add(m); }
   const course = new THREE.Mesh(new THREE.BoxGeometry(32, 0.22, 0.18), stoneTrim); course.position.set(0, 4.3, WZ + 0.05); R.add(course);
+  // a machicolated parapet: the battlements sit on a corbelled ledge that juts out, with dark drop-holes between corbels
+  { const ledge = new THREE.Mesh(new THREE.BoxGeometry(32, 0.28, 0.5), stoneTrim); ledge.position.set(0, 6.06, WZ + 0.05); ledge.castShadow = ledge.receiveShadow = true; R.add(ledge);
+    const holeM = new THREE.MeshBasicMaterial({ color: "#2a1c16" });
+    for (let x = -15.6; x < 16; x += 0.65) { const cb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.42, 0.42), stoneTrim); cb.position.set(x, 5.75, WZ + 0.06); cb.castShadow = true; R.add(cb);
+      const hl = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.2), holeM); hl.position.set(x + 0.325, 5.84, WZ + 0.002); R.add(hl); } }
+  // grime: rain streaks under the ledge and a dusty band of sand splashed up along the foot of the wall
+  { const gT = canvasTex(1024, 256, (g) => { let sd = 3; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      const foot = g.createLinearGradient(0, 256, 0, 150); foot.addColorStop(0, "rgba(150,92,40,0.55)"); foot.addColorStop(1, "rgba(150,92,40,0)"); g.fillStyle = foot; g.fillRect(0, 0, 1024, 256);
+      for (let i = 0; i < 26; i++) { const x = r() * 1024, w = 6 + r() * 18, h = 30 + r() * 90; const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(70,50,40,0.28)"); gr.addColorStop(1, "rgba(70,50,40,0)");
+        g.fillStyle = gr; g.fillRect(x, 0, w, h); } });
+    const foot = new THREE.Mesh(new THREE.PlaneGeometry(32, 1.4), new THREE.MeshStandardMaterial({ map: gT, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
+    (foot.material as THREE.MeshStandardMaterial).map!.repeat.set(1, 1); foot.position.set(0, 0.7, WZ + 0.004); foot.receiveShadow = true; R.add(foot);
+    const streak = new THREE.Mesh(new THREE.PlaneGeometry(32, 2.2), new THREE.MeshStandardMaterial({ map: gT, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
+    (streak.material as THREE.MeshStandardMaterial).map = gT.clone(); const st = (streak.material as THREE.MeshStandardMaterial).map!; st.repeat.set(1, -0.55); st.offset.set(0.3, 0.55); st.wrapT = THREE.RepeatWrapping; st.needsUpdate = true;
+    streak.position.set(0, 4.5, WZ + 0.004); R.add(streak); }
+  // painted heraldic shields hung along the wall between the banners and the towers
+  { const shT = canvasTex(256, 300, (g) => { const path = () => { g.beginPath(); g.moveTo(20, 20); g.lineTo(236, 20); g.lineTo(236, 140); g.quadraticCurveTo(230, 240, 128, 285); g.quadraticCurveTo(26, 240, 20, 140); g.closePath(); };
+      g.save(); path(); g.clip(); g.fillStyle = "#2f4f8f"; g.fillRect(0, 0, 256, 300); g.fillStyle = "#e9c15a"; g.fillRect(108, 0, 40, 300); g.fillRect(0, 110, 256, 40);
+      const sh = g.createLinearGradient(0, 0, 256, 300); sh.addColorStop(0, "rgba(255,255,255,0.25)"); sh.addColorStop(1, "rgba(0,0,0,0.3)"); g.fillStyle = sh; g.fillRect(0, 0, 256, 300); g.restore();
+      g.lineWidth = 14; g.strokeStyle = "#c9a04a"; path(); g.stroke(); g.lineWidth = 4; g.strokeStyle = "#1d1823"; path(); g.stroke(); });
+    for (const x of [-6.6, -9.8, 6.6, 9.8]) { const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.0), new THREE.MeshStandardMaterial({ map: shT, alphaTest: 0.5, roughness: 0.5, metalness: 0.1 }));
+      s2.position.set(x, 3.4, WZ + 0.05); s2.castShadow = true; R.add(s2); } }
   // the gate: two plank leaves, iron straps with rivets, a brass ring
   const planks = phMat("dark_wooden_planks", 1.0, { color: "#c78a55", rough: 0.85 });
   const iron = new THREE.MeshStandardMaterial({ color: "#2e2c30", roughness: 0.55, metalness: 0.6 });
@@ -366,7 +411,7 @@ function build(root: THREE.Group) {
   // a hidden step behind the ice wall for the lord and the peasant to stand on
   const step = new THREE.Mesh(new THREE.BoxGeometry(6, 1.3, 1.2), new THREE.MeshStandardMaterial({ color: "#8a6a48" })); step.position.set(0, 0.65, IZ - 1.1); R.add(step);
   details(R, stone, stoneTrim, snow, WZ, IZ);
-  CL = clouds(R);
+  CL = clouds(R); skyDome(R);
   // cast
   for (const w of ["brute", "soldier1", "soldier2", "lord", "peasant1", "peasant2", "captain", "hank"]) A[w] = createActor(w);
   ST = buildStages(R, ice);
@@ -399,23 +444,34 @@ function walkS(len: number, v0: number, ramp: number, tau: number) {
 }
 const hold = (obj: THREE.Object3D, a: Actor, side: "left" | "right") => { if (obj.parent !== a.socket(side)) { a.socket(side).add(obj); obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); } };
 
-/** an overhead axe chop at a target, looping with period P from t0: wind up, strike, bounce back off the ice */
+/** an overhead axe chop at a target, looping with period P from t0: wind up, strike, bounce back off the ice.
+ *  The axe swings in the actor's facing plane: handle angle th from the facing direction up (rad); the head sits AX
+ *  along the handle from the fist and the blade edge leads the swing (perpendicular to the handle, in the swing plane).
+ *  Hatchet in the socket: head opposite the fingers (aim), blade opposite the palm, so aim = -handle, palm = -edge. */
 function chop(a: Actor, h: number, tgt: THREE.Vector3, lt: number, P: number, side: "right" | "left" = "right") {
-  const ph = ((lt % P) + P) % P / P;
-  const up = L(a, h, side === "right" ? 0.12 : -0.12, 1.32, -0.12), back = L(a, h, side === "right" ? 0.25 : -0.25, 1.15, -0.3);
-  let p: THREE.Vector3, bend = 0, face = "m_angry", aim = v(0, -1, 0);
-  if (ph < 0.45) { p = up.clone().lerp(back, sst(0.25, 0.45, ph)); bend = -0.12; aim = v(0, -1, -0.2); }
-  else if (ph < 0.58) { const k = sst(0.45, 0.58, ph); p = back.clone().lerp(tgt, k); bend = -0.12 + 0.3 * k; aim = tgt.clone().sub(a.position).setY(0).normalize().multiplyScalar(-1).add(v(0, -0.6, 0)); }
-  else if (ph < 0.78) { const k = sst(0.58, 0.78, ph); p = tgt.clone().lerp(back, k); bend = 0.18 - 0.45 * k; face = "m_shock"; aim = v(0, -1, -0.3); }
-  else { const k = sst(0.78, 1, ph); p = back.clone().lerp(up, k); bend = -0.27 + 0.15 * k; face = ph < 0.9 ? "m_shock" : "m_angry"; }
-  return { goal: { at: p, hand: { grip: 0.016 } as const, aim }, bend, face, hit: ph >= 0.56 && ph < 0.6 };
+  const ph = ((lt % P) + P) % P / P, AX = 0.42;
+  const f = v(Math.sin(h), 0, Math.cos(h)), up = v(0, 1, 0), rt = v(-Math.cos(h), 0, Math.sin(h)).multiplyScalar(side === "right" ? 1 : -1);
+  const H = (th: number) => f.clone().multiplyScalar(Math.cos(th)).addScaledVector(up, Math.sin(th));
+  const E = (th: number) => f.clone().multiplyScalar(Math.sin(th)).addScaledVector(up, -Math.cos(th));
+  const b = a.position, TH_UP = 2.35, TH_BACK = 2.75, TH_HIT = 0.62, TH_BOUNCE = 1.55;
+  const hUp = b.clone().addScaledVector(up, 1.18).addScaledVector(f, 0.02).addScaledVector(rt, 0.13);
+  const hBack = b.clone().addScaledVector(up, 1.1).addScaledVector(f, -0.1).addScaledVector(rt, 0.15);
+  const hHit = tgt.clone().addScaledVector(H(TH_HIT), -AX), hBounce = hHit.clone().lerp(hBack, 0.45).addScaledVector(up, 0.08);
+  let p: THREE.Vector3, th: number, bend = 0, face = "m_angry";
+  if (ph < 0.45) { const k = sst(0.2, 0.45, ph); p = hUp.clone().lerp(hBack, k); th = TH_UP + (TH_BACK - TH_UP) * k; bend = -0.06 - 0.08 * k; }
+  else if (ph < 0.58) { const k = sst(0.45, 0.58, ph); p = hBack.clone().lerp(hHit, k); th = TH_BACK + (TH_HIT - TH_BACK) * k; bend = -0.14 + 0.36 * k; }
+  else if (ph < 0.78) { const k = sst(0.58, 0.78, ph); p = hHit.clone().lerp(hBounce, k); th = TH_HIT + (TH_BOUNCE - TH_HIT) * k; bend = 0.22 - 0.3 * k; face = "m_shock"; }
+  else { const k = sst(0.78, 1, ph); p = hBounce.clone().lerp(hUp, k); th = TH_BOUNCE + (TH_UP - TH_BOUNCE) * k; bend = -0.08 + 0.02 * k; face = ph < 0.9 ? "m_shock" : "m_angry"; }
+  return { goal: { at: p, hand: { grip: 0.016 } as const, aim: H(th).negate(), palm: E(th).negate() }, bend, face, hit: ph >= 0.56 && ph < 0.6 };
 }
 
 function animate(t: number, cam: THREE.Camera) {
   for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); park(a); }
   const S = shotAt(t), lt = t - T[S];
-  const blink = (seed: number) => ((t * 0.83 + seed * 1.37) % 3.3) < 0.1;
-  const talk = (who: string) => (TALK[who] ?? []).some(([a, b]) => t >= a && t < b);
+  // extra blinks on top of the rig's own (every ~3.3 s): true forces the eyes shut, undefined leaves the rig's auto blink on
+  const blink = (seed: number) => (((t * 0.83 + seed * 1.37) % 2.9) < 0.12 ? true : undefined) as boolean | undefined;
+  // while a man's line plays, his mouth follows the loudness of the voice track (0 shut, 1 half, 2 open)
+  const talk = (who: string): number | false => (TALK[who] ?? []).some(([a, b]) => t >= a && t < b) ? Number(MOUTH[Math.round(t * 30)] ?? 0) : false;
   // defaults: props at rest
   ST.halves.forEach((hh) => { hh.position.set(0, 0, 0); hh.rotation.set(0, 0, 0); }); ST.ram.position.set(0, -40, 400);
   ST.torch.position.set(0, -40, 400); ST.drip.position.set(0, -40, 400); ST.rock.position.set(0, -40, 400); ST.moon.visible = S === "night";
@@ -426,7 +482,7 @@ function animate(t: number, cam: THREE.Camera) {
   const HIT = 43.58, march = cl01((t - 35.75) / 3.1), mz = 1.0 + (1 - sst(0, 1, march)) * 7.5;
   ST.PANELS.forEach((P, k) => { P.P.position.z = t < T.march ? 40 : mz; shatter(P.S, P.pane, t - (HIT + [0.07, 0, 0.13][k])); });
   ST.BUCKETS.forEach((G, i) => { (G.userData.tuft as THREE.Object3D).visible = t >= 28.6 + i * 1.1 || t >= T.farmtalk; });
-  if (axe.parent !== A.brute.socket("left") && S !== "throw" && S !== "push") hold(axe, A.brute, "left");
+  if (S !== "throw" && S !== "push") hold(axe, A.brute, "right");
   hold(axe2, A.soldier2, "right"); axe2.visible = S === "swing";
   // the lord's people on top of the ice wall (the hidden step behind it)
   const onTop = () => {
@@ -458,11 +514,14 @@ function animate(t: number, cam: THREE.Camera) {
     break; }
   case "swing": {
     // pull out of the ice: two of the baron's men hack at the wall; the axes bounce straight back
-    const h1 = 1.95, h2 = 1.95;
-    A.brute.position.set(-0.75, 0, -1.75); const c1 = chop(A.brute, h1, v(-0.35, 0.95, -2.2), lt - 0.1, 0.95, "left");
-    A.brute.pose = { heading: h1, face: c1.face, bend: c1.bend, crouch: 0.12, left: c1.goal, right: { at: L(A.brute, h1, 0.25, 0.5, 0.15), hand: "fist" } };
-    A.soldier2.position.set(0.95, 0, -1.8); const c2 = chop(A.soldier2, h2, v(1.35, 1.0, -2.2), lt + 0.35, 0.95, "right");
-    A.soldier2.pose = { heading: h2, face: c2.face, bend: c2.bend, crouch: 0.12, right: c2.goal, left: { at: L(A.soldier2, h2, -0.25, 0.5, 0.15), hand: "fist" } };
+    // both face the wall, turned 3/4 to the camera, and swing with the near (right) hand: the blade hits the ice first
+    const h1 = 2.3, h2 = 2.3, wz = -2.2 + 0.04, f1 = v(Math.sin(h1), 0, Math.cos(h1));
+    A.brute.position.set(-0.85, 0, -1.72); const r1 = (wz - (-1.72)) / f1.z, t1 = A.brute.position.clone().addScaledVector(f1, r1).setY(0.95);
+    const c1 = chop(A.brute, h1, t1, lt - 0.1, 0.95, "right");
+    A.brute.pose = { heading: h1, face: c1.face, bend: c1.bend, crouch: 0.1, blink: blink(4), right: c1.goal, left: { at: L(A.brute, h1, -0.24, 0.48, 0.12), hand: "fist" } };
+    A.soldier2.position.set(0.85, 0, -1.75); const r2 = (wz - (-1.75)) / f1.z, t2 = A.soldier2.position.clone().addScaledVector(f1, r2).setY(1.0);
+    const c2 = chop(A.soldier2, h2, t2, lt + 0.35, 0.95, "right");
+    A.soldier2.pose = { heading: h2, face: c2.face, bend: c2.bend, crouch: 0.1, blink: blink(5), right: c2.goal, left: { at: L(A.soldier2, h2, -0.24, 0.48, 0.12), hand: "fist" } };
     A.lord.position.set(-0.1, 1.3, -3.3); A.lord.pose = { heading: 0.2, face: "m_smirk", blink: blink(1) };
     break; }
   case "ram": {
@@ -511,7 +570,7 @@ function animate(t: number, cam: THREE.Camera) {
     const up = S === "baron" ? sst(0, 0.35, lt) : 0, hb = Math.PI + 0.1;
     A.captain.position.set(BX - 6.0, 0.34 * up, 2.3); A.soldier2.position.set(BX - 6.75, 0, 2.35);   // he climbs onto the hedge root to shout (feet hidden by the hedge)
     A.captain.pose = { heading: hb, face: S === "spy" ? "m_angry" : "m_angry", talk: talk("captain"), crouch: 0.12 * (1 - up), blink: blink(6),
-      right: S === "baron" && lt > 0.3 ? { at: L(A.captain, hb, 0.18, 0.9 + (t > 16.2 && t < 16.6 ? 0.06 : 0), 0.42), hand: "point", aim: v(0.15, 0.1, -1) } : { at: L(A.captain, hb, 0.2, 0.62, 0.3), hand: "relaxed" },
+      right: S === "baron" && lt > 0.3 ? { at: L(A.captain, hb, 0.44, 0.92 + (t > 16.2 && t < 16.6 ? 0.06 : 0), 0.18), hand: "point", aim: v(0.85, 0.28, -0.45) }   /* points out to the side (toward the river), not into the lens */ : { at: L(A.captain, hb, 0.2, 0.62, 0.3), hand: "relaxed" },
       left: { at: L(A.captain, hb, -0.25, S === "baron" ? 0.48 : 0.62, S === "baron" ? 0.12 : 0.3), hand: S === "baron" ? "fist" : "relaxed" } };
     A.soldier2.pose = { heading: hb + 0.15, face: S === "baron" ? "m_shock" : "rest", crouch: 0.15, blink: blink(7), left: { at: L(A.soldier2, hb, -0.2, 0.62, 0.3), hand: "relaxed" } };
     A.peasant1.position.set(BX - 0.4, 0, -1.6); A.peasant1.pose = { heading: Math.PI * 0.85, face: "m_happy" };
@@ -555,8 +614,8 @@ function animate(t: number, cam: THREE.Camera) {
       A.captain.position.set(CX + 6.4, 0, 1.8); A.captain.pose = { heading: -2.3, face: "m_happy", right: { at: L(A.captain, -2.3, 0.3, 0.46, 0), hand: "fist" }, left: { at: L(A.captain, -2.3, -0.3, 0.46, 0), hand: "fist" } };
     } else {
       const h = 2.2; A.brute.position.set(CX + 3.15, 0, 1.75);
-      const c = chop(A.brute, h, v(CX + 3.85, 0.95, 1.3), lt + 0.65, 1.6, "left");
-      A.brute.pose = { heading: h, face: lt > 0.3 ? "m_shock" : "m_angry", bend: c.bend, crouch: 0.12, left: c.goal, right: { at: L(A.brute, h, 0.25, 0.5, 0.15), hand: "fist" } };
+      const c = chop(A.brute, h, v(CX + 3.85, 0.95, 1.3), lt + 0.65, 1.6, "right");
+      A.brute.pose = { heading: h, face: lt > 0.3 ? "m_shock" : "m_angry", bend: c.bend, crouch: 0.12, right: c.goal, left: { at: L(A.brute, h, -0.25, 0.5, 0.15), hand: "fist" } };
       const k = sst(0.24, 0.5, lt); showCrack(ST.bigCrack, k); showCrack(ST.bigCrack2, sst(0.3, 0.6, lt));
       A.captain.position.set(CX + 6.4, 0, 1.8); A.captain.pose = { heading: -2.3, face: lt > 0.35 ? "m_shock" : "m_happy" };
     }
@@ -595,7 +654,7 @@ function animate(t: number, cam: THREE.Camera) {
     });
     if (S === "dare") {   // the baron leans out past the edge of his pane and shouts at the lord
       const k = sst(0, 0.3, lt); A.captain.position.set(0.05 + 0.72 * k, 0, zs[1] - 0.15); A.captain.pose = { ...A.captain.pose, heading: Math.PI - 0.2, crouch: 0.1, lean: -0.25 * k,
-        right: { at: L(A.captain, Math.PI - 0.2, 0.2, 0.95, 0.4), hand: "point", aim: v(0, 0.3, -1) } };
+        right: { at: L(A.captain, Math.PI - 0.2, 0.44, 1.18 + Math.abs(Math.sin(lt * 9)) * 0.05 * k, 0.12), hand: "fist", aim: v(0.3, 1, 0) } };   /* shakes a fist up beside his helmet, clear of his face */
     }
     if (S === "toss" || (S === "smash" && t < HIT)) {   // the lord's man lobs one rock
       const rel = 42.9; const u = (t - rel) / (HIT - rel);
@@ -624,8 +683,8 @@ function animate(t: number, cam: THREE.Camera) {
     break; }
   case "end": {
     // the baron looks through the empty frame where his wall used to be: a very cold window
-    A.captain.position.set(0.05, 0, 1.55); A.captain.pose = { heading: Math.PI, face: t > 60.0 ? "m_angry" : "m_shock", blink: blink(6) || (t > 59.6 && t < 59.75),
-      right: t > 59.3 ? { at: v(0.12 + Math.sin(t * 5) * 0.04, 0.72, 0.95 + (t - 59.3) * 0.1), hand: "open", palm: v(0, 0, -1) } : null };
+    A.captain.position.set(0.05, 0, 1.55); A.captain.pose = { heading: Math.PI, face: t > 60.0 ? "m_angry" : "m_shock", blink: blink(6) || (t > 59.6 && t < 59.75) || undefined,
+      right: t > 59.3 ? { at: v(0.05 + 0.5, 0.86 + Math.sin(t * 5) * 0.03, 1.2), hand: "open", palm: v(0, 0, -1) } : null };   /* feels the empty air out to his side, not over his chest */
     A.soldier1.position.set(-1.75, 0, 1.85); A.soldier1.pose = { heading: Math.PI, face: "m_shock" };
     A.brute.position.set(1.75, 0, 1.85); A.brute.pose = { heading: Math.PI, face: "m_shock" };
     onTop();
@@ -646,7 +705,8 @@ function look(scene: THREE.Scene, t: number) {
     if (h.isHemisphereLight) { h.color.set(night ? "#8fa8ff" : "#ffeedd"); h.groundColor.set(night ? "#3a4a7a" : lab ? "#8a6a4a" : "#d9a060"); h.intensity = night ? 0.7 : lab ? 1.9 : 1.2; }
     if (d.isDirectionalLight) { d.color.set(night ? "#b8c8ff" : "#ffd6a0"); d.intensity = night ? 1.4 : 3.8; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
   (scene as unknown as { environmentIntensity: number }).environmentIntensity = night ? 0.25 : 0.45;
-  scene.fog = new THREE.Fog(night ? "#26355e" : "#f4cf94", 22, 160);
+  scene.fog = new THREE.Fog(night ? "#26355e" : "#f4cf94", 22, 260);
+  SKY_U.hor.value.set(night ? "#26355e" : "#f4cf94"); SKY_U.mid.value.set(night ? "#1c2c5c" : "#a6cbf2"); SKY_U.top.value.set(night ? "#0e1838" : "#5b98e2"); SKY_U.glow.value.set(night ? "#3a4c88" : "#fff0c8");
 }
 
 type SO = { sunAz?: number; sunEl?: number; dof?: number; focus?: V3; ease?: "b" | "s" | "l"; whipIn?: number; whipOut?: number; exposure?: number; shake?: [number, number]; roll?: number };
@@ -675,7 +735,7 @@ const SHOTS = [
   shot("ram", [3.9, 1.6, 2.4], [3.6, 1.45, 1.8], [-1.0, 0.75, -0.4], [-0.85, 0.75, -1.0], 44, { sunAz: 0.9, ease: "l", shake: [5.8, 0.05], dof: 0.6, focus: [-0.8, 0.7, -1.2] }),
   shot("fire", [2.3, 1.05, -0.35], [2.05, 1.0, -0.55], [0.3, 0.85, -1.9], [0.35, 0.85, -1.95], 36, { sunAz: 1.1, dof: 2.0, focus: [0.45, 0.92, -2.18], ease: "l" }),
   shot("lord", [0.45, 0.55, 0.9], [0.3, 0.75, -0.3], [0.0, 1.95, -3.2], [0.0, 1.85, -3.2], 40, { sunAz: 0.7, sunEl: 26, dof: 1.6, focus: [0, 1.7, -3.2], whipOut: 1.3 }),
-  shot("river", [BX - 6.5, 2.5, 4.6], [BX - 2.2, 2.3, 3.6], [BX - 4.0, 0.2, -2.6], [BX + 2.2, 1.5, -7.0], 44, { sunAz: 0.75, whipIn: 1.3, ease: "s" }),
+  shot("river", [BX - 6.5, 2.5, 4.6], [BX - 2.2, 2.3, 3.6], [BX - 1.6, 0.35, -3.6], [BX + 2.2, 1.5, -7.0], 44, { sunAz: 0.75, whipIn: 1.3, ease: "s" }),
   shot("spy", [BX - 5.3, 1.25, -1.0], [BX - 5.5, 1.2, -0.5], [BX - 6.3, 0.85, 2.2], [BX - 6.35, 0.85, 2.2], 38, { sunAz: -2.4, sunEl: 22, dof: 2.2, focus: [BX - 6.2, 0.85, 2.25], ease: "l" }),
   shot("baron", [BX - 5.6, 1.55, 0.2], [BX - 5.7, 1.5, 0.45], [BX - 5.96, 1.14, 2.3], [BX - 5.98, 1.14, 2.3], 36, { sunAz: -2.4, sunEl: 22, dof: 2.6, focus: [BX - 5.97, 0.95, 2.3], ease: "l" }),
   shot("build", [CX + 3.2, 0.55, 4.6], [CX + 3.6, 2.4, 5.6], [CX - 0.4, 0.9, -2.6], [CX + 0.2, 2.45, -2.9], 44, { sunAz: 0.8, sunEl: 24, whipIn: -1.3, ease: "s", dof: 0.5, focus: [CX + 0.4, 1.8, -2.8] }),

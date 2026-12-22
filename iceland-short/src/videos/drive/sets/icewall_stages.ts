@@ -240,13 +240,30 @@ export function buildStages(R: THREE.Group, iceMats: THREE.Material[]) {
   const A = new THREE.Group(); R.add(A);
   // the battering ram: a bark log with iron bands; two halves that split apart
   const ram = new THREE.Group(); A.add(ram);
-  const bark = phMat("dark_wooden_planks", 1.0, { color: "#8a5a34", rx: 1, ry: 3 });
+  // painted bark: warm brown with long dark fissures along the log, light ridges, a few knots (u = round, v = along)
+  const barkT = canvasTex(512, 512, (g) => { let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = "#9c6a3c"; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 70; i++) { const x = r() * 512, w = 2 + r() * 6, dark = r() < 0.6; g.strokeStyle = dark ? `rgba(60,34,18,${0.35 + r() * 0.4})` : `rgba(214,160,104,${0.25 + r() * 0.3})`; g.lineWidth = w;
+      g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 512; y += 32) g.lineTo(x + Math.sin(y * 0.02 + i) * 6 + (r() - 0.5) * 4, y); g.stroke(); }
+    for (let i = 0; i < 6; i++) { const x = r() * 512, y = r() * 512; g.fillStyle = "rgba(58,32,16,0.8)"; g.beginPath(); g.ellipse(x, y, 10 + r() * 8, 16 + r() * 8, 0, 0, 7); g.fill();
+      g.strokeStyle = "rgba(220,170,110,0.5)"; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 16, 24, 0, 0, 7); g.stroke(); } });
+  barkT.wrapS = barkT.wrapT = THREE.RepeatWrapping; barkT.repeat.set(1, 2);
+  const ringsT = canvasTex(256, 256, (g) => { g.fillStyle = "#e2b47a"; g.fillRect(0, 0, 256, 256);
+    for (let k = 1; k < 12; k++) { g.strokeStyle = `rgba(150,96,50,${0.35 + (k % 3) * 0.15})`; g.lineWidth = 2 + (k % 2) * 2; g.beginPath(); g.arc(128 + Math.sin(k) * 3, 128, k * 10.5, 0, 7); g.stroke(); }
+    g.strokeStyle = "#5a3518"; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.stroke(); });
+  const bark = new THREE.MeshStandardMaterial({ map: barkT, roughness: 0.85, metalness: 0 }), rings = new THREE.MeshStandardMaterial({ map: ringsT, roughness: 0.8 });
+  const rope = new THREE.MeshStandardMaterial({ color: "#c9a56a", roughness: 0.9 }), rivet = new THREE.MeshStandardMaterial({ color: "#2c2c30", roughness: 0.4, metalness: 0.8 });
   const halves = [0, 1].map((k) => { const H = new THREE.Group(); ram.add(H); const L = 1.3;
-    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, L, 18), bark); log.rotation.z = Math.PI / 2; log.position.x = (k ? 1 : -1) * L / 2; H.add(log);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.07, 18), iron); band.rotation.z = Math.PI / 2; band.position.x = (k ? 1 : -1) * (L - 0.15); H.add(band);
-    const jagT = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.12, 9), phMat("dark_wooden_planks", 1.0, { color: "#e0b27a" })); jagT.rotation.z = k ? Math.PI / 2 : -Math.PI / 2; jagT.position.x = (k ? 1 : -1) * 0.02; H.add(jagT);
-    if (!k) { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 10), iron); cap.scale.set(0.5, 1, 1); cap.position.x = -L; H.add(cap); }
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.165, L, 20), [bark, rings, rings]); log.rotation.z = Math.PI / 2; log.position.x = (k ? 1 : -1) * L / 2; H.add(log);
+    for (const bx of k ? [L - 0.18, L - 0.5] : [-(L - 0.22), -0.5]) {   // iron bands with rivets
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.06, 20), iron); band.rotation.z = Math.PI / 2; band.position.x = bx; H.add(band);
+      for (let q = 0; q < 6; q++) { const a = (q / 6) * Math.PI * 2, rv = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), rivet); rv.position.set(bx, Math.cos(a) * 0.175, Math.sin(a) * 0.175); H.add(rv); } }
+    const stub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.1, 8), [bark, rings, rings]); stub.position.set((k ? 1 : -1) * 0.75, 0.17, -0.04); stub.rotation.z = (k ? -1 : 1) * 0.3; H.add(stub);   // branch stub
+    const jagT = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.12, 9), rings); jagT.rotation.z = k ? Math.PI / 2 : -Math.PI / 2; jagT.position.x = (k ? 1 : -1) * 0.02; H.add(jagT);
+    if (!k) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.175, 0.16, 20), iron); cap.rotation.z = Math.PI / 2; cap.position.x = -L - 0.08; H.add(cap);   // iron ram head
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), iron); nose.position.x = -L - 0.16; H.add(nose); }
     return shadow(H) as THREE.Group; });
+  for (const gx of [-0.75, -0.45, 0.55, 0.85]) { const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 8, 18), rope); loop.position.set(gx, -0.13, 0.1); loop.rotation.y = Math.PI / 2; loop.rotation.x = 0.5; halves[gx < 0 ? 0 : 1].add(loop); shadow(loop); }   // rope handles
   const ramGrips = [0, 1, 2, 3].map(() => { const o = new THREE.Object3D(); ram.add(o); return o; });
   ramGrips[0].position.set(-0.75, 0, 0.17); ramGrips[1].position.set(-0.45, 0, 0.17); ramGrips[2].position.set(0.55, 0, 0.17); ramGrips[3].position.set(0.85, 0, 0.17);
   // a hand torch

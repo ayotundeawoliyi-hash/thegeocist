@@ -59,7 +59,7 @@ export type HandPose = "relaxed" | "fist" | "point" | "open" | "wave" | "pinch" 
 type Dir = THREE.Vector3 | V3;
 export type ArmGoal = null | undefined | { at: Dir; hand?: HandPose; aim?: Dir; palm?: Dir; elbow?: Dir } | { obj: THREE.Object3D; hand?: HandPose; elbow?: Dir };
 export type Pose = {
-  face?: string; talk?: boolean; blink?: boolean;
+  face?: string; talk?: boolean | number; blink?: boolean;   // talk: true = random flap, or a number 0/1/2 = mouth openness this frame (from the voice)
   heading?: number; facing?: Dir; back?: boolean; lookAt?: Dir; headTurn?: number; nod?: number; turn?: -1 | 0 | 1;
   lean?: number; bend?: number; squash?: number; crouch?: number;
   legs?: "stand" | "crouch" | "squat" | "kneel" | "sit" | "none"; sit?: { height?: number; feetFwd?: number; floor?: number };
@@ -171,7 +171,7 @@ class InkTube {
 type Chain = { root: THREE.Group; j2: THREE.Group; base: THREE.Vector3; bx: THREE.Vector3; by: THREE.Vector3; bz: THREE.Vector3; l1: number; l2: number; r: number };
 const BALL_HANDS = true, BALL_R = 17, FLAT_FEET = false;
 /** per-video style switches. flatBoots: boots drawn flat (unlit boot colour, ink outline), like the 2D drawn boots of the sprite kit */
-export const ACTOR_STYLE = { flatBoots: false };
+export const ACTOR_STYLE = { flatBoots: false, sideBoots: false, legW: 1, bootScale: 1 };   // sideBoots: flat boots drawn in side view (toe forward)
 /** each character's own boot colour (separates the boot from the black ink leg) */
 const BOOT_COLORS: Record<string, string> = { ron: "#8a5424", dale: "#c08a45", earl: "#4f6386", gus: "#6e3b2a", mort: "#5a6b3c", bud: "#7b2f2f", stan: "#3f5a6e", vic: "#8c6a3a",
   brute: "#6b4226", soldier1: "#5e3c22", soldier2: "#5e3c22", captain: "#4a2e1c", lord: "#3e2a1e", spy: "#4f4030", peasant1: "#8a6236", peasant2: "#7a5230" };   // drawing units
@@ -257,6 +257,7 @@ class InkHand {
 const bootTexCache = new Map<string, THREE.Texture>();
 function bootTex(color: string) {
   let t = bootTexCache.get(color); if (t) return t;
+  if (ACTOR_STYLE.sideBoots) { t = sideBootTex(color); bootTexCache.set(color, t); return t; }
   const c = document.createElement("canvas"); c.width = 192; c.height = 256; const g = c.getContext("2d")!; g.translate(192, 0); g.scale(-1, 1);   // drawn toe-left, mirrored so the toe points +x like the rig expects
   // the ninja-short boot: a rounded leather column seen from the front, rounded top, glossy cylinder shading, two
   // thin straps, one light streak, a little toe bump at the foot and fringe strokes, thick ink outline. Ground at y 240.
@@ -280,10 +281,44 @@ function bootTex(color: string) {
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; bootTexCache.set(color, t); return t;
 }
 
+/** a medieval leather boot in side view (drawn toe-left, then mirrored so the toe points +x): a turned-down cuff, a
+ *  slim shaft with cylinder shading, an ankle strap and buckle, a rounded toe that tips up a little, a dark sole and heel,
+ *  thick ink outline. Same frame as bootTex: 192x256 canvas, the leg comes down at x 96, ground at y 240. */
+function sideBootTex(color: string) {
+  const c = document.createElement("canvas"); c.width = 192; c.height = 256; const g = c.getContext("2d")!; g.translate(192, 0); g.scale(-1, 1);
+  const base = new THREE.Color(color), hx = (c2: THREE.Color) => "#" + c2.getHexString();
+  const dark = hx(base.clone().lerp(new THREE.Color("#000000"), 0.42)), lite = hx(base.clone().lerp(new THREE.Color("#ffffff"), 0.3)), cuffC = hx(base.clone().lerp(new THREE.Color("#f2d6a8"), 0.38));
+  const INKC = "#1d1823", SX0 = 70, SX1 = 124, TOP = 86, GR = 238;
+  const body = () => { g.beginPath(); g.moveTo(SX0, TOP); g.lineTo(SX0 + 1, 172);
+    g.bezierCurveTo(SX0 - 6, 188, 40, 194, 26, 206); g.bezierCurveTo(12, 216, 8, 226, 16, 232); g.lineTo(22, GR);
+    g.lineTo(SX1 + 4, GR); g.bezierCurveTo(SX1 + 8, GR - 8, SX1 + 6, 210, SX1 + 2, 196); g.lineTo(SX1, TOP); g.closePath(); };
+  g.save(); body(); g.clip();
+  const gr = g.createLinearGradient(SX0 - 10, 0, SX1 + 6, 0); gr.addColorStop(0, lite); gr.addColorStop(0.35, color); gr.addColorStop(1, dark);
+  g.fillStyle = gr; g.fillRect(0, 0, 192, 256);
+  const ft = g.createLinearGradient(0, 196, 0, GR); ft.addColorStop(0, "rgba(255,255,255,0.12)"); ft.addColorStop(1, "rgba(0,0,0,0.22)"); g.fillStyle = ft; g.fillRect(0, 196, 192, 50);
+  g.strokeStyle = "rgba(255,255,255,0.32)"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(SX0 + 12, TOP + 18); g.lineTo(SX0 + 12, 168); g.stroke();   // shine
+  g.beginPath(); g.moveTo(30, 212); g.quadraticCurveTo(48, 200, 66, 199); g.stroke();
+  g.fillStyle = "#2a1f1c"; g.fillRect(0, GR - 9, 192, 12);                                          // sole
+  g.fillStyle = "#2a1f1c"; g.fillRect(SX1 - 22, GR - 18, 30, 20);                                   // heel
+  g.strokeStyle = INKC; g.lineWidth = 9; g.beginPath(); g.moveTo(SX0 - 2, 168); g.quadraticCurveTo(97, 176, SX1 + 2, 166); g.stroke();   // ankle strap
+  g.strokeStyle = cuffC; g.lineWidth = 4.5; g.beginPath(); g.moveTo(SX0 - 2, 168); g.quadraticCurveTo(97, 176, SX1 + 2, 166); g.stroke();
+  g.restore();
+  g.fillStyle = "#e8c66a"; g.strokeStyle = INKC; g.lineWidth = 3.5; g.beginPath(); g.rect(SX0 + 6, 164, 13, 13); g.fill(); g.stroke();   // buckle
+  g.lineWidth = 10; g.lineJoin = "round"; g.strokeStyle = INKC; body(); g.stroke();
+  // turned-down cuff: wider than the shaft, a scalloped lower edge
+  const cuff = () => { g.beginPath(); g.moveTo(SX0 - 10, 62); g.lineTo(SX1 + 10, 62); g.lineTo(SX1 + 12, 100);
+    for (let k = 0; k <= 4; k++) { const x0 = SX1 + 12 - (k * (SX1 - SX0 + 24)) / 4; g.quadraticCurveTo(x0 - 8, 110, x0 - 15, 100); }
+    g.closePath(); };
+  g.save(); cuff(); g.clip(); const cg = g.createLinearGradient(SX0 - 10, 0, SX1 + 12, 0); cg.addColorStop(0, hx(new THREE.Color(cuffC).lerp(new THREE.Color("#ffffff"), 0.25))); cg.addColorStop(1, hx(new THREE.Color(cuffC).lerp(new THREE.Color("#000000"), 0.3)));
+  g.fillStyle = cg; g.fillRect(0, 0, 192, 256); g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 3; g.beginPath(); g.moveTo(SX0 - 10, 72); g.lineTo(SX1 + 10, 72); g.stroke(); g.restore();
+  g.lineWidth = 9; g.strokeStyle = INKC; cuff(); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
 function makeBoot(k: number, color: string, slipper: boolean) {
   if (ACTOR_STYLE.flatBoots) {   // 2D: one drawn card, turned to the camera every frame (see Actor.update)
     const g = new THREE.Group(); g.userData.flat = true;
-    const W = 100 * k, H = 133 * k, geo = new THREE.PlaneGeometry(W, H); geo.translate(0, H / 2, 0);
+    const bs = ACTOR_STYLE.bootScale, W = 100 * k * bs, H = 133 * k * bs, geo = new THREE.PlaneGeometry(W, H); geo.translate(0, H / 2, 0);
     const card = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bootTex(color), alphaTest: 0.5, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
     card.position.y = -H * (16 / 256); card.userData.noInk = true; card.castShadow = true; card.name = "card"; g.add(card);
     card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: bootTex(color), alphaTest: 0.5 });
@@ -374,7 +409,7 @@ export class Actor extends THREE.Group {
     for (const side of ["right", "left"] as const) {
       const h = new InkHand(k, side === "right" ? 1 : -1); this.hands[side] = h; this.add(h.g);
       const tb = new InkTube(5.4 * k); this.arms[side] = tb; this.add(tb.mesh);
-      const lg = new InkTube(5.0 * k, 0.9); this.legsT[side] = lg; this.add(lg.mesh);
+      const lg = new InkTube(5.0 * k * ACTOR_STYLE.legW, 0.9); this.legsT[side] = lg; this.add(lg.mesh);
       for (const r of [5.4, 5.0]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(r * k, 12, 8), INK); cap.castShadow = true; cap.userData.noInk = true; this.caps.push(cap); this.add(cap); }
       const b = makeBoot(k, BOOT_COLORS[this.who] ?? L.boots ?? "#6a4a30", L.feet === "slippers"); this.boots[side] = b; this.add(b);
       const fb = blobMesh(62 * k, 96 * k, 0.6); this.footBlob[side] = fb; this.add(fb);
@@ -400,7 +435,7 @@ export class Actor extends THREE.Group {
   walk(points: V3[], t0: number, speed = 0.5, ramp = 0.35) {
     const pts = points.map((p) => new THREE.Vector3(p[0], p[1], p[2])), cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
-    const step = clamp(55 + 60 * speed, 70, 100) * this.k;
+    const step = clamp(55 + 60 * speed, 70, speed > 1.2 ? 150 : 100) * this.k;   // fast walks / runs take longer strides instead of shuffling
     this.route = { pts, cum, len: cum[cum.length - 1], t0, v: speed, ramp, step }; return this;
   }
   get walkEnd() { const r = this.route; return r ? r.t0 + r.len / r.v + r.ramp : 0; }
@@ -452,7 +487,7 @@ export class Actor extends THREE.Group {
     const A = sideOf(from), B = sideOf(to), sg = j === 0 ? 1 : -1, ox = this.U.footX * k;
     const pa = this.pAt(from).addScaledVector(A.n, sg * ox), pb = this.pAt(to).addScaledVector(B.n, sg * ox);
     const e = sstep(0, 1, u);
-    return { p: pa.lerp(pb, e), yaw: lerpA(A.h, B.h, e), lift: Math.sin(u * Math.PI) * 24 * k * (to === from ? 0 : 1), pitch: (to === from ? 0 : 1) * (Math.sin(u * Math.PI * 2) * 0.35) };
+    return { p: pa.lerp(pb, e), yaw: lerpA(A.h, B.h, e), lift: Math.sin(u * Math.PI) * 24 * k * Math.max(1, L / (85 * k)) * (to === from ? 0 : 1), pitch: (to === from ? 0 : 1) * (Math.sin(u * Math.PI * 2) * 0.35) };
   }
 
   /** heading with timed turns folded in; per-foot variants lag so turning on the spot is two small steps */
@@ -579,8 +614,8 @@ export class Actor extends THREE.Group {
     setMap(this.mats.torso, this.tex(`torso_${fname(vB)}`)); setMap(this.mats.hat, this.tex(`hat_${fname(vH)}`));
     const faceOn = Math.abs(thetaH) < 112, vF = this.pickView(clamp(thetaH, -90, 90), L.faceViews);
     this.face.visible = faceOn;
-    const fr = Math.floor(t * 10 + this.seed * 3), talkOpen = P.talk ? (hash(fr + this.seed) > 0.38 ? (hash(fr * 1.7) > 0.5 ? 2 : 1) : 0) : 0;
-    const bk = Math.floor((t + this.seed) / 3.3), bs = bk * 3.3 + hash(bk + this.seed) * 2.0 - this.seed, blink = P.blink !== false && t >= bs && t < bs + 0.13;
+    const fr = Math.floor(t * 10 + this.seed * 3), talkOpen = typeof P.talk === "number" ? P.talk : P.talk ? (hash(fr + this.seed) > 0.38 ? (hash(fr * 1.7) > 0.5 ? 2 : 1) : 0) : 0;
+    const bk = Math.floor((t + this.seed) / 3.3), bs = bk * 3.3 + hash(bk + this.seed) * 2.0 - this.seed, blink = P.blink === true || (P.blink !== false && t >= bs && t < bs + 0.13);
     if (faceOn) setMap(this.mats.face, this.faceTex(P.face ?? "rest", fname(vF), talkOpen, blink));
     // hat / head secondary motion: the head lags the hips' vertical motion by ~2 frames
     const hipYp = (standHip + Sp.bob) * (1 - Sp.sit) + (Sp.floorY + Sp.seatH) * Sp.sit;
@@ -654,7 +689,7 @@ export class Actor extends THREE.Group {
       const b = this.boots[side];
       // flat drawn boots: the shin line stops at the boot's top edge (97 u above the sole), so it never runs over the boot
       let legEnd = ankle;
-      if (b.userData.flat) { const topY = ft.p.y + ft.lift + 94 * k;
+      if (b.userData.flat) { const topY = ft.p.y + ft.lift + (ACTOR_STYLE.sideBoots ? 90 : 94) * k * ACTOR_STYLE.bootScale;
         if (knee.y > topY && ankle.y < topY) legEnd = knee.clone().lerp(ankle, (knee.y - topY) / (knee.y - ankle.y)); }
       this.legsT[side].set(hj, knee, legEnd); this.caps[j * 2 + 1].position.copy(hj); b.position.set(ft.p.x, ft.p.y + ft.lift, ft.p.z); b.rotation.set(0, 0, 0); b.rotation.order = "YXZ"; b.rotation.y = ft.yaw; b.rotation.x = ft.pitch;
       if (b.userData.flat) {   // 2D boot: face the camera, toe to the screen side the foot points to
