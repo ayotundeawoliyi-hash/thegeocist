@@ -58,24 +58,13 @@ def stache(d, kind, c):
 
 # ---------------------------------------------------------------- hands, arms, boots
 def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
-    """a skin hand with separate fingers and a shirt cuff; a = the way the forearm points (deg, 0 = right)"""
-    sk = d.lin([(0, mix(HANDC, "#ffffff", .35)), (1, mix(HANDC, "#C07A62", .35))], 0, 0, 0, 1)
-    g = f'<g transform="translate({x},{y}) rotate({a}) scale({1.08},{flip*1.08})">'
-    g += f'<path d="M -30,-15 L -12,-18 L -12,18 L -30,15 Z" fill="#fff" {ink(6)}/><path d="M -24,-15 L -24,15" stroke="{cuff}" stroke-width="5"/>'
-    if kind == "fist":
-        g += f'<path d="M -11,-15 Q 2,-24 16,-22 Q 31,-23 33,-14 Q 39,-9 36,-2 Q 39,5 34,10 Q 33,20 20,20 L -11,16 Z" fill="{sk}" {ink(6)}/>'
-        g += f'<path d="M 34,-12 Q 22,-14 14,-10 M 36,-1 Q 22,-3 13,0 M 34,10 Q 22,8 14,10 M 14,-20 Q 8,-8 12,14" fill="none" stroke="{HL}" stroke-width="2.6" stroke-linecap="round"/><path d="M -2,-19 Q 14,-30 27,-24 Q 33,-19 26,-14 Q 14,-13 6,-6" fill="{sk}" {ink(5)}/>'
-    elif kind == "point":
-        g += f'<path d="M -11,-15 Q 4,-21 16,-18 L 54,-17 Q 62,-11 54,-5 L 30,-3 Q 36,2 32,8 Q 31,20 16,20 L -11,16 Z" fill="{sk}" {ink(6)}/><path d="M 30,-3 L 12,-3 M 32,8 Q 20,6 13,8 M 40,-15 L 40,-8" fill="none" stroke="{HL}" stroke-width="2.6" stroke-linecap="round"/><path d="M 0,8 Q 10,0 24,3" fill="none" {ink(4.5)}/>'
-    elif kind == "open":
-        for (fx, fy, r) in ((29, -20, -40), (38, -8, -14), (38, 5, 8), (31, 16, 30)): g += f'<rect x="{fx-20}" y="{fy-6}" width="34" height="12" rx="6" fill="{sk}" transform="rotate({r} {fx-14} {fy})" {ink(5.5)}/>'
-        g += f'<path d="M -11,-15 Q 8,-24 20,-14 L 23,12 Q 12,21 -11,16 Z" fill="{sk}" {ink(5.5)}/><rect x="4" y="-12" width="19" height="22" fill="{mix(HANDC, "#ffffff", .1)}"/><path d="M 0,14 Q 8,34 20,34" fill="none" {ink(16)}/><path d="M 0,14 Q 8,34 20,34" fill="none" stroke="{HANDC}" stroke-width="9.5" stroke-linecap="round"/><path d="M 4,-4 Q 12,2 8,12" fill="none" stroke="{HL}" stroke-width="3"/>'
-    d.add(g + "</g>")
+    """a solid black ball with a faint soft light so it reads round"""
+    d.add(f'<circle cx="{x}" cy="{y}" r="23" fill="{INK}"/><ellipse cx="{x-7}" cy="{y-9}" rx="7" ry="5" fill="#8A8298" opacity=".45" {d.blur(2)}/>')
 
 
 def arm(d, p0, p1, p2, kind, cuff, flip=1):
     a = math.degrees(math.atan2(p2[1] - p1[1], p2[0] - p1[0])); ax, ay = p2
-    r = math.radians(a); wx, wy = ax - 22 * math.cos(r), ay - 22 * math.sin(r)
+    r = math.radians(a); wx, wy = ax, ay
     d.add(f'<path d="M {p0[0]},{p0[1]} Q {p1[0]},{p1[1]} {wx:.1f},{wy:.1f}" fill="none" {ink(15)}/>')
     hand(d, ax, ay, a, kind, cuff, flip)
 
@@ -122,15 +111,15 @@ def bent_fit(d, q, top, bot):
 # ---------------------------------------------------------------- the cast
 #   coat, outfit, widths, hat, hat-behind, face, brow, stache kind+colour, marks, head (dx, dy, tilt), body lean, boots, legs
 P = {
-    "planner": dict(coat="#7E2430", fit=C.leather, w=(122, 158), bot=330, bend=-15, sq=.77, turn=-7, hat=C.swim_cap, face="smug", brow="#2A2028", st=("pencil", "#2A2028"), marks=("F", "#D99A8A"), head=(6, 0, 7), lean=-3, boots="#8A5A30", cuff="#C9CED6",
+    "planner": dict(coat="#7E2430", fit=C.leather, w=(122, 158), bot=330, bend=0, sq=.77, turn=-7, hat=C.swim_cap, face="smug", brow="#2A2028", st=("pencil", "#2A2028"), marks=("F", "#D99A8A"), head=(3, 0, 6), lean=0, boots="#8A5A30", cuff="#C9CED6",
                     legs=[((-32, 0), (-52, 72), -1), ((30, 0), (44, 72), 1)]),
-    "partner": dict(coat="#EFE3C6", fit=C.waders, w=(158, 212), bot=322, bend=20, sq=.74, turn=-8, hat=lambda d: W.beanie(d, "#E8702A", band="#F2934E", pom=True), face="strain", brow="#B5562A", st=("bushy", "#C4622A"), marks=("S", "#C98A6A"), head=(-20, 6, -12), lean=7, boots="#5C7A3E", cuff="#EFE3C6",
+    "partner": dict(coat="#EFE3C6", fit=C.waders, w=(158, 212), bot=322, bend=0, sq=.74, turn=-8, hat=lambda d: W.beanie(d, "#E8702A", band="#F2934E", pom=True), face="strain", brow="#B5562A", st=("bushy", "#C4622A"), marks=("S", "#C98A6A"), head=(-8, 4, -9), lean=0, boots="#5C7A3E", cuff="#EFE3C6",
                     legs=[((-36, 0), (-70, 68), -1), ((44, 0), (88, 50), 1)]),
-    "guard": dict(coat="#4E617E", fit=C.greatcoat, w=(130, 164), bot=346, bend=-10, sq=.75, turn=-8, hat=C.guard_hat, face="grit", brow="#4A3A30", st=("walrus", "#5A4638"), marks=None, head=(-14, 2, -6), lean=3, boots="#2B2A30", cuff="#3E8A5A",
+    "guard": dict(coat="#4E617E", fit=C.greatcoat, w=(130, 164), bot=346, bend=0, sq=.75, turn=-8, hat=C.guard_hat, face="grit", brow="#4A3A30", st=("walrus", "#5A4638"), marks=None, head=(-6, 2, -5), lean=0, boots="#2B2A30", cuff="#3E8A5A",
                   legs=[((-34, 0), (-56, 66), -1), ((34, 0), (52, 66), 1)]),
-    "brother": dict(coat="#F4EFE2", fit=C.braces, w=(134, 180), bot=326, bend=-12, sq=.76, turn=-6, hat=lambda d: W.bald(d, "#6A4A30"), face="deadpan", brow="#6A4A30", st=("brush", "#6A4A30"), marks=("S", "#A9A0A8"), head=(0, 4, 4), lean=0, boots="#7A4A28", cuff="#F4EFE2",
+    "brother": dict(coat="#F4EFE2", fit=C.braces, w=(134, 180), bot=326, bend=0, sq=.76, turn=-6, hat=lambda d: W.bald(d, "#6A4A30"), face="deadpan", brow="#6A4A30", st=("brush", "#6A4A30"), marks=("S", "#A9A0A8"), head=(0, 4, 4), lean=0, boots="#7A4A28", cuff="#F4EFE2",
                     legs=[((-34, 0), (-44, 72), -1), ((34, 0), (44, 72), 1)]),
-    "customer": dict(coat="#6E3A92", fit=C.waistcoat, w=(116, 148), bot=332, bend=17, sq=.76, turn=-8, hat=C.slick, face="yuck", brow="#2A2028", st=("curl", "#2A2028"), marks=None, head=(-16, 2, -10), lean=6, boots="#3A2A44", cuff="#FBF7EC",
+    "customer": dict(coat="#6E3A92", fit=C.waistcoat, w=(116, 148), bot=332, bend=0, sq=.76, turn=-8, hat=C.slick, face="yuck", brow="#2A2028", st=("curl", "#2A2028"), marks=None, head=(-6, 2, -8), lean=0, boots="#3A2A44", cuff="#FBF7EC",
                      legs=[((-30, 0), (-34, 72), -1), ((30, 0), (62, 66), 1)]),
 }
 
@@ -177,7 +166,7 @@ def draw(n, fkind=None, only_head=False):
     if n == "partner":
         pipe(d, [(-262, 56), (-180, 130), (-80, 180), (20, 230), (110, 226), (190, 222), (262, 168)], w=30); d.add(f'<ellipse cx="-264" cy="54" rx="13" ry="22" transform="rotate(42 -264 54)" fill="#1F4746" {ink(7)}/><ellipse cx="264" cy="167" rx="13" ry="22" transform="rotate(-37 264 167)" fill="#1F4746" {ink(7)}/>')
         for x, y in ((-172, 122), (176, 212)): d.add(f'<path d="M {x-12},{y-24} L {x+8},{y+26} M {x+2},{y-26} L {x+22},{y+22}" {ink(14)}/><path d="M {x-12},{y-24} L {x+8},{y+26} M {x+2},{y-26} L {x+22},{y+22}" stroke="#D9A24A" stroke-width="7"/>')
-        arm(d, (-46, 136), (-150, 200), (-96, 172), "fist", q["cuff"], -1); arm(d, (52, 138), (160, 166), (92, 226), "fist", q["cuff"], -1)
+        arm(d, (-40, 138), (-84, 134), (-98, 172), "fist", q["cuff"], -1); arm(d, (52, 138), (160, 166), (92, 226), "fist", q["cuff"], -1)
     if n == "guard":
         bm = d.lin([(0, "#FFF3C0"), (1, "#FFE9A0")]); d.add(f'<path d="M -190,132 L -290,96 L -290,212 L -190,174 Z" fill="{bm}" opacity=".55" {d.blur(5)}/>')
         d.add(f'<rect x="-168" y="140" width="76" height="24" rx="6" fill="#3A3D44" {ink(7)}/><path d="M -168,136 L -196,126 L -196,178 L -168,168 Z" fill="#C8352B" {ink(7)}/>')
