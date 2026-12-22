@@ -23,8 +23,9 @@ IRON = "#9AA2AC"
 
 
 # ---------------------------------------------------------------- headwear
-def kettle_helmet(d, metal=IRON):
-    """an iron kettle hat: a round dome with a wide flat brim, a ridge and a row of rivets"""
+def kettle_helmet(d, metal=IRON, hole=True):
+    """an iron kettle hat over a mail coif: a round dome with a wide flat brim, a ridge and a row of rivets"""
+    coif(d, hole)
     clean_shape(d, "M -172,-44 C -132,-70 132,-70 172,-44 C 132,-24 -132,-24 -172,-44 Z", mix(metal, INK, 0.12), light=0.3, dark=0.35)
     clean_shape(d, "M -98,-50 C -102,-128 -54,-162 0,-162 C 54,-162 102,-128 98,-50 Z", metal, light=0.35, dark=0.35,
                 inner=lambda d: d.add(f'<path d="M 0,-160 L 0,-54" stroke="{mix(metal, INK, 0.35)}" stroke-width="6" opacity="0.7"/>'))
@@ -32,8 +33,9 @@ def kettle_helmet(d, metal=IRON):
         d.add(f'<circle cx="{x}" cy="-60" r="5" fill="{mix(metal, INK, 0.45)}"/>')
 
 
-def plumed_helmet(d, metal=IRON, plume=ENEMY):
-    """the captain's round helmet: a tall dome, a rim band and a red plume sweeping back"""
+def plumed_helmet(d, metal=IRON, plume=ENEMY, hole=True):
+    """the captain's round helmet over a mail coif: a tall dome, a gold rim band and a red plume sweeping back"""
+    coif(d, hole)
     clean_shape(d, "M 6,-160 C 34,-196 100,-204 150,-176 C 110,-182 66,-176 30,-150 Z", plume, light=0.25, dark=0.3,
                 inner=lambda d: [d.add(f'<path d="M {24+k*26},{-166-k*7} q 26,-16 {50-k*6},-14" fill="none" stroke="{mix(plume, INK, 0.35)}" stroke-width="3.5" opacity="0.6"/>') for k in range(4)])
     clean_shape(d, "M -104,-40 C -110,-124 -58,-172 0,-176 C 58,-172 110,-124 104,-40 Z", metal, light=0.35, dark=0.35)
@@ -65,41 +67,132 @@ def cloth_hood(d, color):
                 inner=lambda d: d.add(f'<path d="M -60,-150 Q -100,-90 -116,0 M 60,-150 Q 100,-90 116,0" fill="none" stroke="{mix(color, INK, 0.35)}" stroke-width="3.5" opacity="0.55"/>'))
 
 
-# ---------------------------------------------------------------- body extras
-def tabard(color, emblem="#F1ECE0"):
-    """a long cloth tabard over the mail shirt: mail rings show at the sides and hem; a pale tower emblem on the chest"""
+# ---------------------------------------------------------------- detail helpers
+def mail(d, x0, x1, y0, y1, col=MAIL, step=12):
+    """a chain-mail texture: offset rows of small ring arcs"""
+    dk = mix(col, INK, 0.5); lt = mix(col, "#ffffff", 0.45)
+    for r, y in enumerate(range(y0, y1, step - 3)):
+        off = (step // 2) * (r % 2)
+        for x in range(x0 + off, x1, step):
+            d.add(f'<path d="M {x-5},{y} q 5,7 10,0" fill="none" stroke="{dk}" stroke-width="2.4" opacity="0.8"/>')
+            d.add(f'<path d="M {x-3},{y-1} q 3,-3 6,0" fill="none" stroke="{lt}" stroke-width="1.6" opacity="0.6"/>')
+
+
+def coif(d, hole=True, col=MAIL):
+    """a chain-mail hood under the helmet: round the head and under the chin, the face showing through an opening"""
+    outer = "M -120,8 A 120 122 0 1 1 120,8 A 120 122 0 1 1 -120,8 Z"
+    inner = " M -86,24 A 78 90 0 1 0 70,24 A 78 90 0 1 0 -86,24 Z" if hole else ""
+    clean_shape(d, outer + inner, col, light=0.3, dark=0.4, inner=lambda d: mail(d, -130, 132, -124, 136, col))
+
+
+def stitches(d, x0, x1, y, col):
+    d.add(f'<path d="M {x0},{y} L {x1},{y}" stroke="{col}" stroke-width="3" stroke-dasharray="7 6" opacity="0.8"/>')
+
+
+def hem_band(d, top_y, h, col, motif_col, kind="chevron", x0=-150, x1=150):
+    """a woven band near the hem with a repeating motif"""
+    d.add(f'<rect x="{x0}" y="{top_y}" width="{x1-x0}" height="{h}" fill="{col}"/>')
+    d.add(f'<path d="M {x0},{top_y} L {x1},{top_y} M {x0},{top_y+h} L {x1},{top_y+h}" stroke="{INK}" stroke-width="4"/>')
+    for x in range(x0 + 10, x1, 22):
+        if kind == "chevron": d.add(f'<path d="M {x-8},{top_y+h*0.72} L {x},{top_y+h*0.28} L {x+8},{top_y+h*0.72}" fill="none" stroke="{motif_col}" stroke-width="3.5"/>')
+        elif kind == "dots": d.add(f'<circle cx="{x}" cy="{top_y+h/2}" r="3.5" fill="{motif_col}"/>')
+        else: d.add(f'<path d="M {x},{top_y+3} L {x+6},{top_y+h/2} L {x},{top_y+h-3} L {x-6},{top_y+h/2} Z" fill="{motif_col}"/>')
+
+
+def pouch(d, x, y, col="#7A4E2A"):
+    d.add(f'<path d="M {x-16},{y} L {x+16},{y} L {x+14},{y+30} Q {x},{y+40} {x-14},{y+30} Z" fill="{col}" {ink(4)}/>')
+    d.add(f'<path d="M {x-16},{y} Q {x},{y+16} {x+16},{y}" fill="{mix(col, INK, 0.2)}" {ink(3.5)}/><circle cx="{x}" cy="{y+9}" r="3.5" fill="#C9A23A"/>')
+
+
+def belt(d, top, col="#3A2A20", buckle="#B9BEC6", y=150):
+    d.add(f'<path d="M -130,{top+y} Q 0,{top+y+8} 130,{top+y}" fill="none" stroke="{INK}" stroke-width="20"/>')
+    d.add(f'<path d="M -130,{top+y} Q 0,{top+y+8} 130,{top+y}" fill="none" stroke="{col}" stroke-width="13"/>')
+    d.add(f'<rect x="-15" y="{top+y-7}" width="26" height="20" rx="3" fill="none" stroke="{INK}" stroke-width="8"/><rect x="-15" y="{top+y-7}" width="26" height="20" rx="3" fill="none" stroke="{buckle}" stroke-width="4"/>')
+
+
+def tower(d, x, y, col, s=1.0):
+    d.add(f'<path d="M {x-18*s},{y+14*s} L {x-18*s},{y} L {x-9*s},{y} L {x-9*s},{y+8*s} L {x-3*s},{y+8*s} L {x-3*s},{y} L {x+3*s},{y} L {x+3*s},{y+8*s} '
+          f'L {x+9*s},{y+8*s} L {x+9*s},{y} L {x+18*s},{y} L {x+18*s},{y+14*s} L {x+14*s},{y+58*s} L {x-14*s},{y+58*s} Z" fill="{col}" {ink(3.5)}/>'
+          f'<path d="M {x-5*s},{y+58*s} L {x-5*s},{y+42*s} Q {x},{y+34*s} {x+5*s},{y+42*s} L {x+5*s},{y+58*s}" fill="{INK}" opacity="0.7"/>')
+
+
+# ---------------------------------------------------------------- outfits (drawn inside the body shape)
+def soldier_kit(surcoat, skirt="#E8DCC0", trim=ENEMY, emblem="#F1ECE0", gold=False):
+    """mail cape over the shoulders, coloured surcoat on top, a pleated light skirt with a woven hem, a belt with a pouch,
+    rounded iron shoulder plates"""
     def f(d, top, bot):
-        for y in range(top + 20, bot - 4, 16):
-            for x in range(-110, 112, 18):
-                d.add(f'<path d="M {x-6},{y} q 6,8 12,0" fill="none" stroke="{mix(MAIL, INK, 0.45)}" stroke-width="2.6" opacity="0.7"/>')
-        d.add(f'<path d="M -62,{top-6} L 62,{top-6} L 70,{bot-24} L -70,{bot-24} Z" fill="{color}" {ink(5)}/>')
-        d.add(f'<path d="M -52,{top+20} L 52,{top+20}" stroke="{mix(color, INK, 0.3)}" stroke-width="4" opacity="0.6"/>')
-        d.add(f'<path d="M -18,{top+58} L -18,{top+44} L -9,{top+44} L -9,{top+52} L -3,{top+52} L -3,{top+44} L 3,{top+44} L 3,{top+52} L 9,{top+52} L 9,{top+44} L 18,{top+44} L 18,{top+58} L 14,{top+100} L -14,{top+100} Z" fill="{emblem}" {ink(3.5)}/>')
-        d.add(f'<path d="M -96,{top+150} L 96,{top+150}" stroke="#3A2A20" stroke-width="14"/><rect x="-14" y="{top+141}" width="24" height="18" rx="3" fill="#B9BEC6" {ink(4)}/>')
+        waist = top + 158
+        d.add(f'<rect x="-160" y="{waist}" width="320" height="{bot-waist+20}" fill="{skirt}"/>')
+        d.add(f'<rect x="-160" y="{waist}" width="320" height="{bot-waist+20}" fill="{mix(skirt, INK, 0.25)}" opacity="0.35" transform="translate(70 0)" {d.blur(16)}/>')
+        for x in range(-140, 150, 26):
+            d.add(f'<path d="M {x},{waist+8} L {x*1.06:.0f},{bot-30}" stroke="{mix(skirt, INK, 0.3)}" stroke-width="3.5" opacity="0.6"/>')
+        hem_band(d, bot - 46, 24, trim, "#F1ECE0" if not gold else "#E2B23A", kind="chevron")
+        stitches(d, -150, 150, bot - 56, mix(skirt, INK, 0.35))
+        d.add(f'<path d="M -160,{waist} L 160,{waist}" stroke="{INK}" stroke-width="4"/>')
+        # mail cape over the shoulders
+        cape = f"M -150,{top-40} L 150,{top-40} L 150,{top+30} C 90,{top+70} -90,{top+70} -150,{top+30} Z"
+        clean_shape(d, cape, MAIL, light=0.3, dark=0.4, inner=lambda d: mail(d, -150, 152, top - 30, top + 72))
+        for sx in (-1, 1):   # shoulder plates
+            clean_shape(d, f"M {sx*30},{top+20} C {sx*60},{top-4} {sx*110},{top+2} {sx*120},{top+40} C {sx*100},{top+52} {sx*60},{top+50} {sx*30},{top+44} Z",
+                        IRON, light=0.35, dark=0.35)
+            for k in range(3): d.add(f'<circle cx="{sx*(52+k*22)}" cy="{top+30+k*3}" r="4" fill="{mix(IRON, INK, 0.5)}"/>')
+        tower(d, 0, top + 72, emblem, 1.15)
+        if gold: d.add(f'<path d="M -64,{top+64} L -64,{waist} M 64,{top+64} L 64,{waist}" stroke="#E2B23A" stroke-width="7"/>')
+        belt(d, top, y=158 - 6)
+        pouch(d, 58, waist + 6)
     return f
 
 
 def lord_tunic(d, top, bot):
-    """fur collar over the shoulders, gold trim down the front, a belt with a gold buckle"""
-    d.add(f'<path d="M 0,{top+30} L 0,{bot-6}" stroke="#E2B23A" stroke-width="8"/>')
-    d.add(f'<path d="M -104,{top+156} L 104,{top+156}" stroke="#3A2A20" stroke-width="15"/><rect x="-16" y="{top+146}" width="30" height="22" rx="4" fill="#E2B23A" {ink(4)}/>')
-    clean_shape(d, f"M -86,{top-8} C -40,{top+30} 40,{top+30} 86,{top-8} L 90,{top+22} C 40,{top+58} -40,{top+58} -90,{top+22} Z", "#EDE6D6", light=0.2, dark=0.25,
-                inner=lambda d: [d.add(f'<path d="M {x},{top+20} q 3,9 0,18" fill="none" stroke="{mix("#EDE6D6", INK, 0.25)}" stroke-width="3" opacity="0.55"/>') for x in range(-76, 80, 16)])
+    """fur collar, gold trim down the front, a gold chain with a round medallion, a belt with a gold buckle, an
+    embroidered hem band, a red under-tunic showing at the hem"""
+    d.add(f'<rect x="-160" y="{bot-34}" width="320" height="60" fill="#A8262C"/>')
+    hem_band(d, bot - 70, 30, "#E2B23A", "#2C4A9A", kind="diamond")
+    stitches(d, -150, 150, bot - 80, "#E2B23A")
+    d.add(f'<path d="M 0,{top+30} L 0,{bot-70}" stroke="#E2B23A" stroke-width="8"/>')
+    for y in range(top + 60, top + 150, 30): d.add(f'<circle cx="12" cy="{y}" r="5" fill="#E2B23A" {ink(2.5)}/>')
+    belt(d, top, buckle="#E2B23A", y=156)
+    pouch(d, -56, top + 166, "#6A2E1C")
+    d.add(f'<path d="M -50,{top+28} Q 0,{top+110} 50,{top+28}" fill="none" stroke="{INK}" stroke-width="9"/><path d="M -50,{top+28} Q 0,{top+110} 50,{top+28}" fill="none" stroke="#E2B23A" stroke-width="5" stroke-dasharray="6 3"/>')
+    d.add(f'<circle cx="0" cy="{top+86}" r="15" fill="#E2B23A" {ink(4)}/><circle cx="0" cy="{top+86}" r="7" fill="#A8262C"/>')
+    clean_shape(d, f"M -96,{top-8} C -40,{top+30} 40,{top+30} 96,{top-8} L 100,{top+24} C 40,{top+62} -40,{top+62} -100,{top+24} Z", "#EDE6D6", light=0.2, dark=0.25,
+                inner=lambda d: [d.add(f'<path d="M {x},{top+20} q 3,9 0,18" fill="none" stroke="{mix("#EDE6D6", INK, 0.25)}" stroke-width="3" opacity="0.55"/>') for x in range(-86, 90, 14)])
 
 
-def peasant_tunic(belt="#C9A35A"):
+def peasant_tunic(belt_col="#C9A35A", cape=None, apron=None):
+    """a rough tunic: V neck with lacing, patches, a rope belt with a pouch, a stitched hem; optional hood-cape over the
+    shoulders and a leather apron"""
     def f(d, top, bot):
-        d.add(f'<path d="M -20,{top+4} L 0,{top+44} L 20,{top+4}" fill="none" {ink(4.5)}/>')
-        d.add(f'<path d="M -100,{top+160} Q 0,{top+172} 100,{top+160}" fill="none" stroke="{belt}" stroke-width="10"/>')
-        d.add(f'<path d="M 30,{top+166} q -4,30 4,46 M 42,{top+166} q 6,26 14,36" fill="none" stroke="{belt}" stroke-width="7" stroke-linecap="round"/>')
-        d.add(f'<path d="M -70,{top+110} L -36,{top+108} L -38,{top+138} L -68,{top+140} Z" fill="{mix("#8A6A48", INK, 0.1)}" {ink(3.5)}/>')   # a patch
+        tun = "#8A6A48"
+        if apron:
+            d.add(f'<path d="M -56,{top+120} L 56,{top+120} L 62,{bot-20} L -62,{bot-20} Z" fill="{apron}" {ink(4.5)}/>')
+            stitches(d, -50, 50, top + 132, mix(apron, "#ffffff", 0.3))
+        d.add(f'<path d="M -20,{top+4} L 0,{top+50} L 20,{top+4}" fill="none" {ink(4.5)}/>')
+        for y in (top + 18, top + 32): d.add(f'<path d="M -10,{y} L 10,{y+8} M 10,{y} L -10,{y+8}" stroke="#E8DCC0" stroke-width="3"/>')
+        d.add(f'<path d="M -82,{top+96} L -44,{top+92} L -46,{top+128} L -80,{top+130} Z" fill="{mix(tun, "#ffffff", 0.18)}" {ink(3.5)}/>')
+        stitches(d, -80, -46, top + 94, INK)
+        d.add(f'<path d="M -110,{top+160} Q 0,{top+172} 110,{top+160}" fill="none" stroke="{INK}" stroke-width="14"/><path d="M -110,{top+160} Q 0,{top+172} 110,{top+160}" fill="none" stroke="{belt_col}" stroke-width="8" stroke-dasharray="10 4"/>')
+        d.add(f'<path d="M 30,{top+166} q -4,30 4,46 M 42,{top+166} q 6,26 14,36" fill="none" stroke="{belt_col}" stroke-width="7" stroke-linecap="round"/>')
+        pouch(d, -60, top + 168, "#6A4A2A")
+        stitches(d, -150, 150, bot - 30, mix(tun, INK, 0.4))
+        if cape:
+            clean_shape(d, f"M -150,{top-40} L 150,{top-40} L 150,{top+26} L 110,{top+62} L 80,{top+40} L 50,{top+70} L 20,{top+44} L -10,{top+72} L -40,{top+44} L -70,{top+70} L -100,{top+42} L -150,{top+60} Z",
+                        cape, light=0.25, dark=0.35)
     return f
 
 
 def cloak(color, clasp="#C9A23A"):
+    """the spy's cloak: a darker edge, folds, a clasp, and a dagger hilt and pouch peeking out at the belt"""
     def f(d, top, bot):
-        d.add(f'<path d="M -4,{top+20} L -16,{bot-6} M 8,{top+20} L 22,{bot-6}" stroke="{mix(color, INK, 0.35)}" stroke-width="4" opacity="0.6"/>')
-        d.add(f'<circle cx="0" cy="{top+18}" r="11" fill="{clasp}" {ink(4)}/>')
+        d.add(f'<path d="M -30,{top+150} L 30,{top+150}" stroke="#3A2A20" stroke-width="12"/>')
+        d.add(f'<path d="M 22,{top+136} L 22,{top+176}" stroke="{INK}" stroke-width="14" stroke-linecap="round"/><path d="M 22,{top+138} L 22,{top+174}" stroke="#8A6A48" stroke-width="8"/>')
+        d.add(f'<path d="M 8,{top+140} L 36,{top+140}" stroke="{INK}" stroke-width="9" stroke-linecap="round"/><path d="M 10,{top+140} L 34,{top+140}" stroke="#C9A23A" stroke-width="4"/>')
+        pouch(d, -20, top + 150, "#3A2A20")
+        for sx in (-1, 1):
+            d.add(f'<path d="M {sx*30},{top+10} C {sx*38},{top+120} {sx*44},{bot-60} {sx*50},{bot}" fill="none" stroke="{mix(color, INK, 0.5)}" stroke-width="10"/>')
+            d.add(f'<path d="M {sx*30},{top+10} C {sx*38},{top+120} {sx*44},{bot-60} {sx*50},{bot}" fill="none" stroke="{mix(color, "#ffffff", 0.15)}" stroke-width="4"/>')
+        for x in (-80, -56, 64, 88): d.add(f'<path d="M {x},{top+60} Q {x+4},{top+200} {x-2},{bot}" fill="none" stroke="{mix(color, INK, 0.35)}" stroke-width="4" opacity="0.6"/>')
+        d.add(f'<circle cx="0" cy="{top+18}" r="12" fill="{clasp}" {ink(4)}/><circle cx="0" cy="{top+18}" r="5" fill="{mix(clasp, INK, 0.4)}"/>')
     return f
 
 
@@ -109,14 +202,14 @@ def man(cid, seed, coat, hw, eyes_kind, stache, brow="#2E2622", extra=None, boot
 
 CAST = {
     "lord": lambda: man("lord", 201, "#2C4A9A", lord_cap, "calm", "#8E8A94", brow="#8E8A94", extra=lord_tunic, boots="#4A2E1C", wt=160, wb=222, bot=346),
-    "brute": lambda: man("brute", 202, MAIL, kettle_helmet, "grumpy", "#3A2E26", brow="#3A2E26", extra=tabard(ENEMY), boots="#2B2A30", wt=198, wb=272, bot=362),
-    "captain": lambda: man("captain", 203, MAIL, plumed_helmet, "grumpy", "#1E1A1E", brow="#1E1A1E", extra=tabard(ENEMY, "#E2B23A"), boots="#2B2A30", wt=164, wb=226, bot=350),
+    "brute": lambda: man("brute", 202, ENEMY, kettle_helmet, "grumpy", "#3A2E26", brow="#3A2E26", extra=soldier_kit(ENEMY), boots="#2B2A30", wt=198, wb=272, bot=362),
+    "captain": lambda: man("captain", 203, ENEMY, plumed_helmet, "grumpy", "#1E1A1E", brow="#1E1A1E", extra=soldier_kit(ENEMY, emblem="#E2B23A", gold=True), boots="#2B2A30", wt=164, wb=226, bot=350),
     "spy": lambda: man("spy", 204, "#2F4A38", lambda d: cloth_hood(d, "#2F4A38"), "eager", "#5A3A22", brow="#5A3A22", extra=cloak("#2F4A38"), boots="#2B2A30",
                        shape=W.long_coat, bot=366, wb=200),
-    "soldier1": lambda: man("soldier1", 205, MAIL, kettle_helmet, "calm", "#7A3E1C", brow="#7A3E1C", extra=tabard(ENEMY)),
-    "soldier2": lambda: man("soldier2", 206, MAIL, kettle_helmet, "tired", "#C9A35A", brow="#9A7A3A", extra=tabard(ENEMY), wt=166, wb=226),
-    "peasant1": lambda: man("peasant1", 207, "#8A6A48", straw_hat, "eager", "#5A3A22", brow="#5A3A22", extra=peasant_tunic(), boots="#5A3A22"),
-    "peasant2": lambda: man("peasant2", 208, "#5E7A44", lambda d: W.bald(d, "#B5B1B9"), "tired", "#B5B1B9", brow="#8E8A94", extra=peasant_tunic("#8A6A48"), boots="#4A2E1C", wt=158, wb=214),
+    "soldier1": lambda: man("soldier1", 205, ENEMY, kettle_helmet, "calm", "#7A3E1C", brow="#7A3E1C", extra=soldier_kit(ENEMY, skirt="#D9CBA8")),
+    "soldier2": lambda: man("soldier2", 206, ENEMY, kettle_helmet, "tired", "#C9A35A", brow="#9A7A3A", extra=soldier_kit(ENEMY, skirt="#E2D6BC"), wt=166, wb=226),
+    "peasant1": lambda: man("peasant1", 207, "#8A6A48", straw_hat, "eager", "#5A3A22", brow="#5A3A22", extra=peasant_tunic(cape="#5E7A44"), boots="#5A3A22"),
+    "peasant2": lambda: man("peasant2", 208, "#5E7A44", lambda d: W.bald(d, "#B5B1B9"), "tired", "#B5B1B9", brow="#8E8A94", extra=peasant_tunic("#8A6A48", apron="#7A4E2A"), boots="#4A2E1C", wt=158, wb=214),
 }
 W.CHARS.update(CAST)
 
@@ -124,8 +217,8 @@ W.CHARS.update(CAST)
 _bh0 = W.back_headwear
 def back_headwear(d, kind, hair, quiff=0):
     k = kind.split(":")[0]
-    if k == "kettle": W.back_hair(d, hair, 0, low=80); kettle_helmet(d)
-    elif k == "plume": W.back_hair(d, hair, 0, low=80); plumed_helmet(d)
+    if k == "kettle": kettle_helmet(d, hole=False)
+    elif k == "plume": plumed_helmet(d, hole=False)
     elif k == "lordcap": W.back_hair(d, hair, 0, low=80); lord_cap(d)
     elif k == "straw": W.back_hair(d, hair, 0, low=80); straw_hat(d)
     else: _bh0(d, kind, hair, quiff)
