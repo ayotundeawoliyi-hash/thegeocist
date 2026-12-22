@@ -38,3 +38,6 @@ Plain paint uses `std()`: roughness .84 by default, with uneven tone built in. O
 5. No dense hole patterns or tight repeated dots.
 6. No white blocks (run `clean`), no blown highlights, no pure-black ground.
 7. Captions clear of faces.
+
+## Check motion, not only stills
+A still is always the first frame of a fresh page, so bugs that build up or appear from the second frame on never show in it (lights falling back to the old palette, characters drifting in size). Before a full render, render a 3-frame clip from every location at scale 0.3 and look at the **last** frame, then a 0.3-scale pass of the whole short.
