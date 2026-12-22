@@ -53,7 +53,7 @@ export const PRESETS: Record<"nightLake" | "nightStreet" | "nightRoad" | "dawnRo
   nightLake: { sky: "#a4b2c8", ground: "#7c6a58", hemi: 1.6, key: "#dce6f4", keyI: 1.5, fog: "#3a465c", fn: 26, ff: 230, env: 0.5 },
   nightStreet: { sky: "#aab4c4", ground: "#8a7058", hemi: 1.5, key: "#dce4f0", keyI: 1.2, fog: "#3c4658", fn: 20, ff: 110, env: 0.5 },
   nightRoad: { sky: "#b4bcc6", ground: "#94806a", hemi: 2.0, key: "#dce6f2", keyI: 1.4, fog: "#3a4658", fn: 20, ff: 130, env: 0.5 },
-  dawnRoad: { sky: "#d8c8c0", ground: "#a88a70", hemi: 2.3, key: "#ffd09a", keyI: 2.6, fog: "#c09a86", fn: 50, ff: 330, env: 0.6 },
+  dawnRoad: { sky: "#d8c8c0", ground: "#a88a70", hemi: 3.6, key: "#ffd09a", keyI: 3.4, fog: "#c09a86", fn: 50, ff: 330, env: 0.6 },
   lamplitCellar: { sky: "#d8d0c4", ground: "#a08a72", hemi: 1.9, key: "#ffe2bc", keyI: 0.6, fog: "#3a342e", fn: 10, ff: 34, env: 0.5 },
   warmBar: { sky: "#dcd0c0", ground: "#94745a", hemi: 1.5, key: "#ffe2bc", keyI: 0.8, fog: "#3a302a", fn: 16, ff: 44, env: 0.5 },
   underwater: { sky: "#a8c4cc", ground: "#4a6664", hemi: 1.7, key: "#d8ecf0", keyI: 1.4, fog: "#1c4a5c", fn: 9, ff: 32, env: 0.5 },
