@@ -368,7 +368,7 @@ function build(root: THREE.Group) {
   // cast
   A.brute = createActor("brute"); A.soldier1 = createActor("soldier1"); A.lord = createActor("lord"); A.peasant1 = createActor("peasant1");
   for (const a of Object.values(A)) R.add(a);
-  axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 1.5, rx: Math.PI }); A.brute.socket("left").add(axe);
+  axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 2.0, rx: Math.PI }); A.brute.socket("left").add(axe);
   return R;
 }
 
@@ -394,7 +394,7 @@ function animate(t: number, cam: THREE.Camera) {
     else {
       if (!flyer) { flyer = new THREE.Group(); A.brute.parent!.add(flyer); }
       if (axe.parent !== flyer) { flyer.add(axe); axe.position.set(0, 0, 0); }
-      const P0 = v(-0.62, 1.25, -0.3), P1 = v(0.0, 1.42, -2.2), P2 = v(0.2, 0.03, -1.92);
+      const P0 = v(-0.62, 1.25, -0.3), P1 = v(0.55, 1.4, -2.2), P2 = v(0.75, 0.03, -1.9);
       const view = v(-0.7, 0, -0.71);
       if (t < 2.85) { const u = (t - 2.45) / 0.4; flyer.position.copy(P0).lerp(P1, u); flyer.position.y += Math.sin(u * Math.PI) * 0.08;
         flyer.quaternion.setFromAxisAngle(view, -u * Math.PI * 3); }
