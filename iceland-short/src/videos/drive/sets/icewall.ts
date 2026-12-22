@@ -124,8 +124,11 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   const roof = phMat("roof_slates_02", 1, { color: "#b0423a", rx: 5, ry: 2 });
   for (const x of [-16.5, 16.5]) {   // round corner towers with cone roofs
     const t = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.5, 9.5, 40), towerMat); t.position.set(x, 4.75, WZ - 0.5); t.castShadow = t.receiveShadow = true; R.add(t);
-    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, m = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.5), stone); m.position.set(x + Math.cos(a) * 2.3, 9.9, WZ - 0.5 + Math.sin(a) * 2.3); m.rotation.y = -a; m.castShadow = true; R.add(m); }
-    const c = new THREE.Mesh(new THREE.ConeGeometry(2.9, 3.6, 40), roof); c.position.set(x, 11.5, WZ - 0.5); c.castShadow = true; R.add(c);
+    const corbel = new THREE.Mesh(new THREE.CylinderGeometry(2.62, 2.5, 0.45, 40), trim); corbel.position.set(x, 9.7, WZ - 0.5); corbel.castShadow = true; R.add(corbel);
+    for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2, cb = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.28, 0.2), trim); cb.position.set(x + Math.cos(a) * 2.5, 9.35, WZ - 0.5 + Math.sin(a) * 2.5); cb.rotation.y = -a; R.add(cb); }
+    const c = new THREE.Mesh(new THREE.ConeGeometry(2.95, 3.8, 40), roof); c.position.set(x, 9.92 + 1.9, WZ - 0.5); c.castShadow = true; R.add(c);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8), iron); spire.position.set(x, 13.9, WZ - 0.5); R.add(spire);
+    const pen = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.35, 8, 1), new THREE.MeshStandardMaterial({ color: "#b3262c", side: THREE.DoubleSide, roughness: 0.8 })); pen.position.set(x + 0.36, 14.15, WZ - 0.5); R.add(pen); addWind(pen, "left", 0.7, 0.35, x);
     for (const y of [3.2, 6.2]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.1), new THREE.MeshBasicMaterial({ color: "#2a1c14" })); sl.position.set(x - Math.sign(x) * 0.6, y, WZ + 1.75); R.add(sl); }
   }
   // the keep behind the wall, with a flag
@@ -137,6 +140,17 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.12 * Math.sin(p.getX(i) * 3.4)); flag.geometry.computeVertexNormals(); }
   flag.position.set(-4.08, 16.4, WZ - 9); flag.name = "flag"; R.add(flag);
   addWind(flag, "left", 1.8, 1.0, 0.7);
+  // a carved stone medallion with the lord's tower crest, above the gate
+  { const M = new THREE.Group(); M.position.set(0, 5.25, WZ); R.add(M);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.12, 48), trim); disc.rotation.x = Math.PI / 2; disc.position.z = 0.06; M.add(disc);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 10, 48), trim); rim.position.z = 0.13; M.add(rim);
+    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.025, 8, 48), trim); rim2.position.z = 0.13; M.add(rim2);
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), trim); b.position.set(Math.cos(a) * 0.53, Math.sin(a) * 0.53, 0.13); M.add(b); }
+    const t = new THREE.Shape(); const W = 0.17, H = 0.3;   // tower silhouette with three merlons and an arched door hole
+    t.moveTo(-W, -H); t.lineTo(W, -H); t.lineTo(W, H * 0.55); for (const [a, b] of [[W, H], [W * 0.45, H], [W * 0.45, H * 0.55], [-W * 0.2, H * 0.55], [-W * 0.2, H], [-W * 0.55, H], [-W * 0.55, H * 0.55], [-W, H * 0.55]]) t.lineTo(a, b);
+    t.closePath(); const dh = new THREE.Path(); dh.moveTo(-0.06, -H); dh.lineTo(0.06, -H); dh.lineTo(0.06, -H + 0.12); dh.absarc(0, -H + 0.12, 0.06, 0, Math.PI, false); dh.closePath(); t.holes.push(dh);
+    const crest = new THREE.Mesh(new THREE.ExtrudeGeometry(t, { depth: 0.06, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }), trim); crest.position.z = 0.12; crest.castShadow = true; M.add(crest);
+    M.traverse((o) => { (o as THREE.Mesh).castShadow = (o as THREE.Mesh).receiveShadow = true; }); }
   // arrow slits along the curtain wall
   for (let x = -14; x <= 14; x += 2.6) { if (Math.abs(x) < 4.6) continue; const sl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, 0.04), new THREE.MeshBasicMaterial({ color: "#2a1c14" })); sl.position.set(x, 3.2, WZ + 0.02); R.add(sl); }
   // torches by the gate: iron bracket, wooden stick, a flame
@@ -165,7 +179,7 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   for (const [x, z, ry] of [[3.6, -1.0, 0.3], [4.6, -1.3, -0.2], [4.1, -1.15, 0.1]] as V3[]) {
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.8, 24), straw); b.rotation.set(0, ry, Math.PI / 2); b.position.set(x, 0.42 + (x === 4.1 ? 0.72 : 0), z); b.castShadow = b.receiveShadow = true; R.add(b);
   }
-  const cart = new THREE.Group(); cart.position.set(-4.2, 0, -1.2); cart.rotation.y = 0.5; R.add(cart);
+  const cart = new THREE.Group(); cart.position.set(-5.6, 0, 0.2); cart.rotation.y = Math.PI + 0.35; R.add(cart);
   const bed = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 1.1), wood); bed.position.y = 0.62; cart.add(bed);
   for (const sx of [-1, 1]) { const side = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.35, 0.06), wood); side.position.set(0, 0.82, sx * 0.53); cart.add(side); }
   for (const sx of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 24), wood); wh.rotation.x = Math.PI / 2; wh.position.set(0.1, 0.45, sx * 0.62); cart.add(wh);
@@ -174,7 +188,7 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   const heap = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 12), straw); heap.scale.set(1.15, 0.45, 0.65); heap.position.set(0, 0.85, 0); cart.add(heap);
   cart.traverse((o) => { (o as THREE.Mesh).castShadow = (o as THREE.Mesh).receiveShadow = true; });
   // wooden buckets and empty ice moulds by the ice wall
-  ph(R, "wooden_bucket_01", 2.6, 0, -1.7, { s: 1.4 }); ph(R, "wooden_bucket_01", 2.95, 0, -1.4, { s: 1.4, ry: 1 });
+  ph(R, "wooden_bucket_01", -2.2, 0, -1.85, { s: 1.4 }); ph(R, "wooden_bucket_01", -1.85, 0, -1.6, { s: 1.4, ry: 1 });
   for (const [x, z] of [[-2.8, -1.5], [-3.3, -0.6]]) { const m = new THREE.Group(); m.position.set(x, 0, z); m.rotation.y = 0.4 * x; R.add(m);
     for (const [px, pz, w, d] of [[0, -0.32, 1.1, 0.06], [0, 0.32, 1.1, 0.06], [-0.52, 0, 0.06, 0.7], [0.52, 0, 0.06, 0.7]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, d), wood); b.position.set(px, 0.2, pz); b.castShadow = true; m.add(b); } }
   // lanterns, barrels, crates along the wall
@@ -239,7 +253,7 @@ function build(root: THREE.Group) {
   const stone = phMat("sandstone_blocks_08", 2.2, { color: "#ffffff", bright: 1.15, rough: 0.92 });
   const stoneTrim = phMat("sandstone_blocks_08", 1.2, { color: "#ffffff", bright: 1.25, rough: 0.9 });
   // floor: packed arena sand
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), phMat("baseball_playground", 3.2, { color: "#ffe4bf", bright: 1.12, rough: 0.28, nscale: 0.3, env: 1.5 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), phMat("baseball_playground", 3.2, { color: "#ffcf8a", bright: 1.3, rough: 0.33, nscale: 0.3, env: 0.75 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; R.add(floor);
   // castle wall with an arched gate (opening 2 m wide, 3 m tall), 1 m thick, front face at z = -6
   const WZ = -6, GW = 1.0, GH = 2.0;

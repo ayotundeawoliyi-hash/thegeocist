@@ -258,25 +258,24 @@ const bootTexCache = new Map<string, THREE.Texture>();
 function bootTex(color: string) {
   let t = bootTexCache.get(color); if (t) return t;
   const c = document.createElement("canvas"); c.width = 256; c.height = 192; const g = c.getContext("2d")!;
-  const path = () => { g.beginPath(); g.moveTo(56, 24); g.lineTo(128, 24); g.quadraticCurveTo(134, 24, 134, 32); g.lineTo(136, 104);
-    g.quadraticCurveTo(150, 102, 186, 112); g.bezierCurveTo(226, 122, 240, 140, 238, 160); g.lineTo(238, 168); g.lineTo(40, 168); g.lineTo(44, 120); g.lineTo(50, 32); g.quadraticCurveTo(50, 24, 56, 24); g.closePath(); };
-  const base = new THREE.Color(color), lite = "#" + base.clone().lerp(new THREE.Color("#ffffff"), 0.28).getHexString(), dark = "#" + base.clone().lerp(new THREE.Color("#000000"), 0.35).getHexString();
-  path(); const gr = g.createLinearGradient(0, 24, 0, 168); gr.addColorStop(0, lite); gr.addColorStop(1, color); g.fillStyle = gr; g.fill();
-  g.save(); path(); g.clip();
-  g.fillStyle = dark; g.fillRect(40, 150, 210, 30);                                    // sole
-  g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(40, 24, 210, 14);                         // cuff shade
-  g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 5; g.beginPath(); g.moveTo(70, 44); g.lineTo(68, 120); g.stroke();   // shine stripe
-  g.strokeStyle = dark; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(136, 112); g.quadraticCurveTo(180, 116, 214, 134); g.stroke(); g.setLineDash([]);   // toe stitch
-  g.restore();
-  g.lineWidth = 9; g.lineJoin = "round"; g.strokeStyle = "#1d1823"; path(); g.stroke();
-  g.lineWidth = 5; g.beginPath(); g.moveTo(42, 150); g.lineTo(238, 150); g.stroke();   // sole line
+  // chunky ankle boot: grey folded cuff on top, round bulbous toe, thin dark sole (the drawn medieval boot)
+  const body = () => { g.beginPath(); g.moveTo(52, 50); g.lineTo(134, 50); g.lineTo(138, 104);
+    g.bezierCurveTo(168, 98, 214, 104, 232, 130); g.quadraticCurveTo(244, 150, 236, 166); g.lineTo(46, 166); g.quadraticCurveTo(38, 140, 46, 110); g.closePath(); };
+  const cuff = () => { g.beginPath(); g.moveTo(44, 26); g.quadraticCurveTo(92, 18, 142, 26); g.lineTo(144, 60); g.quadraticCurveTo(92, 66, 42, 60); g.closePath(); };
+  const base = new THREE.Color(color), lite = "#" + base.clone().lerp(new THREE.Color("#ffffff"), 0.22).getHexString(), dark = "#" + base.clone().lerp(new THREE.Color("#000000"), 0.45).getHexString();
+  body(); let gr = g.createLinearGradient(0, 50, 0, 166); gr.addColorStop(0, lite); gr.addColorStop(1, color); g.fillStyle = gr; g.fill();
+  g.save(); body(); g.clip(); g.fillStyle = dark; g.fillRect(30, 154, 220, 20);
+  g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.ellipse(196, 122, 22, 8, -0.25, 0, 7); g.fill(); g.restore();   // toe shine
+  cuff(); gr = g.createLinearGradient(0, 22, 0, 62); gr.addColorStop(0, "#a49a8e"); gr.addColorStop(1, "#7d7368"); g.fillStyle = gr; g.fill();
+  g.lineWidth = 8; g.lineJoin = "round"; g.strokeStyle = "#1d1823"; body(); g.stroke(); cuff(); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.moveTo(44, 154); g.lineTo(238, 154); g.stroke();
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; bootTexCache.set(color, t); return t;
 }
 
 function makeBoot(k: number, color: string, slipper: boolean) {
   if (ACTOR_STYLE.flatBoots) {   // 2D: one drawn card, turned to the camera every frame (see Actor.update)
     const g = new THREE.Group(); g.userData.flat = true;
-    const W = 128 * k, H = 96 * k, geo = new THREE.PlaneGeometry(W, H); geo.translate(W * (0.5 - 92 / 256), H / 2 - H * (24 / 192) * 0.0, 0);
+    const W = 150 * k, H = 112 * k, geo = new THREE.PlaneGeometry(W, H); geo.translate(W * (0.5 - 92 / 256), H / 2 - H * (24 / 192) * 0.0, 0);
     const card = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bootTex(color), alphaTest: 0.5, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
     card.position.y = -H * (24 / 192); card.userData.noInk = true; card.castShadow = true; card.name = "card"; g.add(card);
     card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: bootTex(color), alphaTest: 0.5 });
