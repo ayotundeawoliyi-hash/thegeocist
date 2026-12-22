@@ -14,14 +14,16 @@ let META: { boxes: Record<"torso" | "head" | "boot", Box>; who: Record<string, W
 const TEX = new Map<string, THREE.Texture>();
 const load = (k: string) => new THREE.TextureLoader().loadAsync(staticFile(`vodka/cast/${k}.png`)).then((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; TEX.set(k, x); });
 export const needPuppets = (names: string[]) => { PRE.push(fetch(staticFile("vodka/cast/puppets.json")).then((r) => r.json()).then((m) => { META = m;
-  return Promise.all(names.flatMap((n) => [`${n}_torso`, `${n}_boot`, `${n}_skull`, `${n}_hat`, ...m.who[n].faces.flatMap((f: string) => [`${n}_${f}`, `${n}_${f}_b`])].map(load))); })); };
+  return Promise.all(names.flatMap((n) => [`${n}_torso`, `${n}_boot`, `${n}_skull`, `${n}_hat`, ...(BACKS.includes(n) ? ["torso", "boot", "skull", "hat"].map((k) => `${n}_${k}_back`) : []), ...m.who[n].faces.flatMap((f: string) => [`${n}_${f}`, `${n}_${f}_b`])].map(load))); })); };
 
+/** people who also have back views */
+const BACKS = ["planner", "customer"];
 export const PK = 0.0031, FOOT = 484;                      // metres per drawing unit; the soles' y in drawing units
 const INKC = "#1a1420";
 type Hand = [number, number] | THREE.Vector3;
 export type PPose = { face: string; tilt?: number; nod?: number; lean?: number; bob?: number; squash?: number; flip?: boolean; legs?: "stand" | "none" | number;
   /** -1 = turned left .. 1 = turned right (the face slides round the head, the body narrows) */ turn?: number; headTurn?: number;
-  /** mouth 0 closed | 1 half | 2 open, with eyes from talkEyes */ talk?: number; talkEyes?: "smug" | "stern" | "shock"; run?: boolean;
+  /** mouth 0 closed | 1 half | 2 open, with eyes from talkEyes */ talk?: number; /** 0 facing us .. 1 back to the camera (facing into the scene); between, the body swivels round */ back?: number; talkEyes?: "smug" | "stern" | "shock"; run?: boolean;
   L?: Hand; R?: Hand; bendL?: number; bendR?: number; /** metres the hands stand in front of the body (to hold something thick) */ front?: number; tint?: THREE.ColorRepresentation; blink?: boolean };
 const inkM = () => { const m = new THREE.MeshBasicMaterial({ color: INKC, side: THREE.DoubleSide }); m.userData.noInk = true; return m; };
 
@@ -52,7 +54,7 @@ class Ribbon {
 
 export class Puppet extends THREE.Group {
   pose: PPose = { face: "" }; /** keep facing this world point while the camera moves in close */ gaze?: THREE.Vector3; private card = new THREE.Group(); private body = new THREE.Group(); private headG = new THREE.Group();
-  private face: THREE.Mesh; private hat: THREE.Mesh; private torso: THREE.Mesh; private mats: THREE.MeshBasicMaterial[] = []; private inks: THREE.MeshBasicMaterial[] = []; private arms: Ribbon[]; private legs: Ribbon[]; private boots: THREE.Group[] = []; private hands: THREE.Group[] = [];
+  private face: THREE.Mesh; private skull: THREE.Mesh; private feet: THREE.Mesh[] = []; private hat: THREE.Mesh; private torso: THREE.Mesh; private mats: THREE.MeshBasicMaterial[] = []; private inks: THREE.MeshBasicMaterial[] = []; private arms: Ribbon[]; private legs: Ribbon[]; private boots: THREE.Group[] = []; private hands: THREE.Group[] = [];
   readonly q: Who; private seed: number; private size: number; private ground!: THREE.Mesh;
   constructor(readonly who: string, scale = 1) {
     super(); this.q = META.who[who]; this.seed = who.length * 1.7 + who.charCodeAt(1) * 0.13; const im = inkM(); this.inks.push(im);
@@ -61,13 +63,13 @@ export class Puppet extends THREE.Group {
       const g = new THREE.PlaneGeometry(box[2], box[3]); g.scale(1, -1, 1); g.translate(box[0] + box[2] / 2, box[1] + box[3] / 2, 0); const me = new THREE.Mesh(g, m); me.position.z = z; me.castShadow = true; me.userData.noInk = true; return me; };
     const B = META.boxes;
     this.legs = this.q.legs.map(() => new Ribbon(11.5, -2, im)); this.legs.forEach((l) => this.card.add(l.mesh));
-    this.q.legs.forEach((l) => { const g = new THREE.Group(), b = quad(B.boot, who + "_boot", 0); if (l[0] > 0) b.scale.x = -1; g.add(b); g.position.z = -1; this.boots.push(g); this.card.add(g); });
+    this.q.legs.forEach((l) => { const g = new THREE.Group(), b = quad(B.boot, who + "_boot", 0); if (l[0] > 0) b.scale.x = -1; g.add(b); this.feet.push(b); g.position.z = -1; this.boots.push(g); this.card.add(g); });
     this.torso = quad(B.torso, who + "_torso", 0); this.body.add(this.torso);
     this.arms = [0, 1].map(() => new Ribbon(13, 3, im)); this.arms.forEach((a) => this.card.add(a.mesh));
     for (let k = 0; k < 2; k++) { const h = new THREE.Group(), c = new THREE.Mesh(new THREE.CircleGeometry(20, 32), im), sm = new THREE.MeshBasicMaterial({ color: "#5a526a", transparent: true, opacity: 0.55, side: THREE.DoubleSide }), s = new THREE.Mesh(new THREE.CircleGeometry(5.5, 20), sm);
       s.scale.x = 1.35; s.position.set(-7, -9, 0.6); c.castShadow = true; for (const m of [c, s]) m.userData.noInk = true; h.add(c, s); h.position.z = 4; this.hands.push(h); this.card.add(h); }
     const [hx, hy, rot] = this.q.head; this.headG.position.set(hx, hy + 90 * 1, 2); const layer = (k: string, z: number) => { const m = quad(B.head, `${who}_${k}`, z); if (k === "skull") { const mm = m.material as THREE.MeshBasicMaterial; mm.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n { vec3 c = diffuseColor.rgb; float l = dot(c, vec3(0.3,0.5,0.2)), li = smoothstep(0.0, 0.05, c.b - c.g) * smoothstep(0.12, 0.4, l); diffuseColor.rgb = mix(c, l * vec3(1.05, 0.99, 0.95), li * 0.7); }"); }; mm.customProgramCacheKey = () => "skin"; } m.position.y = -90; m.scale.set(0.9, 0.9, 1); this.headG.add(m); return m; };
-    layer("skull", 0); this.face = layer(this.q.faces[0], 0.5); this.hat = layer("hat", 1); this.face.castShadow = false;
+    this.skull = layer("skull", 0); this.face = layer(this.q.faces[0], 0.5); this.hat = layer("hat", 1); this.face.castShadow = false;
     void rot; { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!, r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, "rgba(8,6,8,0.95)"); r.addColorStop(0.5, "rgba(8,6,8,0.78)"); r.addColorStop(1, "rgba(12,9,10,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), s = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.62).rotateX(-Math.PI / 2), m); s.position.set(0, 0.02, 0.04); s.renderOrder = -1; s.userData.noInk = m.userData.noInk = true; this.add(s); this.ground = s; } this.card.add(this.headG); this.pose.face = this.q.faces[0]; this.userData.noInk = true;
   }
   /** world position of a hand after update (for held props) */
@@ -87,18 +89,19 @@ export class Puppet extends THREE.Group {
     this.face.position.x = ht * 27; this.face.scale.x = 0.9 * (1 - at * 0.13); this.hat.position.x = ht * 3; this.hat.scale.x = 0.9 * (1 - at * 0.03);
     this.torso.scale.x = 1 - Math.abs(bt2) * 0.16; this.torso.position.x = bt2 * 4;
     (this.face.material as THREE.MeshBasicMaterial).map = TEX.get(`${this.who}_${face}${shut ? "_b" : ""}`)!;
+    const bk = BACKS.includes(this.who) ? Math.max(0, Math.min(1, p.back ?? 0)) : 0, rear = bk > 0.5, nar = 1 - 0.42 * Math.sin(bk * Math.PI), sfx = rear ? "_back" : ""; for (const [m, k] of [[this.torso, "torso"], [this.skull, "skull"], [this.hat, "hat"], ...this.feet.map((f) => [f, "boot"])] as [THREE.Mesh, string][]) (m.material as THREE.MeshBasicMaterial).map = TEX.get(`${this.who}_${k}${sfx}`)!; this.face.visible = !rear; if (bk > 0) { this.torso.scale.x *= nar; const h = 1 - 0.12 * Math.sin(bk * Math.PI); this.skull.scale.x = 0.9 * h; this.hat.scale.x *= h; if (!rear) this.face.position.x = 27 * Math.sign(ht || 1) * (0.4 + bk); } else this.skull.scale.x = 0.9;
     const tint = new THREE.Color(p.tint ?? "#ffffff"); this.mats.forEach((m) => m.color.copy(tint));
     const lean = (p.lean ?? 0) * Math.PI / 180, hip = q.bot, rot = (x: number, y: number) => [x * Math.cos(lean) - (y - hip) * Math.sin(lean), hip + x * Math.sin(lean) + (y - hip) * Math.cos(lean) + bob];
     const o = rot(0, 0); this.body.rotation.z = lean; this.body.position.set(o[0], o[1], 0);
     const hp = rot(q.head[0], q.head[1] + 90); this.headG.position.set(hp[0], hp[1] + br * 0.6 + (p.nod ?? 0), 2); this.headG.rotation.z = ((q.head[2] + (p.tilt ?? 0)) * Math.PI) / 180 + lean * 0.6 + Math.sin(t * 1.3 + this.seed) * 0.012;
     this.card.updateWorldMatrix(true, true); const cinv = this.card.matrixWorld.clone().invert();
     ([["L", -1], ["R", 1]] as ["L" | "R", number][]).forEach(([k, sg], i) => {
-      const S = rot(sg * (q.wt / 2 + 4) * (1 - Math.abs(bt2) * 0.2) + bt2 * 7, 146 - sg * bt2 * 3), h = p[k]; let H: number[];
+      const S = rot(sg * (q.wt / 2 + 4) * (1 - Math.abs(bt2) * 0.2) * nar + bt2 * 7, 146 - sg * bt2 * 3), h = p[k]; let H: number[];
       if (h instanceof THREE.Vector3) { const w = h.clone().applyMatrix4(cinv); H = [w.x, w.y]; } else if (!h && typeof p.legs === "number") { const sw = Math.cos(p.legs * Math.PI * 2 + (i ? Math.PI : 0)) * (p.run ? 62 : 38) * (Math.abs(bt2) > 0.3 ? Math.sign(bt2) : 1); H = [S[0] + sw + sg * 8, S[1] + (p.run ? 62 - Math.abs(sw) * 0.5 : 112 - Math.abs(sw) * 0.25)]; } else H = h ? [h[0], h[1] + bob] : rot(sg * (q.wb / 2 + 16), 262);
       // two equal bones; the elbow bends outward (or as asked); a far reach just stretches
       const dx = H[0] - S[0], dy = H[1] - S[1], d = Math.max(1, Math.hypot(dx, dy)), L = Math.max(74, d * 0.53), hgt = Math.sqrt(Math.max(0, L * L - d * d / 4)), bend = (k === "L" ? p.bendL : p.bendR) ?? sg;
       let nx = -dy / d, ny = dx / d; if (nx * bend < 0 || (Math.abs(nx) < 0.15 && ny < 0)) { nx = -nx; ny = -ny; }
-      this.arms[i].set(S, [S[0] + dx / 2 + nx * hgt, S[1] + dy / 2 + ny * hgt], H, 30); const hz = (p.front ?? 0) / s; const far = !p.front && sg * bt2 > 0.3 && Math.abs(H[0]) > q.wt * 0.4; this.arms[i].mesh.position.z = far ? -1.5 : 3 + hz; this.hands[i].position.set(H[0], H[1], far ? -1.2 : 4 + hz + (p.front ? 14 : 0)); });
+      this.arms[i].set(S, [S[0] + dx / 2 + nx * hgt, S[1] + dy / 2 + ny * hgt], H, 30); const hz = (p.front ?? 0) / s; const far = rear ? Math.abs(H[0]) < q.wt * 0.62 && H[1] < 250 : !p.front && sg * bt2 > 0.3 && Math.abs(H[0]) > q.wt * 0.4; this.arms[i].mesh.position.z = far ? -1.5 : 3 + hz; this.hands[i].position.set(H[0], H[1], far ? -1.2 : 4 + hz + (p.front ? 14 : 0)); });
     const fk = Math.max(0, Math.min(1, (Math.abs(bt2) - 0.12) / 0.4)), fs = fk * fk * (3 - 2 * fk), step = Math.sin(fs * Math.PI) * 13; this.ground.visible = p.legs !== "none"; const legs = p.legs ?? "stand", D = Math.abs(bt2) > 0.3 ? Math.sign(bt2) : 1, run = !!p.run, ph = typeof legs === "number" ? legs : 0, walking = typeof legs === "number";
     q.legs.forEach(([hx, fx, fy], i) => { const on = legs !== "none"; this.legs[i].mesh.visible = this.boots[i].visible = on; if (!on) return;
       const a = ph * Math.PI * 2 + i * Math.PI, lift = walking ? Math.max(0, Math.sin(a)) * (run ? 62 : 32) : 0, sw = walking ? -Math.cos(a) * (run ? 66 : 42) * D : 0, sg = Math.sign(hx), X = walking ? hx * 0.5 + sw : fx * (1 - fs * 0.3) + bt2 * 5, Y = FOOT - 72 - lift - (walking ? 0 : sg === Math.sign(bt2 || 1) ? step : step * 0.35); { const side = sg > 0 ? -1 : 1, want = walking || fs > 0 ? -D : side, k = walking ? 1 : fs, sx = side * (1 - k) + want * k; this.boots[i].children[0].scale.x = Math.abs(sx) < 0.82 ? (sx < 0 ? -0.82 : 0.82) : sx; }
