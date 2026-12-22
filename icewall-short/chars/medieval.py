@@ -231,7 +231,10 @@ for _n in BACKS: W.CHARS[_n + "_back"] = W._back(_n)
 
 if __name__ == "__main__":
     if "--actor" in sys.argv:
-        sys.argv.remove("--actor"); out = sys.argv[1]; names = sys.argv[2:] or list(CAST)
-        W.render_actor(names, out); print("done", len(names)); sys.exit(0)
+        sys.argv.remove("--actor"); fl = None
+        if "--only-faces" in sys.argv:
+            i = sys.argv.index("--only-faces"); fl = [("" if x == "rest" else (x if not x.startswith("m_") else "m_" + x[2:].replace("_", "+", 1))) for x in sys.argv[i + 1].split(",")]; del sys.argv[i:i + 2]
+        out = sys.argv[1]; names = sys.argv[2:] or list(CAST)
+        W.render_actor(names, out, faces=fl); print("done", len(names)); sys.exit(0)
     out = sys.argv[1]; names = sys.argv[2:] or list(CAST)
     W.NJ.CHARS.update(W.CHARS); W.NJ.render(names, out); W.NJ.lineup(names, out); print("done")
