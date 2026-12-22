@@ -2,7 +2,8 @@
 // The world camera pushes into the map (mapCam in vodka.ts), this layer takes over at the same framing, the paper tears open on a place,
 // and a torn paper edge stays round the frame for as long as we are inside the story.
 import React, { useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
+import { useFrame } from "../core";
 import { drawMap } from "./vlake";
 /** t seconds | x, y the map point in the middle of the frame (map pixels) | s screen px per map px | h how far the paper is torn open (0 shut .. 1 a thin edge) | a opacity */
 export type MapKey = { t: number; x: number; y: number; s: number; h: number; a?: number; /** tilt of the paper, radians */ r?: number };
@@ -14,7 +15,7 @@ export const mapState = (K: MapKey[], t: number) => { if (t < K[0].t || t > K[K.
 /** the torn outline: a rough portrait opening, the same rip every frame so it never flickers */
 const rip = (h: number, grow: number) => { const P: [number, number][] = [], n = 150, W = (540 - 20) * h + grow, H = (960 - 22) * h + grow; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 2 / (2 + 9 * h), j = (Math.sin(i * 12.99) * 0.5 + Math.sin(i * 4.1) * 0.5) * (7 + 12 * (1 - h)) * Math.min(1, h * 4) - (i % 11 === 0 ? 9 * h : 0); P.push([540 + Math.sign(c) * Math.pow(Math.abs(c), e) * (W + j), 960 + Math.sign(s) * Math.pow(Math.abs(s), e) * (H + j)]); } return P; };
 export const makeStoryMap = (K: MapKey[], boat: [number, number]) => { const C: React.FC = () => {
-  const t = useCurrentFrame() / 30, ref = useRef<HTMLCanvasElement>(null), q = mapState(K, t);
+  const t = useFrame() / 30, ref = useRef<HTMLCanvasElement>(null), q = mapState(K, t);
   useLayoutEffect(() => { const g = ref.current?.getContext("2d"); if (!g || !q) return; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, 1080, 1920); const p = paper(), k = q.s / 2.5; g.imageSmoothingQuality = "high";
     g.fillStyle = "#c99c62"; g.fillRect(0, 0, 1080, 1920); g.save(); g.translate(540, 960); g.rotate(q.r); g.drawImage(p, -q.x * q.s, -q.y * q.s, p.width * k, p.height * k); g.restore();
     if (t > boat[0] && t < boat[1]) { // a little ink boat sails the red line with us

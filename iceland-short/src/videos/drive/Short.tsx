@@ -3,7 +3,8 @@
 // Overlays: one-word captions (white, thick black outline), white flash pops. No corner watermark.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, staticFile, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, staticFile, continueRender, delayRender, getInputProps } from "remotion";
+import { useFrame as useShortFrame } from "./core";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -16,7 +17,7 @@ import { N8AOPostPass } from "n8ao";
 import { GradeEffect } from "../yahoo/grade";
 
 const Inner: React.FC<{ handle: number; sets: SetModule[] }> = ({ handle, sets }) => {
-  const f = useCurrentFrame();
+  const f = useShortFrame();
   const { camera, scene, gl, size } = useThree();
   const world = useMemo(() => new World(sets), [sets]);
   const fx = useMemo(() => {
@@ -59,7 +60,7 @@ const capSize = (s: string) => { let v = capCache.get(s); if (v) return v; const
 if (typeof document !== "undefined") { const f = new FontFace("MontserratCap", `url(${staticFile("fonts/montserrat-latin-800-normal.woff2")})`, { weight: "800 900" }); ((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload ??= []).push(f.load().then((x) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(x); }).catch(() => undefined)); }
 /** one word at a time: heavy white type, thick black outline, a small pop on each word */
 const Captions: React.FC = () => {
-  const t = useCurrentFrame() / FPS;
+  const t = useShortFrame() / FPS;
   const c = (RUN.caps ?? CAPS).find((k) => t >= k.s - 0.04 && t < k.e);
   if (!c) return null;
   const age = (t - c.s + 0.04) * FPS, sc = age < 4 ? 0.85 + 0.15 * (age / 4) + 0.05 * Math.sin((age / 4) * Math.PI) : 1;
@@ -76,7 +77,7 @@ const Captions: React.FC = () => {
   );
 };
 const Flash: React.FC = () => {
-  const t = useCurrentFrame() / FPS, h = RUN.flashes.find((x) => t >= x && t < x + 0.14);
+  const t = useShortFrame() / FPS, h = RUN.flashes.find((x) => t >= x && t < x + 0.14);
   if (h == null) return null; const o = 0.85 * (1 - (t - h) / 0.14);
   return <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,252,240,0.8) 45%, rgba(255,255,255,0.5) 100%)", opacity: o }} />;
 };

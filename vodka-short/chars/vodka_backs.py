@@ -86,9 +86,12 @@ def boot(n):
     V.boot(d, 0, 0, c, 1, 0, False)                       # only for its two outlines and gradient: the silhouette stays exact
     g = d.body.pop(); out, top = re.findall(r'<path d="(M [^"]+Z)"', g)[:2]; grad = re.search(r'fill="(url\(#[^"]+\))"', g.split(top)[1]).group(1)
     cid = d.clip(f'<path d="{top}"/>'); stitch = mix(c, "#F6DFC0", .55)
-    d.add(f'<g transform="scale(-.86,.86)"><path d="{out}" fill="{INK}" {ink(3)}/><path d="{top}" fill="{grad}" stroke="{grad}" stroke-width="5" stroke-linejoin="round"/>'
-          f'<g clip-path="url(#{cid})"><path d="M -40,44 Q -5,34 30,42 L 30,90 L -40,90 Z" fill="{mix(c, INK, .48)}" {ink(4.5)}/><path d="M -26,56 Q -6,50 14,55" fill="none" stroke="{stitch}" stroke-width="2.2" opacity=".6"/></g>'
-          f'<path d="M -1,-6 Q -4,18 -6,39" fill="none" {ink(4)}/><path d="M 5,4 Q 2,22 0,36 M -8,3 Q -11,20 -13,36" fill="none" stroke="{stitch}" stroke-width="2.4" stroke-dasharray="4 5" stroke-linecap="round"/>'
+    # from behind the toe points away: the shaft narrows to the ankle and stands on a flat stacked heel (no round toe cap)
+    cut = d.clip('<rect x="-70" y="-70" width="140" height="124"/>'); heel = mix(c, INK, .62)
+    d.add(f'<g transform="scale(-.86,.86)"><g clip-path="url(#{cut})"><path d="{out}" fill="{INK}" {ink(3)}/><path d="{top}" fill="{grad}" stroke="{grad}" stroke-width="5" stroke-linejoin="round"/>'
+          f'<g clip-path="url(#{cid})"><path d="M -40,34 Q -5,22 30,32 L 30,90 L -40,90 Z" fill="{mix(c, INK, .3)}" {ink(4)}/></g></g>'
+          f'<path d="M -31,50 Q -33,83 -27,84 L 24,84 Q 31,83 29,50 Z" fill="{heel}" {ink(9)}/><path d="M -25,61 L 24,61 M -24,71 L 24,71" fill="none" stroke="{INK}" stroke-width="3" opacity=".7"/>'
+          f'<path d="M -1,-6 Q -4,14 -4,28" fill="none" {ink(4)}/><path d="M 5,4 Q 3,16 2,26 M -8,3 Q -10,15 -11,26" fill="none" stroke="{stitch}" stroke-width="2.4" stroke-dasharray="4 5" stroke-linecap="round"/>'
           f'<ellipse cx="0" cy="-14" rx="11" ry="4.6" fill="{mix(c, INK, .25)}"/><rect x="-6" y="-13" width="11" height="20" rx="4.5" fill="{mix(c, "#ffffff", .16)}" {ink(3.5)}/><path d="M -.5,-8 L -.5,-1" {ink(2.5)}/></g>')
     return d
 

@@ -14,7 +14,7 @@ export const FLASHES = [4.33, CRASH_T];  // white pops (after the hook, and the 
 
 /** Per-video run settings. A video entry may override these before rendering (e.g. the winter short sets its own end,
  *  flashes and captions); defaults are the drive-left short's values, so older entries are unchanged. */
-export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
+export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
 
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };
@@ -66,3 +66,7 @@ export const fz = (t: number, tl: [number, string][]) => { let f = tl[0][1]; for
 export const walk = (t: number, k = 1) => 0.05 * k * Math.abs(Math.sin(t * 9));
 /** impact shake: flips sign every frame, decays over ~7 frames after time h */
 export const kick = (t: number, h: number, amp = 0.05) => { const d = t - h; return d < 0 || d > 0.25 ? 0 : amp * (1 - d / 0.25); };
+
+import { useCurrentFrame as rawFrame } from "remotion";
+/** the film's frame number (RUN.step > 1 skips frames for a quick look) */
+export const useFrame = () => rawFrame() * (RUN.step ?? 1);
