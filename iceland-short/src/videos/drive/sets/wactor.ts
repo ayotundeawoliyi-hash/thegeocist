@@ -170,6 +170,8 @@ class InkTube {
 // each, curl toward +z. A grip closes each segment until it touches a cylinder (axis along x) in front of the palm.
 type Chain = { root: THREE.Group; j2: THREE.Group; base: THREE.Vector3; bx: THREE.Vector3; by: THREE.Vector3; bz: THREE.Vector3; l1: number; l2: number; r: number };
 const BALL_HANDS = true, BALL_R = 17, FLAT_FEET = false;
+/** per-video style switches. flatBoots: boots drawn flat (unlit boot colour, ink outline), like the 2D drawn boots of the sprite kit */
+export const ACTOR_STYLE = { flatBoots: false };
 /** each character's own boot colour (separates the boot from the black ink leg) */
 const BOOT_COLORS: Record<string, string> = { ron: "#8a5424", dale: "#c08a45", earl: "#4f6386", gus: "#6e3b2a", mort: "#5a6b3c", bud: "#7b2f2f", stan: "#3f5a6e", vic: "#8c6a3a" };   // drawing units
 const FU = { palm: [15, 14.5, 10], palmY: 10, knY: 20, fx: [-9.5, 0, 9.5], fr: 5.6, l1: 10.5, l2: 9.5, tr: 6.0, tl1: 9.5, tl2: 8.5 };
@@ -254,17 +256,18 @@ function makeBoot(k: number, color: string, slipper: boolean) {
   const g = new THREE.Group();   // origin: ground under the ankle, +z = toe
   const w = 40 * k, h = (slipper ? 30 : 56) * k, l = (slipper ? 76 : 70) * k, fwd = 13 * k;
   // 2D look (user note): the feet are solid ink like the legs, the end of the drawn leg line, not a lit 3D boot
-  const mat = FLAT_FEET ? INK : new THREE.MeshStandardMaterial({ color, roughness: slipper ? 0.95 : 0.62, metalness: 0, envMapIntensity: 0.7 }); if (!FLAT_FEET) mat.userData.noInk = true;
+  const flat = ACTOR_STYLE.flatBoots;
+  const mat = FLAT_FEET ? INK : flat ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshStandardMaterial({ color, roughness: slipper ? 0.95 : 0.62, metalness: 0, envMapIntensity: 0.7 }); if (!FLAT_FEET) mat.userData.noInk = true;
   const shaft = new THREE.Mesh(new RoundedBoxGeometry(w, h, l * 0.62, 3, 12 * k), mat); shaft.position.set(0, h / 2, -l * 0.1);
   const toe = new THREE.Mesh(new RoundedBoxGeometry(w * 1.04, h * (slipper ? 0.8 : 0.5), l * 0.62, 3, 11 * k), mat); toe.position.set(0, h * (slipper ? 0.4 : 0.25), fwd + l * 0.12);
-  const sole = new THREE.Mesh(new RoundedBoxGeometry(w * 1.1, 7 * k, l * 1.08, 2, 3 * k), FLAT_FEET ? INK : new THREE.MeshStandardMaterial({ color: slipper ? "#d9cbb4" : "#211b1a", roughness: 0.85 }));
+  const sole = new THREE.Mesh(new RoundedBoxGeometry(w * 1.1, 7 * k, l * 1.08, 2, 3 * k), FLAT_FEET ? INK : flat ? new THREE.MeshBasicMaterial({ color: slipper ? "#d9cbb4" : "#211b1a" }) : new THREE.MeshStandardMaterial({ color: slipper ? "#d9cbb4" : "#211b1a", roughness: 0.85 }));
   sole.position.set(0, 3.5 * k, fwd * 0.55);
   g.add(shaft, toe, sole);
   for (const m of [shaft, toe, sole]) {   // inverted-hull ink outline, like the drawn boots
     m.castShadow = true; m.receiveShadow = true; m.userData.noInk = true;
     const o = new THREE.Mesh(m.geometry, OUTLINE); o.scale.setScalar(1 + 5.5 * k / Math.max(0.02, Math.min(w, h))); o.userData.noInk = true; m.add(o);
   }
-  if (!slipper && !FLAT_FEET) {   // a lighter wear stripe on the shaft
+  if (!slipper && !FLAT_FEET && !flat) {   // a lighter wear stripe on the shaft
     const s = new THREE.Mesh(new THREE.PlaneGeometry(6 * k, h * 0.55), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).lerp(new THREE.Color("#ffffff"), 0.35), transparent: true, opacity: 0.55 }));
     s.position.set(-w * 0.18, h * 0.55, -l * 0.1 + l * 0.31 + 0.0008); s.userData.noInk = true; g.add(s);
   }
