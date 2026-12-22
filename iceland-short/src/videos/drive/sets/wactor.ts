@@ -257,7 +257,7 @@ class InkHand {
 const bootTexCache = new Map<string, THREE.Texture>();
 function bootTex(color: string) {
   let t = bootTexCache.get(color); if (t) return t;
-  const c = document.createElement("canvas"); c.width = 192; c.height = 256; const g = c.getContext("2d")!;
+  const c = document.createElement("canvas"); c.width = 192; c.height = 256; const g = c.getContext("2d")!; g.translate(192, 0); g.scale(-1, 1);   // drawn toe-left, mirrored so the toe points +x like the rig expects
   // the ninja-short boot: a rounded leather column seen from the front, rounded top, glossy cylinder shading, two
   // thin straps, one light streak, a little toe bump at the foot and fringe strokes, thick ink outline. Ground at y 240.
   const x = 96, w = 92, top = 52, bot = 236, toe = 14;
