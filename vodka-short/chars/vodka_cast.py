@@ -20,6 +20,7 @@ def line(d, p, c, w, o=8): d.add(f'<path d="{p}" fill="none" stroke="{INK}" stro
 
 
 # ---------------------------------------------------------------- headwear
+GOGGLES = True
 def swim_cap(d, back=False):
     """a round glossy yellow motor cap with a trimmed wide face opening, a leather chin strap and brass goggles pushed up"""
     c, tan = "#F2B01C", "#8A5A2A"
@@ -31,6 +32,8 @@ def swim_cap(d, back=False):
     d.add(f'<path d="{op}" fill="none" {ink(14)}/><path d="{op}" fill="none" stroke="#6E5A48" stroke-width="5" stroke-linecap="round"/>')
     if back: return
     for sx in (-1, 1): d.add(f'<circle cx="{sx*107}" cy="4" r="13" fill="#2A2630" {ink(4)}/><circle cx="{sx*107}" cy="4" r="4" fill="#C9CED6"/>')
+    if not GOGGLES:   # the plain cap
+        return
     line(d, "M -114,-64 C -60,-104 60,-104 114,-64", tan, 11, 6)
     for sx in (-1, 1):
         x = sx * 36; g = d.lin([(0, "#D4F4F6"), (.5, "#4FB4CC"), (1, "#2A6E8C")], 0, 0, 0, 1)

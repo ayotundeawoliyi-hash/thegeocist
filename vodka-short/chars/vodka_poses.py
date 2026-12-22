@@ -64,7 +64,11 @@ def stache(d, kind, c):
 
 
 # ---------------------------------------------------------------- hands, arms, boots
+OPT = {"hands": "ball", "stache": True, "goggles": True}
 def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
+    if OPT["hands"] == "skin":   # a soft mitten fist with a white cuff
+        sk = d.lin([(0, "#FBE0CC"), (1, "#D9A488")], 0, 0, 0, 1); f = -1 if 90 < abs(a) else 1
+        d.add(f'<g transform="translate({x},{y}) rotate({a:.1f}) scale(1.05,{1.05*f})"><path d="M -31,-16 L -15,-19 L -15,19 L -31,16 Z" fill="#fff" {ink(7)}/><path d="M -13,-16 C 0,-25 20,-25 28,-15 C 35,-6 34,10 26,17 C 16,24 -2,21 -13,16 Z" fill="{sk}" {ink(7)}/><path d="M 29,-7 L 18,-6 M 31,2 L 19,3 M 27,11 L 18,11" stroke="#8A5444" stroke-width="3" stroke-linecap="round"/><path d="M -4,-17 C 6,-14 12,-8 8,0" fill="none" stroke="#8A5444" stroke-width="3" stroke-linecap="round"/></g>'); return
     """a solid black ball with a faint soft light so it reads round"""
     d.add(f'<circle cx="{x}" cy="{y}" r="20" fill="{INK}"/><ellipse cx="{x-7}" cy="{y-9}" rx="7" ry="5" fill="#8A8298" opacity=".45" {d.blur(2)}/>')
 
@@ -139,9 +143,9 @@ def head(d, q, fkind):
     if q["marks"] and q["marks"][0] == "F": d.add(f'<ellipse cx="-62" cy="52" rx="13" ry="9" fill="#6E6680" opacity=".4" {d.blur(5)}/>')
     if q["marks"]: dots(d, FREC if q["marks"][0] == "F" else STUB, q["marks"][1] if q["marks"][0] == "F" else "#6A5A60", 3.2 if q["marks"][0] == "F" else 2.1)
     dy = {"#7E2430": -5, "#EFE3C6": 8, "#4E617E": 9}.get(q["coat"], 0)
-    d.add(f'<g transform="translate(0,{dy}) scale({.86 if q["hat"] is C.swim_cap else .92})">'); face(d, fkind, q["brow"]); stache(d, *q["st"]); d.add("</g>")
+    d.add(f'<g transform="translate(0,{dy}) scale({(.86 if OPT["stache"] else .98) if q["hat"] is C.swim_cap else .92})">'); face(d, fkind, q["brow"]); stache(d, *q["st"]) if OPT["stache"] else None; d.add("</g>")
     if q["fit"] is C.braces: d.add(f'<g fill="none"><circle cx="-39" cy="-8" r="31" {ink(5)}/><circle cx="31" cy="-8" r="31" {ink(5)}/><path d="M -8,-10 Q -4,-15 0,-10 M 62,-12 L 100,-18 M -73,-12 L -98,-18" {ink(5.5)}/><path d="M -58,-20 L -48,-30 M 15,-20 L 25,-30" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>')
-    d.add(f'<g transform="translate(0,{-12 if q["hat"] is C.swim_cap else -6 if q["hat"] in (C.slick, C.guard_hat) else -12 if q["hat"] is not P["brother"]["hat"] else -4}) scale({1.17 if q["hat"] is C.swim_cap else 1.0 if q["hat"] is C.slick else 1.04 if q["hat"] is C.guard_hat else 1.1 if q["hat"] is not P["brother"]["hat"] else 1.04})">'); q["hat"](d); d.add('</g></g>')
+    d.add(f'<g transform="translate(0,{-12 if q["hat"] is C.swim_cap else -6 if q["hat"] in (C.slick, C.guard_hat) else -12 if q["hat"] is not P["brother"]["hat"] else -4}) scale({1.17 if q["hat"] is C.swim_cap else 1.0 if q["hat"] is C.slick else 1.04 if q["hat"] is C.guard_hat else 1.1 if q["hat"] is not P["brother"]["hat"] else 1.04})">'); C.GOGGLES = OPT["goggles"]; q["hat"](d); d.add('</g></g>')
 
 
 def draw(n, fkind=None, only_head=False):
@@ -161,19 +165,22 @@ def draw(n, fkind=None, only_head=False):
     M.painted(d, path, q["coat"], rim="#E4ECF8", rim_op=.3, inner=lambda d: bent_fit(d, q, top, bot))
     cid = d.clip(f'<path d="{path}"/>'); d.defs.append(f'<filter id="{d.cid}_cloth" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.55 0.18" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .06  0 0 0 0 .1  1.6 0 0 0 -.62"/></filter><filter id="{d.cid}_worn" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .9  0 2.4 0 0 -1.15"/></filter>')
     d.add(f'<g clip-path="url(#{cid})"><rect x="-200" y="60" width="400" height="340" filter="url(#{d.cid}_cloth)" opacity=".5"/><rect x="-200" y="60" width="400" height="340" filter="url(#{d.cid}_worn)" opacity=".12"/><ellipse cx="0" cy="{top-6}" rx="{wt*.62}" ry="52" fill="{INK}" opacity=".5" {d.blur(9)}/></g>')
+    b2 = wb / 2
+    d.add(f'<g clip-path="url(#{cid})"><path d="M {-b2-20},{top} L {-wt*.30},{top} C {-wt*.40},{top+70} {-wt*.26},{top+130} {-b2*.62},{bot-70} C {-b2*.5},{bot-40} {-b2*.2},{bot-26} {b2*.3},{bot-20} L {b2},{bot+20} L {-b2-20},{bot+20} Z" fill="{INK}" opacity=".26"/>'
+          f'<path d="M {b2*.40},{top+96} C {b2*.62},{top+116} {b2*.60},{top+150} {b2*.44},{top+172} C {b2*.52},{top+146} {b2*.50},{top+120} {b2*.40},{top+96} Z M {-b2*.72},{top+150} C {-b2*.5},{top+158} {-b2*.42},{top+178} {-b2*.40},{top+200} C {-b2*.54},{top+184} {-b2*.64},{top+170} {-b2*.72},{top+150} Z" fill="{INK}" opacity=".34"/></g>')
     rc = d.clip('<path d="M 6,120 L 300,120 L 300,420 L 20,420 Z"/>')   # the crisp white edge light on the lit side
     d.add(f'<g clip-path="url(#{cid})"><g clip-path="url(#{rc})"><path d="{path}" fill="none" stroke="#FBF6EA" stroke-width="17" opacity=".5"/></g></g>')
     d.add(f'<path d="{path}" fill="none" {ink(12)}/></g>')
     if n == "planner":   # the plan: a creased map with the lake and the dashed route
-        d.add(f'<g transform="translate(-176,18) rotate(-9)"><path d="M -62,-50 L -20,-58 L 22,-48 L 64,-56 L 62,38 L 22,46 L -20,36 L -60,44 Z" fill="#F3E2B8" {ink(7)}/><path d="M -20,-58 L 22,-48 L 22,46 L -20,36 Z" fill="#D9C08C" opacity=".55"/><path d="M -34,-22 C -20,-44 22,-34 36,-18 C 44,4 22,26 0,18 C -26,20 -46,2 -34,-22 Z" fill="#6FB4CC" {ink(3.5)}/><path d="M -46,18 Q -4,-30 48,-26" fill="none" stroke="#C8352B" stroke-width="5" stroke-dasharray="8 7"/><path d="M 42,-36 l 13,17 M 55,-36 l -13,17" stroke="#C8352B" stroke-width="5" stroke-linecap="round"/></g>')
-        arm(d, (-34, 142), (-190, 200), (-176, 66), "fist", q["cuff"])
+        d.add(f'<g transform="translate(-160,22) rotate(-9)"><path d="M -62,-50 L -20,-58 L 22,-48 L 64,-56 L 62,38 L 22,46 L -20,36 L -60,44 Z" fill="#F3E2B8" {ink(7)}/><path d="M -20,-58 L 22,-48 L 22,46 L -20,36 Z" fill="#D9C08C" opacity=".55"/><path d="M -34,-22 C -20,-44 22,-34 36,-18 C 44,4 22,26 0,18 C -26,20 -46,2 -34,-22 Z" fill="#6FB4CC" {ink(3.5)}/><path d="M -46,18 Q -4,-30 48,-26" fill="none" stroke="#C8352B" stroke-width="5" stroke-dasharray="8 7"/><path d="M 42,-36 l 13,17 M 55,-36 l -13,17" stroke="#C8352B" stroke-width="5" stroke-linecap="round"/></g>')
+        arm(d, (-40, 144), (-160, 206), (-158, 70), "fist", q["cuff"])
     if n == "guard": arm(d, (40, 140), (150, 170), (62, 212), "fist", q["cuff"], -1)
     if n == "customer": arm(d, (38, 142), (142, 196), (34, 238), "open", q["cuff"], -1)
     if n == "planner":   # the pipe's end on his shoulder, fist round it
-        for k, (cx, cy) in enumerate(((132, 262), (124, 268), (116, 262))):
+        for k, (cx, cy) in enumerate(((122, 262), (114, 268), (106, 262))):
             for w, c in ((25, INK), (15, "#4FA3A0")): d.add(f'<ellipse cx="{cx}" cy="{cy}" rx="46" ry="62" fill="none" stroke="{c}" stroke-width="{w}"/>')
             d.add(f'<path d="M {cx-44},{cy-14} Q {cx-36},{cy-56} {cx-2},{cy-64}" fill="none" stroke="#B5DAD8" stroke-width="4" stroke-linecap="round"/>')
-        arm(d, (30, 146), (130, 140), (120, 204), "fist", q["cuff"])
+        arm(d, (34, 148), (122, 150), (110, 204), "fist", q["cuff"])
     if n == "partner":
         pipe(d, [(-262, 56), (-180, 130), (-80, 180), (20, 230), (110, 226), (190, 222), (262, 168)], w=30); d.add(f'<ellipse cx="-264" cy="54" rx="13" ry="22" transform="rotate(42 -264 54)" fill="#1F4746" {ink(7)}/><ellipse cx="264" cy="167" rx="13" ry="22" transform="rotate(-37 264 167)" fill="#1F4746" {ink(7)}/>')
         for x, y in ((-172, 122), (176, 212)): d.add(f'<path d="M {x-12},{y-24} L {x+8},{y+26} M {x+2},{y-26} L {x+22},{y+22}" {ink(14)}/><path d="M {x-12},{y-24} L {x+8},{y+26} M {x+2},{y-26} L {x+22},{y+22}" stroke="#D9A24A" stroke-width="7"/>')
@@ -210,8 +217,8 @@ if __name__ == "__main__":
     def lit(im):
         """a warm key from the left, violet falling off to the lower right, ink lifted to a warm plum"""
         a = np.asarray(im).astype(float); H, Wd = a.shape[:2]; x = np.linspace(0, 1, Wd)[None, :]; y = np.linspace(0, 1, H)[:, None]
-        t = np.clip((x - .24) / .5 * .62 + y * .42, 0, 1)[..., None]; L = np.array([1.05, .98, .86]) * (1 - t) + np.array([.60, .55, .74]) * t
-        a[..., :3] = np.clip(a[..., :3] * L + np.array([14, 6, 12]), 0, 255); return Image.fromarray(a.astype("uint8"))
+        t = np.clip((x - .24) / .5 * .62 + y * .42, 0, 1)[..., None]; L = np.array([1.10, 1.03, .92]) * (1 - t) + np.array([.62, .57, .78]) * t
+        a[..., :3] = np.clip(a[..., :3] * L + np.array([8, 3, 8]), 0, 255); return Image.fromarray(a.astype("uint8"))
     def dusk(names, fn, h=1000):
         ims = [lit(Image.open(f"{out}/{n}.png").convert("RGBA")) for n in names]; ims = [i.resize((round(i.width * h / i.height), h), Image.LANCZOS) for i in ims]
         step = int(ims[0].width * .93); Wd = step * len(ims) + 160; Hh = h + 60; hz = int(Hh * .58)
@@ -223,4 +230,12 @@ if __name__ == "__main__":
         for k, im in enumerate(ims): s.alpha_composite(im, (max(0, 20 + k * step), 40))
         s.convert("RGB").save(f"{out}/{fn}")
     dusk(list(P), "dusk.png")
+    ab = []
+    for k, o in (("A", {}), ("B", {"hands": "skin"}), ("C", {"hands": "skin", "stache": False, "goggles": False})):
+        OPT.update({"hands": "ball", "stache": True, "goggles": True}); OPT.update(o); open(f"{out}/v{k}.svg", "w").write(draw("planner").svg()); ab += [f"{out}/v{k}.svg", f"{out}/v{k}.png"]
+    subprocess.run(["node", REND, "1.5"] + ab, check=True); dusk(["vA", "vB", "vC"], "abc.png")
+    from PIL import ImageFont
+    im = Image.open(f"{out}/abc.png"); dr = ImageDraw.Draw(im); fo = ImageFont.load_default(90)
+    for k, t in enumerate("ABC"): dr.text((60 + k * (im.width - 160) // 3, 24), t, fill="#fff", font=fo, stroke_width=8, stroke_fill="#18151C")
+    im.save(f"{out}/abc.png")
     sheet(list(P), "lineup.png", 800, "#E9D9B8"); sheet([f"f_{k}" for k in range(5)], "faces.png", 480, "#E9D9B8"); print("done")
