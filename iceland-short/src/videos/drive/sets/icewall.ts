@@ -509,7 +509,7 @@ function animate(t: number, cam: THREE.Camera) {
   case "spy": case "baron": {
     // the baron and a soldier peek over a snowy hedge at the river
     const up = S === "baron" ? sst(0, 0.35, lt) : 0, hb = Math.PI + 0.1;
-    A.captain.position.set(BX - 6.0, 0, 2.3); A.soldier2.position.set(BX - 6.75, 0, 2.35);
+    A.captain.position.set(BX - 6.0, 0.34 * up, 2.3); A.soldier2.position.set(BX - 6.75, 0, 2.35);   // he climbs onto the hedge root to shout (feet hidden by the hedge)
     A.captain.pose = { heading: hb, face: S === "spy" ? "m_angry" : "m_angry", talk: talk("captain"), crouch: 0.12 * (1 - up), blink: blink(6),
       right: S === "baron" && lt > 0.3 ? { at: L(A.captain, hb, 0.18, 0.9 + (t > 16.2 && t < 16.6 ? 0.06 : 0), 0.42), hand: "point", aim: v(0.15, 0.1, -1) } : { at: L(A.captain, hb, 0.2, 0.62, 0.3), hand: "relaxed" },
       left: { at: L(A.captain, hb, -0.25, S === "baron" ? 0.48 : 0.62, S === "baron" ? 0.12 : 0.3), hand: S === "baron" ? "fist" : "relaxed" } };
@@ -677,22 +677,22 @@ const SHOTS = [
   shot("lord", [0.45, 0.55, 0.9], [0.3, 0.75, -0.3], [0.0, 1.95, -3.2], [0.0, 1.85, -3.2], 40, { sunAz: 0.7, sunEl: 26, dof: 1.6, focus: [0, 1.7, -3.2], whipOut: 1.3 }),
   shot("river", [BX - 6.5, 2.5, 4.6], [BX - 2.2, 2.3, 3.6], [BX - 4.0, 0.2, -2.6], [BX + 2.2, 1.5, -7.0], 44, { sunAz: 0.75, whipIn: 1.3, ease: "s" }),
   shot("spy", [BX - 5.3, 1.25, -1.0], [BX - 5.5, 1.2, -0.5], [BX - 6.3, 0.85, 2.2], [BX - 6.35, 0.85, 2.2], 38, { sunAz: -2.4, sunEl: 22, dof: 2.2, focus: [BX - 6.2, 0.85, 2.25], ease: "l" }),
-  shot("baron", [BX - 5.65, 1.05, 0.95], [BX - 5.75, 1.02, 1.15], [BX - 5.95, 0.95, 2.3], [BX - 5.98, 0.94, 2.3], 32, { sunAz: -2.4, sunEl: 22, dof: 2.6, focus: [BX - 5.97, 0.95, 2.3], ease: "l" }),
+  shot("baron", [BX - 5.6, 1.55, 0.2], [BX - 5.7, 1.5, 0.45], [BX - 5.96, 1.14, 2.3], [BX - 5.98, 1.14, 2.3], 36, { sunAz: -2.4, sunEl: 22, dof: 2.6, focus: [BX - 5.97, 0.95, 2.3], ease: "l" }),
   shot("build", [CX + 3.2, 0.55, 4.6], [CX + 3.6, 2.4, 5.6], [CX - 0.4, 0.9, -2.6], [CX + 0.2, 2.45, -2.9], 44, { sunAz: 0.8, sunEl: 24, whipIn: -1.3, ease: "s", dof: 0.5, focus: [CX + 0.4, 1.8, -2.8] }),
   shot("whoa", [CX + 2.6, 3.1, 0.2], [CX + 2.8, 3.1, 0.35], [CX + 0.9, 2.95, -3.0], [CX + 1.25, 2.95, -3.0], 38, { sunAz: 0.6, dof: 1.8, focus: [CX + 1.0, 3.0, -3.0], ease: "l", roll: 0.07 }),
   shot("slide", [CX + 0.3, 1.25, 3.9], [CX + 0.3, 1.1, 3.4], [CX + 0.1, 1.4, -2.4], [CX + 0.1, 0.9, -2.2], 46, { sunAz: 0.8, ease: "l", shake: [T.slide + 0.6, 0.03] }),
   shot("night", [CX - 0.6, 1.15, 3.2], [CX - 0.5, 1.2, 2.7], [CX - 0.1, 1.6, -2.5], [CX - 0.1, 1.55, -2.5], 44, { sunAz: 1.6, sunEl: 35, exposure: 0.75, ease: "l" }),
   shot("block", [CX + 2.4, 1.35, 4.9], [CX + 2.7, 1.25, 4.4], [CX + 3.4, 0.7, 0.6], [CX + 3.8, 0.7, 0.6], 44, { sunAz: 1.0, dof: 0.8, focus: [CX + 4.4, 0.7, 0.8] }),
   shot("hit", [CX + 6.6, 1.35, 5.6], [CX + 6.4, 1.3, 5.3], [CX + 3.8, 0.75, 1.1], [CX + 3.85, 0.75, 1.1], 42, { sunAz: 1.0, dof: 1.4, focus: [CX + 4.0, 0.85, 1.2], ease: "l", shake: [T.hit + 0.27, 0.04] }),
-  shot("farmer", [BX + 0.6, 1.15, 2.9], [BX + 0.3, 1.0, 1.8], [BX + 0.1, 0.4, -0.5], [BX - 0.1, 0.42, -0.6], 40, { sunAz: 0.75, whipIn: 1.3, ease: "l", dof: 1.4, focus: [BX - 0.1, 0.4, -0.6] }),
+  shot("farmer", [BX - 0.2, 1.15, 2.9], [BX + 0.55, 1.0, 1.9], [BX - 0.45, 0.42, -0.5], [BX + 0.5, 0.42, -0.6], 40, { sunAz: 0.75, whipIn: 1.3, ease: "l", dof: 1.4, focus: [BX - 0.1, 0.4, -0.6] }),
   shot("farmtalk", [BX + 0.25, 0.88, 0.75], [BX + 0.2, 0.86, 0.55], [BX + 0.05, 0.8, -0.85], [BX + 0.05, 0.8, -0.85], 32, { sunAz: 0.7, dof: 2.4, focus: [BX + 0.05, 0.8, -0.85], ease: "l" }),
   shot("march", [5.2, 3.4, 9.6], [3.6, 2.5, 7.6], [0, 0.9, 2.0], [0, 0.95, 0.6], 44, { sunAz: 0.8, sunEl: 26, ease: "s" }),
   shot("dare", [0.95, 1.15, -1.75], [0.9, 1.12, -1.55], [0.55, 0.9, 1.6], [0.6, 0.92, 1.6], 38, { sunAz: -2.6, sunEl: 24, dof: 1.2, focus: [0.7, 0.9, 1.7], ease: "l" }),
   shot("toss", [1.3, 1.45, -0.2], [1.15, 1.35, 0.35], [0.5, 1.95, -3.2], [0.45, 1.75, -2.6], 40, { sunAz: 0.8, sunEl: 26, ease: "l", dof: 1.2, focus: [0.45, 1.9, -3.3] }),
   shot("smash", [0.35, 0.95, -1.25], [0.35, 1.0, -1.65], [0.05, 0.85, 1.2], [0.05, 0.9, 1.2], 44, { sunAz: -2.6, sunEl: 24, shake: [43.58, 0.06], ease: "l" }),
   shot("why", [1.6, 1.15, 0.6], [0.55, 0.82, -1.38], [0.3, 1.0, -2.2], [0.5, 0.76, -2.25], 40, { sunAz: 0.9, ease: "s", dof: 1.0, focus: [0.5, 0.76, -2.25] }),
-  shot("plain", [9.15, 0.98, 7.2], [9.15, 0.92, 6.6], [9.15, 0.82, 5.35], [9.15, 0.81, 5.35], 36, { sunAz: 0.8, dof: 1.6, focus: [9.15, 0.81, 5.35], ease: "l" }),
-  shot("straw", [9.6, 0.95, 6.6], [10.85, 0.92, 6.45], [9.4, 0.82, 5.35], [10.85, 0.81, 5.35], 36, { sunAz: 0.8, dof: 1.6, focus: [10.85, 0.81, 5.35], ease: "s" }),
+  shot("plain", [10.0, 1.35, 11.0], [9.2, 0.95, 7.3], [10.0, 0.75, 5.0], [9.15, 0.8, 5.35], 46, { sunAz: 0.8, ease: "b" }),
+  shot("straw", [10.4, 1.15, 8.3], [10.85, 0.95, 6.9], [9.9, 0.8, 5.35], [10.85, 0.8, 5.35], 40, { sunAz: 0.8, dof: 1.2, focus: [10.85, 0.81, 5.35], ease: "s" }),
   shot("lab", [0.7, 1.7, DZ + 3.2], [0.95, 1.5, DZ + 2.5], [0.95, 1.15, DZ - 1.15], [1.0, 1.1, DZ - 1.15], 42, { sunAz: 0.5, sunEl: 40, whipIn: 1.3, ease: "b", exposure: 1.2 }),
   shot("end", [0.08, 0.92, -0.55], [0.06, 0.9, -0.2], [0.05, 0.82, 1.4], [0.05, 0.82, 1.4], 40, { sunAz: -2.6, sunEl: 22, dof: 1.4, focus: [0.05, 0.82, 1.5], ease: "l" }),
 ];
