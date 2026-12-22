@@ -17,6 +17,36 @@ for (const w of ["brute", "soldier1", "lord", "peasant1"]) preloadActor(w, FACES
 
 const A: Record<string, Actor> = {};
 let CL: THREE.Group | null = null;
+/** cloth that moves in the wind: the mesh, its rest positions, how it is pinned (top edge or left edge) */
+const WIND: { m: THREE.Mesh; rest: Float32Array; pin: "top" | "left"; w: number; h: number; ph: number }[] = [];
+const FIRE: { mat: THREE.ShaderMaterial; light: THREE.PointLight; sparks: THREE.Sprite[]; base: THREE.Vector3; seed: number }[] = [];
+const addWind = (m: THREE.Mesh, pin: "top" | "left", w: number, h: number, ph: number) => {
+  WIND.push({ m, rest: Float32Array.from(m.geometry.attributes.position.array as Float32Array), pin, w, h, ph }); };
+
+const FIRE_VS = `varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  mv.xy += position.xy * vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)); gl_Position = projectionMatrix * mv; }`;
+const FIRE_FS = `uniform float uT; uniform float uSeed; varying vec2 vUv;
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+  void main(){
+    float x = (vUv.x - 0.5) * 2.0, y = vUv.y;
+    float n = fbm(vec2(x * 2.2 + uSeed, y * 3.0 - uT * 3.4));
+    float n2 = fbm(vec2(x * 5.0 - uSeed, y * 7.0 - uT * 6.0));
+    float sway = (fbm(vec2(uSeed, uT * 1.3)) - 0.5) * 0.5 * y * y;
+    float width = mix(0.62, 0.0, pow(y, 0.75));
+    float body = width - abs(x - sway + (n - 0.5) * 0.7 * y) + (n2 - 0.5) * 0.28;
+    float a = smoothstep(0.0, 0.18, body) * smoothstep(0.0, 0.06, y);
+    float heat = clamp(body * 2.4 + (1.0 - y) * 0.35, 0.0, 1.0);
+    vec3 col = mix(vec3(0.78, 0.13, 0.02), vec3(1.0, 0.5, 0.07), smoothstep(0.05, 0.45, heat));
+    col = mix(col, vec3(1.0, 0.92, 0.62), smoothstep(0.5, 0.95, heat));
+    if (a < 0.02) discard;
+    gl_FragColor = vec4(col * 1.7, a);
+  }`;
+function fireMat(seed: number) {
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uSeed: { value: seed } }, vertexShader: FIRE_VS, fragmentShader: FIRE_FS, transparent: true, depthWrite: false, fog: false });
+}
 const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -103,13 +133,13 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   for (let x = -8.2; x < -1.6; x += 1.3) for (const z of [WZ - 6.2, WZ - 11.8]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.5), stone); m.position.set(x, 13.4, z); R.add(m); }
   for (const [x, y] of [[-6.6, 9.5], [-3.4, 9.5], [-5, 7]] as [number, number][]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.1), new THREE.MeshBasicMaterial({ color: "#2a1c14" })); w.position.set(x, y, WZ - 5.97); R.add(w); }
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 8), iron); pole.position.set(-5, 15.4, WZ - 9); R.add(pole);
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.0, 8, 1), new THREE.MeshStandardMaterial({ color: "#b3262c", side: THREE.DoubleSide, roughness: 0.8 }));
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.0, 24, 8), new THREE.MeshStandardMaterial({ color: "#b3262c", side: THREE.DoubleSide, roughness: 0.8 }));
   { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.12 * Math.sin(p.getX(i) * 3.4)); flag.geometry.computeVertexNormals(); }
   flag.position.set(-4.08, 16.4, WZ - 9); flag.name = "flag"; R.add(flag);
+  addWind(flag, "left", 1.8, 1.0, 0.7);
   // arrow slits along the curtain wall
   for (let x = -14; x <= 14; x += 2.6) { if (Math.abs(x) < 4.6) continue; const sl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, 0.04), new THREE.MeshBasicMaterial({ color: "#2a1c14" })); sl.position.set(x, 3.2, WZ + 0.02); R.add(sl); }
   // torches by the gate: iron bracket, wooden stick, a flame
-  const flameM = new THREE.MeshBasicMaterial({ color: "#ffb43a" }), flameIn = new THREE.MeshBasicMaterial({ color: "#fff0a0" });
   for (const x of [-1.75, 1.75]) {
     const T = new THREE.Group(); T.position.set(x, 2.45, WZ); R.add(T);   // origin on the wall face
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.03), iron); plate.position.set(0, 0, 0.015); T.add(plate);
@@ -120,12 +150,15 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
     st.rotation.x = tilt; st.position.set(0, 0.08, 0.3 + Math.sin(tilt) * 0.08); T.add(st);
     const top = new THREE.Vector3(0, 0.08 + Math.cos(tilt) * L / 2, 0.3 + Math.sin(tilt) * (0.08 + L / 2));
     const head = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.1, 12), new THREE.MeshStandardMaterial({ color: "#3a2416", roughness: 0.95 })); head.position.copy(top); head.rotation.x = tilt; T.add(head);
-    const f = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), flameM); f.scale.set(0.07, 0.07, 0.07); f.position.copy(top).add(new THREE.Vector3(0, 0.09, 0.01)); f.name = "flame"; T.add(f);
-    const fc = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.18, 16), flameM); fc.position.copy(top).add(new THREE.Vector3(0, 0.24, 0.02)); T.add(fc);
-    const fi = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), flameIn); fi.scale.set(0.035, 0.06, 0.035); fi.position.copy(top).add(new THREE.Vector3(0, 0.1, 0.06)); T.add(fi);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: "#ffb050", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-    glow.scale.set(0.7, 0.7, 1); glow.position.copy(top).add(new THREE.Vector3(0, 0.14, 0.05)); T.add(glow);
+    const seed = x > 0 ? 3.7 : 11.2, fire = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), fireMat(seed));
+    fire.scale.set(0.34, 0.62, 1); fire.position.copy(top).add(new THREE.Vector3(0, 0.02, 0.02)); fire.renderOrder = 5; fire.frustumCulled = false; T.add(fire);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: "#ff9a40", transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    glow.scale.set(0.8, 0.8, 1); glow.position.copy(top).add(new THREE.Vector3(0, 0.15, 0.05)); T.add(glow);
+    const sparks: THREE.Sprite[] = [];
+    for (let k = 0; k < 7; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: "#ffc060", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sp.scale.setScalar(0.035); T.add(sp); sparks.push(sp); }
     const pl = new THREE.PointLight("#ffb060", 1.2, 4, 2); pl.position.set(x, 3.0, WZ + 0.55); R.add(pl);
+    FIRE.push({ mat: fire.material as THREE.ShaderMaterial, light: pl, sparks, base: top.clone().add(new THREE.Vector3(0, 0.12, 0.02)), seed });
   }
   // hay bales and a straw cart (the lord's secret, in plain sight)
   const straw = new THREE.MeshStandardMaterial({ map: strawTex(), roughness: 0.95 });
@@ -169,6 +202,33 @@ function clouds(R: THREE.Group) {
   return G;
 }
 const _r = new THREE.Vector3();
+/** banners and flags ripple in a gusty breeze; torch fire flickers, sways and throws sparks */
+function windAndFire(t: number) {
+  const gust = 0.6 + 0.4 * Math.sin(t * 0.7) * Math.sin(t * 0.31 + 1.3);
+  for (const W of WIND) {
+    const p = W.m.geometry.attributes.position as THREE.BufferAttribute, R0 = W.rest;
+    for (let i = 0; i < p.count; i++) {
+      const x = R0[i * 3], y = R0[i * 3 + 1], z = R0[i * 3 + 2];
+      if (W.pin === "top") {   // hangs from its rod: free bottom swings, ripples run down the cloth
+        const v = 0.5 - y / W.h, u = x / W.w + 0.5, f = v * v;
+        const wave = Math.sin(v * 7 - t * 4.2 + W.ph + u * 1.5) * 0.05 * v + Math.sin(u * 9 + v * 4 - t * 5.3 + W.ph) * 0.015 * v;
+        p.setXYZ(i, x + Math.sin(t * 1.6 + W.ph) * 0.07 * f * gust, y + Math.abs(Math.sin(t * 1.6 + W.ph)) * 0.02 * f, z + (wave + 0.09 * f) * gust);
+      } else {                  // flag on a pole: waves travel out from the pole edge
+        const u = x / W.w + 0.5;
+        p.setXYZ(i, x - 0.04 * u * u, y + Math.sin(u * 5 - t * 7 + W.ph) * 0.03 * u, Math.sin(u * 6 - t * 8 + W.ph) * 0.16 * u * gust + Math.sin(u * 13 - t * 11 + y * 3) * 0.03 * u);
+      }
+    }
+    p.needsUpdate = true; W.m.geometry.computeVertexNormals();
+  }
+  for (const F of FIRE) {
+    F.mat.uniforms.uT.value = t;
+    F.light.intensity = 1.25 * (0.8 + 0.12 * Math.sin(t * 17 + F.seed) + 0.08 * Math.sin(t * 29.3 + F.seed * 2));
+    F.sparks.forEach((sp, k) => { const life = 1.1, ph = ((t + k * 0.157 + F.seed) % life) / life;
+      const sx = Math.sin(k * 12.9 + F.seed) * 0.05 + Math.sin(t * 3 + k) * 0.03 * ph;
+      sp.position.set(F.base.x + sx, F.base.y + 0.1 + ph * 0.6, F.base.z + Math.cos(k * 7.1) * 0.03);
+      (sp.material as THREE.SpriteMaterial).opacity = Math.sin(ph * Math.PI) * 0.9; sp.scale.setScalar(0.04 * (1 - ph * 0.6)); });
+  }
+}
 function driftClouds(t: number, cam: THREE.Camera) {
   if (!CL) return; _r.setFromMatrixColumn(cam.matrixWorld, 0); _r.y = 0; _r.normalize();   // the camera's right
   for (const c of CL.children) { c.position.copy(c.userData.base as THREE.Vector3).addScaledVector(_r, t * 6); c.quaternion.copy(cam.quaternion); }
@@ -219,7 +279,9 @@ function build(root: THREE.Group) {
       p.setZ(i, 0.035 * Math.sin(u * Math.PI * 5 + x) * (0.3 + v) + 0.05 * v * v * Math.sin(x)); }   // soft vertical folds, growing toward the hem
     geo.computeVertexNormals();
     const b = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.88 }));
+    b.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: bt, alphaTest: 0.5 });
     b.position.set(x, 5.55 - BHt / 2, BZ); b.castShadow = true; R.add(b);
+    addWind(b, "top", BWd, BHt, x);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 12), iron); rod.rotation.z = Math.PI / 2; rod.position.set(x, 5.58, BZ + 0.01); rod.castShadow = true; R.add(rod);
     for (const sx of [-1, 1]) {
       const fin = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), gold); fin.position.set(x + sx * 0.72, 5.58, BZ + 0.01); R.add(fin);
@@ -295,5 +357,5 @@ const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: numbe
 const SHOTS = [shot("iw_wall", 0, [6.4, 1.35, 2.4], [6.0, 1.35, 2.1], [-1.6, 2.3, -3.4], [-1.6, 2.3, -3.4], 52)];
 
 export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.0, con: -0.04, bright: 0.0, vig: 0.22, bloom: 0.2, ao: 1.6, aoColor: "#3a2418", film: true },
-  build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); } }; },
+  build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); windAndFire(ctx.t); } }; },
   shots: SHOTS }];

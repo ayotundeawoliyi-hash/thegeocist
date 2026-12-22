@@ -173,7 +173,8 @@ const BALL_HANDS = true, BALL_R = 17, FLAT_FEET = false;
 /** per-video style switches. flatBoots: boots drawn flat (unlit boot colour, ink outline), like the 2D drawn boots of the sprite kit */
 export const ACTOR_STYLE = { flatBoots: false };
 /** each character's own boot colour (separates the boot from the black ink leg) */
-const BOOT_COLORS: Record<string, string> = { ron: "#8a5424", dale: "#c08a45", earl: "#4f6386", gus: "#6e3b2a", mort: "#5a6b3c", bud: "#7b2f2f", stan: "#3f5a6e", vic: "#8c6a3a" };   // drawing units
+const BOOT_COLORS: Record<string, string> = { ron: "#8a5424", dale: "#c08a45", earl: "#4f6386", gus: "#6e3b2a", mort: "#5a6b3c", bud: "#7b2f2f", stan: "#3f5a6e", vic: "#8c6a3a",
+  brute: "#6b4226", soldier1: "#5e3c22", soldier2: "#5e3c22", captain: "#4a2e1c", lord: "#3e2a1e", spy: "#4f4030", peasant1: "#8a6236", peasant2: "#7a5230" };   // drawing units
 const FU = { palm: [15, 14.5, 10], palmY: 10, knY: 20, fx: [-9.5, 0, 9.5], fr: 5.6, l1: 10.5, l2: 9.5, tr: 6.0, tl1: 9.5, tl2: 8.5 };
 class InkHand {
   readonly g = new THREE.Group(); readonly socket = new THREE.Object3D();
@@ -252,7 +253,35 @@ class InkHand {
 }
 
 // ---------------------------------------------------------------------------------------------- boots
+/** a drawn 2D boot (side view, toe pointing +x, ankle at x = 92 px, ground at the bottom), as in the sprite kit */
+const bootTexCache = new Map<string, THREE.Texture>();
+function bootTex(color: string) {
+  let t = bootTexCache.get(color); if (t) return t;
+  const c = document.createElement("canvas"); c.width = 256; c.height = 192; const g = c.getContext("2d")!;
+  const path = () => { g.beginPath(); g.moveTo(56, 24); g.lineTo(128, 24); g.quadraticCurveTo(134, 24, 134, 32); g.lineTo(136, 104);
+    g.quadraticCurveTo(150, 102, 186, 112); g.bezierCurveTo(226, 122, 240, 140, 238, 160); g.lineTo(238, 168); g.lineTo(40, 168); g.lineTo(44, 120); g.lineTo(50, 32); g.quadraticCurveTo(50, 24, 56, 24); g.closePath(); };
+  const base = new THREE.Color(color), lite = "#" + base.clone().lerp(new THREE.Color("#ffffff"), 0.28).getHexString(), dark = "#" + base.clone().lerp(new THREE.Color("#000000"), 0.35).getHexString();
+  path(); const gr = g.createLinearGradient(0, 24, 0, 168); gr.addColorStop(0, lite); gr.addColorStop(1, color); g.fillStyle = gr; g.fill();
+  g.save(); path(); g.clip();
+  g.fillStyle = dark; g.fillRect(40, 150, 210, 30);                                    // sole
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(40, 24, 210, 14);                         // cuff shade
+  g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 5; g.beginPath(); g.moveTo(70, 44); g.lineTo(68, 120); g.stroke();   // shine stripe
+  g.strokeStyle = dark; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(136, 112); g.quadraticCurveTo(180, 116, 214, 134); g.stroke(); g.setLineDash([]);   // toe stitch
+  g.restore();
+  g.lineWidth = 9; g.lineJoin = "round"; g.strokeStyle = "#1d1823"; path(); g.stroke();
+  g.lineWidth = 5; g.beginPath(); g.moveTo(42, 150); g.lineTo(238, 150); g.stroke();   // sole line
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; bootTexCache.set(color, t); return t;
+}
+
 function makeBoot(k: number, color: string, slipper: boolean) {
+  if (ACTOR_STYLE.flatBoots) {   // 2D: one drawn card, turned to the camera every frame (see Actor.update)
+    const g = new THREE.Group(); g.userData.flat = true;
+    const W = 128 * k, H = 96 * k, geo = new THREE.PlaneGeometry(W, H); geo.translate(W * (0.5 - 92 / 256), H / 2 - H * (24 / 192) * 0.0, 0);
+    const card = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bootTex(color), alphaTest: 0.5, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
+    card.position.y = -H * (24 / 192); card.userData.noInk = true; card.castShadow = true; card.name = "card"; g.add(card);
+    card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: bootTex(color), alphaTest: 0.5 });
+    return g;
+  }
   const g = new THREE.Group();   // origin: ground under the ankle, +z = toe
   const w = 40 * k, h = (slipper ? 30 : 56) * k, l = (slipper ? 76 : 70) * k, fwd = 13 * k;
   // 2D look (user note): the feet are solid ink like the legs, the end of the drawn leg line, not a lit 3D boot
@@ -280,7 +309,7 @@ type TurnEv = { t0: number; h: number | null; d: THREE.Vector3 | null; dur: numb
 type Route = { pts: THREE.Vector3[]; cum: number[]; len: number; t0: number; v: number; ramp: number; step: number };
 type Car = { kind: "enter" | "exit"; t0: number; dur: number; out: THREE.Vector3; seat: THREE.Vector3; height: number; heading: number };
 type Foot = { p: THREE.Vector3; yaw: number; lift: number; pitch: number };
-const _sd = new THREE.Vector3();
+const _sd = new THREE.Vector3(), _bc = new THREE.Vector3(), _bp = new THREE.Vector3();
 let sunCache: { root: THREE.Object3D; light: THREE.DirectionalLight | null } | null = null;
 
 export class Actor extends THREE.Group {
@@ -617,6 +646,13 @@ export class Actor extends THREE.Group {
       } else knee = this.ik2(hj, ankle, U.thigh * k, U.shin * k, f.clone().addScaledVector(lft, sg * 0.15), 1.06);
       this.legsT[side].set(hj, knee, ankle); this.caps[j * 2 + 1].position.copy(hj);
       const b = this.boots[side]; b.position.set(ft.p.x, ft.p.y + ft.lift, ft.p.z); b.rotation.set(0, 0, 0); b.rotation.order = "YXZ"; b.rotation.y = ft.yaw; b.rotation.x = ft.pitch;
+      if (b.userData.flat) {   // 2D boot: face the camera, toe to the screen side the foot points to
+        b.rotation.set(0, 0, 0); const card = b.children[0];
+        _bc.setFromMatrixColumn(cam.matrixWorld, 0); const wy = ft.yaw + this.rotation.y, toe = Math.sin(wy) * _bc.x + Math.cos(wy) * _bc.z;
+        const sgn = Math.abs(toe) > 0.25 ? Math.sign(toe) : (side === "right" ? -1 : 1);   // facing the camera: toes splay outward
+        card.rotation.set(0, Math.atan2(cam.position.x - b.getWorldPosition(_bp).x, cam.position.z - _bp.z) - this.rotation.y, 0); card.scale.x = sgn;
+        card.rotation.z = ft.pitch * 0.6 * sgn;
+      }
       const fb = this.footBlob[side]; fb.position.set(ft.p.x, ft.p.y + 0.004, ft.p.z); fb.rotation.y = ft.yaw;
       (fb.material as THREE.MeshBasicMaterial).opacity = (fb.userData.op as number) * clamp(1 - ft.lift / (40 * k), 0, 1);
       const hide = P.legs === "none"; this.legsT[side].mesh.visible = b.visible = fb.visible = !hide; this.caps[j * 2 + 1].visible = !hide;
