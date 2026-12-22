@@ -74,7 +74,7 @@ def face(d, kind, brow):
 def stache(d, kind, c):
     c = mix(c, INK, .18 if c.startswith("#C") else .45)
     P_ = {"pencil": "M 0,30 C -10,22 -26,26 -38,38 C -24,35 -12,36 0,34 C 12,36 24,35 38,38 C 26,26 10,22 0,30 Z",
-          "bushy": "M -1,29 C -14,19 -34,23 -46,41 C -33,38 -17,42 -1,38 C 15,42 31,38 44,41 C 32,23 12,19 -1,29 Z",
+          "bushy": "M -1,24 C -18,17 -40,24 -50,50 C -42,46 -38,49 -34,45 C -28,49 -22,44 -17,46 C -11,48 -6,42 -1,43 C 4,42 9,48 15,46 C 20,44 26,49 32,45 C 36,49 40,46 48,50 C 38,24 16,17 -1,24 Z",
           "walrus": "M -1,28 C -15,19 -34,24 -47,48 C -33,41 -17,42 -1,37 C 15,42 31,41 45,48 C 32,24 13,19 -1,28 Z",
           "curl": "M -1,35 C -14,27 -26,40 -38,35 C -46,31 -46,22 -40,19 C -54,18 -55,37 -43,43 C -29,48 -13,46 -1,40 C 11,46 27,48 41,43 C 53,37 52,18 38,19 C 44,22 44,31 36,35 C 24,40 12,27 -1,35 Z",
           "brush": "M -20,29 Q -1,22 18,29 L 22,42 Q -1,37 -24,42 Z"}[kind]
@@ -151,6 +151,11 @@ P = {
     "customer": dict(coat="#6E3A92", fit=C.waistcoat, w=(114, 154), bot=348, bend=0, sq=.86, turn=-8, hat=C.slick, face="yuck", brow="#2A2028", st=("curl", "#2A2028"), marks=None, head=(-6, 2, -8), lean=0, boots="#5A3F6C", cuff="#FBF7EC",
                      legs=[((-30, 0), (-34, 72), -1), ((30, 0), (62, 66), 1)]),
 }
+# extra people for the 3D scenes (not in the line-up sheet)
+EXTRA = {
+    "guard2": dict(P["guard"], st=("brush", "#3A2C26"), brow="#3A2C26", face="deadpan"),
+    "oldman": dict(P["brother"], coat="#8A6A48", fit=C.greatcoat, w=(140, 190), hat=lambda d: W.beanie(d, "#5E7A52", band="#7E9A6E", pom=False), st=("walrus", "#CFC6CC"), brow="#CFC6CC", face="deadpan", boots="#5A4A3A"),
+}
 
 
 def head(d, q, fkind, part=None):
@@ -174,7 +179,7 @@ def head(d, q, fkind, part=None):
 
 
 def draw(n, fkind=None, only_head=False, torso=False, part=None):
-    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -235, 620, 815) if not only_head else (-150, -215, 300, 340)
+    q = P.get(n) or EXTRA[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -235, 620, 815) if not only_head else (-150, -215, 300, 340)
     d.clean = False; d.defs[0] = d.defs[0].replace('scale="3.2"', 'scale="0.9"')
     if only_head: head(d, q, fkind, part); return d
     top, bot = 90, q["bot"]; wt, wb = q["w"]; hy = top + (bot - top) * S

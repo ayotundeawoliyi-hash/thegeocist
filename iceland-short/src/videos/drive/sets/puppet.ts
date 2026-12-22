@@ -98,7 +98,7 @@ export class Puppet extends THREE.Group {
       // two equal bones; the elbow bends outward (or as asked); a far reach just stretches
       const dx = H[0] - S[0], dy = H[1] - S[1], d = Math.max(1, Math.hypot(dx, dy)), L = Math.max(74, d * 0.53), hgt = Math.sqrt(Math.max(0, L * L - d * d / 4)), bend = (k === "L" ? p.bendL : p.bendR) ?? sg;
       let nx = -dy / d, ny = dx / d; if (nx * bend < 0 || (Math.abs(nx) < 0.15 && ny < 0)) { nx = -nx; ny = -ny; }
-      this.arms[i].set(S, [S[0] + dx / 2 + nx * hgt, S[1] + dy / 2 + ny * hgt], H, 30); const hz = (p.front ?? 0) / s; this.arms[i].mesh.position.z = 3 + hz; this.hands[i].position.set(H[0], H[1], 4 + hz); });
+      this.arms[i].set(S, [S[0] + dx / 2 + nx * hgt, S[1] + dy / 2 + ny * hgt], H, 30); const hz = (p.front ?? 0) / s; this.arms[i].mesh.position.z = 3 + hz; this.hands[i].position.set(H[0], H[1], 4 + hz + (p.front ? 14 : 0)); });
     const legs = p.legs ?? "stand", D = Math.abs(bt2) > 0.3 ? Math.sign(bt2) : 1, run = !!p.run, ph = typeof legs === "number" ? legs : 0, walking = typeof legs === "number";
     q.legs.forEach(([hx, fx, fy], i) => { const on = legs !== "none"; this.legs[i].mesh.visible = this.boots[i].visible = on; if (!on) return;
       const a = ph * Math.PI * 2 + i * Math.PI, lift = walking ? Math.max(0, Math.sin(a)) * (run ? 62 : 32) : 0, sw = walking ? -Math.cos(a) * (run ? 66 : 42) * D : 0, sg = Math.sign(hx), X = walking ? hx * 0.5 + sw : fx, Y = FOOT - 72 - lift;

@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vodka_poses as V
 M = V.M
 FACES = {"planner": "smug shock grit laugh strain stern deadpan", "partner": "strain shock laugh grit deadpan smug", "guard": "stern shock deadpan grit smug laugh",
-         "brother": "deadpan laugh smug shock", "customer": "yuck deadpan smug shock"}
+         "brother": "deadpan laugh smug shock", "customer": "yuck deadpan smug shock", "guard2": "deadpan stern shock", "oldman": "deadpan shock smug stern"}
 def lit(path, box):
     a = np.asarray(Image.open(path).convert("RGBA")).astype(float); H, W = a.shape[:2]; x0, y0, w, h = box
     x = ((x0 + np.linspace(0, 1, W) * w) + 310) / 620; y = ((y0 + np.linspace(0, 1, H) * h) + 235) / 815
@@ -18,7 +18,7 @@ def lit(path, box):
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); jobs = []; meta = {}
     TB, HB, BB = (-160, 60, 320, 330), (-165, -250, 330, 375), (-45, -45, 90, 135)
-    for n, q in V.P.items():
+    for n, q in {**V.P, **V.EXTRA}.items():
         d = V.draw(n, torso=True); d.vb = TB; jobs.append((f"{n}_torso", d, TB))
         fs = FACES[n].split() + [f"t_{e}_{m}" for e in ("smug", "stern", "shock") for m in range(3)]
         for k in ("skull", "hat"): d = V.draw(n, "smug", True, part=k); d.vb = HB; jobs.append((f"{n}_{k}", d, HB))

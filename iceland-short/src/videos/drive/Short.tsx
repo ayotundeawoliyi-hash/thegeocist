@@ -64,7 +64,7 @@ const Captions: React.FC = () => {
   const age = (t - c.s + 0.04) * FPS, sc = age < 4 ? 0.85 + 0.15 * (age / 4) + 0.05 * Math.sin((age / 4) * Math.PI) : 1;
   const txt = c.w.join(" "), key = c.s > 26.3 && c.s < 28.2 && /path|dependence/i.test(txt); // the key term pops bold yellow
   const fs = capSize(txt) * (key ? 1.12 : 1);
-  const base: React.CSSProperties = { position: "absolute", left: 30, right: 30, top: 1080, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
+  const base: React.CSSProperties = { position: "absolute", left: 30, right: 30, top: RUN.capY ? RUN.capY * 1920 : 1080, textAlign: "center", fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 900,
     fontSize: fs, lineHeight: 1.05, letterSpacing: -1, transform: `scale(${sc.toFixed(3)})`, transformOrigin: "50% 50%", color: key ? "#ffd21a" : "#ffffff" };
   return (
     <AbsoluteFill>
