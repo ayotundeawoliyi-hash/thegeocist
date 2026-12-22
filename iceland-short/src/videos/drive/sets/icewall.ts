@@ -17,6 +17,7 @@ const FACES = ["rest", "blink", "m_angry", "m_smirk", "m_happy"];
 for (const w of ["brute", "soldier1", "lord", "peasant1"]) preloadActor(w, FACES);
 
 const A: Record<string, Actor> = {};
+let axe: THREE.Object3D;
 let CL: THREE.Group | null = null;
 /** cloth that moves in the wind: the mesh, its rest positions, how it is pinned (top edge or left edge) */
 const WIND: { m: THREE.Mesh; rest: Float32Array; pin: "top" | "left"; w: number; h: number; ph: number }[] = [];
@@ -366,7 +367,7 @@ function build(root: THREE.Group) {
   // cast
   A.brute = createActor("brute"); A.soldier1 = createActor("soldier1"); A.lord = createActor("lord"); A.peasant1 = createActor("peasant1");
   for (const a of Object.values(A)) R.add(a);
-  const axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 1.5, rx: Math.PI }); A.brute.socket("left").add(axe);
+  axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 1.5, rx: Math.PI }); A.brute.socket("left").add(axe);
   return R;
 }
 
@@ -377,9 +378,23 @@ function animate(t: number, cam: THREE.Camera) {
   A.brute.position.set(0.44, 0, 0.3); A.brute.pose = { heading: -0.85, face: "m_angry", crouch: 0.1, bend: -0.04,
     left: { at: v(0.5, 0.86, 0.6), hand: { grip: 0.016 }, aim: v(-0.5, -0.7, 0.45) }, right: { at: v(0.22, 0.52, 0.42), hand: "fist" } };
   A.soldier1.position.set(-3.6, 0, -1.2); A.soldier1.pose = { heading: 0.6, face: "rest" };
+  if (axe.parent !== A.brute.socket("left")) A.brute.socket("left").add(axe);
   A.lord.position.set(-1.2, 1.0, -3.15); A.lord.pose = { heading: 1.2, face: "m_smirk", lookAt: v(0.2, 1.3, -1.5) };
   A.peasant1.position.set(-0.46, 0, 0.3); A.peasant1.pose = { heading: 0.85, face: "m_smirk", crouch: 0.2, bend: -0.12,
     right: { at: v(-0.17, 0.9, 0.42), hand: "open", palm: v(0.75, 0, 0.66), aim: v(0.2, 1, 0) } };
+  if (t >= 2) {
+    // side shot at the ice wall: the brute winds up and chops the ice (strike at 2.7 s), the axe bounces back
+    const k = t < 2.55 ? 0 : t < 2.7 ? (t - 2.55) / 0.15 : Math.max(0, 1 - (t - 2.7) / 0.5);
+    const L = (x: number, y: number) => x + (y - x) * k;
+    A.brute.position.set(-0.37, 0, -1.68); A.brute.pose = { heading: 1.45, face: "m_angry", crouch: 0.15, bend: L(-0.08, 0.14),
+      right: { at: v(L(-0.3, -0.08), L(1.22, 0.8), L(-1.55, -1.98)), hand: { grip: 0.016 }, aim: v(L(-0.2, 0.1), L(-1, -0.35), L(-0.3, 0.93)) },
+      left: { at: v(-0.25, 0.5, -1.85), hand: "fist" } };
+    if (axe.parent !== A.brute.socket("right")) A.brute.socket("right").add(axe);
+    // the rival: the lord's farmer stands apart, arms down, smirking at the useless chop
+    A.peasant1.position.set(0.9, 0, -1.5); A.peasant1.pose = { heading: 0.15, face: "m_smirk" };
+    A.soldier1.position.set(-6, 0, 3);
+    A.lord.position.set(-0.9, 1.0, -3.15); A.lord.pose = { heading: 0.6, face: "m_smirk" };
+  }
   for (const a of Object.values(A)) a.update(t, cam);
 }
 
@@ -399,7 +414,8 @@ const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: numbe
 const SHOTS = [
   // low medium two-shot: sun low behind the action (sheen on the sand), castle soft behind
   shot("iw_duel", 0, [0.1, 1.0, 4.55], [0.06, 1.0, 4.3], [0, 1.0, 0.3], [0, 1.0, 0.3], 38, { sunAz: 0.75, sunEl: 20, dof: 4.2, focus: [0, 1.0, 0.35] }),
-  shot("iw_wall", 2, [6.4, 1.35, 2.4], [6.0, 1.35, 2.1], [-1.6, 2.3, -3.4], [-1.6, 2.3, -3.4], 52),
+  // side shot along the castle: the ice wall runs across the frame, the brute chops it in profile
+  shot("iw_chop", 2, [4.3, 1.35, 2.5], [4.1, 1.35, 2.3], [0.2, 1.0, -1.75], [0.2, 1.0, -1.75], 38, { sunAz: 0.9, sunEl: 22, dof: 1.8, focus: [0.2, 0.9, -1.6] }),
 ];
 
 export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.24, con: 0.04, bright: 0.08, vig: 0.16, bloom: 0.9, bloomT: 0.32, ao: 1.6, aoColor: "#3a2418", film: true },
