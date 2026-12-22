@@ -22,18 +22,48 @@ const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
 
-/** our banner: deep red, gold border, a gold tower, swallowtail end (alpha) */
+/** our banner: deep red wool, double gold border with stitching, a proper heraldic tower (battlements, masonry,
+ *  arched door, window), a crown above, diamonds below, swallowtail end. Alpha cuts the tail. */
 function bannerTex() {
-  return canvasTex(256, 768, (g) => {
-    g.clearRect(0, 0, 256, 768);
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 768); g.lineTo(128, 650); g.lineTo(0, 768); g.closePath();
-    g.fillStyle = "#b3262c"; g.fill(); g.lineWidth = 18; g.strokeStyle = "#e2b23a"; g.stroke();
-    g.fillStyle = "#e2b23a"; const x = 128, y = 220;
-    g.fillRect(x - 46, y, 92, 150); for (const k of [-46, -12, 22]) g.fillRect(x + k, y - 30, 24, 32);
-    g.fillStyle = "#b3262c"; g.beginPath(); g.arc(x, y + 110, 18, Math.PI, 0); g.fillRect(x - 18, y + 110, 36, 40); g.fill();
-    g.fillStyle = "#e2b23a"; for (const yy of [440, 500, 560]) { g.beginPath(); g.moveTo(x, yy - 18); g.lineTo(x + 14, yy); g.lineTo(x, yy + 18); g.lineTo(x - 14, yy); g.fill(); }
+  return canvasTex(512, 1536, (g) => {
+    const W = 512, H = 1536, TAIL = 1300;
+    const outline = () => { g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(W / 2, TAIL); g.lineTo(0, H); g.closePath(); };
+    g.clearRect(0, 0, W, H); outline(); g.save(); g.clip();
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#a81f27"); gr.addColorStop(1, "#8e1820"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 9000; i++) { g.fillStyle = r() < 0.5 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.04)"; g.fillRect(r() * W, r() * H, 2, 1 + r() * 3); }   // wool weave
+    g.restore();
+    // double gold border + stitch line
+    const GOLD = "#e3b23c", GOLDD = "#a87a1c";
+    outline(); g.lineWidth = 34; g.strokeStyle = GOLD; g.stroke();
+    g.save(); g.translate(W / 2, 0); g.scale(0.86, 0.95); g.translate(-W / 2, 40);
+    outline(); g.lineWidth = 6; g.strokeStyle = GOLD; g.stroke(); g.restore();
+    g.setLineDash([10, 8]); outline(); g.lineWidth = 2; g.strokeStyle = "rgba(255,230,160,0.8)"; g.save(); g.translate(W / 2, 0); g.scale(0.93, 0.975); g.translate(-W / 2, 18); g.stroke(); g.restore(); g.setLineDash([]);
+    // crown
+    const cx = W / 2; g.fillStyle = GOLD; g.strokeStyle = GOLDD; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(cx - 80, 250); g.lineTo(cx - 92, 170); g.lineTo(cx - 45, 210); g.lineTo(cx, 150); g.lineTo(cx + 45, 210); g.lineTo(cx + 92, 170); g.lineTo(cx + 80, 250); g.closePath(); g.fill(); g.stroke();
+    g.fillRect(cx - 82, 250, 164, 26); g.strokeRect(cx - 82, 250, 164, 26);
+    for (const [x, y] of [[cx - 92, 166], [cx, 144], [cx + 92, 166]]) { g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.stroke(); }
+    g.fillStyle = "#2a5fb0"; g.beginPath(); g.arc(cx, 263, 8, 0, 7); g.fill();
+    // tower: body, three merlons, masonry, arched door, window
+    const tx = cx - 110, ty = 420, tw = 220, th = 330;
+    g.fillStyle = GOLD; g.fillRect(tx, ty, tw, th);
+    for (let k = 0; k < 3; k++) g.fillRect(tx + k * 85, ty - 60, 50, 62);
+    g.fillRect(tx - 18, ty + th - 6, tw + 36, 24);
+    g.strokeStyle = GOLDD; g.lineWidth = 4; g.strokeRect(tx, ty, tw, th); for (let k = 0; k < 3; k++) g.strokeRect(tx + k * 85, ty - 60, 50, 62);
+    g.lineWidth = 2.5; for (let row = 1; row < 7; row++) { const y = ty + row * (th / 7); g.beginPath(); g.moveTo(tx, y); g.lineTo(tx + tw, y); g.stroke();
+      for (let c = (row % 2) * 27; c < tw; c += 55) { g.beginPath(); g.moveTo(tx + c, y); g.lineTo(tx + c, y - th / 7); g.stroke(); } }
+    g.fillStyle = "#8e1820"; g.beginPath(); g.moveTo(cx - 42, ty + th); g.lineTo(cx - 42, ty + th - 95); g.arc(cx, ty + th - 95, 42, Math.PI, 0); g.lineTo(cx + 42, ty + th); g.closePath(); g.fill();
+    g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke();
+    g.beginPath(); g.moveTo(cx - 16, ty + 120); g.lineTo(cx - 16, ty + 78); g.arc(cx, ty + 78, 16, Math.PI, 0); g.lineTo(cx + 16, ty + 120); g.closePath(); g.fill(); g.stroke();
+    // diamonds
+    for (const y of [900, 990, 1080]) { g.fillStyle = GOLD; g.beginPath(); g.moveTo(cx, y - 30); g.lineTo(cx + 22, y); g.lineTo(cx, y + 30); g.lineTo(cx - 22, y); g.closePath(); g.fill(); g.strokeStyle = GOLDD; g.lineWidth = 3; g.stroke(); }
   });
 }
+
+/** soft round glow for flames */
+let _glow: THREE.Texture | null = null;
+function glowTex() { return _glow ??= canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }); }
 
 /** clear blue ice with a few golden straw strands frozen inside */
 function iceTex(seed: number) {
@@ -81,11 +111,21 @@ function details(R: THREE.Group, stone: THREE.Material, trim: THREE.Material, sn
   // torches by the gate: iron bracket, wooden stick, a flame
   const flameM = new THREE.MeshBasicMaterial({ color: "#ffb43a" }), flameIn = new THREE.MeshBasicMaterial({ color: "#fff0a0" });
   for (const x of [-1.75, 1.75]) {
-    const br = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.35), iron); br.position.set(x, 2.45, WZ + 0.17); R.add(br);
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.55, 8), wood); st.position.set(x, 2.6, WZ + 0.33); st.rotation.x = 0.25; R.add(st);
-    const f = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), flameM); f.scale.set(0.08, 0.16, 0.08); f.position.set(x, 2.98, WZ + 0.4); f.name = "flame"; R.add(f);
-    const fi = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), flameIn); fi.scale.set(0.04, 0.08, 0.04); fi.position.set(x, 2.94, WZ + 0.44); R.add(fi);
-    const pl = new THREE.PointLight("#ffb060", 1.2, 4, 2); pl.position.set(x, 3.0, WZ + 0.5); R.add(pl);
+    const T = new THREE.Group(); T.position.set(x, 2.45, WZ); R.add(T);   // origin on the wall face
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.03), iron); plate.position.set(0, 0, 0.015); T.add(plate);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.26), iron); arm.position.set(0, 0, 0.16); T.add(arm);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 20), iron); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0, 0.3); T.add(ring);
+    const stay = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.3, 0.025), iron); stay.position.set(0, -0.1, 0.15); stay.rotation.x = -0.95; T.add(stay);
+    const tilt = 0.18, L = 0.6, st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.022, L, 10), wood);
+    st.rotation.x = tilt; st.position.set(0, 0.08, 0.3 + Math.sin(tilt) * 0.08); T.add(st);
+    const top = new THREE.Vector3(0, 0.08 + Math.cos(tilt) * L / 2, 0.3 + Math.sin(tilt) * (0.08 + L / 2));
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.1, 12), new THREE.MeshStandardMaterial({ color: "#3a2416", roughness: 0.95 })); head.position.copy(top); head.rotation.x = tilt; T.add(head);
+    const f = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), flameM); f.scale.set(0.07, 0.07, 0.07); f.position.copy(top).add(new THREE.Vector3(0, 0.09, 0.01)); f.name = "flame"; T.add(f);
+    const fc = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.18, 16), flameM); fc.position.copy(top).add(new THREE.Vector3(0, 0.24, 0.02)); T.add(fc);
+    const fi = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), flameIn); fi.scale.set(0.035, 0.06, 0.035); fi.position.copy(top).add(new THREE.Vector3(0, 0.1, 0.06)); T.add(fi);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: "#ffb050", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.scale.set(0.7, 0.7, 1); glow.position.copy(top).add(new THREE.Vector3(0, 0.14, 0.05)); T.add(glow);
+    const pl = new THREE.PointLight("#ffb060", 1.2, 4, 2); pl.position.set(x, 3.0, WZ + 0.55); R.add(pl);
   }
   // hay bales and a straw cart (the lord's secret, in plain sight)
   const straw = new THREE.MeshStandardMaterial({ map: strawTex(), roughness: 0.95 });
@@ -171,17 +211,36 @@ function build(root: THREE.Group) {
   const knocker = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.022, 10, 28), brass); knocker.position.set(0.3, 1.1, WZ - 0.35); R.add(knocker);
   // banners either side of the gate, on iron poles
   const bt = bannerTex();
+  const gold = new THREE.MeshStandardMaterial({ color: "#d9a53a", roughness: 0.35, metalness: 0.85 });
   for (const x of [-3.6, 3.6]) {
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 3.45, 1, 8), new THREE.MeshStandardMaterial({ map: bt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }));
-    const p = b.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.04 * Math.sin(p.getY(i) * 2.2 + x));
-    b.geometry.computeVertexNormals(); b.position.set(x, 5.55 - 3.45 / 2, WZ + 0.12); b.castShadow = true; R.add(b);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 10), iron); pole.rotation.z = Math.PI / 2; pole.position.set(x, 5.6, WZ + 0.14); R.add(pole);
+    const BWd = 1.15, BHt = 3.45, BZ = WZ + 0.26;   // in front of the string course (front face at WZ + 0.14)
+    const geo = new THREE.PlaneGeometry(BWd, BHt, 24, 40), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const u = p.getX(i) / BWd + 0.5, v = 0.5 - p.getY(i) / BHt;   // v: 0 top -> 1 bottom
+      p.setZ(i, 0.035 * Math.sin(u * Math.PI * 5 + x) * (0.3 + v) + 0.05 * v * v * Math.sin(x)); }   // soft vertical folds, growing toward the hem
+    geo.computeVertexNormals();
+    const b = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.88 }));
+    b.position.set(x, 5.55 - BHt / 2, BZ); b.castShadow = true; R.add(b);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 12), iron); rod.rotation.z = Math.PI / 2; rod.position.set(x, 5.58, BZ + 0.01); rod.castShadow = true; R.add(rod);
+    for (const sx of [-1, 1]) {
+      const fin = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), gold); fin.position.set(x + sx * 0.72, 5.58, BZ + 0.01); R.add(fin);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 10), gold); tip.rotation.z = -sx * Math.PI / 2; tip.position.set(x + sx * 0.8, 5.58, BZ + 0.01); R.add(tip);
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.3), iron); br.position.set(x + sx * 0.5, 5.58, WZ + 0.13); br.castShadow = true; R.add(br);
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.02), iron); plate.position.set(x + sx * 0.5, 5.58, WZ + 0.01); R.add(plate);
+    }
+    // gold tassels at the two tail points
+    for (const sx of [-1, 1]) { const tx = x + sx * (BWd / 2 - 0.02), ty = 5.55 - BHt - 0.02;
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.08, 6), gold); cord.position.set(tx, ty - 0.02, BZ + 0.03); R.add(cord);
+      const ts = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 12), gold); ts.position.set(tx, ty - 0.13, BZ + 0.03); ts.castShadow = true; R.add(ts);
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), gold); knot.position.set(tx, ty - 0.06, BZ + 0.03); R.add(knot); }
   }
   // pillars with urns flanking the gate
   for (const x of [-2.1, 2.1]) {
     const pil = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.7, 0.62), stoneTrim); pil.position.set(x, 0.85, WZ + 0.45); pil.castShadow = pil.receiveShadow = true; R.add(pil);
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.78), stoneTrim); cap.position.set(x, 1.77, WZ + 0.45); cap.castShadow = true; R.add(cap);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 16), stoneTrim); ball.position.set(x, 2.08, WZ + 0.45); ball.castShadow = true; R.add(ball);
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.12, 24), stoneTrim); plinth.position.set(x, 1.9, WZ + 0.45); plinth.castShadow = true; R.add(plinth);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.14, 20), stoneTrim); neck.position.set(x, 2.03, WZ + 0.45); R.add(neck);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 18), stoneTrim); ball.position.set(x, 2.27, WZ + 0.45); ball.castShadow = true; R.add(ball);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), stoneTrim); knob.position.set(x, 2.5, WZ + 0.45); R.add(knob);
   }
   ph(R, "Barrel_01", -5.4, 0, WZ + 0.7, { s: 0.85 }); ph(R, "wooden_crate_01", 5.2, 0, WZ + 0.8, { s: 0.9, ry: 0.4 });
   // snow drifts along the foot of the wall and caps on the battlements: winter, warmed by the low sun
