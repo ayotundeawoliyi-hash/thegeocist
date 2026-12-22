@@ -588,7 +588,7 @@ function animate(t: number, cam: THREE.Camera) {
       if (moving) a.walk([[x, 0, 8.25 + (z - mz)], [x, 0, 1.0 + (z - mz)]], 35.75, 7.5 / 3.1, 0.4);
       else a.position.set(x, 0, z);
       const h = Math.PI, broke = t > HIT + 0.05;
-      a.pose = { heading: h, face: broke ? "m_shock" : a === A.captain ? (S === "dare" ? "m_smirk" : "m_happy") : "m_angry", crouch: 0.6 * hide + (broke ? 0.1 : 0), blink: blink(8 + i),
+      a.pose = { heading: h, face: broke ? "m_shock" : a === A.captain ? (S === "dare" ? "m_smirk" : "m_happy") : "m_angry", crouch: 0.45 * hide + (broke ? 0.1 : 0), blink: blink(8 + i),
         talk: a === A.captain && talk("captain"),
         right: moving ? { at: v(x + 0.32, 0.8, z - 0.55), hand: "open" } : broke ? { at: L(a, h, 0.35, 0.95, 0.1), hand: "open" } : null,
         left: moving ? { at: v(x - 0.32, 0.8, z - 0.55), hand: "open" } : broke ? { at: L(a, h, -0.35, 0.95, 0.1), hand: "open" } : null };
@@ -614,10 +614,10 @@ function animate(t: number, cam: THREE.Camera) {
     break; }
   case "lab": {
     // 1943: an engineer tests ice mixed with sawdust; the hammer just bounces off
-    const h = -Math.PI / 2; A.hank.position.set(1.55, 0, DZ - 1.15);
+    const h = -Math.PI / 2 + 0.65; A.hank.position.set(1.35, 0, DZ - 0.42);   // turned 3/4 toward the camera so his face shows
     const sw = (tt: number) => { const ph = tt - 55.55; if (ph < 0) return 0; if (ph < 0.18) return ph / 0.18; if (ph < 0.5) return 1 - (ph - 0.18) / 0.32 * 1.6; return Math.max(-0.6, -0.6 + (ph - 0.5) * 0.8); };
     const k = sw(t), k2 = t > 56.5 ? sw(t - 0.95) : 0, kk = t > 56.5 ? k2 : k;
-    const hand = v(1.05 - 0.2 * Math.max(0, kk), 1.3 + 0.25 * (1 - Math.min(1, Math.max(0, kk))) - (kk > 0.9 ? 0.05 : 0), DZ - 1.15);
+    const hand = v(1.05 - 0.2 * Math.max(0, kk), 1.3 + 0.25 * (1 - Math.min(1, Math.max(0, kk))) - (kk > 0.9 ? 0.05 : 0), DZ - 0.9);
     A.hank.pose = { heading: h, face: kk < -0.2 ? "m_shock" : t > 57.3 ? "m_happy" : "rest", talk: false, bend: 0.1 * kk, blink: blink(9),
       right: { at: hand, hand: { grip: 0.02 }, aim: v(-0.3, 1, 0) }, left: { at: L(A.hank, h, -0.25, 0.5, 0.15), hand: "relaxed" } };
     hold(ST.hammer, A.hank, "right"); ST.hammer.rotation.set(0, 0, -Math.PI / 2);
@@ -683,7 +683,7 @@ const SHOTS = [
   shot("slide", [CX + 0.3, 1.25, 3.9], [CX + 0.3, 1.1, 3.4], [CX + 0.1, 1.4, -2.4], [CX + 0.1, 0.9, -2.2], 46, { sunAz: 0.8, ease: "l", shake: [T.slide + 0.6, 0.03] }),
   shot("night", [CX - 0.6, 1.15, 3.2], [CX - 0.5, 1.2, 2.7], [CX - 0.1, 1.6, -2.5], [CX - 0.1, 1.55, -2.5], 44, { sunAz: 1.6, sunEl: 35, exposure: 0.75, ease: "l" }),
   shot("block", [CX + 2.4, 1.35, 4.9], [CX + 2.7, 1.25, 4.4], [CX + 3.4, 0.7, 0.6], [CX + 3.8, 0.7, 0.6], 44, { sunAz: 1.0, dof: 0.8, focus: [CX + 4.4, 0.7, 0.8] }),
-  shot("hit", [CX + 5.3, 1.2, 4.4], [CX + 5.1, 1.15, 4.1], [CX + 3.75, 0.85, 1.2], [CX + 3.8, 0.85, 1.2], 42, { sunAz: 1.0, dof: 1.4, focus: [CX + 4.0, 0.85, 1.2], ease: "l", shake: [T.hit + 0.27, 0.04] }),
+  shot("hit", [CX + 6.6, 1.35, 5.6], [CX + 6.4, 1.3, 5.3], [CX + 3.8, 0.75, 1.1], [CX + 3.85, 0.75, 1.1], 42, { sunAz: 1.0, dof: 1.4, focus: [CX + 4.0, 0.85, 1.2], ease: "l", shake: [T.hit + 0.27, 0.04] }),
   shot("farmer", [BX + 0.6, 1.15, 2.9], [BX + 0.3, 1.0, 1.8], [BX + 0.1, 0.4, -0.5], [BX - 0.1, 0.42, -0.6], 40, { sunAz: 0.75, whipIn: 1.3, ease: "l", dof: 1.4, focus: [BX - 0.1, 0.4, -0.6] }),
   shot("farmtalk", [BX + 0.25, 0.88, 0.75], [BX + 0.2, 0.86, 0.55], [BX + 0.05, 0.8, -0.85], [BX + 0.05, 0.8, -0.85], 32, { sunAz: 0.7, dof: 2.4, focus: [BX + 0.05, 0.8, -0.85], ease: "l" }),
   shot("march", [5.2, 3.4, 9.6], [3.6, 2.5, 7.6], [0, 0.9, 2.0], [0, 0.95, 0.6], 44, { sunAz: 0.8, sunEl: 26, ease: "s" }),
@@ -693,7 +693,7 @@ const SHOTS = [
   shot("why", [1.6, 1.15, 0.6], [0.55, 0.82, -1.38], [0.3, 1.0, -2.2], [0.5, 0.76, -2.25], 40, { sunAz: 0.9, ease: "s", dof: 1.0, focus: [0.5, 0.76, -2.25] }),
   shot("plain", [9.15, 0.98, 7.2], [9.15, 0.92, 6.6], [9.15, 0.82, 5.35], [9.15, 0.81, 5.35], 36, { sunAz: 0.8, dof: 1.6, focus: [9.15, 0.81, 5.35], ease: "l" }),
   shot("straw", [9.6, 0.95, 6.6], [10.85, 0.92, 6.45], [9.4, 0.82, 5.35], [10.85, 0.81, 5.35], 36, { sunAz: 0.8, dof: 1.6, focus: [10.85, 0.81, 5.35], ease: "s" }),
-  shot("lab", [0.6, 1.6, DZ + 2.4], [0.85, 1.45, DZ + 1.35], [0.85, 1.2, DZ - 1.15], [1.0, 1.15, DZ - 1.15], 42, { sunAz: 0.5, sunEl: 40, whipIn: 1.3, ease: "b", exposure: 1.2 }),
+  shot("lab", [0.7, 1.7, DZ + 3.2], [0.95, 1.5, DZ + 2.5], [0.95, 1.15, DZ - 1.15], [1.0, 1.1, DZ - 1.15], 42, { sunAz: 0.5, sunEl: 40, whipIn: 1.3, ease: "b", exposure: 1.2 }),
   shot("end", [0.08, 0.92, -0.55], [0.06, 0.9, -0.2], [0.05, 0.82, 1.4], [0.05, 0.82, 1.4], 40, { sunAz: -2.6, sunEl: 22, dof: 1.4, focus: [0.05, 0.82, 1.5], ease: "l" }),
 ];
 

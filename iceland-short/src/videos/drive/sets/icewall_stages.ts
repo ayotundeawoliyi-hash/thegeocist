@@ -60,7 +60,7 @@ export type Shards = { g: THREE.Group; parts: { m: THREE.Mesh; p0: THREE.Vector3
 /** a framed ice panel on a sledge: the frame and sledge stay, the clear pane is swapped for flying shards when it breaks */
 function panel(R: THREE.Group, x: number, z: number, seed: number, wood: THREE.Material) {
   const P = new THREE.Group(); P.position.set(x, 0, z); R.add(P);
-  const W = 1.2, H = 0.78, FW = 0.08, Y0 = 0.22;
+  const W = 1.2, H = 1.05, FW = 0.08, Y0 = 0.22;
   const sled = new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 0.1, 0.9), wood); sled.position.y = 0.12; P.add(sled);
   for (const sx of [-1, 1]) { const run = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.1), wood); run.position.set(sx * (W / 2 + 0.05), 0.04, 0); P.add(run); }
   for (const [w, h, px, py] of [[W + FW * 2, FW, 0, Y0 + H + FW / 2], [W + FW * 2, FW, 0, Y0 - FW / 2 + 0.06], [FW, H, -W / 2 - FW / 2, Y0 + H / 2], [FW, H, W / 2 + FW / 2, Y0 + H / 2]]) {
