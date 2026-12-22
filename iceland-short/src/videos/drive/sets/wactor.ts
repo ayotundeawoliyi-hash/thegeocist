@@ -651,8 +651,12 @@ export class Actor extends THREE.Group {
         knee = hip.clone().setY(9 * k).addScaledVector(f, 30 * k).addScaledVector(lft, -U.hipX * k);
         ankle.copy(ft.p).add(new THREE.Vector3(0, 22 * k, 0));
       } else knee = this.ik2(hj, ankle, U.thigh * k, U.shin * k, f.clone().addScaledVector(lft, sg * 0.15), 1.06);
-      this.legsT[side].set(hj, knee, ankle); this.caps[j * 2 + 1].position.copy(hj);
-      const b = this.boots[side]; b.position.set(ft.p.x, ft.p.y + ft.lift, ft.p.z); b.rotation.set(0, 0, 0); b.rotation.order = "YXZ"; b.rotation.y = ft.yaw; b.rotation.x = ft.pitch;
+      const b = this.boots[side];
+      // flat drawn boots: the shin line stops at the boot's top edge (97 u above the sole), so it never runs over the boot
+      let legEnd = ankle;
+      if (b.userData.flat) { const topY = ft.p.y + ft.lift + 94 * k;
+        if (knee.y > topY && ankle.y < topY) legEnd = knee.clone().lerp(ankle, (knee.y - topY) / (knee.y - ankle.y)); }
+      this.legsT[side].set(hj, knee, legEnd); this.caps[j * 2 + 1].position.copy(hj); b.position.set(ft.p.x, ft.p.y + ft.lift, ft.p.z); b.rotation.set(0, 0, 0); b.rotation.order = "YXZ"; b.rotation.y = ft.yaw; b.rotation.x = ft.pitch;
       if (b.userData.flat) {   // 2D boot: face the camera, toe to the screen side the foot points to
         b.rotation.set(0, 0, 0); const card = b.children[0];
         _bc.setFromMatrixColumn(cam.matrixWorld, 0); const wy = ft.yaw + this.rotation.y, toe = Math.sin(wy) * _bc.x + Math.cos(wy) * _bc.z;
