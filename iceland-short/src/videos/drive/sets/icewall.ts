@@ -253,13 +253,16 @@ function build(root: THREE.Group) {
   const stone = phMat("sandstone_blocks_08", 2.2, { color: "#ffffff", bright: 1.25, rough: 0.55, env: 0.5 });
   const stoneTrim = phMat("sandstone_blocks_08", 1.2, { color: "#ffffff", bright: 1.35, rough: 0.5, env: 0.5 });
   // floor: packed arena sand
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), phMat("baseball_playground", 3.2, { color: "#ffe6b4", bright: 2.6, rough: 0.16, nscale: 0.25, env: 1.0 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), sandMat());
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; R.add(floor);
   // pebbles and grit scattered on the sand (a tiled decal of small dots)
-  const grit = canvasTex(512, 512, (g) => { let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 90; i++) { const x = r() * 512, y = r() * 512, rr = 1.2 + r() * 2.6; g.fillStyle = r() < 0.5 ? "rgba(140,84,34,0.8)" : "rgba(176,116,58,0.7)";
-      g.beginPath(); g.ellipse(x, y, rr * 1.3, rr, r() * 3, 0, 7); g.fill(); g.fillStyle = "rgba(90,50,20,0.25)"; g.beginPath(); g.ellipse(x + 2, y + 2, rr * 1.4, rr * 0.8, 0, 0, 7); g.fill(); } });
-  grit.wrapS = grit.wrapT = THREE.RepeatWrapping; grit.repeat.set(24, 24);
+  const grit = canvasTex(1024, 1024, (g) => { let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let c = 0; c < 9; c++) { const cx = r() * 1024, cy = r() * 1024, n = 3 + Math.floor(r() * 6);
+      for (let i = 0; i < n; i++) { const x = cx + (r() - 0.5) * 160, y = cy + (r() - 0.5) * 50, rr = 2 + r() * 2.5;
+        g.fillStyle = "rgba(120,70,26,0.35)"; g.beginPath(); g.ellipse(x + 2, y + 3, rr * 1.3, rr * 0.7, 0, 0, 7); g.fill();
+        g.fillStyle = "#b06a2a"; g.beginPath(); g.ellipse(x, y, rr * 1.1, rr * 0.9, r() * 3, 0, 7); g.fill();
+        g.fillStyle = "rgba(240,180,110,0.55)"; g.beginPath(); g.ellipse(x - rr * 0.25, y - rr * 0.3, rr * 0.4, rr * 0.25, 0, 0, 7); g.fill(); } } });
+  grit.wrapS = grit.wrapT = THREE.RepeatWrapping; grit.repeat.set(14, 14);
   const gp = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: grit, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
   gp.rotation.x = -Math.PI / 2; gp.position.y = 0.002; gp.receiveShadow = true; R.add(gp);
   // glossy sheen on the sand: broad soft warm highlights (additive), like polished arena sand catching the sun
@@ -267,7 +270,7 @@ function build(root: THREE.Group) {
     for (const [x, y, r, k] of [[256, 300, 230, 0.9], [150, 220, 140, 0.55], [380, 380, 160, 0.6], [300, 140, 120, 0.4]] as const) {
       const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,236,196,${k})`); gr.addColorStop(0.55, `rgba(255,220,160,${k * 0.35})`); gr.addColorStop(1, "rgba(255,210,150,0)");
       g.fillStyle = gr; g.fillRect(0, 0, 512, 512); } });
-  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshBasicMaterial({ map: sheenT, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 }));
+  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshBasicMaterial({ map: sheenT, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 }));
   sheen.rotation.x = -Math.PI / 2; sheen.position.set(0, 0.003, 0.5); R.add(sheen);
   // castle wall with an arched gate (opening 2 m wide, 3 m tall), 1 m thick, front face at z = -6
   const WZ = -6, GW = 1.0, GH = 2.0;
@@ -377,7 +380,7 @@ function look(scene: THREE.Scene) {
     if (h.isHemisphereLight) { h.color.set("#fff4e6"); h.groundColor.set("#e0c49a"); h.intensity = 1.4; }
     if (d.isDirectionalLight) { d.color.set("#ffe6c4"); d.intensity = 3.5; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
   (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.45;
-  scene.fog = new THREE.Fog("#f6dcb0", 6, 90);
+  scene.fog = new THREE.Fog("#f4cf94", 22, 160);
 }
 
 const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: number, o: { sunAz?: number; sunEl?: number; dof?: number; focus?: V3 } = {}) => ({ key, a, tod: "golden" as const,
@@ -392,3 +395,18 @@ const SHOTS = [
 export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.12, con: -0.1, bright: 0.12, vig: 0.16, bloom: 0.9, bloomT: 0.32, ao: 1.6, aoColor: "#3a2418", film: true },
   build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); windAndFire(ctx.t); } }; },
   shots: SHOTS }];
+
+// painted arena sand (reference look): warm gold, broad soft wind streaks lighter and darker, smooth and a little glossy
+function sandMat() {
+  const t = canvasTex(1024, 1024, (g) => { let sd = 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = "#f0a04a"; g.fillRect(0, 0, 1024, 1024);
+    const OFF = [-1024, 0, 1024];
+    for (let i = 0; i < 46; i++) { const x = r() * 1024, y = r() * 1024, w = 120 + r() * 260, h = 60 + r() * 120, a = r() * Math.PI, lite = r() < 0.55;
+      const c = lite ? "255,212,140" : "205,124,50", k = lite ? 0.3 + r() * 0.3 : 0.2 + r() * 0.25;
+      for (const ox of OFF) for (const oy of OFF) { g.save(); g.translate(x + ox, y + oy); g.rotate(a); g.scale(w, h);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(${c},${k})`); gr.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.32, metalness: 0, envMapIntensity: 0.7 });
+}

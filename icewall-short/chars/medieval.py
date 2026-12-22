@@ -23,14 +23,22 @@ IRON = "#9AA2AC"
 
 
 # ---------------------------------------------------------------- headwear
-def kettle_helmet(d, metal=IRON, hole=True):
-    """an iron kettle hat over a mail coif: a round dome with a wide flat brim, a ridge and a row of rivets"""
+def kettle_helmet(d, metal="#B8C0CA", hole=True):
+    """a polished kettle hat over a mail coif (reference look): a bright silver dome with one long white highlight arc,
+    a row of gold rivets at its base, a wide brim whose dark underside shows below the rim"""
     coif(d, hole)
-    clean_shape(d, "M -172,-44 C -132,-70 132,-70 172,-44 C 132,-24 -132,-24 -172,-44 Z", mix(metal, INK, 0.12), light=0.3, dark=0.35)
-    clean_shape(d, "M -98,-50 C -102,-128 -54,-162 0,-162 C 54,-162 102,-128 98,-50 Z", metal, light=0.35, dark=0.35,
-                inner=lambda d: d.add(f'<path d="M 0,-160 L 0,-54" stroke="{mix(metal, INK, 0.35)}" stroke-width="6" opacity="0.7"/>'))
-    for x in range(-80, 90, 32):
-        d.add(f'<circle cx="{x}" cy="-60" r="5" fill="{mix(metal, INK, 0.45)}"/>')
+    # brim: a wide band, top face light, underside darker
+    clean_shape(d, "M -150,-46 C -116,-72 116,-72 150,-46 C 146,-36 132,-30 106,-27 C 52,-22 -52,-22 -106,-27 C -132,-30 -146,-36 -150,-46 Z",
+                mix(metal, INK, 0.38), light=0.2, dark=0.35,
+                inner=lambda d: d.add(f'<path d="M -150,-46 C -116,-72 116,-72 150,-46 C 112,-30 -112,-30 -150,-46 Z" fill="{mix(metal, INK, 0.08)}"/>'
+                                      f'<path d="M -128,-50 C -86,-62 86,-62 128,-50" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.45"/>'))
+    def dome_in(d):
+        d.add(f'<path d="M 14,-155 C 44,-150 62,-130 66,-100" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/>'
+              f'<path d="M 14,-155 C 44,-150 62,-130 66,-100" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>'
+              f'<ellipse cx="-34" cy="-120" rx="30" ry="18" fill="#ffffff" opacity="0.35"/>')
+    clean_shape(d, "M -98,-50 C -102,-128 -54,-162 0,-162 C 54,-162 102,-128 98,-50 Z", metal, light=0.45, dark=0.4, inner=dome_in)
+    for x in range(-66, 70, 33):
+        d.add(f'<circle cx="{x}" cy="-72" r="7" fill="#D9AA3C" {ink(3.5)}/><circle cx="{x-2}" cy="-74" r="2.2" fill="#FFF0B8"/>')
 
 
 def plumed_helmet(d, metal=IRON, plume=ENEMY, hole=True):
@@ -83,6 +91,8 @@ def coif(d, hole=True, col=MAIL):
     outer = "M -120,8 A 120 122 0 1 1 120,8 A 120 122 0 1 1 -120,8 Z"
     inner = " M -86,24 A 78 90 0 1 0 70,24 A 78 90 0 1 0 -86,24 Z" if hole else ""
     clean_shape(d, outer + inner, col, light=0.3, dark=0.4, inner=lambda d: mail(d, -130, 132, -124, 136, col))
+    if hole:   # a tan leather edge round the face opening (reference)
+        d.add(f'<path d="M -80,24 A 72 84 0 1 0 64,24 A 72 84 0 1 0 -80,24 Z" fill="none" stroke="#C9A066" stroke-width="5"/>')
 
 
 def stitches(d, x0, x1, y, col):
