@@ -61,7 +61,7 @@ export type ArmGoal = null | undefined | { at: Dir; hand?: HandPose; aim?: Dir; 
 export type Pose = {
   face?: string; talk?: boolean | number; blink?: boolean;   // talk: true = random flap, or a number 0/1/2 = mouth openness this frame (from the voice)
   heading?: number; facing?: Dir; back?: boolean; lookAt?: Dir; headTurn?: number; nod?: number; turn?: -1 | 0 | 1;
-  lean?: number; bend?: number; squash?: number; crouch?: number;
+  lean?: number; bend?: number; squash?: number; crouch?: number; stance?: number; stagger?: number;   // stance: foot spread x; stagger: right foot forward (m) for a braced stance
   legs?: "stand" | "crouch" | "squat" | "kneel" | "sit" | "none"; sit?: { height?: number; feetFwd?: number; floor?: number };
   right?: ArmGoal; left?: ArmGoal;
 };
@@ -171,7 +171,7 @@ class InkTube {
 type Chain = { root: THREE.Group; j2: THREE.Group; base: THREE.Vector3; bx: THREE.Vector3; by: THREE.Vector3; bz: THREE.Vector3; l1: number; l2: number; r: number };
 const BALL_HANDS = true, BALL_R = 17, FLAT_FEET = false;
 /** per-video style switches. flatBoots: boots drawn flat (unlit boot colour, ink outline), like the 2D drawn boots of the sprite kit */
-export const ACTOR_STYLE = { flatBoots: false, sideBoots: false, legW: 1, bootScale: 1 };   // sideBoots: flat boots drawn in side view (toe forward)
+export const ACTOR_STYLE = { flatBoots: false, sideBoots: false, legW: 1, bootScale: 1, stance: 1 };   // sideBoots: flat boots drawn in side view (toe forward)
 /** each character's own boot colour (separates the boot from the black ink leg) */
 const BOOT_COLORS: Record<string, string> = { ron: "#8a5424", dale: "#c08a45", earl: "#4f6386", gus: "#6e3b2a", mort: "#5a6b3c", bud: "#7b2f2f", stan: "#3f5a6e", vic: "#8c6a3a",
   brute: "#6b4226", soldier1: "#5e3c22", soldier2: "#5e3c22", captain: "#4a2e1c", lord: "#3e2a1e", spy: "#4f4030", peasant1: "#8a6236", peasant2: "#7a5230" };   // drawing units
@@ -647,7 +647,7 @@ export class Actor extends THREE.Group {
     for (let j = 0; j < 2; j++) {
       const sg = j === 0 ? -1 : 1;   // right foot on the character's right (-x in the frame)
       let ft: Foot;
-      const standFoot = (hf: number, base: THREE.Vector3) => ({ p: base.clone().add(new THREE.Vector3(Math.cos(hf), 0, -Math.sin(hf)).multiplyScalar(sg * U.footX * k)).addScaledVector(new THREE.Vector3(Math.sin(hf), 0, Math.cos(hf)), 4 * k), yaw: hf, lift: 0, pitch: 0 });
+      const standFoot = (hf: number, base: THREE.Vector3) => ({ p: base.clone().add(new THREE.Vector3(Math.cos(hf), 0, -Math.sin(hf)).multiplyScalar(sg * U.footX * k * (P.stance ?? ACTOR_STYLE.stance))).addScaledVector(new THREE.Vector3(Math.sin(hf), 0, Math.cos(hf)), 4 * k + (P.stagger ?? 0) * (j === 0 ? 1 : -1) * 0.5), yaw: hf + (P.stance && P.stance > 1.2 ? sg * -0.25 : 0), lift: 0, pitch: 0 });
       if (S.feet && (!S.car)) { ft = { ...S.feet[j], p: toL(S.feet[j].p) }; ft.p.y = 0; }
       else {
         const hf = this.headingAt(t, S.baseH, j); ft = standFoot(hf, new THREE.Vector3()); ft.lift = this.turnLift(t, j) * 16 * k;

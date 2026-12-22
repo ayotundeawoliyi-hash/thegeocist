@@ -10,7 +10,7 @@ import { preloadActor, createActor, Actor, ACTOR_STYLE } from "./wactor";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { buildStages, Stages, BX, CX, DZ, shatter, showCrack } from "./icewall_stages";
 import { MOUTH } from "./icewallMouth";
-ACTOR_STYLE.flatBoots = true; ACTOR_STYLE.sideBoots = true; ACTOR_STYLE.bootScale = 0.86; ACTOR_STYLE.legW = 1.35;   // 2D side-view boots, thicker leg lines (user notes)
+ACTOR_STYLE.flatBoots = true; ACTOR_STYLE.sideBoots = true; ACTOR_STYLE.bootScale = 0.86; ACTOR_STYLE.legW = 1.35; ACTOR_STYLE.stance = 1.2;   // 2D side-view boots, thicker leg lines (user notes)
 
 needTex(["sandstone_blocks_08", "baseball_playground", "dark_wooden_planks", "snow_02"]);
 needPH(["hatchet", "Barrel_01", "wooden_crate_01", "wooden_bucket_01", "rock_07", "stone_01", "wooden_lantern_01"]);
@@ -518,10 +518,10 @@ function animate(t: number, cam: THREE.Camera) {
     const h1 = 2.3, h2 = 2.3, wz = -2.2 + 0.04, f1 = v(Math.sin(h1), 0, Math.cos(h1));
     A.brute.position.set(-0.85, 0, -1.72); const r1 = (wz - (-1.72)) / f1.z, t1 = A.brute.position.clone().addScaledVector(f1, r1).setY(0.95);
     const c1 = chop(A.brute, h1, t1, lt - 0.1, 0.95, "right");
-    A.brute.pose = { heading: h1, face: c1.face, bend: c1.bend, crouch: 0.1, blink: blink(4), right: c1.goal, left: { at: L(A.brute, h1, -0.24, 0.48, 0.12), hand: "fist" } };
+    A.brute.pose = { heading: h1, face: c1.face, bend: c1.bend, crouch: 0.1, stance: 1.6, stagger: 0.12, blink: blink(4), right: c1.goal, left: { at: L(A.brute, h1, -0.24, 0.48, 0.12), hand: "fist" } };
     A.soldier2.position.set(0.85, 0, -1.75); const r2 = (wz - (-1.75)) / f1.z, t2 = A.soldier2.position.clone().addScaledVector(f1, r2).setY(1.0);
     const c2 = chop(A.soldier2, h2, t2, lt + 0.35, 0.95, "right");
-    A.soldier2.pose = { heading: h2, face: c2.face, bend: c2.bend, crouch: 0.1, blink: blink(5), right: c2.goal, left: { at: L(A.soldier2, h2, -0.24, 0.48, 0.12), hand: "fist" } };
+    A.soldier2.pose = { heading: h2, face: c2.face, bend: c2.bend, crouch: 0.1, stance: 1.6, stagger: 0.12, blink: blink(5), right: c2.goal, left: { at: L(A.soldier2, h2, -0.24, 0.48, 0.12), hand: "fist" } };
     A.lord.position.set(-0.1, 1.3, -3.3); A.lord.pose = { heading: 0.2, face: "m_smirk", blink: blink(1) };
     break; }
   case "ram": {
@@ -562,7 +562,7 @@ function animate(t: number, cam: THREE.Camera) {
     break; }
   case "river": {
     // whip to the frozen river and the barn; the farmer walks a bucket to the hole in the ice
-    A.peasant1.walk([[BX + 2.5, 0, -4.4], [BX + 0.4, 0, -2.2], [BX - 0.4, 0, -1.6]], T.river, 0.9);
+    A.peasant1.walk([[BX + 1.5, 0, -3.1], [BX + 0.4, 0, -2.2], [BX - 0.4, 0, -1.6]], T.river + 0.2, 0.7);   // starts out on the snow in front of the fence, in view
     A.peasant1.pose = { face: "m_happy", blink: blink(3) };
     break; }
   case "spy": case "baron": {
@@ -615,7 +615,7 @@ function animate(t: number, cam: THREE.Camera) {
     } else {
       const h = 2.2; A.brute.position.set(CX + 3.15, 0, 1.75);
       const c = chop(A.brute, h, v(CX + 3.85, 0.95, 1.3), lt + 0.65, 1.6, "right");
-      A.brute.pose = { heading: h, face: lt > 0.3 ? "m_shock" : "m_angry", bend: c.bend, crouch: 0.12, right: c.goal, left: { at: L(A.brute, h, -0.25, 0.5, 0.15), hand: "fist" } };
+      A.brute.pose = { heading: h, face: lt > 0.3 ? "m_shock" : "m_angry", bend: c.bend, crouch: 0.12, stance: 1.6, stagger: 0.12, right: c.goal, left: { at: L(A.brute, h, -0.25, 0.5, 0.15), hand: "fist" } };
       const k = sst(0.24, 0.5, lt); showCrack(ST.bigCrack, k); showCrack(ST.bigCrack2, sst(0.3, 0.6, lt));
       A.captain.position.set(CX + 6.4, 0, 1.8); A.captain.pose = { heading: -2.3, face: lt > 0.35 ? "m_shock" : "m_happy" };
     }
@@ -706,7 +706,7 @@ function look(scene: THREE.Scene, t: number) {
     if (d.isDirectionalLight) { d.color.set(night ? "#b8c8ff" : "#ffd6a0"); d.intensity = night ? 1.4 : 3.8; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
   (scene as unknown as { environmentIntensity: number }).environmentIntensity = night ? 0.25 : 0.45;
   scene.fog = new THREE.Fog(night ? "#26355e" : "#f4cf94", 22, 260);
-  SKY_U.hor.value.set(night ? "#26355e" : "#f4cf94"); SKY_U.mid.value.set(night ? "#1c2c5c" : "#a6cbf2"); SKY_U.top.value.set(night ? "#0e1838" : "#5b98e2"); SKY_U.glow.value.set(night ? "#3a4c88" : "#fff0c8");
+  SKY_U.hor.value.set(night ? "#26355e" : "#f4cf94"); if (CL) for (const c of CL.children) ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(night ? "#5a6898" : "#ffffff"); SKY_U.mid.value.set(night ? "#1c2c5c" : "#a6cbf2"); SKY_U.top.value.set(night ? "#0e1838" : "#5b98e2"); SKY_U.glow.value.set(night ? "#3a4c88" : "#fff0c8");
 }
 
 type SO = { sunAz?: number; sunEl?: number; dof?: number; focus?: V3; ease?: "b" | "s" | "l"; whipIn?: number; whipOut?: number; exposure?: number; shake?: [number, number]; roll?: number };
@@ -735,7 +735,7 @@ const SHOTS = [
   shot("ram", [3.9, 1.6, 2.4], [3.6, 1.45, 1.8], [-1.0, 0.75, -0.4], [-0.85, 0.75, -1.0], 44, { sunAz: 0.9, ease: "l", shake: [5.8, 0.05], dof: 0.6, focus: [-0.8, 0.7, -1.2] }),
   shot("fire", [2.3, 1.05, -0.35], [2.05, 1.0, -0.55], [0.3, 0.85, -1.9], [0.35, 0.85, -1.95], 36, { sunAz: 1.1, dof: 2.0, focus: [0.45, 0.92, -2.18], ease: "l" }),
   shot("lord", [0.45, 0.55, 0.9], [0.3, 0.75, -0.3], [0.0, 1.95, -3.2], [0.0, 1.85, -3.2], 40, { sunAz: 0.7, sunEl: 26, dof: 1.6, focus: [0, 1.7, -3.2], whipOut: 1.3 }),
-  shot("river", [BX - 6.5, 2.5, 4.6], [BX - 2.2, 2.3, 3.6], [BX - 1.6, 0.35, -3.6], [BX + 2.2, 1.5, -7.0], 44, { sunAz: 0.75, whipIn: 1.3, ease: "s" }),
+  shot("river", [BX - 6.5, 2.5, 4.6], [BX - 2.2, 2.3, 3.6], [BX + 0.2, 0.35, -3.4], [BX + 2.2, 1.5, -7.0], 44, { sunAz: 0.75, whipIn: 1.3, ease: "s" }),
   shot("spy", [BX - 5.3, 1.25, -1.0], [BX - 5.5, 1.2, -0.5], [BX - 6.3, 0.85, 2.2], [BX - 6.35, 0.85, 2.2], 38, { sunAz: -2.4, sunEl: 22, dof: 2.2, focus: [BX - 6.2, 0.85, 2.25], ease: "l" }),
   shot("baron", [BX - 5.6, 1.55, 0.2], [BX - 5.7, 1.5, 0.45], [BX - 5.96, 1.14, 2.3], [BX - 5.98, 1.14, 2.3], 36, { sunAz: -2.4, sunEl: 22, dof: 2.6, focus: [BX - 5.97, 0.95, 2.3], ease: "l" }),
   shot("build", [CX + 3.2, 0.55, 4.6], [CX + 3.6, 2.4, 5.6], [CX - 0.4, 0.9, -2.6], [CX + 0.2, 2.45, -2.9], 44, { sunAz: 0.8, sunEl: 24, whipIn: -1.3, ease: "s", dof: 0.5, focus: [CX + 0.4, 1.8, -2.8] }),
@@ -743,7 +743,7 @@ const SHOTS = [
   shot("slide", [CX + 0.3, 1.25, 3.9], [CX + 0.3, 1.1, 3.4], [CX + 0.1, 1.4, -2.4], [CX + 0.1, 0.9, -2.2], 46, { sunAz: 0.8, ease: "l", shake: [T.slide + 0.6, 0.03] }),
   shot("night", [CX - 0.6, 1.15, 3.2], [CX - 0.5, 1.2, 2.7], [CX - 0.1, 1.6, -2.5], [CX - 0.1, 1.55, -2.5], 44, { sunAz: 1.6, sunEl: 35, exposure: 0.75, ease: "l" }),
   shot("block", [CX + 2.4, 1.35, 4.9], [CX + 2.7, 1.25, 4.4], [CX + 3.4, 0.7, 0.6], [CX + 3.8, 0.7, 0.6], 44, { sunAz: 1.0, dof: 0.8, focus: [CX + 4.4, 0.7, 0.8] }),
-  shot("hit", [CX + 6.6, 1.35, 5.6], [CX + 6.4, 1.3, 5.3], [CX + 3.8, 0.75, 1.1], [CX + 3.85, 0.75, 1.1], 42, { sunAz: 1.0, dof: 1.4, focus: [CX + 4.0, 0.85, 1.2], ease: "l", shake: [T.hit + 0.27, 0.04] }),
+  shot("hit", [CX + 6.6, 1.35, 5.6], [CX + 6.4, 1.3, 5.3], [CX + 3.45, 0.8, 1.4], [CX + 3.5, 0.8, 1.4], 42, { sunAz: 1.0, dof: 1.4, focus: [CX + 4.0, 0.85, 1.2], ease: "l", shake: [T.hit + 0.27, 0.04] }),
   shot("farmer", [BX - 0.2, 1.15, 2.9], [BX + 0.55, 1.0, 1.9], [BX - 0.45, 0.42, -0.5], [BX + 0.5, 0.42, -0.6], 40, { sunAz: 0.75, whipIn: 1.3, ease: "l", dof: 1.4, focus: [BX - 0.1, 0.4, -0.6] }),
   shot("farmtalk", [BX + 0.25, 0.88, 0.75], [BX + 0.2, 0.86, 0.55], [BX + 0.05, 0.8, -0.85], [BX + 0.05, 0.8, -0.85], 32, { sunAz: 0.7, dof: 2.4, focus: [BX + 0.05, 0.8, -0.85], ease: "l" }),
   shot("march", [5.2, 3.4, 9.6], [3.6, 2.5, 7.6], [0, 0.9, 2.0], [0, 0.95, 0.6], 44, { sunAz: 0.8, sunEl: 26, ease: "s" }),
