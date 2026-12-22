@@ -257,27 +257,35 @@ class InkHand {
 const bootTexCache = new Map<string, THREE.Texture>();
 function bootTex(color: string) {
   let t = bootTexCache.get(color); if (t) return t;
-  const c = document.createElement("canvas"); c.width = 256; c.height = 192; const g = c.getContext("2d")!;
-  // chunky ankle boot: grey folded cuff on top, round bulbous toe, thin dark sole (the drawn medieval boot)
-  const body = () => { g.beginPath(); g.moveTo(52, 50); g.lineTo(134, 50); g.lineTo(138, 104);
-    g.bezierCurveTo(168, 98, 214, 104, 232, 130); g.quadraticCurveTo(244, 150, 236, 166); g.lineTo(46, 166); g.quadraticCurveTo(38, 140, 46, 110); g.closePath(); };
-  const cuff = () => { g.beginPath(); g.moveTo(44, 26); g.quadraticCurveTo(92, 18, 142, 26); g.lineTo(144, 60); g.quadraticCurveTo(92, 66, 42, 60); g.closePath(); };
-  const base = new THREE.Color(color), lite = "#" + base.clone().lerp(new THREE.Color("#ffffff"), 0.22).getHexString(), dark = "#" + base.clone().lerp(new THREE.Color("#000000"), 0.45).getHexString();
-  body(); let gr = g.createLinearGradient(0, 50, 0, 166); gr.addColorStop(0, lite); gr.addColorStop(1, color); g.fillStyle = gr; g.fill();
-  g.save(); body(); g.clip(); g.fillStyle = dark; g.fillRect(30, 154, 220, 20);
-  g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.ellipse(196, 122, 22, 8, -0.25, 0, 7); g.fill(); g.restore();   // toe shine
-  cuff(); gr = g.createLinearGradient(0, 22, 0, 62); gr.addColorStop(0, "#a49a8e"); gr.addColorStop(1, "#7d7368"); g.fillStyle = gr; g.fill();
-  g.lineWidth = 8; g.lineJoin = "round"; g.strokeStyle = "#1d1823"; body(); g.stroke(); cuff(); g.stroke();
-  g.lineWidth = 4; g.beginPath(); g.moveTo(44, 154); g.lineTo(238, 154); g.stroke();
+  const c = document.createElement("canvas"); c.width = 192; c.height = 256; const g = c.getContext("2d")!;
+  // the ninja-short boot: a rounded leather column seen from the front, rounded top, glossy cylinder shading, two
+  // thin straps, one light streak, a little toe bump at the foot and fringe strokes, thick ink outline. Ground at y 240.
+  const x = 96, w = 92, top = 52, bot = 236, toe = 14;
+  const path = () => { g.beginPath(); g.moveTo(x - w / 2 + 14, top); g.quadraticCurveTo(x - w / 2, top, x - w / 2, top + 20); g.lineTo(x - w / 2 - 1, bot - 26);
+    g.quadraticCurveTo(x - toe - w / 2 - 12, bot - 12, x - toe - w / 2 - 4, bot + 2); g.lineTo(x + w / 2 - 3, bot + 2);
+    g.quadraticCurveTo(x + w / 2 + 5, bot - 6, x + w / 2 + 2, bot - 26); g.lineTo(x + w / 2, top + 20); g.quadraticCurveTo(x + w / 2, top, x + w / 2 - 14, top); g.closePath(); };
+  const base = new THREE.Color(color), hx = (c2: THREE.Color) => "#" + c2.getHexString();
+  const dark = hx(base.clone().lerp(new THREE.Color("#000000"), 0.45)), lite = hx(base.clone().lerp(new THREE.Color("#ffffff"), 0.32));
+  g.save(); path(); g.clip();
+  const gr = g.createLinearGradient(x - w / 2 - 20, 0, x + w / 2 + 6, 0); gr.addColorStop(0, dark); gr.addColorStop(0.3, lite); gr.addColorStop(0.55, color); gr.addColorStop(1, dark);
+  g.fillStyle = gr; g.fillRect(0, 0, 192, 256);
+  g.fillStyle = lite; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(x, top + 4, w * 0.46, 13, 0, 0, 7); g.fill(); g.globalAlpha = 1;   // top lip
+  g.strokeStyle = "rgba(255,255,255,0.3)"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(x - w * 0.2, top + 30); g.lineTo(x - w * 0.22, bot - 24); g.stroke();   // streak
+  const sh = g.createLinearGradient(0, bot - 26, 0, bot + 4); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,0.35)"); g.fillStyle = sh; g.fillRect(0, bot - 26, 192, 32);
+  for (const y of [top + 40, top + 62]) { g.strokeStyle = "#1d1823"; g.lineWidth = 9; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y + 8, x + w / 2, y); g.stroke();   // straps
+    g.strokeStyle = "#d8b878"; g.lineWidth = 5; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y + 8, x + w / 2, y); g.stroke(); }
+  g.restore();
+  g.strokeStyle = lite; g.globalAlpha = 0.6; g.lineWidth = 3; for (let k = 0; k < 3; k++) { const xx = x - toe - w * 0.2 + k * 10; g.beginPath(); g.moveTo(xx, bot - 24); g.lineTo(xx - 4, bot - 4); g.stroke(); } g.globalAlpha = 1;
+  g.lineWidth = 10; g.lineJoin = "round"; g.strokeStyle = "#1d1823"; path(); g.stroke();
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; bootTexCache.set(color, t); return t;
 }
 
 function makeBoot(k: number, color: string, slipper: boolean) {
   if (ACTOR_STYLE.flatBoots) {   // 2D: one drawn card, turned to the camera every frame (see Actor.update)
     const g = new THREE.Group(); g.userData.flat = true;
-    const W = 150 * k, H = 112 * k, geo = new THREE.PlaneGeometry(W, H); geo.translate(W * (0.5 - 92 / 256), H / 2 - H * (24 / 192) * 0.0, 0);
+    const W = 100 * k, H = 133 * k, geo = new THREE.PlaneGeometry(W, H); geo.translate(0, H / 2, 0);
     const card = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bootTex(color), alphaTest: 0.5, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
-    card.position.y = -H * (24 / 192); card.userData.noInk = true; card.castShadow = true; card.name = "card"; g.add(card);
+    card.position.y = -H * (16 / 256); card.userData.noInk = true; card.castShadow = true; card.name = "card"; g.add(card);
     card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: bootTex(color), alphaTest: 0.5 });
     return g;
   }

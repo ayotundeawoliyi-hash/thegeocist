@@ -253,8 +253,15 @@ function build(root: THREE.Group) {
   const stone = phMat("sandstone_blocks_08", 2.2, { color: "#ffffff", bright: 1.15, rough: 0.92 });
   const stoneTrim = phMat("sandstone_blocks_08", 1.2, { color: "#ffffff", bright: 1.25, rough: 0.9 });
   // floor: packed arena sand
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), phMat("baseball_playground", 3.2, { color: "#ffcf8a", bright: 1.3, rough: 0.33, nscale: 0.3, env: 0.75 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), phMat("baseball_playground", 3.2, { color: "#ffe2a6", bright: 2.5, rough: 0.3, nscale: 0.25, env: 0.45 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; R.add(floor);
+  // pebbles and grit scattered on the sand (a tiled decal of small dots)
+  const grit = canvasTex(512, 512, (g) => { let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 90; i++) { const x = r() * 512, y = r() * 512, rr = 1.2 + r() * 2.6; g.fillStyle = r() < 0.5 ? "rgba(140,84,34,0.8)" : "rgba(176,116,58,0.7)";
+      g.beginPath(); g.ellipse(x, y, rr * 1.3, rr, r() * 3, 0, 7); g.fill(); g.fillStyle = "rgba(90,50,20,0.25)"; g.beginPath(); g.ellipse(x + 2, y + 2, rr * 1.4, rr * 0.8, 0, 0, 7); g.fill(); } });
+  grit.wrapS = grit.wrapT = THREE.RepeatWrapping; grit.repeat.set(24, 24);
+  const gp = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: grit, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }));
+  gp.rotation.x = -Math.PI / 2; gp.position.y = 0.002; gp.receiveShadow = true; R.add(gp);
   // castle wall with an arched gate (opening 2 m wide, 3 m tall), 1 m thick, front face at z = -6
   const WZ = -6, GW = 1.0, GH = 2.0;
   const sh = new THREE.Shape(); sh.moveTo(-16, 0); sh.lineTo(16, 0); sh.lineTo(16, 6.2); sh.lineTo(-16, 6.2); sh.closePath();
@@ -348,9 +355,9 @@ function build(root: THREE.Group) {
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function animate(t: number, cam: THREE.Camera) {
   for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); }
-  A.brute.position.set(0.2, 0, -1.55); A.brute.pose = { heading: 1.8, face: "m_angry", lookAt: v(0.2, 1.0, -2.6),
-    right: { at: v(0.5, 1.55, -1.5), hand: { grip: 0.016 }, aim: v(0, 1, -0.4) } };
-  A.soldier1.position.set(-1.0, 0, -1.0); A.soldier1.pose = { heading: 1.0, face: "rest", lookAt: v(0.0, 1.9, -3.2) };
+  A.brute.position.set(0.7, 0, -1.3); A.brute.pose = { heading: -0.85, face: "m_angry",
+    right: { at: v(1.0, 1.55, -0.95), hand: { grip: 0.016 }, aim: v(-0.2, 1, 0.3) } };
+  A.soldier1.position.set(-0.7, 0, -1.3); A.soldier1.pose = { heading: 0.85, face: "m_smirk" };
   A.lord.position.set(-1.2, 1.0, -3.15); A.lord.pose = { heading: 1.2, face: "m_smirk", lookAt: v(0.2, 1.3, -1.5) };
   A.peasant1.position.set(-2.4, 1.0, -3.2); A.peasant1.pose = { heading: 1.3, face: "m_happy", lookAt: v(0.2, 1.3, -1.5) };
   for (const a of Object.values(A)) a.update(t, cam);
@@ -360,16 +367,21 @@ function animate(t: number, cam: THREE.Camera) {
 let sc: THREE.Scene | null = null;
 function look(scene: THREE.Scene) {
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#f4efe8"); h.groundColor.set("#c4b49c"); h.intensity = 1.15; }
-    if (d.isDirectionalLight) { d.color.set("#fff0dc"); d.intensity = 3.1; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
+    if (h.isHemisphereLight) { h.color.set("#fff4e6"); h.groundColor.set("#e0c49a"); h.intensity = 1.4; }
+    if (d.isDirectionalLight) { d.color.set("#ffe6c4"); d.intensity = 3.5; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
   (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.45;
   scene.fog = new THREE.Fog("#f0e4d4", 40, 320);
 }
 
-const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: number) => ({ key, a, tod: "golden" as const, sunEl: 30, sunAz: -2.7, shadowR: 12,
+const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: number, o: { sunAz?: number; sunEl?: number; dof?: number; focus?: V3 } = {}) => ({ key, a, tod: "golden" as const,
+  sunEl: o.sunEl ?? 30, sunAz: o.sunAz ?? -2.7, shadowR: 12, dof: o.dof ?? 0, ...(o.focus ? { focus: o.focus } : {}),
   cam: (u: number): Cam => { const k = u * u * (3 - 2 * u); return { pos: [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, p0[2] + (p1[2] - p0[2]) * k], look: [l0[0] + (l1[0] - l0[0]) * k, l0[1] + (l1[1] - l0[1]) * k, l0[2] + (l1[2] - l0[2]) * k], fov }; } });
-const SHOTS = [shot("iw_wall", 0, [6.4, 1.35, 2.4], [6.0, 1.35, 2.1], [-1.6, 2.3, -3.4], [-1.6, 2.3, -3.4], 52)];
+const SHOTS = [
+  // low medium two-shot: sun low behind the action (sheen on the sand), castle soft behind
+  shot("iw_duel", 0, [0.2, 1.1, 3.6], [0.12, 1.1, 3.25], [0, 1.2, -1.3], [0, 1.2, -1.3], 40, { sunAz: 1.15, sunEl: 36, dof: 1.2, focus: [0, 1.2, -1.3] }),
+  shot("iw_wall", 2, [6.4, 1.35, 2.4], [6.0, 1.35, 2.1], [-1.6, 2.3, -3.4], [-1.6, 2.3, -3.4], 52),
+];
 
-export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.0, con: -0.04, bright: 0.0, vig: 0.22, bloom: 0.2, ao: 1.6, aoColor: "#3a2418", film: true },
+export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.1, con: -0.02, bright: 0.1, vig: 0.22, bloom: 0.2, ao: 1.6, aoColor: "#3a2418", film: true },
   build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); windAndFire(ctx.t); } }; },
   shots: SHOTS }];
