@@ -6,7 +6,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { drawMap } from "./vlake";
 /** t seconds | x, y the map point in the middle of the frame (map pixels) | s screen px per map px | h how far the paper is torn open (0 shut .. 1 a thin edge) | a opacity */
 export type MapKey = { t: number; x: number; y: number; s: number; h: number; a?: number; /** tilt of the paper, radians */ r?: number };
-export const RU_AT: [number, number] = [190, 604], EE_AT: [number, number] = [1108, 560], GUARD_AT: [number, number] = [470, 772], ROUTE_AT: [number, number] = [645, 560];
+export const RU_AT: [number, number] = [170, 604], EE_AT: [number, number] = [1108, 560], GUARD_AT: [number, number] = [470, 772], ROUTE_AT: [number, number] = [645, 560];
 let sheet: HTMLCanvasElement | null = null;
 const paper = () => { if (!sheet) { sheet = document.createElement("canvas"); sheet.width = 3200; sheet.height = 2600; const g = sheet.getContext("2d")!; g.scale(2.5, 2.5); drawMap(g); } return sheet; };
 const ease = (u: number) => u * u * u * (u * (u * 6 - 15) + 10);
@@ -19,7 +19,7 @@ export const makeStoryMap = (K: MapKey[], boat: [number, number]) => { const C: 
     g.fillStyle = "#c99c62"; g.fillRect(0, 0, 1080, 1920); g.save(); g.translate(540, 960); g.rotate(q.r); g.drawImage(p, -q.x * q.s, -q.y * q.s, p.width * k, p.height * k); g.restore();
     if (t > boat[0] && t < boat[1]) { // a little ink boat sails the red line with us
       const o = Math.min(1, (t - boat[0]) * 9, (boat[1] - t) * 9), b = Math.sin(t * 11) * 0.07; g.save(); g.globalAlpha = Math.max(0, o); g.translate(540, 960 + Math.sin(t * 11) * 7); g.rotate(b); g.scale(1.5, 1.5); g.lineWidth = 9; g.lineJoin = "round"; g.strokeStyle = "#2a1c22"; g.fillStyle = "#a8683c"; g.beginPath(); g.moveTo(-88, 0); g.lineTo(88, 0); g.quadraticCurveTo(70, 46, 40, 48); g.lineTo(-44, 48); g.quadraticCurveTo(-74, 44, -88, 0); g.closePath(); g.fill(); g.stroke(); for (const [x, c] of [[-34, "#e8702c"], [32, "#e8a83c"]] as [number, string][]) { g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(x, -34, 25, 0, 7); g.fill(); g.stroke(); g.fillStyle = c; g.beginPath(); g.arc(x, -39, 26, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#2a1c22"; for (const e of [-7, 9]) { g.beginPath(); g.arc(x + e, -25, 4, 0, 7); g.fill(); } } g.restore(); }
-    const v = g.createRadialGradient(540, 900, 380, 540, 960, 1180); v.addColorStop(0, "rgba(50,24,10,0)"); v.addColorStop(1, "rgba(50,24,10,0.5)"); g.fillStyle = v; g.fillRect(0, 0, 1080, 1920);
+    const v = g.createRadialGradient(540, 900, 380, 540, 960, 1180); v.addColorStop(0, "rgba(50,24,10,0)"); v.addColorStop(1, "rgba(50,24,10,0.34)"); g.fillStyle = v; g.fillRect(0, 0, 1080, 1920);
     if (q.h > 0.002) { const path = (P: [number, number][]) => { g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); }; const lip = 6 + 10 * (1 - q.h);
       path(rip(q.h, lip)); g.fillStyle = "#fff4d8"; g.fill(); path(rip(q.h, 0)); g.globalCompositeOperation = "destination-out"; g.fill(); g.globalCompositeOperation = "destination-over"; g.save(); g.shadowColor = "rgba(24,10,4,0.75)"; g.shadowBlur = 34; g.lineWidth = 16; g.strokeStyle = "rgba(24,10,4,0.5)"; path(rip(q.h, 9)); g.stroke(); g.restore(); g.globalCompositeOperation = "source-over"; } });
-  return q ? <AbsoluteFill style={{ opacity: q.a }}><canvas ref={ref} width={1080} height={1920} style={{ width: "100%", height: "100%" }} /></AbsoluteFill> : null; }; return C; };
+  return q ? <AbsoluteFill style={{ opacity: q.a }}><canvas ref={ref} width={1080} height={1920} style={{ width: "100%", height: "100%", filter: "brightness(1.1) saturate(1.15)" }} /></AbsoluteFill> : null; }; return C; };

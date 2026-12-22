@@ -53,10 +53,10 @@ class Ribbon {
 export class Puppet extends THREE.Group {
   pose: PPose = { face: "" }; /** keep facing this world point while the camera moves in close */ gaze?: THREE.Vector3; private card = new THREE.Group(); private body = new THREE.Group(); private headG = new THREE.Group();
   private face: THREE.Mesh; private hat: THREE.Mesh; private torso: THREE.Mesh; private mats: THREE.MeshBasicMaterial[] = []; private inks: THREE.MeshBasicMaterial[] = []; private arms: Ribbon[]; private legs: Ribbon[]; private boots: THREE.Group[] = []; private hands: THREE.Group[] = [];
-  readonly q: Who; private seed: number; private ground!: THREE.Mesh;
+  readonly q: Who; private seed: number; private size: number; private ground!: THREE.Mesh;
   constructor(readonly who: string, scale = 1) {
     super(); this.q = META.who[who]; this.seed = who.length * 1.7 + who.charCodeAt(1) * 0.13; const im = inkM(); this.inks.push(im);
-    this.card.scale.set(PK * scale, -PK * scale, PK * scale); this.add(this.card); this.card.add(this.body);
+    this.size = PK * scale; this.card.scale.set(PK * scale, -PK * scale, PK * scale); this.add(this.card); this.card.add(this.body);
     const quad = (box: Box, tex: string, z: number) => { const m = new THREE.MeshBasicMaterial({ map: TEX.get(tex), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }); this.mats.push(m); m.userData.noInk = true;
       const g = new THREE.PlaneGeometry(box[2], box[3]); g.scale(1, -1, 1); g.translate(box[0] + box[2] / 2, box[1] + box[3] / 2, 0); const me = new THREE.Mesh(g, m); me.position.z = z; me.castShadow = true; me.userData.noInk = true; return me; };
     const B = META.boxes;
@@ -78,7 +78,7 @@ export class Puppet extends THREE.Group {
     const p = this.pose, q = this.q; if (typeof p.legs === "number") { p.bob = -Math.abs(Math.sin(p.legs * Math.PI * 2)) * (p.run ? 20 : 8); p.lean ??= (p.turn ?? 0) * (p.run ? 11 : 4); }
     const v = this.gaze ? this.gaze.clone() : new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
     this.updateWorldMatrix(true, false); const inv = this.matrixWorld.clone().invert(); v.applyMatrix4(inv); this.card.rotation.y = Math.atan2(v.x, v.z);
-    const s = Math.abs(this.card.scale.y), br = Math.sin(t * 2.1 + this.seed) * 1.2, sq = p.squash ?? 0, bob = (p.bob ?? 0) + br;
+    const s = this.size, br = Math.sin(t * 2.1 + this.seed) * 1.2, sq = p.squash ?? 0, bob = (p.bob ?? 0) + br;
     this.card.scale.x = (p.flip ? -1 : 1) * s * (1 + sq * 0.5); this.card.scale.y = -s * (1 - sq);
     this.card.position.y = FOOT * s * (1 - sq);
     // blink every ~2.6 s, 4 frames
