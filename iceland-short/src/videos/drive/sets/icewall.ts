@@ -375,9 +375,9 @@ function animate(t: number, cam: THREE.Camera) {
   for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); }
   A.brute.position.set(0.44, 0, 0.3); A.brute.pose = { heading: -0.85, face: "m_angry",
     left: { at: v(0.56, 0.46, 0.55), hand: { grip: 0.016 }, aim: v(0.25, -1, -0.2) }, right: { at: v(0.27, 0.46, 0.1) } };
-  A.soldier1.position.set(-0.44, 0, 0.3); A.soldier1.pose = { heading: 0.85, face: "m_smirk" };
+  A.soldier1.position.set(-3.6, 0, -1.2); A.soldier1.pose = { heading: 0.6, face: "rest" };
   A.lord.position.set(-1.2, 1.0, -3.15); A.lord.pose = { heading: 1.2, face: "m_smirk", lookAt: v(0.2, 1.3, -1.5) };
-  A.peasant1.position.set(-2.4, 1.0, -3.2); A.peasant1.pose = { heading: 1.3, face: "m_happy", lookAt: v(0.2, 1.3, -1.5) };
+  A.peasant1.position.set(-0.44, 0, 0.3); A.peasant1.pose = { heading: 0.85, face: "m_smirk" };
   for (const a of Object.values(A)) a.update(t, cam);
 }
 
