@@ -16,35 +16,39 @@ REND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../dipper-sh
 def brows(d, c, l, r, t=11):
     for x, (y, a) in ((-42, l), (31, r)):
         dx, dy = 22 * math.cos(a), 22 * math.sin(a)
-        d.add(f'<path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-3} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="{mix(c, INK, .45)}" stroke-width="{t*.8:.1f}" stroke-linecap="round"/>')
+        d.add(f'<path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-3} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="#fff" stroke-width="{t*.8+3.4:.1f}" stroke-linecap="round" opacity=".8"/><path d="M {x-dx:.1f},{y-dy:.1f} Q {x},{y-3} {x+dx:.1f},{y+dy:.1f}" fill="none" stroke="{mix(c, INK, .45)}" stroke-width="{t*.8:.1f}" stroke-linecap="round"/>')
 FI = "#2A1C22"
 def fl(w): return f'stroke="{FI}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
 def ring(d, x, y, r=21, p=4.6, px=0, py=0): d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" {fl(4.6)}/><circle cx="{x+px}" cy="{y+py}" r="{p}" fill="{FI}"/>')
-def lid(d, x, y, slant=0, look=0, h=27):
-    """a bold flat lid with a tall drop of a pupil hanging from it; both pupils sit to the same side, so the look has a direction"""
-    a = math.degrees(math.atan2(slant, 25)); o = 2 + look * .5
-    d.add(f'<g transform="translate({x},{y}) rotate({a:.1f})"><path d="M {o-14.5},0 L {o+14.5},0 C {o+15},12 {o+10},{h} {o+1},{h} C {o-9},{h} {o-15},12 {o-14.5},0 Z" fill="{FI}"/><path d="M -28,0 L 28,-1" {fl(8)}/></g>')
+def tone(x): return "#4C3A34" if x < 0 else "#2A2230"      # brown in the warm light, plum in the shade
+def lid(d, x, y, slant=0, look=0, h=25):
+    """a flat bold lid with a full round-bottomed pupil hanging from its middle, a thin pale glow round the whole shape"""
+    a = math.degrees(math.atan2(slant, 25)); c = tone(x); w = 14
+    pu = f"M {-w},0 C {-w},{h*.52:.1f} {-w*.62:.1f},{h} 0,{h} C {w*.62:.1f},{h} {w},{h*.52:.1f} {w},0 Z"
+    d.add(f'<g transform="translate({x},{y}) rotate({a:.1f})" stroke-linecap="round" stroke-linejoin="round"><path d="{pu}" fill="#fff" stroke="#fff" stroke-width="4"/><path d="M -23.5,0 L 23.5,0" stroke="#fff" stroke-width="10.6"/><path d="{pu}" fill="{c}"/><path d="M -23.5,0 L 23.5,0" stroke="{c}" stroke-width="7"/></g>')
 def teeth(d, x, y, w=62, h=32, tilt=0):
     cid = d.clip(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}"/>')
     d.add(f'<g transform="rotate({tilt} {x} {y})"><rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}" fill="#fff"/><g clip-path="url(#{cid})"><path d="M {x-w/2},{y} L {x+w/2},{y} ' + " ".join(f"M {x-w/2+k*w/5},{y-h/2} L {x-w/2+k*w/5},{y+h/2}" for k in range(1, 5)) + f'" {ink(2.8)}/></g><rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{h*.46}" fill="none" {fl(4.6)}/></g>')
 def mouth_open(d, x, y, w=54, h=34, smile=True):
-    p = f"M {x-w/2},{y-h*.35} Q {x},{y-h*.12} {x+w/2},{y-h*.45} Q {x+w*.42},{y+h*.62} {x},{y+h*.62} Q {x-w*.42},{y+h*.62} {x-w/2},{y-h*.35} Z"
-    cid = d.clip(f'<path d="{p}"/>')
-    d.add(f'<path d="{p}" fill="#5A1420"/><g clip-path="url(#{cid})"><ellipse cx="{x+3}" cy="{y+h*.62}" rx="{w*.3}" ry="{h*.38}" fill="#E8707A"/><path d="M {x-w/2},{y-h*.55} L {x+w/2},{y-h*.55} L {x+w/2},{y-h*.12} Q {x},{y+h*.08} {x-w/2},{y-h*.05} Z" fill="#fff"/></g><path d="{p}" fill="none" {fl(4.6)}/>')
+    """a big D of a grin: nearly straight top, one clean block of teeth, dark wine inside"""
+    t, b = y - h * .5, y + h * .5; a = w / 2
+    p = f"M {x-a},{t+1} Q {x},{t+3} {x+a},{t-3} C {x+a+1},{t+h*.55:.1f} {x+a*.55:.1f},{b} {x},{b} C {x-a*.6:.1f},{b} {x-a+1},{t+h*.6:.1f} {x-a},{t+1} Z"
+    cid = d.clip(f'<path d="{p}"/>'); g = d.lin([(0, "#6E2A38"), (1, "#3E1620")], 0, 0, 0, 1)
+    d.add(f'<path d="{p}" fill="#fff" stroke="#fff" stroke-width="9.5" stroke-linejoin="round"/><path d="{p}" fill="{g}"/><g clip-path="url(#{cid})"><path d="M {x-a+3},{t+4} Q {x},{t+6} {x+a-3},{t} L {x+a-5},{t+h*.36:.1f} Q {x},{t+h*.44:.1f} {x-a+6},{t+h*.40:.1f} Z" fill="#FFFDF8"/></g><path d="{p}" fill="none" stroke="#33242C" stroke-width="5.8" stroke-linejoin="round"/>')
 def dots(d, pts, c, r=3.2): d.add(f'<g opacity=".95">' + "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r*(1.25 if i%2 else .8):.1f}" ry="{r*(.8 if i%3 else 1.1):.1f}" fill="{c}"/>' for i, (x, y) in enumerate(pts)) + "</g>")
 STUB = [(-58, 60), (-48, 74), (-34, 84), (44, 74), (54, 58), (30, 86), (-66, 46), (60, 44), (12, 92), (-14, 92)]
-FREC = [(-80, 24), (-72, 23), (-66, 31), (-76, 34), (-57, 30), (-78, 42), (62, 12), (70, 16), (66, 23), (77, 11), (75, 24), (84, 18)]
+FREC = [(-69, 1), (-62, 3), (-72, 12), (-64, 14), (-55, 10), (55, -2), (62, 0), (57, 5), (69, 4), (63, 11)]
 
 
 def face(d, kind, brow):
-    if kind == "smug": lid(d, -42, -12, 2.2, 4, 28); lid(d, 31, -15, -3.4, 4, 28); d.add('<g transform="rotate(-7 0 64)">'); mouth_open(d, 2, 64, 66, 36); d.add("</g>")
-    elif kind == "grit": brows(d, brow, (-32, .42), (-32, -.42), 12); lid(d, -42, -8, 9); lid(d, 31, -8, -9); teeth(d, -6, 67, 60, 27, -4)
+    if kind == "smug": lid(d, -36, -29, 0); lid(d, 32, -33, -2.2); mouth_open(d, 0, 49, 66, 41)
+    elif kind == "grit": brows(d, brow, (-32, .42), (-32, -.42), 12); lid(d, -38, -12, 7); lid(d, 31, -12, -7); teeth(d, -6, 67, 60, 27, -4)
     elif kind == "strain":
         brows(d, brow, (-42, .3), (-42, -.3), 12)
         d.add(f'<path d="M -66,-25 L -28,-8 L -66,9 M 56,-25 L 18,-8 L 56,9" fill="none" {fl(8)}/>'); teeth(d, -6, 68, 62, 27, 3)
         d.add('<path d="M -92,-6 q -14,20 0,26 q 13,-6 0,-26 Z M 84,-26 q -12,18 0,24 q 12,-6 0,-24 Z" fill="#8FD0EE" ' + ink(4.5) + '/>')
-    elif kind == "shock": brows(d, brow, (-54, -.2), (-54, .2)); ring(d, -42, -10); ring(d, 31, -10); d.add(f'<ellipse cx="-6" cy="70" rx="15" ry="20" fill="#5A1420" {fl(4.6)}/><ellipse cx="-6" cy="81" rx="8" ry="6" fill="#E8707A"/>')
-    elif kind == "deadpan": brows(d, brow, (-38, 0), (-38, 0)); lid(d, -42, -12, 0, 4, 21); lid(d, 31, -12, 0, 4, 21); d.add(f'<path d="M -24,70 L 16,67" fill="none" {fl(4.6)}/>')
+    elif kind == "shock": brows(d, brow, (-54, -.2), (-54, .2)); ring(d, -38, -10); ring(d, 31, -10); d.add(f'<ellipse cx="-6" cy="70" rx="15" ry="20" fill="#5A1420" {fl(4.6)}/><ellipse cx="-6" cy="81" rx="8" ry="6" fill="#E8707A"/>')
+    elif kind == "deadpan": brows(d, brow, (-38, 0), (-38, 0)); lid(d, -38, -14, 0, 0, 22); lid(d, 31, -14, 0, 0, 22); d.add(f'<path d="M -24,70 L 16,67" fill="none" {fl(4.6)}/>')
     elif kind == "laugh":
         brows(d, brow, (-46, -.15), (-46, .15)); d.add(f'<path d="M -66,-2 Q -43,-42 -20,-2 M 8,-2 Q 31,-42 54,-2" fill="none" {fl(8)}/>'); mouth_open(d, -4, 62, 68, 42)
     elif kind == "yuck":
@@ -64,7 +68,7 @@ def stache(d, kind, c):
 
 
 # ---------------------------------------------------------------- hands, arms, boots
-OPT = {"hands": "ball", "stache": True, "goggles": True}
+OPT = {"hands": "ball", "stache": False, "goggles": True}
 def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
     if OPT["hands"] == "skin":   # a soft mitten fist with a white cuff
         sk = d.lin([(0, "#FBE0CC"), (1, "#D9A488")], 0, 0, 0, 1); f = -1 if 90 < abs(a) else 1
@@ -136,14 +140,14 @@ P = {
 
 def head(d, q, fkind):
     d.add('<g>'); cid = d.clip('<ellipse cx="0" cy="0" rx="106" ry="102"/>')
-    d.add(f'<g clip-path="url(#{cid})"><ellipse cx="0" cy="0" rx="106" ry="102" fill="{SKIN}"/><ellipse cx="0" cy="0" rx="108" ry="104" fill="none" stroke="#9A8FC0" stroke-width="40" opacity=".62" {d.blur(14)}/><ellipse cx="-16" cy="-12" rx="112" ry="108" fill="none" stroke="#7E74A0" stroke-width="26" opacity=".3" {d.blur(9)}/><rect x="-120" y="-120" width="240" height="240" fill="{d.lin([(0, "#FFE9C4"), (.42, "#FFFDF8"), (1, "#C9BEEA")], 0, .1, 1, .8)}" opacity=".55"/><path d="M -110,-60 Q 0,-20 110,-60 L 110,-120 L -110,-120 Z" fill="#8F86A8" opacity=".35" {d.blur(9)}/>')
+    d.add(f'<g clip-path="url(#{cid})"><ellipse cx="0" cy="0" rx="106" ry="102" fill="{SKIN}"/><ellipse cx="0" cy="0" rx="108" ry="104" fill="none" stroke="#9A8FC0" stroke-width="34" opacity=".34" {d.blur(14)}/><ellipse cx="-16" cy="-12" rx="112" ry="108" fill="none" stroke="#7E74A0" stroke-width="26" opacity=".3" {d.blur(9)}/><rect x="-120" y="-120" width="240" height="240" fill="{d.lin([(0, "#FFE9C4"), (.42, "#FFFDF8"), (1, "#C9BEEA")], 0, .1, 1, .8)}" opacity=".55"/><path d="M -110,-60 Q 0,-20 110,-60 L 110,-120 L -110,-120 Z" fill="#8F86A8" opacity=".35" {d.blur(9)}/>')
     if fkind == "yuck": d.add(f'<ellipse cx="0" cy="50" rx="110" ry="60" fill="#A9D08A" opacity=".55" {d.blur(14)}/>')
     if fkind == "strain": d.add(f'<ellipse cx="0" cy="20" rx="110" ry="70" fill="#F08A7A" opacity=".38" {d.blur(14)}/>')
     d.add(f'</g><ellipse cx="0" cy="0" rx="106" ry="102" fill="none" {ink(10.5)}/>')
-    if q["marks"] and q["marks"][0] == "F": d.add(f'<ellipse cx="-62" cy="52" rx="13" ry="9" fill="#6E6680" opacity=".4" {d.blur(5)}/>')
+    if q["marks"] and q["marks"][0] == "F": d.add(f'<ellipse cx="-60" cy="28" rx="15" ry="11" fill="#6E6680" opacity=".42" {d.blur(5)}/>')
     if q["marks"]: dots(d, FREC if q["marks"][0] == "F" else STUB, q["marks"][1] if q["marks"][0] == "F" else "#6A5A60", 3.2 if q["marks"][0] == "F" else 2.1)
-    dy = {"#7E2430": -5, "#EFE3C6": 8, "#4E617E": 9}.get(q["coat"], 0)
-    d.add(f'<g transform="translate(0,{dy}) scale({(.86 if OPT["stache"] else .98) if q["hat"] is C.swim_cap else .92})">'); face(d, fkind, q["brow"]); stache(d, *q["st"]) if OPT["stache"] else None; d.add("</g>")
+    dy = {"#7E2430": 2 if fkind == "smug" else -9, "#EFE3C6": 8, "#4E617E": 9}.get(q["coat"], 0)
+    d.add(f'<g transform="translate(0,{dy}) scale({(1 if fkind == "smug" else .9) if q["hat"] is C.swim_cap else .95})">'); face(d, fkind, q["brow"]); stache(d, *q["st"]) if OPT["stache"] or q["hat"] is not C.swim_cap else None; d.add("</g>")
     if q["fit"] is C.braces: d.add(f'<g fill="none"><circle cx="-39" cy="-8" r="31" {ink(5)}/><circle cx="31" cy="-8" r="31" {ink(5)}/><path d="M -8,-10 Q -4,-15 0,-10 M 62,-12 L 100,-18 M -73,-12 L -98,-18" {ink(5.5)}/><path d="M -58,-20 L -48,-30 M 15,-20 L 25,-30" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>')
     d.add(f'<g transform="translate(0,{-12 if q["hat"] is C.swim_cap else -6 if q["hat"] in (C.slick, C.guard_hat) else -12 if q["hat"] is not P["brother"]["hat"] else -4}) scale({1.17 if q["hat"] is C.swim_cap else 1.0 if q["hat"] is C.slick else 1.04 if q["hat"] is C.guard_hat else 1.1 if q["hat"] is not P["brother"]["hat"] else 1.04})">'); C.GOGGLES = OPT["goggles"]; q["hat"](d); d.add('</g></g>')
 
@@ -230,12 +234,4 @@ if __name__ == "__main__":
         for k, im in enumerate(ims): s.alpha_composite(im, (max(0, 20 + k * step), 40))
         s.convert("RGB").save(f"{out}/{fn}")
     dusk(list(P), "dusk.png")
-    ab = []
-    for k, o in (("A", {}), ("B", {"hands": "skin"}), ("C", {"hands": "skin", "stache": False, "goggles": False})):
-        OPT.update({"hands": "ball", "stache": True, "goggles": True}); OPT.update(o); open(f"{out}/v{k}.svg", "w").write(draw("planner").svg()); ab += [f"{out}/v{k}.svg", f"{out}/v{k}.png"]
-    subprocess.run(["node", REND, "1.5"] + ab, check=True); dusk(["vA", "vB", "vC"], "abc.png")
-    from PIL import ImageFont
-    im = Image.open(f"{out}/abc.png"); dr = ImageDraw.Draw(im); fo = ImageFont.load_default(90)
-    for k, t in enumerate("ABC"): dr.text((60 + k * (im.width - 160) // 3, 24), t, fill="#fff", font=fo, stroke_width=8, stroke_fill="#18151C")
-    im.save(f"{out}/abc.png")
     sheet(list(P), "lineup.png", 800, "#E9D9B8"); sheet([f"f_{k}" for k in range(5)], "faces.png", 480, "#E9D9B8"); print("done")
