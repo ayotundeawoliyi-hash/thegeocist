@@ -82,8 +82,8 @@ def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
 def arm(d, p0, p1, p2, kind, cuff, flip=1):
     a = math.degrees(math.atan2(p2[1] - p1[1], p2[0] - p1[0])); ax, ay = p2
     r = math.radians(a); wx, wy = ax, ay
-    e = p1   # two straight pieces and one clear elbow
-    def tow(q, k=7): L = math.hypot(q[0] - e[0], q[1] - e[1]) or 1; k = min(k, L * .45); return f"{e[0]+(q[0]-e[0])*k/L:.1f},{e[1]+(q[1]-e[1])*k/L:.1f}"
+    e = p1   # two straight pieces joined by a round elbow
+    def tow(q, k=30): L = math.hypot(q[0] - e[0], q[1] - e[1]) or 1; k = min(k, L * .6); return f"{e[0]+(q[0]-e[0])*k/L:.1f},{e[1]+(q[1]-e[1])*k/L:.1f}"
     d.add(f'<path d="M {p0[0]},{p0[1]} L {tow(p0)} Q {e[0]:.1f},{e[1]:.1f} {tow(p2)} L {wx:.1f},{wy:.1f}" fill="none" {ink(13)}/>')
     hand(d, ax, ay, a, kind, cuff, flip)
 
