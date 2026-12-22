@@ -21,20 +21,21 @@ def line(d, p, c, w, o=8): d.add(f'<path d="{p}" fill="none" stroke="{INK}" stro
 
 # ---------------------------------------------------------------- headwear
 def swim_cap(d, back=False):
-    """a glossy yellow leather motor cap: sides down over the ears, seams, buckle strap, round goggles pushed up"""
-    c, tan = "#F2B51F", "#8A5A2A"
-    if not back: line(d, "M -82,34 A 86 86 0 0 0 82,34", tan, 5, 7)
-    clean_shape(d, "M -92,40 C -112,34 -116,-10 -112,-44 C -104,-118 -56,-152 0,-152 C 56,-152 104,-118 112,-44 C 116,-10 112,34 92,38 C 82,30 86,-2 82,-26 C 40,-52 -40,-52 -82,-26 C -86,-2 -82,32 -92,40 Z", c, light=0.4, dark=0.4,
-                inner=lambda d: (d.add(f'<path d="M -30,-156 Q -44,-100 -42,-40 M 30,-156 Q 44,-100 42,-40" fill="none" stroke="{mix(c, INK, 0.55)}" stroke-width="4.5"/>'), st(d, "M -38,-152 Q -52,-100 -50,-40 M 38,-152 Q 52,-100 50,-40", mix(c, INK, 0.4), 2.6),
-                                 gloss(d, "M 60,-124 Q 82,-108 91,-84", 11, 0.95), st(d, "M -78,-34 C -40,-60 40,-60 78,-34", mix(c, INK, 0.45), 2.6)))
-    line(d, "M -110,-72 C -60,-98 60,-98 110,-72", tan, 12, 7)
+    """a round glossy yellow motor cap with a trimmed wide face opening, a leather chin strap and brass goggles pushed up"""
+    c, tan = "#F2B01C", "#8A5A2A"
+    op = "M -74,56 C -104,14 -98,-34 -58,-46 C -20,-55 20,-55 58,-46 C 98,-34 104,14 74,56"
+    if not back: line(d, "M -71,50 A 87 87 0 0 0 71,50", tan, 5, 7)
+    clean_shape(d, "M -74,58 C -100,54 -121,18 -119,-28 C -116,-102 -64,-146 0,-146 C 64,-146 116,-102 119,-28 C 121,18 100,54 74,58 C 104,14 98,-34 58,-46 C 20,-55 -20,-55 -58,-46 C -98,-34 -104,14 -74,58 Z", c, light=0.35, dark=0.42,
+                inner=lambda d: (d.add(f'<path d="M -34,-150 Q -46,-100 -44,-44 M 34,-150 Q 46,-100 44,-44" fill="none" stroke="{mix(c, INK, 0.5)}" stroke-width="4"/>'),
+                                 gloss(d, "M -101,-52 Q -92,-92 -66,-114", 12, 0.95), gloss(d, "M -105,-32 L -105,-29", 11, 0.95)))
+    d.add(f'<path d="{op}" fill="none" {ink(14)}/><path d="{op}" fill="none" stroke="#6E5A48" stroke-width="5" stroke-linecap="round"/>')
     if back: return
-    for sx in (-1, 1): d.add(f'<circle cx="{sx*98}" cy="8" r="8" fill="#C9CED6" {ink(4)}/>')
+    for sx in (-1, 1): d.add(f'<circle cx="{sx*107}" cy="4" r="13" fill="#2A2630" {ink(4)}/><circle cx="{sx*107}" cy="4" r="4" fill="#C9CED6"/>')
+    line(d, "M -114,-64 C -60,-104 60,-104 114,-64", tan, 11, 6)
     for sx in (-1, 1):
-        x = sx * 38
-        d.add(f'<ellipse cx="{x}" cy="-88" rx="35" ry="29" fill="#9A6A38" {ink(6)}/><ellipse cx="{x}" cy="-88" rx="25" ry="20" fill="#C9CED6" {ink(3.5)}/>')
-        g = d.lin([(0, "#C8F0F4"), (.5, "#4FB4CC"), (1, "#2A6E8C")], 0, 0, 0, 1); d.add(f'<ellipse cx="{x}" cy="-88" rx="21" ry="16.5" fill="{g}" {ink(3)}/><path d="M {x-12},-86 L {x-3},-98 M {x-4},-80 L {x+9},-98" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>')
-    d.add(f'<path d="M -5,-90 L 5,-90" {ink(9)}/>')
+        x = sx * 36; g = d.lin([(0, "#D4F4F6"), (.5, "#4FB4CC"), (1, "#2A6E8C")], 0, 0, 0, 1)
+        d.add(f'<ellipse cx="{x}" cy="-93" rx="33" ry="27" fill="#B98440" {ink(6)}/><ellipse cx="{x}" cy="-93" rx="23" ry="18" fill="{g}" {ink(4)}/><path d="M {x-12},-91 L {x-3},-103 M {x-4},-85 L {x+9},-103" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>')
+    d.add(f'<path d="M -5,-95 L 5,-95" {ink(9)}/>')
 
 
 def guard_hat(d, back=False):
