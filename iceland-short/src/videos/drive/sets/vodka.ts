@@ -7,10 +7,12 @@ import { buildRoad, buildShops } from "./vland";
 import { buildBar, buildCellar } from "./vroom";
 import { PPose, Puppet, mouthAt, turnK } from "./puppet";
 import { cl, ss } from "./vkit";
+import { EE_AT, GUARD_AT, MapKey, ROUTE_AT, RU_AT } from "./storymap";
+import { FPS } from "../core";
 export const VODKA_END = 58.2;
 type O = Partial<ShotSpec> & { d?: boolean };
 const truckX = (t: number) => 26 + (t - 43.4) * 11.5;
-const ALL: ShotSpec[] = [], WHIP = [4.42, 9.36, 14.92, 21.56, 29.5, 38.8, 43.46, 52.14];
+const ALL: ShotSpec[] = [], WHIP = [21.56, 29.5, 38.8, 43.46, 52.14];
 const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: number, o: O = {}): ShotSpec => { const D = o.d ? (p: V3) => dk(...p) : (p: V3) => p, [P0, P1, L0, L1] = [p0, p1, l0, l1].map(D); delete o.d;
   const s: ShotSpec = { key, a, tod: "night", sunAz: 2.4, sunEl: 42, shadowR: 6, dof: 0.6, cam: (u: number, t: number): Cam => { const k = bc(u), pos = lerp3(P0, P1, k), look = lerp3(L0, L1, k);
     // whip pans: the camera whirls out of one scene and into the next
@@ -20,15 +22,21 @@ const by = (n: string) => ALL.filter((s) => (s as unknown as { set: string }).se
 const S = (set: string, ...a: Parameters<typeof shot>) => { const s = shot(...a); (s as unknown as { set: string }).set = set; ALL.push(s); };
 // ---------------------------------------------------------------- shots
 S("lake", "hook", 0, [6.2, 0.95, 4.9], [5.2, 1.1, 4.1], [-0.15, 1.35, -0.1], [-0.15, 1.2, -0.1], 42);
-S("lake", "duo", 2.0, [3.7, 1.35, 2.5], [3.35, 1.42, 2.2], [0.5, 1.32, 0], [0.62, 1.4, 0], 40, { dof: 0.9 });
-S("shops", "cheap", 4.42, [-6.5, 1.65, 6.4], [-6.8, 1.7, 5.0], [-7.05, 1.95, -1], [-7.05, 1.8, -1], 45);
-S("shops", "across", 6.12, [-6.2, 1.7, 5.0], [6.4, 1.75, 5.4], [-6.6, 1.9, -1], [6.75, 1.85, -1], 46);
-S("shops", "three", 7.72, [6.6, 1.75, 5.2], [6.7, 1.75, 4.4], [6.85, 1.8, -1], [6.9, 1.75, -1], 45, { dof: 0.6 });
-S("road", "check", 9.36, [4.6, 1.5, 6.4], [3.6, 1.5, 5.6], [0.2, 1.45, -0.6], [0.2, 1.4, -0.6], 46);
+/** the camera dives into (or rises out of) the paper map someone is holding: the pose is solved first, so the framing meets the story map exactly */
+const eye = new THREE.PerspectiveCamera(), mapCam = (key: string, name: string, at: [number, number], px: number, t: number, from: V3): Cam => { let pos = from, look: V3 = [0, 1.3, 0]; const v = new THREE.Vector3(), n = new THREE.Vector3(), fov = 40, d = (1920 / px) * (0.62 / 1280) / (2 * Math.tan((fov * Math.PI) / 360)); for (let i = 0; i < 3; i++) { eye.position.set(...pos); eye.updateMatrixWorld(true); lakeAct(t, key); L.update({ t, u: 0, shot: ALL.find((s) => s.key === key), cam: eye } as unknown as Parameters<Lake["update"]>[0]); const m = L.root.getObjectByName(name)!; m.updateWorldMatrix(true, false); v.set((at[0] / 1280 - 0.5) * 0.62, (0.5 - at[1] / 1040) * 0.5, 0); m.localToWorld(v); n.set(0, 0, 1).transformDirection(m.matrixWorld); if (n.z < 0) n.negate(); look = [v.x, v.y, v.z]; pos = [v.x + n.x * d, v.y + n.y * d, v.z + n.z * d]; } return { pos, look, fov }; };
+const mixCam = (a: Cam, b: Cam, k: number): Cam => ({ pos: lerp3(a.pos, b.pos, k), look: lerp3(a.look, b.look, k), fov: a.fov + (b.fov - a.fov) * k, roll: (a.roll ?? 0) + ((b.roll ?? 0) - (a.roll ?? 0)) * k });
+/** in through the map at 4.1, across the lake at 6.1, to the guards at 9.3, back out to the boat at 11.8 */
+export const MAP_KEYS: MapKey[] = [[4.1, ...RU_AT, 3.8, 0, 0, -0.07], [4.2, ...RU_AT, 3.8, 0, 1, -0.065], [4.42, ...RU_AT, 4.4, 0], [4.9, ...RU_AT, 8.5, 1], [5.72, ...RU_AT, 9, 1], [6.1, ...RU_AT, 3.8, 0], [6.16, ...RU_AT, 3.7, 0], [6.82, ...EE_AT, 3.7, 0], [6.88, ...EE_AT, 3.8, 0], [7.32, ...EE_AT, 8.5, 1], [8.98, ...EE_AT, 9, 1], [9.32, ...EE_AT, 3.8, 0], [9.6, ...GUARD_AT, 3.75, 0], [9.98, ...GUARD_AT, 8.5, 1], [11.36, ...GUARD_AT, 9, 1], [11.68, ...GUARD_AT, 3.7, 0], [11.8, ...ROUTE_AT, 2.47, 0, 1, 0.055], [11.9, ...ROUTE_AT, 2.45, 0, 0, 0.055]].map(([t, x, y, s, h, a, r]) => ({ t, x, y, s, h, a: a ?? 1, r: r ?? 0 })); void FPS;
+S("lake", "duo", 2.0, [3.7, 1.35, 2.5], [3.5, 1.4, 2.32], [0.5, 1.32, 0], [0.58, 1.38, 0], 40, { dof: 0.9 });
+{ const s = ALL[ALL.length - 1], base = s.cam; s.cam = (u: number, t: number) => { const b = base(u, t); if (t < 3.35) return b; const k = ss(3.35, 4.1, t); return mixCam(b, mapCam("duo", "map", RU_AT, 3.8, t, b.pos), k * k * (3 - 2 * k)); }; }
+S("shops", "cheap", 4.42, [-6.2, 1.8, 9.4], [-6.85, 1.7, 4.9], [-7.05, 2.3, -1], [-7.05, 1.8, -1], 45);
+S("shops", "across", 6.12, [0, 0, 0], [0, 0, 0], [0, 0, 1], [0, 0, 1], 45, { cam: (_u: number, t: number) => { const k = ss(6.7, 8.15, t), q = ss(8.1, 9.3, t); return { pos: [5.6 + k * 1.05 + q * 0.05, 1.9 - k * 0.15, 9.6 - k * 4.2 - q * 0.8], look: [6.4 + k * 0.45, 2.5 - k * 0.7, -1], fov: 45, roll: 0 }; } });
+S("road", "check", 9.36, [5.6, 1.6, 7.6], [3.6, 1.5, 5.6], [0.2, 1.45, -0.6], [0.2, 1.4, -0.6], 46);
 S("road", "torch", 10.72, [-0.5, 1.5, 4.0], [-0.35, 1.55, 3.3], [0.3, 1.45, 0.6], [0.35, 1.5, 0.6], 42, { dof: 1.0 });
 S("lake", "row", 11.75, [6.2, 0.95, 2.6], [5.2, 1.05, 2.3], [-0.6, 1.0, 0], [0.3, 1.1, 0], 44);
+{ const s = ALL[ALL.length - 1], base = s.cam; s.cam = (u: number, t: number) => { const b = base(u, t); if (t > 12.75) return b; const k = ss(11.9, 12.75, t); return mixCam(mapCam("row", "map2", ROUTE_AT, 2.45, t, b.pos), b, k); }; }
 S("lake", "coil", 13.34, [1.6, 1.7, 2.9], [1.35, 1.5, 2.5], [-0.5, 0.5, 0], [-0.85, 1.05, 0], 42, { dof: 0.9 });
-S("lake", "tangle", 14.92, [1.6, 1.4, 3.1], [1.25, 1.42, 2.6], [-0.95, 1.2, 0], [-1.0, 1.25, 0], 42, { dof: 0.8 });
+S("lake", "tangle", 14.92, [1.35, 1.5, 2.5], [1.2, 1.45, 2.75], [-0.85, 1.05, 0], [-1.0, 1.25, 0], 42, { dof: 0.8 });
 S("lake", "long", 16.6, [2.2, 3.9, 4.6], [2.9, 4.6, 5.4], [-0.6, 0.6, -0.3], [-0.6, 0.6, -0.6], 46);
 S("lake", "dark", 18.42, [3.1, 1.5, 4.0], [2.8, 1.5, 3.6], [-0.15, 1.35, 0], [-0.15, 1.35, 0], 44);
 S("dock", "straw", 19.24, [0.5, 1.65, 3.5], [0.3, 1.8, 2.75], [0.1, 1.65, 0], [0.12, 1.75, 0], 42, { d: true, dof: 0.9 });
@@ -51,21 +59,22 @@ S("road", "drive", 43.46, [0, 0, 0], [0, 0, 0], [0, 0, 1], [0, 0, 1], 48, { shad
 S("bar", "pourglass", 45.16, [-0.3, 1.65, 4.3], [-0.15, 1.65, 3.7], [-0.05, 1.55, -0.4], [-0.05, 1.55, -0.4], 45);
 S("bar", "sip", 46.84, [0.1, 1.7, 3.3], [-0.3, 1.72, 2.85], [-0.68, 1.6, 0.3], [-0.68, 1.62, 0.3], 42, { dof: 0.9 });
 S("bar", "water", 47.96, [-1.0, 1.5, 3.9], [-1.15, 1.5, 3.5], [-1.2, 1.45, 0.1], [-1.22, 1.42, 0.1], 43, { dof: 0.6 });
-S("bar", "dies", 49.34, [-1.4, 1.5, 3.0], [-1.5, 1.45, 2.6], [-1.6, 1.3, 0.1], [-1.65, 1.25, 0.1], 42, { dof: 0.9 });
+S("bar", "dies", 49.34, [-1.15, 1.5, 3.9], [-1.25, 1.4, 3.2], [-1.3, 1.35, 0.1], [-1.42, 1.22, 0.1], 42, { dof: 0.9 });
 S("bar", "nobody", 50.36, [0.9, 1.7, 3.6], [0.95, 1.75, 4.5], [0.95, 1.55, -0.6], [0.95, 1.6, -0.6], 46);
 S("road", "stop", 52.14, [8.6, 1.6, 6.2], [7.6, 1.6, 5.4], [2.6, 1.5, -0.4], [2.4, 1.5, -0.4], 46);
 S("road", "open", 53.56, [-8.6, 1.75, 2.0], [-7.7, 1.75, 1.6], [-3, 1.55, -0.35], [-3, 1.55, -0.45], 46);
-S("road", "sniff", 54.7, [-5.7, 1.65, 3.4], [-5.2, 1.7, 2.8], [-3.7, 1.6, 0.0], [-3.68, 1.66, 0.0], 42, { dof: 0.9 });
-S("road", "forthis", 56.16, [-3.4, 1.65, 3.7], [-3.75, 1.7, 3.0], [-3.55, 1.58, 0.1], [-3.62, 1.62, 0.1], 42, { dof: 1 });
+S("road", "sniff", 54.7, [-7.3, 1.65, 1.55], [-6.8, 1.68, 1.4], [-4.1, 1.55, 0.5], [-4.1, 1.6, 0.52], 42, { dof: 0.9 });
+S("road", "forthis", 56.16, [-9.1, 1.65, 1.7], [-8.4, 1.65, 1.55], [-4.1, 1.45, 1.2], [-4.1, 1.5, 1.12], 45, { dof: 1 });
 // ---------------------------------------------------------------- acting
 const pop = (t: number, a: number, k = 1) => (t < a || t > a + 0.3 ? 0 : Math.sin(((t - a) / 0.3) * Math.PI) * 0.09 * k);      // a small squash when something lands
 const go = (p: Puppet, q: PPose) => { p.pose = q; };
-const walkTo = (p: Puppet, t: number, a: number, b: number, x0: number, x1: number, run = false): { legs: number; turn: number; run: boolean } | null => { const k = cl((t - a) / (b - a)); p.position.x = x0 + (x1 - x0) * k; return t > a && t < b ? { legs: Math.abs(x1 - x0) * k / (run ? 0.82 : 0.52), turn: Math.sign(x1 - x0) * 0.8, run } : null; };
+const walkTo = (p: Puppet, t: number, a: number, b: number, x0: number, x1: number, run = false): { legs: number; turn: number; run: boolean } | null => { const k0 = cl((t - a) / (b - a)), k = k0 < 0.85 ? k0 * 1.081 : 0.919 + 0.081 * (1 - Math.pow(1 - (k0 - 0.85) / 0.15, 2)), n = Math.max(0.25, Math.round(Math.abs(x1 - x0) / (run ? 0.82 : 0.52) - 0.25) + 0.25); p.position.x = x0 + (x1 - x0) * k; return t > a && t < b ? { legs: n * k, turn: Math.sign(x1 - x0) * (0.8 - 0.4 * ss(b - 0.22, b, t)), run } : null; };
 let L: Lake, K: ReturnType<typeof buildDock>, U: ReturnType<typeof buildUnder>, SH: ReturnType<typeof buildShops>, RD: ReturnType<typeof buildRoad>, CE: ReturnType<typeof buildCellar>, BR: ReturnType<typeof buildBar>;
+const G_IN = new THREE.Vector3(3.55, 1.4, 2.35), G_OUT = new THREE.Vector3(5.8, 1, 2.5);
 function lakeAct(t: number, key: string) {
-  const { hero, partner, mode } = L; mode.row = key === "row"; mode.pipe = key === "row" ? 0 : 1; mode.map = t < 5; hero.position.set(0.95, 0.07, 0.02); partner.position.set(-1.25, 0.07, 0.05); hero.visible = partner.visible = true;
+  const { hero, partner, mode } = L; mode.row = key === "row"; mode.pipe = key === "row" ? 0 : 1; mode.map = t < 5; hero.position.set(0.95, 0.07, 0.02); partner.position.set(-1.25, 0.07, 0.05); hero.visible = partner.visible = true; hero.gaze = key === "duo" && t > 3.3 ? G_IN : undefined; partner.gaze = key === "row" && t < 13 ? G_OUT : undefined;
   if (key === "hook" || key === "duo") { const a = turnK(t, 1.35), b = turnK(t, 3.3); go(hero, { face: t < 1.35 ? "smug" : t < 3.35 ? "laugh" : "smug", turn: (-0.7 + a * 0.7) * 0.8 - b * 0.3, headTurn: -0.85 + a * 0.95 - b * 0.6, L: [-140, 112 - a * 14 + Math.sin(t * 2.2) * 3], R: t > 3.2 ? [118, 150 + Math.sin(t * 9) * 6] : [104, 250 + Math.sin(t * 2) * 4], tilt: Math.sin(t * 1.5) * 2.5, lean: Math.sin(t * 1.1) * 1.2, squash: pop(t, 1.4) }); go(partner, { face: t > 2.6 ? "grit" : "strain", lean: -3 - Math.sin(t * 3.1) * 4, turn: -0.25, headTurn: -0.35 + turnK(t, 2.4) * 0.8, nod: Math.sin(t * 3.1) * 3 }); }
-  else if (key === "row") { hero.position.x = 0.78; partner.position.set(-1.1, 0.07, 0.3); go(hero, { face: Math.sin(t * 4.2) > 0 ? "strain" : "grit", lean: Math.sin(t * 4.2 + 1) * 5, front: 0.05, nod: Math.sin(t * 4.2) * 4 }); go(partner, { face: "smug", headTurn: Math.sin(t * 1.9) * 0.6, L: [-112, 215], R: [60, 128], tilt: 3 }); }
+  else if (key === "row") { hero.position.x = 0.78; partner.position.set(-1.1, 0.07, 0.3); go(hero, { face: Math.sin(t * 4.2) > 0 ? "strain" : "grit", lean: Math.sin(t * 4.2 + 1) * 5, front: 0.05, nod: Math.sin(t * 4.2) * 4 }); go(partner, { face: "smug", headTurn: Math.sin(t * 1.9) * 0.6, L: [-108, 226], R: [116, 214], tilt: 3 }); }
   else if (key === "coil") { go(hero, { face: "smug", headTurn: -0.7, turn: -0.4, L: [-96, 262], R: [96, 262] }); go(partner, { face: "strain", lean: -5 - Math.sin(t * 3.1) * 5, nod: Math.sin(t * 3.1) * 4, headTurn: 0.35 }); }
   else if (key === "tangle") { const w = Math.sin(t * 7); go(partner, { face: t > 15.7 ? "shock" : "grit", lean: w * 7, tilt: -w * 6, turn: Math.sin(t * 3.5) * 0.5, headTurn: Math.sin(t * 3.5 + 0.6) * 0.8, bob: -Math.abs(w) * 8 }); go(hero, { face: "laugh", headTurn: -0.7, turn: -0.4, L: [-70, 232], R: [70, 232], bob: -Math.abs(Math.sin(t * 9)) * 6 }); }
   else if (key === "long") { go(partner, { face: "shock", headTurn: 0.5, lean: Math.sin(t * 2) * 3 }); go(hero, { face: "deadpan", headTurn: -0.5, L: [-104, 250], R: [98, 60 + Math.sin(t * 8) * 3] }); }
@@ -92,16 +101,16 @@ function roadAct(t: number, key: string) {
   else if (key === "torch") { guard.position.x = 0.5; const s = Math.sin((t - 10.7) * 5); go(guard, { face: "stern", talk: undefined, L: [-128, 130 + s * 26], R: [96, 258], turn: -0.35, headTurn: -0.5 + turnK(t, 11.2) * 0.6, lean: -3 + s * 2 }); }
   else if (dawn) { x = truckX(t); }
   else if (key === "stop") { const k = ss(52.1, 53.0, t); x = -4.6 + k * 4.2; guard.position.set(4.3, 0, 0.9); g2.position.set(5.3, 0, -1.7); go(guard, { face: "stern", turn: -0.4, headTurn: -0.6, L: [-138, 66 - Math.sin(k * 3.14) * 12], R: [96, 258], squash: pop(t, 52.35) }); go(g2, { face: "deadpan", headTurn: -0.7, turn: -0.4, L: [-92, 262], R: [92, 262] }); T.g.rotation.z = -Math.sin(cl((t - 52.8) / 0.4) * 3.14) * 0.025; }
-  else { const o = ss(53.75, 54.15, t); x = -0.4; dr.forEach((d, i) => (d.rotation.y = (i ? 1 : -1) * o * 1.95 * (1 + 0.06 * Math.sin(cl((t - 54.1) / 0.4) * 9) * (1 - cl((t - 54.1) / 0.4))))); loot.intensity = 2.2 * o; guard.position.set(-3.72, 0, 0.3); g2.visible = false; hero.visible = partner.visible = key === "open" || key === "forthis"; hero.position.set(-2.4, 0, 1.25); partner.position.set(-1.7, 0, 1.15); hero.pose = partner.pose = { face: "shock" };
+  else { const o = ss(53.75, 54.15, t); x = -0.4; dr.forEach((d, i) => (d.rotation.y = (i ? 1 : -1) * o * 1.95 * (1 + 0.06 * Math.sin(cl((t - 54.1) / 0.4) * 9) * (1 - cl((t - 54.1) / 0.4))))); loot.intensity = 2.2 * o; guard.position.set(-4.1, 0, 0.6); g2.visible = false; hero.visible = partner.visible = true; hero.position.set(-3.95, 0, 1.42); partner.position.set(-3.6, 0, 2.0); hero.pose = { face: "shock", headTurn: -0.6, turn: -0.4, L: [-60, 238], R: [60, 238], lean: Math.sin(t * 9) * 0.6 }; partner.pose = { face: "shock", headTurn: -0.7, turn: -0.4, L: [-66, 236], R: [66, 236] };
     if (key === "open") { guard.position.set(-4.1, 0, 0.6); go(guard, { face: t > 54.15 ? "shock" : "stern", headTurn: 0.7, turn: 0.45, R: [128, 150 - o * 30], L: [-96, 258], lean: -o * 3, squash: -pop(t, 54.15) }); }
-    if (key === "sniff") { const s = ss(54.9, 55.3, t), v = turnK(t, 55.55); go(guard, { face: v > 0.5 ? "shock" : "deadpan", headTurn: 0.2, R: [44 + (1 - s) * 60 + v * 46, 104 + (1 - s) * 90 + v * 50], L: [-94, 258], bendR: 1, nod: s * (1 - v) * (5 + Math.sin(t * 22) * 2.4), tilt: s * 5 - v * 9, lean: -v * 6, blink: v > 0.1 && v < 0.9 }); }
-    if (key === "forthis") { const m = mouthAt(t, 56.25, 57.42), g = ss(56.95, 57.1, t); go(guard, { face: "deadpan", talk: m, talkEyes: t < 57.0 ? "stern" : "shock", headTurn: 0.15 + turnK(t, 57.44) * -0.2, R: [112, 172 - g * 30 + Math.sin(t * 9) * 5], L: [-120 - g * 10, 230 - g * 70], tilt: g * 6 + Math.sin(t * 7) * 1.5, blink: t > 57.65 && t < 57.8 }); }
+    if (key === "sniff") { const s = ss(54.9, 55.3, t), v = turnK(t, 55.55); go(guard, { face: v > 0.5 ? "shock" : "deadpan", headTurn: 0.2, front: 0.12, R: [34 + (1 - s) * 70 + v * 56, 186 + (1 - s) * 30 + v * 20], L: [-94, 258], bendR: 1, nod: s * (1 - v) * (5 + Math.sin(t * 22) * 2.4), tilt: s * 5 - v * 9, lean: -v * 6, blink: v > 0.1 && v < 0.9 }); }
+    if (key === "forthis") { const m = mouthAt(t, 56.25, 57.42), g = ss(56.95, 57.1, t); go(guard, { face: "deadpan", talk: m, talkEyes: t < 57.0 ? "stern" : "shock", front: 0.12, turn: 0.4 - turnK(t, 57.5) * 0.35, headTurn: 0.65 - turnK(t, 57.44) * 0.65, R: [108, 190 - g * 26 + Math.sin(t * 9) * 5], L: [-120 - g * 10, 230 - g * 70], tilt: g * 6 + Math.sin(t * 7) * 1.5, blink: t > 57.65 && t < 57.8 }); }
     RD.sniffB.visible = key === "sniff" || key === "forthis"; }
   if (["check", "torch", "drive", "stop"].includes(key)) RD.sniffB.visible = false; const v = x - T.g.position.x; void v; T.g.position.x = x; T.g.position.y = Math.abs(Math.sin(t * 13)) * (dawn ? 0.03 : 0.004); T.wheels.forEach((w) => (w.rotation.z = -x / 0.42)); return dawn;
 }
 function shopsAct(t: number) {
   const { hero, shop, cust, guard } = SH; const a = turnK(t, 5.35); go(shop, { face: "smug", L: [-92, 200], R: [90, 200], headTurn: -0.3, tilt: Math.sin(t * 2) * 2 }); go(hero, { face: t < 5.4 ? "smug" : "laugh", turn: 0.5 - a * 0.5, headTurn: 0.7 - a * 0.7, R: a > 0 ? [120, 66 + Math.sin(t * 7) * 5] : [118, 190], L: [-94, 256], bob: a > 0 ? -Math.abs(Math.sin(t * 7)) * 5 : 0 });
-  const w = walkTo(cust, t, 6.3, 7.75, 4.9, 6.3), s = t > 8.0; go(cust, { face: s ? "shock" : "deadpan", ...(w ?? { turn: s ? 0.1 : 0.4, headTurn: s ? 0.35 : 0.7, L: s ? [-88, 40] : undefined, R: s ? [88, 40] : undefined, squash: -pop(t, 8.0, 1.3), lean: s ? -4 : 0 }) }); go(guard, { face: "smug", L: [-92, 200], R: [90, 200], headTurn: -0.5 }); SH.A.userData.tag.rotation.z = Math.sin(t * 9) * 0.08 * Math.exp(-(t - 4.8) * 1.5); SH.B.userData.tag.scale.setScalar(1 + pop(t, 8.0, 3));
+  const w = walkTo(cust, t, 6.7, 7.95, 4.75, 6.3), s = t > 8.12, r8 = turnK(t, 8.02); go(cust, { face: s ? "shock" : "deadpan", ...(w ?? { turn: 0.4 - r8 * 0.3, headTurn: 0.7 - r8 * 0.35, L: s ? [-88, 40] : undefined, R: s ? [88, 40] : undefined, squash: -pop(t, 8.12, 1.3), lean: s ? -4 : 0 }) }); go(guard, { face: "smug", L: [-92, 200], R: [90, 200], headTurn: -0.5 }); SH.A.userData.tag.rotation.z = Math.sin(t * 9) * 0.08 * Math.exp(-(t - 4.8) * 1.5); SH.B.userData.tag.scale.setScalar(1 + pop(t, 8.12, 3));
 }
 function cellarAct(t: number, key: string) {
   const { hero, partner } = CE; if (key === "november") { const w = walkTo(hero, t, 38.7, 40.3, -2.3 + 1.2, -0.42); hero.position.z = 0.9; go(hero, { face: w ? "smug" : "laugh", ...(w ?? { L: [-124, 190 - Math.sin(t * 6) * 9], R: [96, 256], headTurn: -0.2 }) }); go(partner, { face: t > 40.2 ? "laugh" : "smug", headTurn: -0.6 + turnK(t, 40.2) * 0.6, L: [-94, 258], R: [118, 150 + Math.sin(t * 5) * 8] }); }
@@ -119,7 +128,7 @@ function barAct(t: number, key: string) {
 const grade = { sat: -0.02, con: 0.05, bright: 0.035, vig: 0.38, bloom: 0.3, bloomT: 0.78, ao: 1.3, aoColor: "#241c40", film: true };
 let built = false; const lake = (root: THREE.Group) => { L = buildLake(root); K = buildDock(L.root); built = true; return L; };
 export const SETS: SetModule[] = [
-  { name: "lake", ink: 0.0001, grade, shots: [...by("lake"), ...by("dock")].sort((a, b) => a.a - b.a), build: (root) => { const l = lake(root); void built; return { root: l.root, update: (c) => { const k = c.shot.key, d = by("dock").some((s) => s.key === k), side = d ? dockAct(c.t, k) as "A" : ""; if (!d) lakeAct(c.t, k); l.boat.visible = !d; l.hose.visible = !d && l.mode.pipe > 0; l.fore.visible = !d; l.update(c); l.hose.visible = !d && l.mode.pipe > 0; K.update(c, side); l.dim(k === "dark" ? ss(18.45, 18.6, c.t) : 0); l.tangle(k === "tangle"); l.heap(k === "long"); } }; } },
+  { name: "lake", ink: 0.0001, grade, shots: [...by("lake"), ...by("dock")].sort((a, b) => a.a - b.a), build: (root) => { const l = lake(root); void built; return { root: l.root, update: (c) => { const k = c.shot.key, d = by("dock").some((s) => s.key === k), side = d ? dockAct(c.t, k) as "A" : ""; if (!d) lakeAct(c.t, k); l.boat.visible = !d; l.hose.visible = !d && l.mode.pipe > 0; l.fore.visible = !d; l.update(c); l.hose.visible = !d && l.mode.pipe > 0; K.update(c, side); l.dim(k === "dark" ? ss(18.45, 18.6, c.t) : 0); l.tangle(k === "tangle" ? ss(14.94, 15.25, c.t) : 0); l.heap(k === "long"); } }; } },
   { name: "under", ink: 0.0001, grade: { ...grade, sat: 0 }, shots: by("under"), build: (root) => { U = buildUnder(root); return { root: U.root, update: (c) => { const t = c.t, k = c.shot.key; go(U.g1, { face: "stern", headTurn: Math.sin(t * 1.7) * 0.8, L: [-96, 260], R: [104, 78] }); go(U.g2, { face: "deadpan", headTurn: -Math.sin(t * 1.3) * 0.7, L: [-96, 260], R: [96, 260], tilt: k === "over" ? 4 : 0 }); U.update(c, k === "drop" ? cl((t - 22.35) / 0.95) : -1); } }; } },
   { name: "shops", ink: 0.0001, grade, shots: by("shops"), build: (root) => { SH = buildShops(root); return { root: SH.root, update: (c) => { shopsAct(c.t); SH.update(c); } }; } },
   { name: "road", ink: 0.0001, grade, shots: by("road"), build: (root) => { RD = buildRoad(root); return { root: RD.root, update: (c) => { const d = roadAct(c.t, c.shot.key); RD.update(c, d); } }; } },

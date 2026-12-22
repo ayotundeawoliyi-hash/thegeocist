@@ -73,6 +73,8 @@ function coil(n: number, r0: number, y: number, rad: number, mat: THREE.Material
 }
 
 // ------------------------------------------------------------------------------------------------ the two shores
+/** a spruce with n skirts of drooping boughs */
+const sprig = () => { const g: THREE.BufferGeometry[] = [], n = 9; for (let k = 0; k < n; k++) { const u = k / (n - 1), R0 = 0.3 * (1 - u * 0.86), H = 0.2, c = new THREE.ConeGeometry(R0, H, 44, 4, true), p = c.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), a = Math.atan2(z, x), d = 0.5 - y / H, w = 0.5 + 0.5 * Math.cos(a * 11 + k * 1.7), v = 0.5 + 0.5 * Math.cos(a * 4 + k * 2.3), j = 1 + d * d * (0.16 * w + 0.14 * v - 0.12); p.setX(i, x * j); p.setZ(i, z * j); p.setY(i, y - d * d * (0.035 + 0.035 * w)); } c.computeVertexNormals(); c.translate(0, 0.2 + u * 0.72, 0); g.push(c); } const tr = new THREE.CylinderGeometry(0.018, 0.028, 0.2, 10); tr.translate(0, 0.08, 0); g.push(tr); return g; };
 const tree = () => { const g: THREE.BufferGeometry[] = []; for (let k = 0; k < 5; k++) { const c = new THREE.ConeGeometry(0.3 - k * 0.048, 0.36, 18, 3, true); const p = c.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), a = Math.atan2(z, x), d = 0.5 - y / 0.36, j = 1 + 0.2 * d * Math.cos(a * 9 + k); p.setX(i, x * j); p.setZ(i, z * j); p.setY(i, y - 0.05 * d * d * Math.cos(a * 9 + k) - 0.03 * d * d); } c.computeVertexNormals(); c.translate(0, 0.24 + k * 0.165, 0); g.push(c); } return g; };
 function shores(R: THREE.Group) {
   const r = rnd(77), D = 88;
@@ -120,7 +122,7 @@ function border(R: THREE.Group) {
 
 /** a row or two of firs along x (land scenes) */
 export function firs(R: THREE.Object3D, n: number, x0: number, x1: number, seed: number, z: number, wide: boolean, front = false) {
-  const mat = std("#46644e", { roughness: 1, side: THREE.DoubleSide }), o = new THREE.Object3D(); tree().forEach((g) => { const im = new THREE.InstancedMesh(g, mat, n), q = rnd(seed); for (let i = 0; i < n; i++) { const u = q(), h = 4 + q() * 5; o.position.set(wide ? -34 + u * 68 : x0 + u * (x1 - x0) * 1.9, 0, front ? z + q() * 14 : z - q() * q() * 22); o.scale.set(h * 0.85, h, h * 0.85); o.rotation.y = q() * 6; o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.castShadow = false; im.userData.noInk = true; im.frustumCulled = false; R.add(im); });
+  const mat = std("#46644e", { roughness: 1, side: THREE.DoubleSide }), bark = std("#6a5444", { roughness: 1 }), o = new THREE.Object3D(); sprig().forEach((g, gi, all) => { const im = new THREE.InstancedMesh(g, gi === all.length - 1 ? bark : mat, n), q = rnd(seed); for (let i = 0; i < n; i++) { const u = q(), h = 4 + q() * 5; o.position.set(wide ? -34 + u * 68 : x0 + u * (x1 - x0) * 1.9, 0, front ? z + q() * 14 : z - q() * q() * 22); o.scale.set(h * 0.85, h, h * 0.85); o.rotation.y = q() * 6; o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.castShadow = false; im.userData.noInk = true; im.frustumCulled = false; R.add(im); });
 }
 export function sky(R: THREE.Group, dir?: THREE.Vector3) {
   const d = dir ?? V(Math.sin(AZ + 0.12) * Math.cos(0.31), Math.sin(0.31), Math.cos(AZ + 0.12) * Math.cos(0.31)), dawn = { value: 0 }, time = { value: 0 };
@@ -140,7 +142,8 @@ export function reeds(seed: number) {
   for (let i = 0; i < 5; i++) { const x = (r() - 0.5) * 0.5, h = 0.9 + r() * 0.5; const s = add(G, new THREE.CylinderGeometry(0.006, 0.009, h, 6), gm, [x, h / 2, 0]); s.rotation.z = (r() - 0.5) * 0.1; add(G, new THREE.CapsuleGeometry(0.026, 0.15, 6, 12), br, [x, h, 0]); } return G;
 }
 /** the smuggler's own map: both towns, depths, bridges, notes, folds, stains and torn edges */
-export const mapTex = () => canvasTex(1280, 1040, (g) => {
+export const mapTex = () => canvasTex(2560, 2080, (g) => { g.scale(2, 2); drawMap(g); });
+export const drawMap = (g: CanvasRenderingContext2D) => {
   const r = rnd(29), X = 1280, Y = 1040, ink = "#2a1c22", F = '"DejaVu Sans", sans-serif'; g.clearRect(0, 0, X, Y); g.beginPath(); const e: [number, number][] = []; for (let i = 0; i <= 40; i++) e.push([18 + (i / 40) * (X - 36), 16 + r() * 13]); for (let i = 1; i <= 32; i++) e.push([X - 16 - r() * 13, 16 + (i / 32) * (Y - 32)]); for (let i = 39; i >= 0; i--) e.push([18 + (i / 40) * (X - 36), Y - 16 - r() * 13]); for (let i = 31; i > 0; i--) e.push([16 + r() * 13, 16 + (i / 32) * (Y - 32)]); e.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.save(); g.clip();
   const pg = g.createRadialGradient(560, 440, 120, 640, 520, 880); pg.addColorStop(0, "#f7e8c2"); pg.addColorStop(0.7, "#ecd4a0"); pg.addColorStop(1, "#c99c62"); g.fillStyle = pg; g.fillRect(0, 0, X, Y); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${120 + r() * 60},${80 + r() * 40},40,${0.04 + r() * 0.05})`; g.fillRect(r() * X, r() * Y, 3 + r() * 26, 1.5); }
   // land tints: Russia left, Estonia right; the lake between them
@@ -157,14 +160,14 @@ export const mapTex = () => canvasTex(1280, 1040, (g) => {
   // guard tower, note, folds, coffee ring, tape
   g.save(); g.translate(500, 850); g.rotate(-0.06); g.fillStyle = "#fff2a8"; g.fillRect(-118, -52, 236, 104); g.lineWidth = 4; g.strokeRect(-118, -52, 236, 104); g.fillStyle = ink; g.font = `700 36px ${F}`; g.fillText("guards look", 0, -8, 210); g.fillText("UP here", 0, 34, 210); g.restore(); for (const x of [430, 850]) { const f = g.createLinearGradient(x - 40, 0, x + 40, 0); f.addColorStop(0, "rgba(90,50,20,0)"); f.addColorStop(0.48, "rgba(90,50,20,0.28)"); f.addColorStop(0.52, "rgba(255,250,225,0.5)"); f.addColorStop(1, "rgba(255,250,225,0)"); g.fillStyle = f; g.fillRect(x - 40, 0, 80, Y); } { const f = g.createLinearGradient(0, 480, 0, 560); f.addColorStop(0, "rgba(90,50,20,0)"); f.addColorStop(0.48, "rgba(90,50,20,0.25)"); f.addColorStop(0.52, "rgba(255,250,225,0.45)"); f.addColorStop(1, "rgba(255,250,225,0)"); g.fillStyle = f; g.fillRect(0, 480, X, 80); }
   g.lineWidth = 12; g.strokeStyle = "rgba(120,66,24,0.34)"; g.beginPath(); g.arc(215, 890, 78, 0.3, 6.1); g.stroke(); g.restore(); e.forEach(([x, y], i) => (i ? g.lineTo(x, y) : (g.beginPath(), g.moveTo(x, y)))); g.closePath(); g.lineWidth = 15; g.strokeStyle = "#1a1420"; g.lineJoin = "round"; g.stroke();
-});
+};
 /** a sheet of paper that curls a little and flutters at the free corner */
 export function mapSheet(w: number, h: number) { const g = new THREE.PlaneGeometry(w, h, 18, 14), b = new Float32Array(g.attributes.position.array), m = new THREE.MeshBasicMaterial({ map: mapTex(), side: THREE.DoubleSide, alphaTest: 0.5 }); m.userData.noInk = true; const o = new THREE.Mesh(g, m); o.castShadow = true; o.userData.noInk = true; const p = g.attributes.position; return { o, tick: (t: number) => { for (let i = 0; i < p.count; i++) { const x = b[i * 3] / w, y = b[i * 3 + 1] / h, fr = Math.max(0, -x + 0.5) * (0.5 + Math.max(0, y)); p.setZ(i, 0.05 * Math.cos(x * 5) * 0.4 + 0.02 * fr * Math.sin(t * 5 + y * 5 + x * 3)); p.setY(i, b[i * 3 + 1] + 0.008 * fr * Math.sin(t * 4.3 + x * 4)); } p.needsUpdate = true; } }; }
 
-export type Lake = { root: THREE.Group; boat: THREE.Group; hero: Puppet; partner: Puppet; water: LakeWater; mode: { row: boolean; pipe: number; map: boolean }; posts: THREE.Group[]; hose: THREE.Mesh; fore: THREE.Group; tangle: (on: boolean) => void; heap: (on: boolean) => void; dim: (k: number) => void; update: (c: Ctx) => void };
+export type Lake = { root: THREE.Group; boat: THREE.Group; hero: Puppet; partner: Puppet; water: LakeWater; mode: { row: boolean; pipe: number; map: boolean }; posts: THREE.Group[]; hose: THREE.Mesh; fore: THREE.Group; tangle: (k: number) => void; heap: (on: boolean) => void; dim: (k: number) => void; update: (c: Ctx) => void };
 export function buildLake(root: THREE.Group): Lake {
   const R = new THREE.Group(); root.add(R); const SK = sky(R); shores(R); const search = tower(R), posts = border(R);
-  const water = new LakeWater({ size: 4000, normals: NRM, deep: "#143040", waveScale: 0.12, distortion: 2.6 }); (water.uni.skyAmb.value as THREE.Color).set("#54708c"); R.add(water);
+  const moonW = new THREE.Color("#8f9aa6").multiplyScalar(0.62); const water = new LakeWater({ size: 4000, normals: NRM, deep: "#143040", waveScale: 0.12, distortion: 2.6 }); (water.uni.skyAmb.value as THREE.Color).set("#54708c"); R.add(water);
   const boat = new THREE.Group(); R.add(boat); { const h = rowboat(); boat.add(h); boat.userData.oars = h.userData.oars; }
   // cargo: the great coil of pipe, rope, a crate of bottles, the lantern on its pole
   const pm = std(PIPE, { roughness: 0.6, side: THREE.DoubleSide }), rope = std("#d9a860", { roughness: 1 }), iron = std("#2c2a30", { metalness: 0.6, roughness: 0.45 });
@@ -175,7 +178,7 @@ export function buildLake(root: THREE.Group): Lake {
   const light = new THREE.PointLight("#ffc894", 6, 12, 1.7); light.position.set(0, -0.36, 0.1); lan.add(light); const fill = new THREE.PointLight("#ffd0a0", 3, 7, 1.6); fill.position.set(1.2, 1.5, 1.7); boat.add(fill);
   // people
   const hero = new Puppet("planner"), partner = new Puppet("partner"); boat.add(hero, partner); hero.position.set(0.95, 0.07, 0.02); partner.position.set(-1.25, 0.07, 0.05);
-  const MP = mapSheet(0.62, 0.5), mp = MP.o; mp.position.set(0.04, 0.24, -0.012); mp.rotation.z = 0.1; mp.name = "map"; hero.socket("L").add(mp);
+  const MP = mapSheet(0.62, 0.5), mp = MP.o; mp.position.set(0.04, 0.24, -0.012); mp.rotation.z = 0.1; mp.name = "map"; hero.socket("L").add(mp); const MP2 = mapSheet(0.62, 0.5), mp2 = MP2.o; mp2.position.set(0.24, 0.1, -0.012); mp2.rotation.z = -0.06; mp2.name = "map2"; partner.socket("R").add(mp2);
   // the pipe out of the coil, through his hands, over the stern and down into the lake
   const run = add(R, new THREE.BufferGeometry(), pm); run.frustumCulled = false;
   for (const [x, z, k, h] of [[1.55, 3.0, 1, 0.62], [1.2, 3.35, 2, 0.8], [3.35, 0.95, 3, 0.5], [3.75, 0.55, 4, 0.62]]) { const g = reeds(k); g.scale.setScalar(h); g.position.set(x, -0.08, z); g.rotation.y = 0.7; g.userData.reed = true; R.add(g); }
@@ -192,7 +195,7 @@ export function buildLake(root: THREE.Group): Lake {
   const mode = { row: false, pipe: 1, map: true };
   const update = (c: Ctx) => {
     const t = c.t; mood(root, PRESETS.nightLake);
-    c.cam.getWorldPosition(SK.m.position); water.tick(t, SK.d, moonC); water.setRipple(0, 0, 0, 0.07, 0); water.setRipple(1, -2.5, 0.22, 0.16, 1);
+    c.cam.getWorldPosition(SK.m.position); water.tick(t, SK.d, moonW); water.setRipple(0, 0, 0, 0.07, 0); water.setRipple(1, -2.5, 0.22, 0.16, 1);
 const row = mode.row; boat.position.set(row ? -1.4 + (t - 11.75) * 0.75 : 0, Math.sin(t * 1.15) * 0.024, 0); boat.rotation.set(Math.sin(t * 0.95) * 0.028, Math.sin(t * 0.37) * 0.02, Math.sin(t * 1.3 + 1) * 0.02);
     (boat.userData.oars as THREE.Group[]).forEach((o) => { const sg = o.userData.sg as number; if (row) { const a = t * 4.2, sw = Math.sin(a) * 0.42, dip = Math.cos(a) > 0 ? 0.3 : 0.12; o.position.set(0.25, top(0.13) + 0.09, sg * (bx(0.13) + 0.02)); o.rotation.set(sg * (dip * sg), sg > 0 ? sw : Math.PI - sw, 0, "YXZ"); } else { o.position.set(0.32, 0.54, sg * 0.69); o.rotation.set(0.012, -Math.PI / 2 + sg * 0.02, 0, "YXZ"); } });
     posts.forEach((p, i) => { p.position.y = Math.sin(t * 1.2 + i) * 0.03; p.rotation.z = Math.sin(t * 1.05 + i * 1.7) * 0.05; });
@@ -203,9 +206,9 @@ const row = mode.row; boat.position.set(row ? -1.4 + (t - 11.75) * 0.75 : 0, Mat
     // coil -> right hand -> left hand -> over the stern -> into the lake; every free span sags with its own slack
     const A0 = V(-0.42, 0.5, 0.36), A1 = V(-0.98 - k0[0] * 0.1, 0.9 + k0[1] * 0.07, 0.14), A2 = V(-1.42 - k0[1] * 0.1, 0.88 + k0[0] * 0.06, 0.13), A3 = V(-1.93, 0.66 + k1[1] * 0.02, 0.17), A4 = V(-2.5 - k2[0] * 0.03, 0, 0.2);
     const P = [V(-0.12, 0.5, 0.42), ...hang(A0, A1, 0.13 + k2[1] * 0.09, 6, 0.05, t * 2), ...hang(A1, A2, 0.03 + Math.abs(k0[0] - k0[1]) * 0.05, 4), ...hang(A2, A3, -0.015 + k1[0] * 0.03, 4), ...hang(A3, A4, -0.13 - k3[0] * 0.03, 5, 0.03, t * 2.4)].map((p) => boat.localToWorld(p)); P.push(V(A4.x, -0.05, 0.2), V(A4.x - 0.12, -0.6, 0.24));
-    run.geometry.dispose(); run.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 120, 0.057, 16); C.rotation.y = -t * 0.22; C.rotation.x = Math.sin(t * 3.1 - 1.2) * 0.012; MP.tick(t); mp.visible = mode.map;
+    run.geometry.dispose(); run.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 120, 0.057, 16); C.rotation.y = -t * 0.22; C.rotation.x = Math.sin(t * 3.1 - 1.2) * 0.012; MP.tick(t), MP2.tick(t); mp2.visible = mode.row, mp.visible = mode.map;
     if (mode.pipe) { partner.pose.front = 0.2; partner.pose.R = boat.localToWorld(A1.clone()); partner.pose.L = boat.localToWorld(A2.clone()); } if (row) { const os = boat.userData.oars as THREE.Group[], g = (o: THREE.Group) => o.localToWorld(V(0, 0, -0.62)); os.forEach((o) => o.updateWorldMatrix(true, false)); hero.pose.R = g(os[c.cam.position.x > boat.position.x ? 1 : 0]); hero.pose.L = g(os[c.cam.position.x > boat.position.x ? 0 : 1]); }
     hero.update(t, c.cam); partner.update(t, c.cam);
   };
-  return { root: R, boat, hero, partner, water, mode, posts, hose: run, fore, update, tangle: (on: boolean) => { TG.visible = on; TG.position.set(partner.position.x, 0.07, 0.05); TG.rotation.y = Math.sin(performance.now() * 0) * 0; TG.rotation.z = ((partner.pose.lean ?? 0) * -Math.PI) / 260; }, heap: (on: boolean) => { HP.visible = on; }, dim: (k: number) => { light.intensity *= 1 - k * 0.92; fill.intensity = 3 * (1 - k * 0.8); halo.material.opacity = 0.75 * (1 - k * 0.85); fl.color.set("#ffd890").multiplyScalar(1 - k * 0.8); } };
+  return { root: R, boat, hero, partner, water, mode, posts, hose: run, fore, update, tangle: (k: number) => { TG.visible = k > 0; TG.scale.set(1.9 - 0.9 * k, 0.25 + 0.75 * k, 1.9 - 0.9 * k); TG.position.set(partner.position.x, 0.07, 0.05); TG.rotation.y = Math.sin(performance.now() * 0) * 0; TG.rotation.z = ((partner.pose.lean ?? 0) * -Math.PI) / 260; }, heap: (on: boolean) => { HP.visible = on; }, dim: (k: number) => { light.intensity *= 1 - k * 0.92; fill.intensity = 3 * (1 - k * 0.8); halo.material.opacity = 0.75 * (1 - k * 0.85); fl.color.set("#ffd890").multiplyScalar(1 - k * 0.8); } };
 }
