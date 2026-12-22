@@ -80,12 +80,18 @@ def arm(d, p0, p1, p2, kind, cuff, flip=1):
     hand(d, ax, ay, a, kind, cuff, flip)
 
 
-def boot(d, x, y, c, dirn=1, rot=0):
-    """a tall laced boot turned a little outward; (x, y) = the ankle"""
-    p = "M -21,-40 Q 0,-47 21,-40 L 20,2 Q 34,18 34,36 Q 34,52 12,52 Q -14,52 -17,38 Q -20,22 -20,2 Z"
-    dk, lt = mix(c, INK, .45), mix(c, "#ffffff", .35); g = d.lin([(0, dk), (.35, c), (.6, mix(c, "#ffffff", .15)), (1, dk)])
-    X = "".join(f'<path d="M -7,{k} L 13,{k+11} M 13,{k} L -7,{k+11}" stroke="{INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M -7,{k} L 13,{k+11} M 13,{k} L -7,{k+11}" stroke="#F4E8CC" stroke-width="3" stroke-linecap="round"/>' for k in (-32, -17, -2))
-    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({dirn},1)"><path d="{p}" fill="{g}"/><path d="M -9,-40 L -8,12 Q 4,18 16,12 L 15,-40 Z" fill="{dk}" opacity=".55"/>{X}<path d="M -13,40 Q 8,46 30,36" fill="none" stroke="{dk}" stroke-width="4"/><path d="M 4,24 Q 18,22 25,31" fill="none" stroke="{lt}" stroke-width="5" stroke-linecap="round"/><path d="{p}" fill="none" {ink(9)}/></g>')
+def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
+    """a laced boot with depth: an open oval top, the toe coming at the viewer, a sole wrapping under it; (x, y) = the ankle"""
+    out = "M -27,-30 C -27,-46 27,-46 27,-30 L 28,4 C 34,20 41,34 40,54 C 38,80 14,86 0,84 C -20,83 -31,70 -29,50 C -28,34 -27,20 -27,4 Z"
+    top = "M -18,-23 C -10,-15 10,-15 18,-23 L 18,6 C 24,22 30,34 29,50 C 27,68 12,72 2,71 C -12,70 -20,60 -19,46 C -18,30 -18,18 -18,6 Z"
+    dk, lt = mix(c, INK, .55), mix(c, "#ffffff", .4)
+    g = d.lin([(0, dk), (.3, c), (.55, mix(c, "#ffffff", .2)), (1, dk)]); ball = d.rad([(0, lt), (.45, c), (1, dk)], .42, .3, .62); cid = d.clip(f'<path d="{top}"/>')
+    sole = d.lin([(0, "#3A3440"), (.45, INK), (1, "#0E0C12")])
+    if shadow: d.add(f'<ellipse cx="{x+8*dirn}" cy="{y+70}" rx="58" ry="19" fill="#241C38" opacity=".5" {d.blur(9)}/>')
+    X = "".join(f'<path d="M -9,{k} L 10,{k+12} M 10,{k} L -9,{k+12}" stroke="{INK}" stroke-width="6" stroke-linecap="round" opacity=".55" transform="translate(1,2.5)"/><path d="M -9,{k} L 10,{k+12} M 10,{k} L -9,{k+12}" stroke="#F8E6C8" stroke-width="3.2" stroke-linecap="round"/>' for k in (-11, 1, 13, 25))
+    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({dirn},1)"><path d="{out}" fill="{sole}" {ink(5)}/><path d="{top}" fill="{g}"/><g clip-path="url(#{cid})"><ellipse cx="5" cy="50" rx="33" ry="30" fill="{ball}"/><path d="M -20,30 Q 4,20 28,32" fill="none" stroke="{dk}" stroke-width="7" opacity=".5" {d.blur(2)}/><path d="{top}" fill="none" stroke="{INK}" stroke-width="12" opacity=".45" {d.blur(5)}/></g>{X}'
+          f'<path d="M 0,37 L -1,46" stroke="#F8E6C8" stroke-width="3" stroke-linecap="round"/><ellipse cx="9" cy="52" rx="8" ry="4.5" fill="#fff" opacity=".42" transform="rotate(24 9 52)" {d.blur(2)}/><path d="M -20,72 Q 0,83 26,74" fill="none" stroke="#6A6078" stroke-width="3" stroke-linecap="round" opacity=".8"/>'
+          f'<ellipse cx="0" cy="-30" rx="18" ry="7.5" fill="{dk}"/><ellipse cx="0" cy="-32" rx="16" ry="5" fill="#0E0C12"/><path d="M -14,-26 Q 0,-20 14,-26" fill="none" stroke="{lt}" stroke-width="2.6" opacity=".7"/></g>')
 
 
 def pipe(d, pts, c="#4FA3A0", w=24):
@@ -123,13 +129,15 @@ def head(d, q, fkind):
 
 
 def draw(n, fkind=None, only_head=False):
-    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -270, 620, 740) if not only_head else (-150, -215, 300, 340)
+    q = P[n]; d = M.Doc(n + (fkind or ""), seed=9); d.vb = (-310, -235, 620, 775) if not only_head else (-150, -215, 300, 340)
     d.clean = False; d.defs[0] = d.defs[0].replace('scale="3.2"', 'scale="0.9"')
     if only_head: head(d, q, fkind); return d
     top, bot = 90, q["bot"]; wt, wb = q["w"]; hy = top + (bot - top) * S
     for (hx, _), (fx, fy), t in q["legs"]:
-        x0, y0 = hx * S, hy - 4; x1, y1 = fx, hy + fy + 30
-        d.add(f'<path d="M {x0},{y0} Q {(x0+x1)/2 + t*10},{(y0+y1)/2} {x1},{y1}" fill="none" {ink(16)}/>'); boot(d, x1, y1, q["boots"], t, (-26 if (n == "partner" and t == 1) else -5 * t))
+        x0, y0 = hx * S, hy - 4; x1, y1 = fx * .92, hy + fy + 62
+        lift = n == "partner" and t == 1; rot = -22 if lift else -3 * t; a = math.radians(rot)
+        boot(d, x1, y1, q["boots"], t, rot, not lift); ex, ey = x1 + 29 * math.sin(a), y1 - 29 * math.cos(a)   # the leg drops into the boot's opening
+        d.add(f'<path d="M {x0:.1f},{y0:.1f} C {x0+t*3:.1f},{y0+34:.1f} {ex+34*math.sin(a):.1f},{ey-34*math.cos(a):.1f} {ex:.1f},{ey:.1f}" fill="none" {ink(13)}/>')
     front = []
     # arms behind the body
     if n == "planner": arm(d, (-54, 118), (-176, 176), (-176, 56), "point", q["cuff"])
