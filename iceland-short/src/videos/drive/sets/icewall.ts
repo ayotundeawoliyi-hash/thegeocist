@@ -8,16 +8,18 @@ import { needTex, phMat } from "./winterTown";
 import { needPH, ph } from "./phProps";
 import { preloadActor, createActor, Actor, ACTOR_STYLE } from "./wactor";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import { buildStages, Stages, BX, CX, DZ, shatter, showCrack } from "./icewall_stages";
 ACTOR_STYLE.flatBoots = true;   // 2D boots (user note)
 
 needTex(["sandstone_blocks_08", "baseball_playground", "dark_wooden_planks", "snow_02"]);
 needPH(["hatchet", "Barrel_01", "wooden_crate_01", "wooden_bucket_01", "rock_07", "stone_01", "wooden_lantern_01"]);
 needTex(["roof_slates_02"]);
-const FACES = ["rest", "blink", "m_angry", "m_smirk", "m_happy"];
-for (const w of ["brute", "soldier1", "lord", "peasant1"]) preloadActor(w, FACES);
+const FACES = ["rest", "blink", "talk", "m_angry", "m_smirk", "m_happy", "m_shock", "m_angry_talk", "m_smirk_talk", "m_happy_talk", "m_shock_talk"];
+for (const w of ["brute", "soldier1", "soldier2", "lord", "peasant1", "peasant2", "captain"]) preloadActor(w, FACES);
+preloadActor("hank", ["rest", "blink", "talk", "m_happy", "m_shock", "m_happy_talk", "m_shock_talk"]);
 
 const A: Record<string, Actor> = {};
-let axe: THREE.Object3D;
+let axe: THREE.Object3D, axe2: THREE.Object3D, ST: Stages, MIRROR: THREE.Object3D, SHEEN: THREE.Object3D;
 let flyer: THREE.Group | null = null;
 let CL: THREE.Group | null = null;
 /** cloth that moves in the wind: the mesh, its rest positions, how it is pinned (top edge or left edge) */
@@ -47,10 +49,10 @@ const FIRE_FS = `uniform float uT; uniform float uSeed; varying vec2 vUv;
     if (a < 0.02) discard;
     gl_FragColor = vec4(col * 1.7, a);
   }`;
-function fireMat(seed: number) {
+export function fireMat(seed: number) {
   return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uSeed: { value: seed } }, vertexShader: FIRE_VS, fragmentShader: FIRE_FS, transparent: true, depthWrite: false, fog: false });
 }
-const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+export const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
@@ -96,7 +98,7 @@ function bannerTex() {
 
 /** soft round glow for flames */
 let _glow: THREE.Texture | null = null;
-function glowTex() { return _glow ??= canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }); }
+export function glowTex() { return _glow ??= canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }); }
 
 /** clear blue ice with a few golden straw strands frozen inside */
 function iceTex(seed: number) {
@@ -111,7 +113,7 @@ function iceTex(seed: number) {
 }
 
 /** straw: warm yellow with dark strands (hay bales, the cart) */
-function strawTex() {
+export function strawTex() {
   return canvasTex(256, 256, (g) => {
     g.fillStyle = "#e3bf62"; g.fillRect(0, 0, 256, 256); let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 420; i++) { const x = r() * 256, y = r() * 256, a = -0.4 + r() * 0.8, l = 12 + r() * 26; g.strokeStyle = r() < 0.5 ? "#b88a32" : "#f6dc8e"; g.lineWidth = 1.5 + r() * 1.5;
@@ -281,7 +283,7 @@ function build(root: THREE.Group) {
     .replace("gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );", "float fade = smoothstep(0.0, 0.55, vUv.w > 0.0 ? 1.0 - vUv.y / vUv.w : 0.0) * 0.6 + 0.4; gl_FragColor = vec4( base.rgb * vec3(1.0, 0.82, 0.6), 0.12 * fade );") };
   const mirror = new Reflector(new THREE.PlaneGeometry(40, 40), { textureWidth: 300, textureHeight: 540, color: 0xffffff, shader: RS });
   (mirror.material as THREE.ShaderMaterial).transparent = true; (mirror.material as THREE.ShaderMaterial).depthWrite = false;
-  mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0.0035, 0); mirror.renderOrder = 2; R.add(mirror);
+  mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0.0035, 0); mirror.renderOrder = 2; R.add(mirror); MIRROR = mirror; SHEEN = sheen;
   // castle wall with an arched gate (opening 2 m wide, 3 m tall), 1 m thick, front face at z = -6
   const WZ = -6, GW = 1.0, GH = 2.0;
   const sh = new THREE.Shape(); sh.moveTo(-16, 0); sh.lineTo(16, 0); sh.lineTo(16, 6.2); sh.lineTo(-16, 6.2); sh.closePath();
@@ -362,75 +364,341 @@ function build(root: THREE.Group) {
   }
   const lip = new THREE.Mesh(new THREE.BoxGeometry(19.5, 0.06, 0.74), snow); lip.position.set(0, 4 * BH + 0.03, IZ); R.add(lip);
   // a hidden step behind the ice wall for the lord and the peasant to stand on
-  const step = new THREE.Mesh(new THREE.BoxGeometry(6, 1.0, 1.2), new THREE.MeshStandardMaterial({ color: "#8a6a48" })); step.position.set(0, 0.5, IZ - 1.1); R.add(step);
+  const step = new THREE.Mesh(new THREE.BoxGeometry(6, 1.3, 1.2), new THREE.MeshStandardMaterial({ color: "#8a6a48" })); step.position.set(0, 0.65, IZ - 1.1); R.add(step);
   details(R, stone, stoneTrim, snow, WZ, IZ);
   CL = clouds(R);
   // cast
-  A.brute = createActor("brute"); A.soldier1 = createActor("soldier1"); A.lord = createActor("lord"); A.peasant1 = createActor("peasant1");
+  for (const w of ["brute", "soldier1", "soldier2", "lord", "peasant1", "peasant2", "captain", "hank"]) A[w] = createActor(w);
+  ST = buildStages(R, ice);
   for (const a of Object.values(A)) R.add(a);
   axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 2.0, rx: Math.PI }); A.brute.socket("left").add(axe);
+  axe2 = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 2.0, rx: Math.PI }); A.soldier2.socket("right").add(axe2);
   return R;
 }
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+// ---- story timeline (s), from the voice take (icewall-short/voice): one entry per shot, in order ----
+export const T = { throw: 0, push: 1.85, swing: 3.15, ram: 4.95, fire: 6.4, lord: 7.95, river: 10.4, spy: 12.95, baron: 15.0, build: 17.7, whoa: 21.95, slide: 23.1,
+  night: 25.0, block: 26.1, hit: 26.85, farmer: 28.0, farmtalk: 32.6, march: 35.7, dare: 40.4, toss: 42.3, smash: 43.55, why: 45.6, plain: 48.9, straw: 52.1, lab: 54.2, end: 58.6 };
+export const ICEWALL_END = 61.4;
+const TALK: Record<string, [number, number][]> = { captain: [[15.1, 17.6], [40.65, 42.21]], soldier1: [[22.06, 23.03]], peasant1: [[33.07, 35.67]] };
+const ORDER = Object.entries(T).sort((a, b) => a[1] - b[1]);
+export const shotAt = (t: number) => { let k = ORDER[0][0]; for (const [n, a] of ORDER) if (t >= a) k = n; return k as keyof typeof T; };
+/** a point in an actor's own frame: r to his right, up, f in front (heading h: facing = (sin h, 0, cos h)) */
+const L = (a: THREE.Object3D, h: number, r: number, up: number, f: number) => v(a.position.x - Math.cos(h) * r + Math.sin(h) * f, a.position.y + up, a.position.z + Math.sin(h) * r + Math.cos(h) * f);
+const cl01 = (x: number) => Math.min(1, Math.max(0, x));
+const sst = (a: number, b: number, x: number) => { const k = cl01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const park = (a: Actor) => { a.position.set(0, 0, 900); a.pose = {}; };   // far beyond the fog (y stays 0: a walk keeps the y it starts from)
+/** the walk's distance along a straight route at time t (same trapezoid profile as Actor.walk) */
+function walkS(len: number, v0: number, ramp: number, tau: number) {
+  const Tt = len / v0 + ramp; tau = Math.min(Math.max(tau, 0), Tt);
+  if (len / v0 < ramp) { const k = tau / Tt; return len * k * k * (3 - 2 * k); }
+  if (tau < ramp) return (v0 / (2 * ramp)) * tau * tau;
+  if (tau > Tt - ramp) { const d = Tt - tau; return len - (v0 / (2 * ramp)) * d * d; }
+  return v0 * (tau - ramp / 2);
+}
+const hold = (obj: THREE.Object3D, a: Actor, side: "left" | "right") => { if (obj.parent !== a.socket(side)) { a.socket(side).add(obj); obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); } };
+
+/** an overhead axe chop at a target, looping with period P from t0: wind up, strike, bounce back off the ice */
+function chop(a: Actor, h: number, tgt: THREE.Vector3, lt: number, P: number, side: "right" | "left" = "right") {
+  const ph = ((lt % P) + P) % P / P;
+  const up = L(a, h, side === "right" ? 0.12 : -0.12, 1.32, -0.12), back = L(a, h, side === "right" ? 0.25 : -0.25, 1.15, -0.3);
+  let p: THREE.Vector3, bend = 0, face = "m_angry", aim = v(0, -1, 0);
+  if (ph < 0.45) { p = up.clone().lerp(back, sst(0.25, 0.45, ph)); bend = -0.12; aim = v(0, -1, -0.2); }
+  else if (ph < 0.58) { const k = sst(0.45, 0.58, ph); p = back.clone().lerp(tgt, k); bend = -0.12 + 0.3 * k; aim = tgt.clone().sub(a.position).setY(0).normalize().multiplyScalar(-1).add(v(0, -0.6, 0)); }
+  else if (ph < 0.78) { const k = sst(0.58, 0.78, ph); p = tgt.clone().lerp(back, k); bend = 0.18 - 0.45 * k; face = "m_shock"; aim = v(0, -1, -0.3); }
+  else { const k = sst(0.78, 1, ph); p = back.clone().lerp(up, k); bend = -0.27 + 0.15 * k; face = ph < 0.9 ? "m_shock" : "m_angry"; }
+  return { goal: { at: p, hand: { grip: 0.016 } as const, aim }, bend, face, hit: ph >= 0.56 && ph < 0.6 };
+}
+
 function animate(t: number, cam: THREE.Camera) {
-  for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); }
-  // rivals: the brute rests the hatchet on his shoulder and glares; the farmer leans back, hand out, unbothered
-  A.brute.position.set(0.44, 0, 0.3); A.brute.pose = { heading: -0.85, face: "m_angry", crouch: 0.1, bend: -0.04,
-    left: { at: v(0.5, 0.86, 0.6), hand: { grip: 0.016 }, aim: v(-0.5, -0.7, 0.45) }, right: { at: v(0.22, 0.52, 0.42), hand: "fist" } };
-  A.soldier1.position.set(-3.6, 0, -1.2); A.soldier1.pose = { heading: 0.6, face: "rest" };
-  if (axe.parent !== A.brute.socket("left")) A.brute.socket("left").add(axe);
-  A.lord.position.set(-1.2, 1.0, -3.15); A.lord.pose = { heading: 1.2, face: "m_smirk", lookAt: v(0.2, 1.3, -1.5) };
-  A.peasant1.position.set(-0.46, 0, 0.3); A.peasant1.pose = { heading: 0.85, face: "m_smirk", crouch: 0.2, bend: -0.12,
-    right: { at: v(-0.17, 0.9, 0.42), hand: "open", palm: v(0.75, 0, 0.66), aim: v(0.2, 1, 0) } };
-  if (t < 2) {
-    // opening side shot at the ice wall: the brute winds up and THROWS the hatchet at the ice like a dagger at a target
-    // (release 0.3 s, hits the ice at 0.7 s, bounces off and drops to the sand by 1.15 s)
+  for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); park(a); }
+  const S = shotAt(t), lt = t - T[S];
+  const blink = (seed: number) => ((t * 0.83 + seed * 1.37) % 3.3) < 0.1;
+  const talk = (who: string) => (TALK[who] ?? []).some(([a, b]) => t >= a && t < b);
+  // defaults: props at rest
+  ST.halves.forEach((hh) => { hh.position.set(0, 0, 0); hh.rotation.set(0, 0, 0); }); ST.ram.position.set(0, -40, 400);
+  ST.torch.position.set(0, -40, 400); ST.drip.position.set(0, -40, 400); ST.rock.position.set(0, -40, 400); ST.moon.visible = S === "night";
+  ST.hammer.parent?.remove(ST.hammer); ST.handStraw.parent?.remove(ST.handStraw);
+  showCrack(ST.bigCrack, 0); showCrack(ST.bigCrack2, 0); showCrack(ST.plainCrack, 0); showCrack(ST.strawCrack, 0);
+  ST.bigBlock.position.set(4.6, 0.65, 0.6);
+  // the panels: out in the field until the march, then at the gate; they break at the rock
+  const HIT = 43.58, march = cl01((t - 35.75) / 3.1), mz = 1.0 + (1 - sst(0, 1, march)) * 7.5;
+  ST.PANELS.forEach((P, k) => { P.P.position.z = t < T.march ? 40 : mz; shatter(P.S, P.pane, t - (HIT + [0.07, 0, 0.13][k])); });
+  ST.BUCKETS.forEach((G, i) => { (G.userData.tuft as THREE.Object3D).visible = t >= 28.6 + i * 1.1 || t >= T.farmtalk; });
+  if (axe.parent !== A.brute.socket("left") && S !== "throw" && S !== "push") hold(axe, A.brute, "left");
+  hold(axe2, A.soldier2, "right"); axe2.visible = S === "swing";
+  // the lord's people on top of the ice wall (the hidden step behind it)
+  const onTop = () => {
+    A.lord.position.set(-0.9, 1.3, -3.3); A.lord.pose = { heading: 0.15, face: t > HIT ? "m_happy" : "m_smirk", blink: blink(1) };
+    A.peasant2.position.set(0.45, 1.3, -3.3); A.peasant2.pose = { heading: -0.1, face: "m_smirk", blink: blink(2) };
+    A.peasant1.position.set(1.5, 1.3, -3.35); A.peasant1.pose = { heading: -0.25, face: "m_smirk", blink: blink(3) };
+  };
+
+  switch (S) {
+  case "throw": case "push": {
+    // the brute winds up and THROWS the hatchet at the ice like a dagger at a target (release 0.3 s, hits 0.7 s, drops by 1.15 s)
     const thrown = t >= 0.3;
-    A.brute.position.set(-1.05, 0, 0.0); A.brute.pose = { heading: 1.75, face: "m_angry", crouch: 0.15, bend: thrown ? 0.16 : -0.1,
-      right: thrown ? { at: v(-0.72, 1.15, -0.2), hand: "open" } : { at: v(-1.22, 1.2, 0.1), hand: { grip: 0.016 }, aim: v(-0.2, -1, 0.3) },
-      left: { at: v(-0.95, 0.5, -0.18), hand: "fist" } };
-    if (!thrown) { if (axe.parent !== A.brute.socket("right")) A.brute.socket("right").add(axe); }
+    if (S === "throw") {
+      A.brute.position.set(-1.05, 0, 0.0); A.brute.pose = { heading: 1.75, face: thrown && t > 0.75 ? "m_shock" : "m_angry", crouch: 0.15, bend: thrown ? 0.16 : -0.1, blink: blink(4),
+        right: thrown ? { at: v(-0.72, 1.15, -0.2), hand: "open" } : { at: v(-1.22, 1.2, 0.1), hand: { grip: 0.016 }, aim: v(-0.2, -1, 0.3) },
+        left: { at: v(-0.95, 0.5, -0.18), hand: "fist" } };
+      A.peasant1.position.set(0.9, 0, -1.5); A.peasant1.pose = { heading: 0.15, face: "m_smirk", blink: blink(3) };
+      A.lord.position.set(-0.9, 1.0, -3.15); A.lord.pose = { heading: 0.6, face: "m_smirk", blink: blink(1) };
+    } else { A.lord.position.set(-0.2, 1.3, -3.3); A.lord.pose = { heading: 0.1, face: "m_smirk" }; }
+    if (!thrown) hold(axe, A.brute, "right");
     else {
       if (!flyer) { flyer = new THREE.Group(); A.brute.parent!.add(flyer); }
-      if (axe.parent !== flyer) { flyer.add(axe); axe.position.set(0, 0, 0); }
-      const P0 = v(-0.62, 1.25, -0.3), P1 = v(0.05, 1.4, -2.2), P2 = v(-0.2, 0.03, -1.7);
-      const view = v(-0.7, 0, -0.71);
-      if (t < 0.7) { const u = (t - 0.3) / 0.4; flyer.position.copy(P0).lerp(P1, u); flyer.position.y += Math.sin(u * Math.PI) * 0.08;
-        flyer.quaternion.setFromAxisAngle(view, -1.96 + Math.sin(u * Math.PI) * 0.15); }   // blade-first at the ice, like a thrown knife
+      if (axe.parent !== flyer) { flyer.add(axe); axe.position.set(0, 0, 0); axe.rotation.set(0, 0, 0); }
+      const P0 = v(-0.62, 1.25, -0.3), P1 = v(0.05, 1.4, -2.2), P2 = v(-0.2, 0.03, -1.7), view = v(-0.7, 0, -0.71);
+      if (t < 0.7) { const u = (t - 0.3) / 0.4; flyer.position.copy(P0).lerp(P1, u); flyer.position.y += Math.sin(u * Math.PI) * 0.08; flyer.quaternion.setFromAxisAngle(view, -1.96 + Math.sin(u * Math.PI) * 0.15); }
       else { const u = Math.min(1, (t - 0.7) / 0.45); flyer.position.copy(P1).lerp(P2, u); flyer.position.y = P1.y + (P2.y - P1.y) * u * u + Math.sin(u * Math.PI) * 0.15;
         flyer.quaternion.setFromAxisAngle(view, -1.96 + u * Math.PI * 2.5); if (u >= 1) flyer.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0.6)); }
     }
-    // the rival: the lord's farmer stands apart, arms down, smirking at the useless throw
-    A.peasant1.position.set(0.9, 0, -1.5); A.peasant1.pose = { heading: 0.15, face: "m_smirk" };
-    A.soldier1.position.set(-6, 0, 3);
-    A.lord.position.set(-0.9, 1.0, -3.15); A.lord.pose = { heading: 0.6, face: "m_smirk" };
+    break; }
+  case "swing": {
+    // pull out of the ice: two of the baron's men hack at the wall; the axes bounce straight back
+    const h1 = 1.95, h2 = 1.95;
+    A.brute.position.set(-0.75, 0, -1.75); const c1 = chop(A.brute, h1, v(-0.35, 0.95, -2.2), lt - 0.1, 0.95, "left");
+    A.brute.pose = { heading: h1, face: c1.face, bend: c1.bend, crouch: 0.12, left: c1.goal, right: { at: L(A.brute, h1, 0.25, 0.5, 0.15), hand: "fist" } };
+    A.soldier2.position.set(0.95, 0, -1.8); const c2 = chop(A.soldier2, h2, v(1.35, 1.0, -2.2), lt + 0.35, 0.95, "right");
+    A.soldier2.pose = { heading: h2, face: c2.face, bend: c2.bend, crouch: 0.12, right: c2.goal, left: { at: L(A.soldier2, h2, -0.25, 0.5, 0.15), hand: "fist" } };
+    A.lord.position.set(-0.1, 1.3, -3.3); A.lord.pose = { heading: 0.2, face: "m_smirk", blink: blink(1) };
+    break; }
+  case "ram": {
+    // two men charge the wall with a log; it snaps in half on the ice
+    const p0 = v(-3.0, 0, 2.6), p1 = v(-0.75, 0, -1.55), d = p1.clone().sub(p0), len = d.length(); d.normalize();
+    const h = Math.atan2(d.x, d.z), right = v(-Math.cos(h), 0, Math.sin(h)), sp = 3.4, t0 = T.ram - 0.75;
+    const s = walkS(len, sp, 0.2, t - t0), hit = s >= len - 0.01, tHit = t0 + len / sp + 0.2, after = Math.max(0, t - tHit);
+    const recoil = hit ? Math.sin(Math.min(1, after / 0.35) * Math.PI) * 0.35 + Math.min(1, after / 0.35) * 0.25 : 0;
+    const c = p0.clone().addScaledVector(d, s - recoil);
+    for (const [a, off, lag] of [[A.soldier1, -0.36, 0.25], [A.soldier2, 0.36, 0.95]] as [Actor, number, number][]) {
+      const pa = c.clone().addScaledVector(right, off).addScaledVector(d, -lag); a.walk([[p0.x + right.x * off - d.x * lag, 0, p0.z + right.z * off - d.z * lag], [p1.x + right.x * off - d.x * lag, 0, p1.z + right.z * off - d.z * lag]], t0, sp, 0.2);
+      a.pose = { heading: h, face: hit ? "m_shock" : "m_angry", bend: hit ? -0.25 : 0.12, crouch: hit ? 0.25 : 0.1, blink: false,
+        right: hit && after > 0.15 ? { at: L(a, h, 0.3, 0.85, 0.1), hand: "open" } : { at: pa.clone().addScaledVector(right, -off * 0.6).setY(0.58), hand: { grip: 0.02 } },
+        left: hit && after > 0.15 ? { at: L(a, h, -0.3, 0.85, 0.1), hand: "open" } : { at: pa.clone().addScaledVector(right, -off * 0.6).addScaledVector(d, 0.25).setY(0.58), hand: { grip: 0.02 } } };
+      if (hit) a.position.copy(pa);
+    }
+    ST.ram.position.copy(c).setY(0.58).addScaledVector(d, 0.2); ST.ram.rotation.set(0, Math.atan2(-d.z, d.x) + Math.PI, 0);
+    if (hit) { const k = Math.min(1, after / 0.5); ST.halves[0].rotation.set(0, 0, -k * 0.5); ST.halves[0].position.set(0.1 * k, -0.45 * k * k, 0.15 * k);
+      ST.halves[1].rotation.set(0.2 * k, 0, k * 0.9); ST.halves[1].position.set(-0.15 * k, -0.4 * k * k, -0.2 * k); }
+    A.lord.position.set(-0.6, 1.3, -3.3); A.lord.pose = { heading: 0.35, face: hit ? "m_happy" : "m_smirk" };
+    break; }
+  case "fire": {
+    // a soldier holds a torch to the ice: one drip
+    const h = 2.75; A.soldier1.position.set(0.15, 0, -1.5);
+    A.soldier1.pose = { heading: h, face: lt > 1.05 ? "m_shock" : "rest", crouch: 0.15, bend: 0.12, blink: blink(5),
+      right: { at: v(0.42, 0.95, -2.02), hand: { grip: 0.02 }, aim: v(0, -1, 0) }, left: { at: L(A.soldier1, h, -0.25, 0.48, 0.12), hand: "fist" } };
+    hold(ST.torch, A.soldier1, "right"); ST.torch.rotation.set(0, 0, Math.PI / 2);
+    const k = (lt - 0.5) / 0.42; ST.drip.position.set(0.5, k < 0 ? 0.88 : Math.max(0.03, 0.88 - 0.85 * k * k), -2.24); ST.drip.scale.set(1, k < 0 ? 0.6 + lt * 0.5 : 1.5, 1);
+    ST.torchFire.material && ((ST.torchFire.material as THREE.ShaderMaterial).uniforms.uT.value = t);
+    break; }
+  case "lord": {
+    // the small lord on top of his wall: no stone, no gold (empty hands, a shrug), just a smirk
+    const h = 0.1; A.lord.position.set(0.0, 1.3, -3.3);
+    const shrug = sst(0.6, 1.0, lt) - sst(2.0, 2.3, lt) * 0.3;
+    A.lord.pose = { heading: h, face: "m_smirk", blink: blink(1), squash: -0.03 * shrug, right: { at: L(A.lord, h, 0.36, 0.62 + 0.3 * shrug, 0.25), hand: "open", palm: v(0, 1, 0.3) },
+      left: { at: L(A.lord, h, -0.36, 0.62 + 0.3 * shrug, 0.25), hand: "open", palm: v(0, 1, 0.3) } };
+    A.peasant1.position.set(1.3, 1.3, -3.4); A.peasant1.pose = { heading: -0.3, face: "m_smirk" };
+    break; }
+  case "river": {
+    // whip to the frozen river and the barn; the farmer walks a bucket to the hole in the ice
+    A.peasant1.walk([[BX + 2.5, 0, -4.4], [BX + 0.4, 0, -2.2], [BX - 0.4, 0, -1.6]], T.river, 0.9);
+    A.peasant1.pose = { face: "m_happy", blink: blink(3) };
+    break; }
+  case "spy": case "baron": {
+    // the baron and a soldier peek over a snowy hedge at the river
+    const up = S === "baron" ? sst(0, 0.35, lt) : 0, hb = Math.PI + 0.1;
+    A.captain.position.set(BX - 6.0, 0, 2.3); A.soldier2.position.set(BX - 6.75, 0, 2.35);
+    A.captain.pose = { heading: hb, face: S === "spy" ? "m_angry" : "m_angry", talk: talk("captain"), crouch: 0.12 * (1 - up), blink: blink(6),
+      right: S === "baron" && lt > 0.3 ? { at: L(A.captain, hb, 0.18, 0.9 + (t > 16.2 && t < 16.6 ? 0.06 : 0), 0.42), hand: "point", aim: v(0.15, 0.1, -1) } : { at: L(A.captain, hb, 0.2, 0.62, 0.3), hand: "relaxed" },
+      left: { at: L(A.captain, hb, -0.25, S === "baron" ? 0.48 : 0.62, S === "baron" ? 0.12 : 0.3), hand: S === "baron" ? "fist" : "relaxed" } };
+    A.soldier2.pose = { heading: hb + 0.15, face: S === "baron" ? "m_shock" : "rest", crouch: 0.15, blink: blink(7), left: { at: L(A.soldier2, hb, -0.2, 0.62, 0.3), hand: "relaxed" } };
+    A.peasant1.position.set(BX - 0.4, 0, -1.6); A.peasant1.pose = { heading: Math.PI * 0.85, face: "m_happy" };
+    break; }
+  case "build": case "whoa": case "slide": {
+    // the baron's camp: a wall twice as thick from the same river water; clear, glassy, slippery
+    const top = ST.cTop;
+    A.captain.position.set(CX + 2.3, 0, -0.9); const hc = -0.5;
+    A.captain.pose = { heading: hc, face: S === "slide" ? "m_shock" : "m_smirk", blink: blink(6), right: { at: L(A.captain, hc, 0.3, 0.46, 0.0), hand: "fist" }, left: { at: L(A.captain, hc, -0.3, 0.46, 0.0), hand: "fist" } };
+    if (S === "build") {
+      A.soldier2.walk([[CX - 4.5, 0, 0.8], [CX - 1.6, 0, -1.6]], T.build, 0.8); A.soldier2.pose = { face: "m_happy", blink: blink(7), right: null };
+      const slip = sst(20.8 - T.build, 21.9 - T.build, lt);
+      A.soldier1.position.set(CX + 0.4 + slip * 0.25, top, -3.0); A.soldier1.pose = { heading: 0.3, face: slip > 0.2 ? "m_shock" : "m_happy", lean: slip * 0.25, bend: -0.1 * slip,
+        right: { at: L(A.soldier1, 0.3, 0.35, 0.7 + slip * 0.35, 0.05), hand: "open" }, left: { at: L(A.soldier1, 0.3, -0.35, 0.7 + slip * 0.3, 0.05), hand: "open" } };
+    } else if (S === "whoa") {
+      const x = CX + 0.65 + lt * 0.55, fl = Math.sin(lt * 18);
+      A.soldier1.position.set(x, top, -3.0 + lt * 0.15); A.soldier1.pose = { heading: 0.4 + fl * 0.1, face: "m_shock", talk: talk("soldier1"), lean: 0.3 + fl * 0.12, bend: -0.15, crouch: 0.2,
+        right: { at: L(A.soldier1, 0.4, 0.38, 1.0 + fl * 0.15, 0.0), hand: "open" }, left: { at: L(A.soldier1, 0.4, -0.38, 1.0 - fl * 0.15, 0.0), hand: "open" } };
+    } else {
+      for (const [a, x0, d0, h] of [[A.soldier1, CX + 0.7, 0.0, 0.3], [A.soldier2, CX - 0.55, 0.35, -0.25]] as [Actor, number, number, number][]) {
+        const u = Math.max(0, lt - d0); const fall = cl01(u / 0.55), land = u > 0.55;
+        const y = land ? 0 : top * (1 - fall * fall), z = land ? -2.15 + Math.min(0.5, (u - 0.55) * 1.2) : -2.7 + fall * 0.55;
+        a.position.set(x0, Math.max(0, y), z);
+        const sq = land ? Math.max(0, 0.3 - (u - 0.55) * 0.8) : 0;
+        a.pose = { heading: h, face: "m_shock", crouch: land ? 0.5 : 0.25, squash: sq, legs: land ? "sit" : "crouch", sit: land ? { height: 0.0 } : undefined, blink: false,
+          right: { at: L(a, h, 0.35, land ? 0.55 : 1.05, 0.05), hand: "open" }, left: { at: L(a, h, -0.35, land ? 0.55 : 1.05, 0.05), hand: "open" } };
+      }
+    }
+    break; }
+  case "night": {
+    // colder nights: the baron shivers by his wall under the moon
+    A.captain.position.set(CX + 0.4, 0, -1.2); const jit = Math.sin(t * 60) * 0.012;
+    A.captain.pose = { heading: 0.25, face: "m_angry", squash: 0.02 + jit, crouch: 0.12, right: { at: L(A.captain, 0.25, -0.12, 0.62, 0.2), hand: "fist" }, left: { at: L(A.captain, 0.25, 0.12, 0.6, 0.2), hand: "fist" } };
+    A.soldier2.position.set(CX - 1.0, 0, -1.4); A.soldier2.pose = { heading: 0.4, face: "rest", squash: 0.02 - jit, right: { at: L(A.soldier2, 0.4, -0.1, 0.6, 0.2), hand: "fist" }, left: { at: L(A.soldier2, 0.4, 0.1, 0.6, 0.2), hand: "fist" } };
+    break; }
+  case "block": case "hit": {
+    // bigger blocks: two men shove a giant block into place; the brute hits it once and it cracks right through
+    if (S === "block") { const k = sst(0, 0.7, lt); ST.bigBlock.position.x = 3.0 + k * 1.6;
+      for (const [a, dz] of [[A.soldier1, 0.25], [A.soldier2, 0.95]] as [Actor, number][]) { a.position.set(CX + ST.bigBlock.position.x - 1.25, 0, dz);
+        a.pose = { heading: Math.PI / 2, face: "m_angry", bend: 0.3, crouch: 0.25, right: { at: v(CX + ST.bigBlock.position.x - 0.9, 0.75, dz + 0.15), hand: "open" }, left: { at: v(CX + ST.bigBlock.position.x - 0.9, 0.7, dz - 0.15), hand: "open" } }; }
+      A.captain.position.set(CX + 6.4, 0, 1.8); A.captain.pose = { heading: -2.3, face: "m_happy", right: { at: L(A.captain, -2.3, 0.3, 0.46, 0), hand: "fist" }, left: { at: L(A.captain, -2.3, -0.3, 0.46, 0), hand: "fist" } };
+    } else {
+      const h = 2.2; A.brute.position.set(CX + 3.15, 0, 1.75);
+      const c = chop(A.brute, h, v(CX + 3.85, 0.95, 1.3), lt + 0.65, 1.6, "left");
+      A.brute.pose = { heading: h, face: lt > 0.3 ? "m_shock" : "m_angry", bend: c.bend, crouch: 0.12, left: c.goal, right: { at: L(A.brute, h, 0.25, 0.5, 0.15), hand: "fist" } };
+      const k = sst(0.24, 0.5, lt); showCrack(ST.bigCrack, k); showCrack(ST.bigCrack2, sst(0.3, 0.6, lt));
+      A.captain.position.set(CX + 6.4, 0, 1.8); A.captain.pose = { heading: -2.3, face: lt > 0.35 ? "m_shock" : "m_happy" };
+    }
+    break; }
+  case "farmer": case "farmtalk": {
+    // meanwhile, by the river: the lord's farmer quietly stuffs straw into every bucket of water
+    const h = 0.0; A.peasant1.position.set(BX + 0.0, 0, -0.95);
+    ST.heap.position.set(BX + 1.05 - BX, 0, -1.05);
+    if (S === "farmer") {
+      const cyc = (lt % 1.1) / 1.1, bi = Math.min(4, Math.floor(lt / 1.1)), bx = BX - 1.4 + bi * 0.62;
+      const grab = v(BX + 0.75, 0.25, -0.9), put = v(bx, 0.36, -0.35);
+      const p = cyc < 0.4 ? grab.clone().lerp(put, sst(0, 0.4, cyc)) : cyc < 0.7 ? put.clone().add(v(0, -0.06 * Math.sin((cyc - 0.4) / 0.3 * Math.PI * 2), 0)) : put.clone().lerp(grab, sst(0.7, 1, cyc));
+      A.peasant1.position.x = BX - 0.6 + bi * 0.35;
+      A.peasant1.pose = { heading: h, face: "m_happy", crouch: 0.45, bend: 0.3, blink: blink(3), right: { at: p, hand: "pinch" }, left: { at: L(A.peasant1, h, -0.3, 0.42, 0.25), hand: "relaxed" } };
+      if (cyc < 0.62) hold(ST.handStraw, A.peasant1, "right");
+    } else {
+      A.peasant1.position.set(BX + 0.05, 0, -0.85);
+      A.peasant1.pose = { heading: 0.05, face: "m_happy", talk: talk("peasant1"), blink: t > 34.75 && t < 34.95, crouch: 0.1,
+        right: { at: L(A.peasant1, 0.05, 0.22, 0.82, 0.3), hand: "pinch" }, left: { at: L(A.peasant1, 0.05, -0.3, 0.45, 0.15), hand: "relaxed" } };
+      hold(ST.handStraw, A.peasant1, "right");
+    }
+    break; }
+  case "march": case "dare": case "toss": case "smash": {
+    // the baron marches his new clear wall up to the lord's gate and hides behind it; one rock; it shatters like a window
+    onTop();
+    const zs = [mz + 0.75, mz + 0.85, mz + 0.8], hide = sst(39.1, 39.6, t) * (t < HIT + 0.05 ? 1 : 1 - sst(HIT + 0.1, HIT + 0.5, t));
+    const men: [Actor, number, number][] = [[A.soldier1, -1.75, zs[0]], [A.captain, 0.05, zs[1]], [A.brute, 1.75, zs[2]]];
+    men.forEach(([a, x, z], i) => { const moving = t > 35.75 && march < 1;
+      if (moving) a.walk([[x, 0, 8.25 + (z - mz)], [x, 0, 1.0 + (z - mz)]], 35.75, 7.5 / 3.1, 0.4);
+      else a.position.set(x, 0, z);
+      const h = Math.PI, broke = t > HIT + 0.05;
+      a.pose = { heading: h, face: broke ? "m_shock" : a === A.captain ? (S === "dare" ? "m_smirk" : "m_happy") : "m_angry", crouch: 0.6 * hide + (broke ? 0.1 : 0), blink: blink(8 + i),
+        talk: a === A.captain && talk("captain"),
+        right: moving ? { at: v(x + 0.32, 0.8, z - 0.55), hand: "open" } : broke ? { at: L(a, h, 0.35, 0.95, 0.1), hand: "open" } : null,
+        left: moving ? { at: v(x - 0.32, 0.8, z - 0.55), hand: "open" } : broke ? { at: L(a, h, -0.35, 0.95, 0.1), hand: "open" } : null };
+    });
+    if (S === "dare") {   // the baron leans out past the edge of his pane and shouts at the lord
+      const k = sst(0, 0.3, lt); A.captain.position.set(0.05 + 0.72 * k, 0, zs[1] - 0.15); A.captain.pose = { ...A.captain.pose, heading: Math.PI - 0.2, crouch: 0.1, lean: -0.25 * k,
+        right: { at: L(A.captain, Math.PI - 0.2, 0.2, 0.95, 0.4), hand: "point", aim: v(0, 0.3, -1) } };
+    }
+    if (S === "toss" || (S === "smash" && t < HIT)) {   // the lord's man lobs one rock
+      const rel = 42.9; const u = (t - rel) / (HIT - rel);
+      A.peasant2.pose = { heading: -0.1, face: "m_smirk", right: t < rel ? { at: L(A.peasant2, -0.1, 0.3, 0.35 + sst(42.4, rel, t) * 0.5, -0.15 + sst(42.4, rel, t) * 0.35), hand: { grip: 0.03 } } : { at: L(A.peasant2, -0.1, 0.3, 1.0, 0.4), hand: "open" } };
+      if (t < rel) ST.rock.position.copy(L(A.peasant2, -0.1, 0.32, 0.35 + sst(42.4, rel, t) * 0.5, -0.12 + sst(42.4, rel, t) * 0.35));
+      else { const P0 = v(0.75, 1.95, -2.95), P1 = v(0.05, 0.75, 1.0); ST.rock.position.copy(P0).lerp(P1, u); ST.rock.position.y += Math.sin(u * Math.PI) * 0.9; ST.rock.rotation.set(u * 9, u * 5, 0); }
+    }
+    break; }
+  case "why": {
+    onTop(); A.lord.pose = { heading: 0.15, face: "m_smirk" };
+    for (const [a, x] of [[A.captain, 0.05], [A.soldier1, -1.75], [A.brute, 1.75]] as [Actor, number][]) { a.position.set(x, 0, 1.85); a.pose = { heading: Math.PI, face: "m_shock" }; }
+    break; }
+  case "plain": case "straw": {
+    const k = S === "plain" ? sst(50.8, 51.75, t) : 1; showCrack(ST.plainCrack, k);
+    if (S === "straw") { showCrack(ST.strawCrack, sst(52.35, 53.2, t)); const g = sst(53.2, 53.5, t); (ST.stopper.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.4 + g * (1.4 + Math.sin(t * 9) * 0.3); }
+    break; }
+  case "lab": {
+    // 1943: an engineer tests ice mixed with sawdust; the hammer just bounces off
+    const h = -Math.PI / 2; A.hank.position.set(1.55, 0, DZ - 1.15);
+    const sw = (tt: number) => { const ph = tt - 55.55; if (ph < 0) return 0; if (ph < 0.18) return ph / 0.18; if (ph < 0.5) return 1 - (ph - 0.18) / 0.32 * 1.6; return Math.max(-0.6, -0.6 + (ph - 0.5) * 0.8); };
+    const k = sw(t), k2 = t > 56.5 ? sw(t - 0.95) : 0, kk = t > 56.5 ? k2 : k;
+    const hand = v(1.05 - 0.2 * Math.max(0, kk), 1.3 + 0.25 * (1 - Math.min(1, Math.max(0, kk))) - (kk > 0.9 ? 0.05 : 0), DZ - 1.15);
+    A.hank.pose = { heading: h, face: kk < -0.2 ? "m_shock" : t > 57.3 ? "m_happy" : "rest", talk: false, bend: 0.1 * kk, blink: blink(9),
+      right: { at: hand, hand: { grip: 0.02 }, aim: v(-0.3, 1, 0) }, left: { at: L(A.hank, h, -0.25, 0.5, 0.15), hand: "relaxed" } };
+    hold(ST.hammer, A.hank, "right"); ST.hammer.rotation.set(0, 0, -Math.PI / 2);
+    break; }
+  case "end": {
+    // the baron looks through the empty frame where his wall used to be: a very cold window
+    A.captain.position.set(0.05, 0, 1.55); A.captain.pose = { heading: Math.PI, face: t > 60.0 ? "m_angry" : "m_shock", blink: blink(6) || (t > 59.6 && t < 59.75),
+      right: t > 59.3 ? { at: v(0.12 + Math.sin(t * 5) * 0.04, 0.72, 0.95 + (t - 59.3) * 0.1), hand: "open", palm: v(0, 0, -1) } : null };
+    A.soldier1.position.set(-1.75, 0, 1.85); A.soldier1.pose = { heading: Math.PI, face: "m_shock" };
+    A.brute.position.set(1.75, 0, 1.85); A.brute.pose = { heading: Math.PI, face: "m_shock" };
+    onTop();
+    break; }
   }
-  for (const a of Object.values(A)) a.update(t, cam);
+  for (const [k, a] of Object.entries(A)) { if (TALK[k] && a.pose.talk === undefined) a.pose.talk = talk(k); a.update(t, cam); }
+  // the mirror and the sheen follow the stage in use
+  const stg = ["river", "spy", "baron", "farmer", "farmtalk"].includes(S) ? BX : ["build", "whoa", "slide", "night", "block", "hit"].includes(S) ? CX : 0;
+  MIRROR.position.x = stg; MIRROR.visible = S !== "lab"; SHEEN.position.x = stg;
+  ST.torchFire && ((ST.torchFire.material as THREE.ShaderMaterial).uniforms.uT.value = t);
 }
 
-// golden winter light, warm fill, soft contrast (reference: warm, range ~68 %, no blown whites)
+// golden winter light, warm fill, soft contrast (reference: warm, range ~68 %, no blown whites); the night shot is moonlit blue
 let sc: THREE.Scene | null = null;
-function look(scene: THREE.Scene) {
+function look(scene: THREE.Scene, t: number) {
+  const night = shotAt(t) === "night", lab = shotAt(t) === "lab";
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#ffeedd"); h.groundColor.set("#d9a060"); h.intensity = 1.2; }
-    if (d.isDirectionalLight) { d.color.set("#ffd6a0"); d.intensity = 3.8; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
-  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.45;
-  scene.fog = new THREE.Fog("#f4cf94", 22, 160);
+    if (h.isHemisphereLight) { h.color.set(night ? "#8fa8ff" : "#ffeedd"); h.groundColor.set(night ? "#3a4a7a" : lab ? "#8a6a4a" : "#d9a060"); h.intensity = night ? 0.7 : lab ? 1.9 : 1.2; }
+    if (d.isDirectionalLight) { d.color.set(night ? "#b8c8ff" : "#ffd6a0"); d.intensity = night ? 1.4 : 3.8; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
+  (scene as unknown as { environmentIntensity: number }).environmentIntensity = night ? 0.25 : 0.45;
+  scene.fog = new THREE.Fog(night ? "#26355e" : "#f4cf94", 22, 160);
 }
 
-const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: number, o: { sunAz?: number; sunEl?: number; dof?: number; focus?: V3 } = {}) => ({ key, a, tod: "golden" as const,
-  sunEl: o.sunEl ?? 30, sunAz: o.sunAz ?? -2.7, shadowR: 12, dof: o.dof ?? 0, ...(o.focus ? { focus: o.focus } : {}),
-  cam: (u: number): Cam => { const k = u * u * (3 - 2 * u); return { pos: [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, p0[2] + (p1[2] - p0[2]) * k], look: [l0[0] + (l1[0] - l0[0]) * k, l0[1] + (l1[1] - l0[1]) * k, l0[2] + (l1[2] - l0[2]) * k], fov }; } });
+type SO = { sunAz?: number; sunEl?: number; dof?: number; focus?: V3; ease?: "b" | "s" | "l"; whipIn?: number; whipOut?: number; exposure?: number; shake?: [number, number]; roll?: number };
+const ez = (k: string, u: number) => k === "l" ? u : k === "s" ? u * u * (3 - 2 * u) : 0.72 * (1 - Math.pow(1 - Math.min(1, u * 3), 3)) + 0.28 * u;
+const WHIP = 0.22;   // s, the fast pan at a whip cut (blurred in post)
+/** camera move p0->p1, look l0->l1; whipOut/whipIn swing the view sideways by that many radians in the last/first WHIP s */
+const shot = (key: keyof typeof T, p0: V3, p1: V3, l0: V3, l1: V3, fov: number, o: SO = {}) => {
+  const a = T[key], i = ORDER.findIndex(([n]) => n === key), b = i + 1 < ORDER.length ? ORDER[i + 1][1] : ICEWALL_END;
+  return { key, a, tod: "golden" as const, sunEl: o.sunEl ?? 24, sunAz: o.sunAz ?? 0.8, shadowR: 12, dof: o.dof ?? 0, exposure: o.exposure ?? 1, ...(o.focus ? { focus: o.focus } : {}),
+    ...(o.shake ? { shake: (t: number) => { const d = t - o.shake![0]; return d < 0 || d > 0.35 ? 0 : o.shake![1] * (1 - d / 0.35); } } : {}),
+    cam: (u: number, t: number): Cam => {
+      const k = ez(o.ease ?? "b", u), pos: V3 = [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, p0[2] + (p1[2] - p0[2]) * k];
+      let look: V3 = [l0[0] + (l1[0] - l0[0]) * k, l0[1] + (l1[1] - l0[1]) * k, l0[2] + (l1[2] - l0[2]) * k];
+      let yaw = 0;
+      if (o.whipOut) { const w = (t - (b - WHIP)) / WHIP; if (w > 0) yaw += o.whipOut * w * w; }
+      if (o.whipIn) { const w = (t - a) / WHIP; if (w < 1) yaw -= o.whipIn * (1 - w) * (1 - w); }
+      if (yaw) { const dx = look[0] - pos[0], dz = look[2] - pos[2], c = Math.cos(yaw), s = Math.sin(yaw); look = [pos[0] + dx * c + dz * s, look[1], pos[2] - dx * s + dz * c]; }
+      return { pos, look, fov, roll: o.roll ?? 0 };
+    } };
+};
+export const WHIPS = [T.river, T.build, T.farmer, T.lab].map((x) => [x - WHIP, x + WHIP]);
 const SHOTS = [
-  // side shot along the castle: the ice wall runs across the frame, the brute chops it in profile
-  shot("iw_chop", 0, [5.4, 1.55, 3.6], [5.2, 1.55, 3.4], [-0.25, 1.25, -1.1], [-0.25, 1.25, -1.1], 42, { sunAz: 0.9, sunEl: 22, dof: 1.2, focus: [0.0, 0.9, -1.2] }),
-  // low medium two-shot: sun low behind the action (sheen on the sand), castle soft behind
-  shot("iw_duel", 2, [0.1, 1.0, 4.55], [0.06, 1.0, 4.3], [0, 1.0, 0.3], [0, 1.0, 0.3], 38, { sunAz: 0.75, sunEl: 20, dof: 4.2, focus: [0, 1.0, 0.35] }),
+  shot("throw", [5.4, 1.55, 3.6], [5.15, 1.55, 3.35], [-0.25, 1.25, -1.1], [-0.25, 1.22, -1.1], 42, { sunAz: 0.9, sunEl: 22, dof: 1.2, focus: [0.0, 0.9, -1.2], ease: "l" }),
+  shot("push", [1.6, 1.3, 1.6], [0.3, 0.86, -1.45], [-0.1, 1.0, -2.2], [0.25, 0.84, -2.25], 40, { sunAz: 0.9, sunEl: 22, ease: "s", dof: 1.0, focus: [0.25, 0.84, -2.25] }),
+  shot("swing", [-0.2, 0.9, -1.55], [3.6, 1.35, 2.4], [-0.2, 0.86, -2.25], [0.1, 0.92, -1.85], 42, { sunAz: 0.85, dof: 1.0, focus: [-0.1, 0.9, -1.6] }),
+  shot("ram", [3.9, 1.6, 2.4], [3.6, 1.45, 1.8], [-1.0, 0.75, -0.4], [-0.85, 0.75, -1.0], 44, { sunAz: 0.9, ease: "l", shake: [5.8, 0.05], dof: 0.6, focus: [-0.8, 0.7, -1.2] }),
+  shot("fire", [2.3, 1.05, -0.35], [2.05, 1.0, -0.55], [0.3, 0.85, -1.9], [0.35, 0.85, -1.95], 36, { sunAz: 1.1, dof: 2.0, focus: [0.45, 0.92, -2.18], ease: "l" }),
+  shot("lord", [0.45, 0.55, 0.9], [0.3, 0.75, -0.3], [0.0, 1.95, -3.2], [0.0, 1.85, -3.2], 40, { sunAz: 0.7, sunEl: 26, dof: 1.6, focus: [0, 1.7, -3.2], whipOut: 1.3 }),
+  shot("river", [BX - 6.5, 2.5, 4.6], [BX - 2.2, 2.3, 3.6], [BX - 4.0, 0.2, -2.6], [BX + 2.2, 1.5, -7.0], 44, { sunAz: 0.75, whipIn: 1.3, ease: "s" }),
+  shot("spy", [BX - 5.3, 1.25, -1.0], [BX - 5.5, 1.2, -0.5], [BX - 6.3, 0.85, 2.2], [BX - 6.35, 0.85, 2.2], 38, { sunAz: -2.4, sunEl: 22, dof: 2.2, focus: [BX - 6.2, 0.85, 2.25], ease: "l" }),
+  shot("baron", [BX - 5.65, 1.05, 0.95], [BX - 5.75, 1.02, 1.15], [BX - 5.95, 0.95, 2.3], [BX - 5.98, 0.94, 2.3], 32, { sunAz: -2.4, sunEl: 22, dof: 2.6, focus: [BX - 5.97, 0.95, 2.3], ease: "l" }),
+  shot("build", [CX + 3.2, 0.55, 4.6], [CX + 3.6, 2.4, 5.6], [CX - 0.4, 0.9, -2.6], [CX + 0.2, 2.45, -2.9], 44, { sunAz: 0.8, sunEl: 24, whipIn: -1.3, ease: "s", dof: 0.5, focus: [CX + 0.4, 1.8, -2.8] }),
+  shot("whoa", [CX + 2.6, 3.1, 0.2], [CX + 2.8, 3.1, 0.35], [CX + 0.9, 2.95, -3.0], [CX + 1.25, 2.95, -3.0], 38, { sunAz: 0.6, dof: 1.8, focus: [CX + 1.0, 3.0, -3.0], ease: "l", roll: 0.07 }),
+  shot("slide", [CX + 0.3, 1.25, 3.9], [CX + 0.3, 1.1, 3.4], [CX + 0.1, 1.4, -2.4], [CX + 0.1, 0.9, -2.2], 46, { sunAz: 0.8, ease: "l", shake: [T.slide + 0.6, 0.03] }),
+  shot("night", [CX - 0.6, 1.15, 3.2], [CX - 0.5, 1.2, 2.7], [CX - 0.1, 1.6, -2.5], [CX - 0.1, 1.55, -2.5], 44, { sunAz: 1.6, sunEl: 35, exposure: 0.75, ease: "l" }),
+  shot("block", [CX + 2.4, 1.35, 4.9], [CX + 2.7, 1.25, 4.4], [CX + 3.4, 0.7, 0.6], [CX + 3.8, 0.7, 0.6], 44, { sunAz: 1.0, dof: 0.8, focus: [CX + 4.4, 0.7, 0.8] }),
+  shot("hit", [CX + 5.3, 1.2, 4.4], [CX + 5.1, 1.15, 4.1], [CX + 3.75, 0.85, 1.2], [CX + 3.8, 0.85, 1.2], 42, { sunAz: 1.0, dof: 1.4, focus: [CX + 4.0, 0.85, 1.2], ease: "l", shake: [T.hit + 0.27, 0.04] }),
+  shot("farmer", [BX + 0.6, 1.15, 2.9], [BX + 0.3, 1.0, 1.8], [BX + 0.1, 0.4, -0.5], [BX - 0.1, 0.42, -0.6], 40, { sunAz: 0.75, whipIn: 1.3, ease: "l", dof: 1.4, focus: [BX - 0.1, 0.4, -0.6] }),
+  shot("farmtalk", [BX + 0.25, 0.88, 0.75], [BX + 0.2, 0.86, 0.55], [BX + 0.05, 0.8, -0.85], [BX + 0.05, 0.8, -0.85], 32, { sunAz: 0.7, dof: 2.4, focus: [BX + 0.05, 0.8, -0.85], ease: "l" }),
+  shot("march", [5.2, 3.4, 9.6], [3.6, 2.5, 7.6], [0, 0.9, 2.0], [0, 0.95, 0.6], 44, { sunAz: 0.8, sunEl: 26, ease: "s" }),
+  shot("dare", [0.95, 1.15, -1.75], [0.9, 1.12, -1.55], [0.55, 0.9, 1.6], [0.6, 0.92, 1.6], 38, { sunAz: -2.6, sunEl: 24, dof: 1.2, focus: [0.7, 0.9, 1.7], ease: "l" }),
+  shot("toss", [1.3, 1.45, -0.2], [1.15, 1.35, 0.35], [0.5, 1.95, -3.2], [0.45, 1.75, -2.6], 40, { sunAz: 0.8, sunEl: 26, ease: "l", dof: 1.2, focus: [0.45, 1.9, -3.3] }),
+  shot("smash", [0.35, 0.95, -1.25], [0.35, 1.0, -1.65], [0.05, 0.85, 1.2], [0.05, 0.9, 1.2], 44, { sunAz: -2.6, sunEl: 24, shake: [43.58, 0.06], ease: "l" }),
+  shot("why", [1.6, 1.15, 0.6], [0.55, 0.82, -1.38], [0.3, 1.0, -2.2], [0.5, 0.76, -2.25], 40, { sunAz: 0.9, ease: "s", dof: 1.0, focus: [0.5, 0.76, -2.25] }),
+  shot("plain", [9.15, 0.98, 7.2], [9.15, 0.92, 6.6], [9.15, 0.82, 5.35], [9.15, 0.81, 5.35], 36, { sunAz: 0.8, dof: 1.6, focus: [9.15, 0.81, 5.35], ease: "l" }),
+  shot("straw", [9.6, 0.95, 6.6], [10.85, 0.92, 6.45], [9.4, 0.82, 5.35], [10.85, 0.81, 5.35], 36, { sunAz: 0.8, dof: 1.6, focus: [10.85, 0.81, 5.35], ease: "s" }),
+  shot("lab", [0.6, 1.6, DZ + 2.4], [0.85, 1.45, DZ + 1.35], [0.85, 1.2, DZ - 1.15], [1.0, 1.15, DZ - 1.15], 42, { sunAz: 0.5, sunEl: 40, whipIn: 1.3, ease: "b", exposure: 1.2 }),
+  shot("end", [0.08, 0.92, -0.55], [0.06, 0.9, -0.2], [0.05, 0.82, 1.4], [0.05, 0.82, 1.4], 40, { sunAz: -2.6, sunEl: 22, dof: 1.4, focus: [0.05, 0.82, 1.5], ease: "l" }),
 ];
 
 export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.24, con: 0.04, bright: 0.08, vig: 0.16, bloom: 0.9, bloomT: 0.32, ao: 1.6, aoColor: "#3a2418", film: true },
-  build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); windAndFire(ctx.t); } }; },
+  build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc, ctx.t); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); windAndFire(ctx.t); } }; },
   shots: SHOTS }];
 
 // painted arena sand (reference look): warm gold, broad soft wind streaks lighter and darker, smooth and a little glossy
