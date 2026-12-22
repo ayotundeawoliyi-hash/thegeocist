@@ -82,8 +82,8 @@ def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
 def arm(d, p0, p1, p2, kind, cuff, flip=1):
     a = math.degrees(math.atan2(p2[1] - p1[1], p2[0] - p1[0])); ax, ay = p2
     r = math.radians(a); wx, wy = ax, ay
-    mx, my = (p0[0] + p2[0]) / 2, (p0[1] + p2[1]) / 2; e = (mx + (p1[0] - mx) * .74, my + (p1[1] - my) * .74)
-    def tow(q, k=20): L = math.hypot(q[0] - e[0], q[1] - e[1]) or 1; k = min(k, L * .45); return f"{e[0]+(q[0]-e[0])*k/L:.1f},{e[1]+(q[1]-e[1])*k/L:.1f}"
+    e = p1   # two straight pieces and one clear elbow
+    def tow(q, k=7): L = math.hypot(q[0] - e[0], q[1] - e[1]) or 1; k = min(k, L * .45); return f"{e[0]+(q[0]-e[0])*k/L:.1f},{e[1]+(q[1]-e[1])*k/L:.1f}"
     d.add(f'<path d="M {p0[0]},{p0[1]} L {tow(p0)} Q {e[0]:.1f},{e[1]:.1f} {tow(p2)} L {wx:.1f},{wy:.1f}" fill="none" {ink(13)}/>')
     hand(d, ax, ay, a, kind, cuff, flip)
 
@@ -179,28 +179,28 @@ def draw(n, fkind=None, only_head=False):
     d.add(f'<path d="{path}" fill="none" {ink(12)}/></g>')
     if n == "planner":   # the plan: a creased map with the lake and the dashed route
         d.add(f'<g transform="translate(-160,22) rotate(-9)"><path d="M -62,-50 L -20,-58 L 22,-48 L 64,-56 L 62,38 L 22,46 L -20,36 L -60,44 Z" fill="#F3E2B8" {ink(7)}/><path d="M -20,-58 L 22,-48 L 22,46 L -20,36 Z" fill="#D9C08C" opacity=".55"/><path d="M -34,-22 C -20,-44 22,-34 36,-18 C 44,4 22,26 0,18 C -26,20 -46,2 -34,-22 Z" fill="#6FB4CC" {ink(3.5)}/><path d="M -46,18 Q -4,-30 48,-26" fill="none" stroke="#C8352B" stroke-width="5" stroke-dasharray="8 7"/><path d="M 42,-36 l 13,17 M 55,-36 l -13,17" stroke="#C8352B" stroke-width="5" stroke-linecap="round"/></g>')
-        arm(d, (-40, 144), (-160, 206), (-158, 70), "fist", q["cuff"])
-    if n == "guard": arm(d, (40, 140), (150, 170), (62, 212), "fist", q["cuff"], -1)
-    if n == "customer": arm(d, (38, 142), (142, 196), (34, 238), "open", q["cuff"], -1)
+        arm(d, (-50, 146), (-128, 192), (-158, 70), "fist", q["cuff"])
+    if n == "guard": arm(d, (54, 142), (128, 160), (62, 212), "fist", q["cuff"], -1)
+    if n == "customer": arm(d, (46, 144), (112, 184), (34, 238), "open", q["cuff"], -1)
     if n == "planner":   # the pipe's end on his shoulder, fist round it
         for k, (cx, cy) in enumerate(((122, 262), (114, 268), (106, 262))):
             for w, c in ((25, INK), (15, "#4FA3A0")): d.add(f'<ellipse cx="{cx}" cy="{cy}" rx="46" ry="62" fill="none" stroke="{c}" stroke-width="{w}"/>')
             d.add(f'<path d="M {cx-44},{cy-14} Q {cx-36},{cy-56} {cx-2},{cy-64}" fill="none" stroke="#B5DAD8" stroke-width="4" stroke-linecap="round"/>')
-        arm(d, (34, 148), (122, 150), (110, 204), "fist", q["cuff"])
+        arm(d, (50, 148), (84, 192), (110, 204), "fist", q["cuff"])
     if n == "partner":
         pipe(d, [(-262, 56), (-180, 130), (-80, 180), (20, 230), (110, 226), (190, 222), (262, 168)], w=30); d.add(f'<ellipse cx="-264" cy="54" rx="13" ry="22" transform="rotate(42 -264 54)" fill="#1F4746" {ink(7)}/><ellipse cx="264" cy="167" rx="13" ry="22" transform="rotate(-37 264 167)" fill="#1F4746" {ink(7)}/>')
         for x, y in ((-172, 122), (176, 212)): d.add(f'<path d="M {x-12},{y-24} L {x+8},{y+26} M {x+2},{y-26} L {x+22},{y+22}" {ink(14)}/><path d="M {x-12},{y-24} L {x+8},{y+26} M {x+2},{y-26} L {x+22},{y+22}" stroke="#D9A24A" stroke-width="7"/>')
-        arm(d, (-40, 138), (-84, 134), (-98, 172), "fist", q["cuff"], -1); arm(d, (52, 138), (160, 166), (92, 226), "fist", q["cuff"], -1)
+        arm(d, (-64, 142), (-104, 138), (-98, 172), "fist", q["cuff"], -1); arm(d, (66, 142), (136, 168), (92, 226), "fist", q["cuff"], -1)
     if n == "guard":
         bm = d.lin([(0, "#FFF3C0"), (1, "#FFE9A0")]); d.add(f'<path d="M -190,132 L -290,96 L -290,212 L -190,174 Z" fill="{bm}" opacity=".55" {d.blur(5)}/>')
         d.add(f'<rect x="-168" y="140" width="76" height="24" rx="6" fill="#3A3D44" {ink(7)}/><path d="M -168,136 L -196,126 L -196,178 L -168,168 Z" fill="#C8352B" {ink(7)}/>')
-        arm(d, (-24, 146), (-46, 206), (-122, 158), "fist", q["cuff"], -1)
+        arm(d, (-52, 146), (-80, 200), (-122, 158), "fist", q["cuff"], -1)
     if n == "brother":   # a mug in one hand, the other on his hip
-        arm(d, (-38, 140), (-156, 176), (-62, 222), "fist", q["cuff"]); arm(d, (34, 144), (110, 226), (112, 142), "fist", q["cuff"])
+        arm(d, (-54, 142), (-130, 170), (-62, 222), "fist", q["cuff"]); arm(d, (54, 146), (98, 206), (112, 142), "fist", q["cuff"])
         d.add(f'<path d="M 100,82 L 154,82 L 150,136 L 104,136 Z" fill="#C8352B" {ink(8)}/><path d="M 154,92 q 28,2 24,20 q -4,16 -27,14" fill="none" {ink(9)}/><ellipse cx="127" cy="83" rx="26" ry="7" fill="#4A2A1A" {ink(5)}/><path d="M 116,66 q -10,-14 0,-26 q 8,-12 0,-22 M 138,66 q -10,-14 0,-26" fill="none" stroke="#B9B4C6" stroke-width="7" stroke-linecap="round"/>')
     if n == "customer":
         d.add(f'<path d="M -176,104 L -120,104 L -128,158 L -168,158 Z" fill="#DCEFF6" fill-opacity=".85" {ink(7)}/><path d="M -172,126 L -124,126 L -130,154 L -166,154 Z" fill="#EADFA0"/><path d="M -168,110 L -164,146" stroke="#fff" stroke-width="6"/>')
-        arm(d, (-22, 146), (-50, 226), (-140, 172), "fist", q["cuff"], -1)
+        arm(d, (-46, 146), (-82, 212), (-140, 172), "fist", q["cuff"], -1)
         d.add('<path d="M -184,84 l -14,-16 M -148,82 l 0,-22 M -114,86 l 12,-16" stroke="#7FA64E" stroke-width="7" stroke-linecap="round"/>')
     hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2+16}) rotate({t} 0 90) scale(.9)">'); head(d, q, fkind or q["face"]); d.add('</g>')
     return d
