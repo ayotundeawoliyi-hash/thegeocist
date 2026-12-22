@@ -1,0 +1,17 @@
+N|No axe in the kingdom could break this wall. And it was made of ice.
+N|The heaviest swings bounced right off. A battering ram cracked in half. Fire barely made it drip.
+N|The lord who built it had no stone and no gold. Just a frozen river, and a barn full of straw.
+N|So everyone was sure the secret was the river.
+BARON|It's magic ice! Freeze me a wall from that river!
+N|So his men froze one twice as thick, from the very same river. It was so slippery,
+SOLDIER|Whoa, whoa, whoa!
+N|his own soldiers slid right off the top.
+N|He tried colder nights. Bigger blocks. Every one cracked on the first hit.
+N|And nobody noticed the lord's farmer, quietly stuffing straw into every bucket of water.
+FARMER|A little more straw. Just like grandpa did.
+N|Then, one morning, the baron marched his new wall right up to the lord's gate. To hide behind it.
+BARON|Go on, then. Break this one!
+N|The lord's men threw one rock… and the whole thing shattered like a window.
+N|So, why could nobody break the lord's wall? The secret was never the ice. Plain ice breaks like glass. One crack runs straight through. But straw catches the crack and stops it.
+N|In World War Two, Britain tested the same trick with sawdust. They called it pykrete.
+N|Without the straw, it was just a very cold window.
