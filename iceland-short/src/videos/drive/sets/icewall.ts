@@ -358,16 +358,16 @@ function build(root: THREE.Group) {
   // cast
   A.brute = createActor("brute"); A.soldier1 = createActor("soldier1"); A.lord = createActor("lord"); A.peasant1 = createActor("peasant1");
   for (const a of Object.values(A)) R.add(a);
-  const axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 1.5, rz: -Math.PI / 2 }); A.brute.socket("left").add(axe);
+  const axe = ph(new THREE.Group(), "hatchet", 0, 0, 0, { s: 1.5, rx: Math.PI }); A.brute.socket("left").add(axe);
   return R;
 }
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function animate(t: number, cam: THREE.Camera) {
   for (const a of Object.values(A)) { a.pose = {}; a.clearWalk(); }
-  A.brute.position.set(0.7, 0, -1.3); A.brute.pose = { heading: -0.85, face: "m_angry",
-    left: { at: v(1.02, 0.85, -0.98), hand: { grip: 0.016 }, aim: v(0.3, 1, 0.3) }, right: { at: v(0.45, 0.78, -1.55) } };
-  A.soldier1.position.set(-0.7, 0, -1.3); A.soldier1.pose = { heading: 0.85, face: "m_smirk" };
+  A.brute.position.set(0.44, 0, 0.3); A.brute.pose = { heading: -0.85, face: "m_angry",
+    left: { at: v(0.56, 0.46, 0.55), hand: { grip: 0.016 }, aim: v(0.25, -1, -0.2) }, right: { at: v(0.27, 0.46, 0.1) } };
+  A.soldier1.position.set(-0.44, 0, 0.3); A.soldier1.pose = { heading: 0.85, face: "m_smirk" };
   A.lord.position.set(-1.2, 1.0, -3.15); A.lord.pose = { heading: 1.2, face: "m_smirk", lookAt: v(0.2, 1.3, -1.5) };
   A.peasant1.position.set(-2.4, 1.0, -3.2); A.peasant1.pose = { heading: 1.3, face: "m_happy", lookAt: v(0.2, 1.3, -1.5) };
   for (const a of Object.values(A)) a.update(t, cam);
@@ -377,8 +377,8 @@ function animate(t: number, cam: THREE.Camera) {
 let sc: THREE.Scene | null = null;
 function look(scene: THREE.Scene) {
   scene.traverse((o) => { const h = o as THREE.HemisphereLight, d = o as THREE.DirectionalLight;
-    if (h.isHemisphereLight) { h.color.set("#fff4e6"); h.groundColor.set("#e0c49a"); h.intensity = 1.4; }
-    if (d.isDirectionalLight) { d.color.set("#ffe6c4"); d.intensity = 3.5; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
+    if (h.isHemisphereLight) { h.color.set("#ffeedd"); h.groundColor.set("#d9a060"); h.intensity = 1.2; }
+    if (d.isDirectionalLight) { d.color.set("#ffd6a0"); d.intensity = 3.8; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0003; } } });
   (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.45;
   scene.fog = new THREE.Fog("#f4cf94", 22, 160);
 }
@@ -388,11 +388,11 @@ const shot = (key: string, a: number, p0: V3, p1: V3, l0: V3, l1: V3, fov: numbe
   cam: (u: number): Cam => { const k = u * u * (3 - 2 * u); return { pos: [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, p0[2] + (p1[2] - p0[2]) * k], look: [l0[0] + (l1[0] - l0[0]) * k, l0[1] + (l1[1] - l0[1]) * k, l0[2] + (l1[2] - l0[2]) * k], fov }; } });
 const SHOTS = [
   // low medium two-shot: sun low behind the action (sheen on the sand), castle soft behind
-  shot("iw_duel", 0, [0.2, 1.1, 3.6], [0.12, 1.1, 3.25], [0, 1.2, -1.3], [0, 1.2, -1.3], 40, { sunAz: 0.9, sunEl: 30, dof: 2.2, focus: [0, 1.2, -1.3] }),
+  shot("iw_duel", 0, [0.1, 1.0, 4.55], [0.06, 1.0, 4.3], [0, 1.0, 0.3], [0, 1.0, 0.3], 38, { sunAz: 0.75, sunEl: 20, dof: 2.6, focus: [0, 1.1, 0.3] }),
   shot("iw_wall", 2, [6.4, 1.35, 2.4], [6.0, 1.35, 2.1], [-1.6, 2.3, -3.4], [-1.6, 2.3, -3.4], 52),
 ];
 
-export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.12, con: -0.1, bright: 0.12, vig: 0.16, bloom: 0.9, bloomT: 0.32, ao: 1.6, aoColor: "#3a2418", film: true },
+export const SETS: SetModule[] = [{ name: "icewall", ink: 0.0001, grade: { sat: 0.24, con: 0.04, bright: 0.08, vig: 0.16, bloom: 0.9, bloomT: 0.32, ao: 1.6, aoColor: "#3a2418", film: true },
   build: (root) => { const R = build(root); return { root: R, update: (ctx) => { if (!sc) { let o: THREE.Object3D = root; while (o.parent) o = o.parent; sc = o as THREE.Scene; } look(sc); animate(ctx.t, ctx.cam); driftClouds(ctx.t, ctx.cam); windAndFire(ctx.t); } }; },
   shots: SHOTS }];
 
