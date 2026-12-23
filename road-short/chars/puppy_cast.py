@@ -75,6 +75,40 @@ PUP = {
     "alfie": person("#4F9A6C", woolly, (118, 164), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
     "ruth": person("#F2B8BC", nightgown, (114, 168), 330, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
 }
+# ---- back views (drawn in FRONT orientation, the puppet mirrors itself when it turns)
+from road_backs import nape, h_peak, folds, seam
+def dixie_b(hair):
+    g = dixie(hair)
+    def f(d): nape(d, hair); g(d)
+    return f
+def boy_cap_b(d):
+    c = "#A8744A"; nape(d, "#6B4630")
+    clean_shape(d, "M -106,-46 C -138,-88 -106,-142 -6,-146 C 96,-148 140,-96 106,-46 C 60,-34 -60,-34 -106,-46 Z", c, light=.24, dark=.3, inner=lambda d: d.add(f'<path d="M -4,-146 C -46,-126 -66,-90 -62,-38 M 0,-146 C 44,-126 66,-90 62,-38 M -2,-146 L 0,-38" fill="none" stroke="{mix(c, INK, .42)}" stroke-width="4"/>' + "".join(f'<path d="M -130,{y} L 130,{y}" stroke="{mix(c, "#ffffff", .3)}" stroke-width="2.2" stroke-dasharray="6 10"/>' for y in range(-134, -40, 12)))); line(d, "M -103,-48 Q 0,-34 103,-48", mix(c, INK, .3), 11, 5); d.add(f'<circle cx="-3" cy="-145" r="8" fill="{c}" {ink(4.5)}/>')
+def girl_hair_b(d):
+    def strands(d): d.add("".join(f'<path d="M {x*.12:.0f},-128 C {x*.8:.0f},-104 {x*1.1:.0f},-50 {x},{58-abs(x)*.1:.0f}" fill="none" stroke="{mix(HAIR, INK, .38)}" stroke-width="3.4" stroke-linecap="round"/>' for x in (-84, -62, -40, -18, 6, 28, 50, 72, 90)))
+    clean_shape(d, "M 0,-134 C 70,-136 112,-92 108,-20 C 109,10 108,34 98,50 C 88,62 78,52 68,64 C 56,74 46,60 34,70 C 20,78 10,64 -2,72 C -16,78 -26,62 -38,70 C -52,74 -60,54 -72,64 C -84,62 -90,56 -98,46 C -108,34 -109,10 -108,-20 C -112,-92 -70,-136 0,-134 Z", HAIR, light=.3, dark=.3, inner=strands); ribbon(d)
+def bridge_b(d, top, bot):
+    dk = mix(NAVY, INK, .3); seam(d, f"M 0,{top+40} L 0,{bot+10}"); folds(d, top, bot); clean_shape(d, f"M -62,{top-8} L 62,{top-8} L 66,{top+30} Q 0,{top+52} -66,{top+30} Z", mix(NAVY, "#ffffff", .12), light=.22, dark=.28)
+    clean_shape(d, f"M -74,{top+158} L 74,{top+158} L 74,{top+184} L -74,{top+184} Z", dk, light=.2, dark=.25)
+    for x in (-54, 54): btn(d, x, top + 171)
+def sailor_b(d, top, bot):
+    folds(d, top + 40, bot); lt = mix(NAVY, "#ffffff", .16); clean_shape(d, f"M -84,{top-10} L 84,{top-10} L 80,{top+112} Q 0,{top+124} -80,{top+112} Z", lt, light=.18, dark=.26)   # the big square collar
+    for q in (0, 10): d.add(f'<path d="M {-74+q},{top-4} L {-71+q},{top+103-q} Q 0,{top+114-q} {71-q},{top+103-q} L {74-q},{top-4}" fill="none" stroke="{WH}" stroke-width="3.6" stroke-linejoin="round"/>')
+    d.add(f'<path d="M -190,{bot-44} Q 0,{bot-34} 190,{bot-44} L 190,{bot+30} L -190,{bot+30} Z" fill="{mix(NAVY, INK, .3)}" {ink(5)}/><path d="M 0,{bot-36} L 0,{bot+10}" {ink(4)}/>')
+def woolly_b(d, top, bot):
+    g = "#4F9A6C"; y0 = "#F0AE3C"
+    for y in range(top + 40, bot - 50, 15): d.add(f'<path d="M -150,{y} Q 0,{y+8} 150,{y}" fill="none" stroke="{mix(g, INK, .24)}" stroke-width="3" stroke-dasharray="9 7"/>')
+    d.add(f'<path d="M -190,{bot-52} Q 0,{bot-42} 190,{bot-52} L 190,{bot+30} L -190,{bot+30} Z" fill="#7A5D48"/>'); line(d, f"M -190,{bot-54} Q 0,{bot-44} 190,{bot-54}", mix(g, INK, .16), 14, 6); d.add(f'<path d="M 0,{bot-38} L 0,{bot+10}" {ink(4.5)}/>'); top += 24
+    clean_shape(d, f"M -110,{top-30} L 110,{top-30} L 100,{top+18} Q 0,{top+42} -100,{top+18} Z", y0, light=.2, dark=.24, inner=lambda d: d.add("".join(f'<path d="M {x},{top-14} l 9,54" stroke="{WH}" stroke-width="8"/>' for x in (-62, -26, 12, 48))))
+def nightgown_b(d, top, bot):
+    top += 20
+    for i, y in enumerate(range(top + 50, bot - 30, 34)):
+        for x in range(-120 + (i % 2) * 22, 130, 44): d.add(f'<g transform="translate({x},{y})"><path d="M 0,-5 L 0,5 M -5,0 L 5,0" stroke="#D8506A" stroke-width="5.4" stroke-linecap="round"/><circle r="2.2" fill="#F6D06A"/></g>')
+    d.add(f'<path d="M -190,{bot-28} Q 0,{bot-18} 190,{bot-28} L 190,{bot+30} L -190,{bot+30} Z" fill="#FFFAF2" {ink(4.5)}/>' + "".join(f'<path d="M {x},{bot-22} l 1,24" stroke="#CDBDB4" stroke-width="3"/>' for x in range(-96, 100, 16)))
+    clean_shape(d, f"M -74,{top-14} L 74,{top-14} L 66,{top+18} Q 0,{top+40} -66,{top+18} Z", "#FFFAF2", light=.1, dark=.16)
+BACK = {"captain": (h_peak("#F4F1EA", "#2A4078", "#CFC9D4"), bridge_b), "salt": (dixie_b("#B9622C"), sailor_b), "stoker": (dixie_b("#3A2C26"), sailor_b), "alfie": (boy_cap_b, woolly_b), "ruth": (girl_hair_b, nightgown_b)}
+_f = lambda x, y: dict(k="fist", at=[x, y])
+HANDS = {n: (lambda y: lambda w: (_f(-w * .76, y), _f(w * .76, y)))(240 if q["bot"] > 340 else 226) for n, q in PUP.items()}
 MOOD5 = {"captain": "neutral suspicious smug laugh".split(), "salt": "neutral shock scared laugh".split(), "stoker": "neutral smug angry happy".split(), "alfie": "neutral sad shock laugh".split(), "ruth": "neutral sad happy proud".split()}
 SHOW = {"captain": "suspicious", "salt": "shock", "stoker": "smug", "alfie": "laugh", "ruth": "happy"}
 if __name__ == "__main__":

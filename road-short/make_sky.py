@@ -15,14 +15,14 @@ def ramp(y, K):
     out = np.zeros(y.shape + (3,)); 
     for i in range(3): out[..., i] = np.interp(y, [k[0] for k in K], [hexc(k[1])[i] for k in K])
     return out
-def paint(w, h, clouds, night, seed, wrap=True):
+def paint(w, h, clouds, night, seed, wrap=True, K=None, cc=None):
     y = np.linspace(1, 0, h)[:, None] * np.ones((1, w))          # 0 = horizon
-    sky = ramp(y, [(0, "#3A4276"), (.18, "#2B3670"), (.5, "#18235A"), (1, "#0C1440")] if night else [(0, "#FFC890"), (.07, "#FBB08E"), (.16, "#DD9AA8"), (.28, "#A488C0"), (.42, "#6C74BE"), (.62, "#4458A6"), (1, "#28408C")])
+    sky = ramp(y, K) if K else ramp(y, [(0, "#3A4276"), (.18, "#2B3670"), (.5, "#18235A"), (1, "#0C1440")] if night else [(0, "#FFC890"), (.07, "#FBB08E"), (.16, "#DD9AA8"), (.28, "#A488C0"), (.42, "#6C74BE"), (.62, "#4458A6"), (1, "#28408C")])
     sky += (noise(w, h, 7, seed, wrap)[..., None] - .5) * (.03 if night else .05)
     if night:
         r = np.random.default_rng(5)
         for _ in range(420): a, b = r.integers(0, w), r.integers(0, int(h * .86)); s = r.random() ** 3; sky[b:b+1+(s > .6), a:a+1+(s > .6)] += .25 + s * .7
-    lit, mid, shd = map(hexc, ("#8C9AD0", "#5C69A8", "#343F7C") if night else ("#FFE6C0", "#F6B69C", "#9A82B8"))
+    lit, mid, shd = map(hexc, cc or ("#8C9AD0", "#5C69A8", "#343F7C") if night or cc else ("#FFE6C0", "#F6B69C", "#9A82B8"))
     N, N2 = noise(w, h, 40, seed + 3, wrap), noise(w, h, 16, seed + 9, wrap); YY, XX = np.mgrid[0:h, 0:w]
     for cx, cy, s, sd in sorted(clouds, key=lambda c: c[2]):      # small far ones first
         r = np.random.default_rng(sd); n = r.integers(8, 12); x0, x1, y0, y1 = int(cx - s * 1.8), int(cx + s * 1.8), max(0, int(cy - s * 1.35)), min(h, int(cy + s * .5)); X = np.arange(x0, x1); xi = X % w if wrap else np.clip(X, 0, w - 1)
@@ -35,7 +35,11 @@ def paint(w, h, clouds, night, seed, wrap=True):
         sky[y0:y1, xi] = sky[y0:y1][:, xi] * (1 - al) + col * al
     return Image.fromarray((np.clip(sky + (np.random.default_rng(1).random((h, w, 1)) - .5) * .008, 0, 1) * 255).astype("uint8"))
 if __name__ == "__main__":
-    o = sys.argv[1]; r = np.random.default_rng(12); C = []
+    o = sys.argv[1]
+    if len(sys.argv) > 2:   # a bright winter afternoon over the sea (Santa Claus Ship): python3 make_sky.py OUT harbor
+        W, H = 8192, 2048; r = np.random.default_rng(5); C = [((k + .2 + r.random() * .5) * W / 24, H * [.52, .76, .34, .66, .84, .45, .72][k % 7], [250, 130, 290, 190, 90, 220, 150][k % 7] * (.85 + .3 * r.random()), 70 + k) for k in range(24)]
+        paint(W, H, C, False, 3, K=[(0, "#FDEAD0"), (.06, "#F3E6E2"), (.15, "#CFE0F2"), (.3, "#9CCBF2"), (.55, "#5FA2E4"), (1, "#2C6CC6")], cc=("#FFF7E8", "#F5E3DA", "#A3B3DA")).save(f"{o}/sky_harbor.jpg", quality=95); sys.exit()
+    r = np.random.default_rng(12); C = []
     for k in range(11): s = [300, 170, 235, 130][k % 4] * (.9 + .25 * r.random()); C.append(((k + .3 + r.random() * .3) * W / 11, H * [.52, .74, .40, .80][k % 4], s, 40 + k))   # big round ones, low enough to show over the roofs
     paint(W, H, C, False, 3).save(f"{o}/sky_day.jpg", quality=95); paint(W, H, [(x, y, s * .8, d) for x, y, s, d in C if d % 2], True, 3).save(f"{o}/sky_night.jpg", quality=95)
     paint(1080, 1920, [(760, 560, 330, 7), (210, 950, 210, 21), (900, 1240, 170, 33), (330, 1420, 110, 14), (780, 1560, 80, 9), (150, 250, 190, 27)], False, 8, False).save(f"{o}/sky_day_tall.jpg", quality=95)

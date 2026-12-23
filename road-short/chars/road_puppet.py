@@ -1,5 +1,5 @@
 """Moving parts of the stolen-road cast for the 3D scenes. Per character: torso, skull, hat, boot, eyes (every mood x look left / middle / right + blink),
-mouths (every mood + three talking shapes) and hands (fist, open, point and the thing they hold). Usage: python3 road_puppet.py OUTDIR
+mouths (every mood + three talking shapes) and hands (fist, open, point and the thing they hold). Usage: python3 road_puppet.py OUTDIR [puppy_cast]   (a module with PUP, BACK and HANDS exports that cast instead)
 hands: origin = the wrist; fist/open/point aim along +x, held things stay as drawn (upright)."""
 import os, sys, json, math, subprocess
 from concurrent.futures import ProcessPoolExecutor
@@ -7,7 +7,10 @@ os.environ["CARDS"] = "1"
 import road_cast as RC
 from road_cast import V, C, INK, mix, ink
 import vodka_puppet as VP, road_backs as RB, road_hands as RH
-V.P.update(RC.CAST); V.P.update({n + '_b': dict(q, hat=RB.BACK[n][0], fit=RB.BACK[n][1], marks=None) for n, q in RC.CAST.items()})
+CAST, BACK = RC.CAST, RB.BACK
+ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 else None
+if len(sys.argv) > 2: import importlib; X = importlib.import_module(sys.argv[2]); CAST, BACK = X.PUP, X.BACK
+V.P.update(CAST); V.P.update({n + '_b': dict(q, hat=BACK[n][0], fit=BACK[n][1], marks=None) for n, q in CAST.items()})
 TB, HB, BB, EB, MB, GB = (-185, 60, 370, 330), (-165, -250, 330, 375), (-65, -45, 130, 135), (-110, -90, 220, 150), (-80, 5, 160, 115), (-18, -72, 124, 140)
 CX = (-64, -60, 128, 110)
 fist = lambda x, y: dict(k="fist", at=[x, y])
@@ -31,6 +34,7 @@ HANDS = {
     "digger": lambda w: (dict(k="shovel", item=RC.shovel, g=(-143, 196, -4, -1), box=(-200, 12, 115, 500)), fist(80, 240)),
     "crane": right(RC.remote, 134, (80, -15, 125, 220)), "driver": right(RC.mug, 140, (90, -5, 125, 215)), "barber": right(RC.scissors, 152, (85, -10, 110, 230)), "neighbor": right(RC.cane, 190, (85, 95, 145, 412)),
     "cop2": lambda w: (dict(k="telephone", item=RC.telephone, g=(-143, 236, 0, -1), box=(-222, 85, 155, 215)), dict(k="handset", item=RC.handset, g=(142, 96, 4, 1), box=(66, -22, 150, 235)))}
+if CAST is not RC.CAST: HANDS = X.HANDS
 _ring, _lid = RC.ring, RC.lid; LOOK = [0]
 RC.ring = lambda d, x, y=-14, px=7, py=-6, r=26, p=6.4: _ring(d, x, y, px if not LOOK[0] else LOOK[0] * 13, py if not LOOK[0] else py * .4, r, p)
 RC.lid = lambda d, x, y=-14, a=0, look=2, r=12.5: _lid(d, x, y, a, look if not LOOK[0] else LOOK[0] * 9, r)
@@ -51,11 +55,12 @@ def soft_lit(path, box):
     a = np.asarray(Image.open(path).convert("RGBA")).astype(float); H, W = a.shape[:2]; x0, y0, w, h = box; x = ((x0 + np.linspace(0, 1, W) * w) + 310) / 620; y = ((y0 + np.linspace(0, 1, H) * h) + 235) / 815
     t = np.clip((x[None, :] - .24) / .5 * .62 + y[:, None] * .42, 0, 1)[..., None]; c = a[..., :3] / 255; l = (c @ np.array([.3, .59, .11]))[..., None]; k = np.clip((l - .1) / .12, 0, 1)   # k: leave the ink alone
     c = l + (c - l) * .97; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .74) * k; L = np.array([1.03, 1.03, 1.02]) * (1 - t) + np.array([.93, .93, .97]) * t
-    a[..., :3] = np.clip(c * L * 255 + 6, 0, 255); Image.fromarray(a.astype("uint8")).save(path)
+    a[..., :3] = np.clip(c * L * 255 + 6, 0, 255); im = Image.fromarray(a.astype("uint8")); im = im.resize((round(W * .66), round(H * .66)), Image.LANCZOS) if path.rsplit("_", 1)[-1][:-4].isdigit() else im; im.save(path)
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); jobs = []; meta = {}
     def doc(n, box): d = V.M.Doc(n, seed=9); d.clean = False; d.vb = box; return d
-    for n, q in RC.CAST.items():
+    for n, q in CAST.items():
+        if ONLY and n not in ONLY: continue
         add = lambda k, d, box, off: (setattr(d, "vb", box), jobs.append((f"{n}_{k}", d, box, off)))
         d = V.draw(n, torso=True); add("torso", d, TB, (0, 0))
         if n == "mailman": d = doc("mbag", TB); bag(d); add("bag", d, TB, (0, 0))
@@ -64,6 +69,7 @@ if __name__ == "__main__":
         d.add(f'<path d="M -98,-66 Q 0,-34 98,-66 L 99,-40 Q 60,-20 0,-17 Q -60,-20 -99,-40 Z" fill="#8E86B0" opacity=".34"/>')   # the hat shades the forehead
         add("skull", d, HB, (0, 75)); add("hat", V.draw(n, "neutral", True, part="hat"), HB, (0, 75))
         d = V.draw(n + "_b", torso=True); add("torso_b", d, TB, (0, 0)); add("skull_b", V.draw(n + "_b", "neutral", True, part="skull"), HB, (0, 75)); add("hat_b", V.draw(n + "_b", "neutral", True, part="hat"), HB, (0, 75))
+        if CAST is not RC.CAST: import turn_parts as TP; TP.frames(n, doc, add, TB, HB); add("skull", V.draw(n + "_b", "neutral", True, part="skull"), HB, (0, 75))
         for k in RC.MOODS + ["blink"]:
             for s, l in ((("_l", -1), ("", 0), ("_r", 1)) if k != "blink" else (("", 0),)): LOOK[0] = l; d = doc(f"{n}e{k}{s}", EB); wrap(d, q, lambda: RC.eyes(d, k, q["brow"])); add(f"e_{k}{s}", d, EB, (0, 75))
         LOOK[0] = 0
@@ -103,9 +109,9 @@ if __name__ == "__main__":
             bx = (70, 40, 150, 165); d = doc("letterfree", bx); RC.letter(d, 144, 98, 12, 96, 64); add("h_letterfree", d, bx, (0, 0)); hs["letterfree"] = dict(box=[-74, -58, 150, 165], held=1)
         for h in RB.EXTRA.get(n, []): held(h["k"], h["item"], h["g"], h["box"], RH.BACKS.get(h["k"]))
         wt, wb = q["w"]; hx, hy, rot = q["head"]
-        meta[n] = dict(bot=90 + (q["bot"] - 90) * V.S, wt=wt * V.S, wb=wb * V.S, head=[hx, hy + 16, rot], legs=[l[1][0] * .86 for l in q["legs"]], hands=hs, rest=rest)
+        meta[n] = dict(bot=90 + (q["bot"] - 90) * V.S, wt=wt * V.S, wb=wb * V.S, head=[hx, hy + 16, rot], legs=[l[1][0] * .86 for l in q["legs"]], hands=hs, rest=rest, **({"turn": TP.STEP} if CAST is not RC.CAST else {}))
     tmp = os.path.join(os.path.dirname(os.path.abspath(out)), "_svg_road"); os.makedirs(tmp, exist_ok=True); args = []
     for k, d, *_ in jobs: open(f"{tmp}/{k}.svg", "w").write(d.svg()); args.append((f"{tmp}/{k}.svg", f"{out}/{k}.png"))
     ps = [subprocess.Popen(["node", V.REND, "2.6"] + [x for p in args[k::4] for x in p]) for k in range(4)]; assert not any(p.wait() for p in ps)
     with ProcessPoolExecutor(4) as ex: list(ex.map(soft_lit, [f"{out}/{j[0]}.png" for j in jobs], [(j[2][0] + j[3][0], j[2][1] + j[3][1], j[2][2], j[2][3]) for j in jobs]))
-    json.dump(dict(moods=RC.MOODS, boxes=dict(torso=TB, head=HB, boot=BB, eyes=EB, mouth=MB), who=meta), open(f"{out}/puppets.json", "w")); print(len(jobs), "layers")
+    old = json.load(open(f"{out}/puppets.json"))["who"] if ONLY and os.path.exists(f"{out}/puppets.json") else {}; meta = {**old, **meta}; json.dump(dict(moods=RC.MOODS, boxes=dict(torso=TB, head=HB, boot=BB, eyes=EB, mouth=MB), who=meta), open(f"{out}/puppets.json", "w")); print(len(jobs), "layers")
