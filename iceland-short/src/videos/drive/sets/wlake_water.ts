@@ -65,6 +65,8 @@ uniform vec3 deepColor;
 uniform vec3 skyAmb;
 uniform float level;
 uniform vec4 ripples[8];    // x, z, amplitude, phase
+uniform vec4 lamps[8];      // lamps over the water: place, strength (0 = none); each draws a broken golden streak toward the eye
+uniform vec3 lampC;
 varying vec4 mirrorCoord;
 varying vec4 worldPosition;
 #include <common>
@@ -80,7 +82,7 @@ void main() {
   #include <logdepthbuf_fragment>
   float t = time; vec2 p = worldPosition.xz, gS = vec2(0.0); float foam = 0.0, hS = 0.0;
   if (swell > 0.0) { p.y += bow.w * t; hS = wv(p, t, gS); vec2 wk = wake(flat2), wx = wake(flat2 + vec2(0.12, 0.0)), wz = wake(flat2 + vec2(0.0, 0.12)); gS = gS * swell + vec2(wx.x - wk.x, wz.x - wk.x) / 0.12 * 0.8;
-    float n1 = texture2D(normalSampler, p / 5.5).r * 0.5 + texture2D(normalSampler, p.yx / 1.9 + 0.3).g * 0.32 + texture2D(normalSampler, p / 0.62).r * 0.18, cap = smoothstep(0.30, 0.62, hS) * smoothstep(0.50, 0.62, texture2D(normalSampler, p / 47.0).r);
+    float n1 = texture2D(normalSampler, p / 5.5).r * 0.5 + texture2D(normalSampler, p.yx / 1.9 + 0.3).g * 0.32 + texture2D(normalSampler, p / 0.62).r * 0.18, cap = smoothstep(0.5, 0.9, swell) * smoothstep(0.30, 0.62, hS) * smoothstep(0.50, 0.62, texture2D(normalSampler, p / 47.0).r);
     float a = clamp(wk.y, 0.0, 1.0); foam = smoothstep(0.74 - a * 0.42, 1.0 - a * 0.36, n1 + 0.16 * a) * smoothstep(0.03, 0.22, a) + 0.75 * cap * smoothstep(0.5, 0.62, n1); foam = clamp(foam, 0.0, 1.0); }
   // slow gust patches: where the breeze touches the water the ripples are stronger (cat's paws), elsewhere glassy
   float gust = texture2D(normalSampler, p / 90.0 + vec2(t * 0.004, t * 0.003)).r;
@@ -111,6 +113,7 @@ void main() {
   vec3 Rv = reflect(-sunDirection, N);
   float sd = max(dot(V, Rv), 0.0);
   vec3 spec = sunColor * (pow(sd, 1400.0) * 90.0 + pow(sd, 160.0) * 3.0 + pow(sd, 24.0) * 0.12) * shadow;
+  for (int i = 0; i < 8; i++) { vec4 L = lamps[i]; if (L.w <= 0.0) continue; vec3 q = L.xyz - worldPosition.xyz; float d2 = dot(q, q); float k = max(dot(V, reflect(-q / sqrt(d2), N)), 0.0); spec += lampC * L.w * (pow(k, 900.0) * 60.0 + pow(k, 120.0) * 2.2 + pow(k, 14.0) * 0.05) * 40.0 / (40.0 + d2); }
   // body colour: light scattered up from inside the water (sky + a little sun), darker in shadow
   vec3 body = deepColor * (skyAmb + sunColor * max(sunDirection.y, 0.0) * 0.35 * mix(0.55, 1.0, shadow));
   // shallow edge from the depth map
@@ -123,7 +126,7 @@ void main() {
   // lapping line on the beach
   float lap = smoothstep(0.06, 0.0, dep) * (0.55 + 0.45 * sin(t * 1.4 + p.x * 0.8 + p.y * 0.5)) * smoothstep(0.0, 0.01, dep + 0.003);
   col = mix(col, vec3(0.92, 0.95, 0.97) * (skyAmb + sunColor * 0.4), lap * 0.5); a = max(a, lap * 0.5);
-  if (swell > 0.0) { col += deepColor * vec3(0.55, 1.0, 0.95) * 0.55 * smoothstep(0.1, 0.8, hS) * max(sunDirection.y, 0.2); col = mix(col, vec3(0.93, 0.96, 0.98) * (skyAmb * 0.42 + sunColor * 0.5 * mix(0.4, 1.0, shadow)), foam * 0.92); }
+  if (swell > 0.0) { col += deepColor * vec3(0.55, 1.0, 0.95) * 0.55 * swell * smoothstep(0.1, 0.8, hS) * max(sunDirection.y, 0.2); col = mix(col, vec3(0.93, 0.96, 0.98) * (skyAmb * 0.42 + sunColor * 0.5 * mix(0.4, 1.0, shadow)), foam * 0.92); }
   gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -147,6 +150,7 @@ export class LakeWater extends THREE.Mesh {
       sunColor: { value: new THREE.Color("#fff0d8") }, sunDirection: { value: new THREE.Vector3(0, 1, 0) }, eye: { value: new THREE.Vector3() },
       deepColor: { value: new THREE.Color(o.deep ?? "#0d2a26") }, skyAmb: { value: new THREE.Color("#9fb8d6") }, level: { value: o.level ?? 0 },
       swell: { value: o.swell ?? 0 }, bow: { value: new THREE.Vector4(...(o.bow ?? [0, 0, 0, 0])) },
+      lamps: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, lampC: { value: new THREE.Color("#ffa24a") },
       ripples: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) } }]);
     const mat = new THREE.ShaderMaterial({ name: "LakeWater", uniforms: uni, vertexShader: VS, fragmentShader: FS, lights: true, fog: true, transparent: true, depthWrite: true });
     super(geo, mat);
@@ -158,6 +162,7 @@ export class LakeWater extends THREE.Mesh {
     this.onBeforeRender = (renderer, scene, camera) => this.mirror(renderer, scene, camera as THREE.PerspectiveCamera);
   }
   setRipple(i: number, x: number, z: number, amp: number, phase = 0) { (this.uni.ripples.value as THREE.Vector4[])[i].set(x, z, amp, phase); }
+  setLamp(i: number, x: number, y: number, z: number, k: number, c?: string) { (this.uni.lamps.value as THREE.Vector4[])[i].set(x, y, z, k); if (c) (this.uni.lampC.value as THREE.Color).set(c); }
   tick(t: number, sunDir: THREE.Vector3, sunColor?: THREE.Color) { this.t = t; this.uni.time.value = t; this.uni.sunDirection.value.copy(sunDir).normalize(); if (sunColor) this.uni.sunColor.value.copy(sunColor); }
   private mirror(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     const eyeP = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld); this.uni.eye.value.copy(eyeP);

@@ -4,7 +4,7 @@
 //   air      haze that grows with distance and glows toward the sun
 //   gloss    every material answers light in its own way: worn stone and paint shine a little, plaster and brick do not; gaps and joints stay dark
 import * as THREE from "three";
-export type Rig = { sun?: [number, number, number]; sunI?: number; /** keep the set's own lights and only scale them: sun, sky fill, reflections */ keyK?: number; hemiK?: number; envK?: number; sunC?: string; hemi?: number; sky?: string; ground?: string; env?: number; around?: "quay" | "sea" | "room"; shR?: number; /** size of the sun disc: how fast shadow edges soften */ pen?: number; ao?: number; aoR?: number; aoC?: string; fog?: { c: string; near: number; len: number }; gloss?: number; tone?: "neutral" | "agx" | "aces"; expo?: number; dof?: number };
+export type Rig = { sun?: [number, number, number]; sunI?: number; /** keep the set's own lights and only scale them: sun, sky fill, reflections */ keyK?: number; hemiK?: number; envK?: number; sunC?: string; hemi?: number; sky?: string; ground?: string; env?: number; around?: "quay" | "sea" | "room" | "dusk"; shR?: number; /** size of the sun disc: how fast shadow edges soften */ pen?: number; ao?: number; aoR?: number; aoC?: string; fog?: { c: string; near: number; len: number }; gloss?: number; tone?: "neutral" | "agx" | "aces"; expo?: number; dof?: number };
 /** shared by every material made with geokit's surface() */
 export const RIGU = { gloss: { value: 0 } };
 let patched = false;
@@ -33,13 +33,17 @@ export function patchShaders() {
   C.fog_fragment = C.fog_fragment.replace("float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );", `float fogFactor; vec3 airC = fogColor;
 		if ( fogNear < 0.0 ) { fogFactor = 1.0 - exp( - max( 0.0, vFogDepth + fogNear ) / fogFar );
 			#if defined( STANDARD ) && NUM_DIR_LIGHTS > 0
-				float sg = pow( max( dot( normalize( - vViewPosition ), directionalLights[ 0 ].direction ), 0.0 ), 3.0 ); airC = mix( airC, vec3( 1.0, 0.74, 0.46 ), 0.6 * sg );
+				float sg = pow( max( dot( normalize( - vViewPosition ), directionalLights[ 0 ].direction ), 0.0 ), 3.0 ); airC = mix( airC, directionalLights[ 0 ].color.b > directionalLights[ 0 ].color.r ? vec3( 0.42, 0.48, 0.80 ) : vec3( 1.0, 0.74, 0.46 ), 0.6 * sg );
 			#endif
 		} else fogFactor = smoothstep( fogNear, fogFar, vFogDepth );`).replace("mix( gl_FragColor.rgb, fogColor, fogFactor )", "mix( gl_FragColor.rgb, airC, fogFactor )");
 }
 const ENV = new Map<string, THREE.Texture>();
 /** what shiny things mirror and where the soft light comes from */
 function around(r: THREE.WebGLRenderer, kind: string, sun: THREE.Vector3) {
+  if (kind === "dusk") { /* blue evening: a last pale band low down, the moon, a row of lit windows on one side, a lit ship on the other */ const key = kind + sun.toArray().map((x) => x.toFixed(2)); let e = ENV.get(key); if (e) return e; const S = new THREE.Scene(); S.add(new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { s: { value: sun } }, vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }", fragmentShader: "varying vec3 p; uniform vec3 s; void main(){ vec3 d = normalize(p); float e = max(d.y, 0.0), c = max(dot(d, s), 0.0); vec3 a = mix(vec3(0.42,0.34,0.44), vec3(0.06,0.11,0.30), pow(e, 0.45)); a += vec3(0.5,0.6,0.95) * (0.35 * pow(c, 8.0) + 1.6 * pow(c, 90.0)) + vec3(16.0,18.0,24.0) * smoothstep(0.992, 0.997, c); gl_FragColor = vec4(a, 1.0); }" })));
+    const B = (w: number, h: number, d: number, c: string, k: number, x: number, y: number, z: number) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); o.position.set(x, y, z); S.add(o); }; { const g = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color("#2c2c48").multiplyScalar(0.6) })); g.rotation.x = -Math.PI / 2; g.position.y = -1.6; S.add(g); }
+    for (let i = 0; i < 9; i++) { B(6, 7, 5.6, "#3a3450", 0.4, -11, 1.9, 14 - i * 6); for (let j = 0; j < 4; j++) B(0.1, 1.2, 0.8, "#ffb052", 5, -7.9, 0.6 + (j % 2) * 2.6, 13 - i * 6 + j * 1.2); B(0.3, 0.4, 0.3, "#ffb860", 26, 0.2, 2.4, 8 - i * 9); } B(4, 8, 70, "#6a6680", 0.35, 6.4, 2.4, -14); for (let i = 0; i < 16; i++) B(0.1, 0.5, 0.5, "#ffb052", 7, 4.3, 2.2 + (i % 2), 12 - i * 3.4);
+    const pm = new THREE.PMREMGenerator(r); e = pm.fromScene(S, 0.012).texture; pm.dispose(); ENV.set(key, e); return e; }
   const key = kind + sun.toArray().map((x) => x.toFixed(2)); let e = ENV.get(key); if (e) return e; const S = new THREE.Scene(), room = kind === "room";
   S.add(new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { s: { value: sun }, k: { value: room ? 0.25 : 1 } }, vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: "varying vec3 p; uniform vec3 s; uniform float k; void main(){ vec3 d = normalize(p); float e = max(d.y, 0.0), c = max(dot(d, s), 0.0); vec3 a = mix(vec3(0.80,0.84,0.90), vec3(0.22,0.34,0.60), pow(e, 0.6)); a += vec3(1.0,0.66,0.34) * (0.5 * pow(c, 6.0) + 1.4 * pow(c, 48.0)) + vec3(26.0,19.0,11.0) * smoothstep(0.990, 0.996, c); gl_FragColor = vec4(a * k, 1.0); }" })));

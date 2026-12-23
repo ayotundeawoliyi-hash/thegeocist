@@ -48,3 +48,25 @@ A still is always the first frame of a fresh page, so bugs that build up or appe
 - The first half second of a shot is the fastest camera move; then it creeps. Nothing is ever still.
 - Captions: Montserrat 800, 78 px, thin black outline, at 69 % of the height.
 - Vehicles: real models with an open licence (`sets/vtruck.ts`, Sprinter cab, Apache 2.0). Webots "licensed for use only with Webots" files are off limits.
+
+## Environment presets (`src/videos/drive/preset.ts`)
+
+A preset is the whole finish of a place at one hour: key light, sky fill, reflections, haze, water, lamps, wet ground, colour on the flat characters, grade, lens, and the checks.
+
+```ts
+const P = PRESETS.blueHour;
+RUN.rig = () => P.rig;               // light, haze, contact shade, shadow softness
+buildHarbor(root, P);                // sky, moon, water, lit windows, lamps, wet stones, mist, foreground props
+{ name: "harbor", grade: P.grade, shots: [shot(..., { sunDir: P.rig.sun, dof: P.lens.dof })] }
+```
+
+Rules that make it look finished:
+1. The key light comes from exactly where the moon or sun stands in the picture (`body`).
+2. Cool light everywhere at low strength, warm light only where a lamp, window or fire can be seen. Never one even brightness.
+3. Every lamp over water also gets `water.setLamp(i, x, y, z, strength)`: it draws the broken golden streak.
+4. Wet ground = darker colour and half the roughness on the stones, plus small mirror puddles (`wet`). Not a shiny sheet.
+5. Foreground, middle, distance: something close to the lens, the action, then a town that fades into the haze colour.
+6. A lamp's light source stands at least 1.5 m from the nearest surface, or it burns a white spot.
+7. Before showing anything: `python3 -I puppy-short/qc.py FRAMES` (never more than 3 full-size renders at once: 15 GB of memory), then full-size crops of every hand, foot, rope and edge.
+
+The opening in the preset: props `{"only":"harbor","hero":"blueHour"}`. Its sound map: `puppy-short/hero_sound.py`.
