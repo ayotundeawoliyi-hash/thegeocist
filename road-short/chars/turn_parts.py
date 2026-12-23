@@ -114,7 +114,8 @@ def h_night(d, th):
     def tail():
         clean_shape(d, f"M {-30 if tx < 0 else 30},-150 C {tx*.75:.1f},-158 {tx*1.18:.1f},-120 {tx*1.12:.1f},-34 L {tx*.94:.1f},-36 C {tx*.9:.1f},-80 {tx*.62:.1f},-96 {8 if tx < 0 else -8},-104 Z", c, light=.12, dark=.24, inner=lambda d: d.add("".join(f'<path d="M {tx*(.3+k*.2):.1f},{-166+k*k*7} L {tx*(.18+k*.2):.1f},{-84+k*k*4}" stroke="{r}" stroke-width="11"/>' for k in range(1, 4)) + f'<path d="M {tx*.8:.1f},-62 L {tx*1.25:.1f},-62" stroke="{r}" stroke-width="11"/>'))
         clean_shape(d, f"M {tx*1.03-19:.1f},-22 C {tx*1.03-20:.1f},-48 {tx*1.03+20:.1f},-48 {tx*1.03+19:.1f},-22 C {tx*1.03+20:.1f},4 {tx*1.03-20:.1f},4 {tx*1.03-19:.1f},-22 Z", "#FFFDF8", light=.1, dark=.2)
-    if not front: tail()
+    if not front:   # gone round the back: only what sticks out past the head is seen
+        k = d.clip('<path clip-rule="evenodd" d="M -400,-400 H 400 V 400 H -400 Z M -108,0 A 108,108 0 1 0 108,0 A 108,108 0 1 0 -108,0 Z"/>'); d.add(f'<g clip-path="url(#{k})">'); tail(); d.add("</g>")
     q = Pr(th, lambda y: 108 * math.sqrt(max(.01, 1 - ((y + 50) / 112) ** 2)) if y < -50 else 108)
     clean_shape(d, "M -106,-54 C -112,-112 -70,-158 0,-160 C 70,-158 112,-112 106,-54 C 56,-40 -56,-40 -106,-54 Z", c, light=.1, dark=.22, inner=lambda d: [q.ln(d, [(l, y) for y in range(-158, -40, 8)], r, 11, n=2) for l in range(0, 360, 30)])
     clean_shape(d, "M -110,-76 C -50,-60 50,-60 110,-76 L 108,-46 C 50,-30 -50,-30 -108,-46 Z", "#FFFDF8", light=.08, dark=.2, inner=lambda d: [q.ln(d, [(l, -70), (l + 3, -38)], "#CFC6D2", 3, n=2) for l in range(0, 360, 10)])
