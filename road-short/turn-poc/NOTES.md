@@ -14,3 +14,10 @@ To do: moustache and glove cuff shapes in profile, cloth texture, other eight ch
 - Post office set: `iceland-short/src/videos/drive/sets/rpost.ts`; the figure on a card: `sets/rround.ts`; stills: `dev/postfilm.tsx` (frame 0 with him, 3 empty front, 2 window).
 - Preview: `BG=<folder with bg_wide.jpg, bg_close.jpg> node render.cjs film OUT 0 530`. The backdrop there is a still, so the sign does not move yet.
 - To do: mouth in full profile, relaxed wrist when his left hand lifts, sign interaction in the live set.
+
+## Sign scene (8 s, live 3D set)
+- Acting + sign physics: `signscene.js`; scene + camera: `iceland-short/src/videos/drive/dev/signfilm.tsx`; quiet effects: `sign_sound.py`. About 3 s a frame at 1080p, four parts in parallel.
+- Face: features are flat drawings pinned to a spot on the head (`sticker` in `figure.js`), flat fills, no shading on head, hair or cap. The user rejected anything that bends round the ball ("Face looks 3d").
+- Reference camera, measured: bursts of 20-60 % zoom a second that ease out, sideways slides of 10-25 % of the width a second, then near rest. Ours: a spring chasing framings (`CK`), small tilts, a foreground object on the pull-back.
+- `RoundMan.turn` redraws him from the camera's real angle; `RoundMan.local` + `grip` lock the hand to the sign.
+- To do: open hands in the shrug look like fans; sign is cropped in the closest framing.
