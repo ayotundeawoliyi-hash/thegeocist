@@ -19,7 +19,9 @@ LOOKS.G = { sun: [0.62, 0.44, 0.66], day: { sky: "#a9a4e6", ground: "#a0847e", h
 // E / F: measured on the reference: a quarter of the picture is really dark, few pixels are near white, the sun side stays bright
 LOOKS.E = { ...LOOKS.B, day: { ...LOOKS.B.day, hemi: 1.05, keyI: 5.2, env: 0.34 }, tone: { expo: 0.86, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.95 } };
 LOOKS.F = { ...LOOKS.B, day: { ...LOOKS.B.day, hemi: 0.7, keyI: 5.6, env: 0.24 }, tone: { expo: 0.8, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.95 } };
-const LK = LOOKS[(getInputProps() as { look?: string }).look ?? "G"]; Object.assign(GOLDEN, LK.day); RUN.look = LK.tone;
+// H: the light of our earlier films at half past five: the same low sun, but the wall keeps its own colour and the shade is soft and blue, not orange against navy
+LOOKS.H = { sun: [0.62, 0.52, 0.66], day: { sky: "#b4c0ec", ground: "#93879a", hemi: 1.25, key: "#ffe3bf", keyI: 4.3, env: 0.36 }, tone: { expo: 0.84, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.92, calmR: 0.2, calmB: 0.2 } };
+const LK = LOOKS[(getInputProps() as { look?: string }).look ?? "H"]; Object.assign(GOLDEN, LK.day); RUN.look = LK.tone;
 RUN.neutral = true; RUN.end = 55.35; RUN.flashes = []; RUN.capPx = 82; RUN.capY = 0.765; RUN.caps = ROAD_CAPS;
 // Measured on the reference: every scene change is a plain cut on a word, with the camera already gliding on both sides of it.
 // a swing out of one scene into the next, or a flight INTO a thing and out of a like thing somewhere else (receiver -> receiver, slab -> chocolate, concrete -> concrete)
