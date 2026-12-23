@@ -10,7 +10,7 @@ import { sky } from "./lsky";
 import { limewash, stones } from "./lhouse";
 needPH(["wine_barrel_01", "wooden_crate_01", "painted_wooden_bench", "wicker_basket_01", "rock_moss_set_01", "wooden_bucket_01"]);
 export const FR = 3.1, HOME: V3 = [FR, 0, -1.2];
-export const SUMMER: Mood = { sky: "#bccbf0", ground: "#b39c88", hemi: 1.7, key: "#fff0d6", keyI: 4.8, fog: "#c3d6f2", fn: 40, ff: 190, env: 0.38 };
+export const SUMMER: Mood = { sky: "#b4c0ec", ground: "#93879a", hemi: 1.35, key: "#ffd9a4", keyI: 5.4, fog: "#c3d6f2", fn: 40, ff: 190, env: 0.36 };
 export const EVE: Mood = { sky: "#8ea2dc", ground: "#8a86b4", hemi: 1.45, key: "#b8c8ff", keyI: 1.7, fog: "#5a6aa8", fn: 20, ff: 110, env: 0.4 };
 const SNOW = () => std("#f3f6ff", { roughness: 0.92 });
 const serif = (px: number) => `700 ${px}px "DejaVu Serif", Georgia, serif`;
