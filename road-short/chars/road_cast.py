@@ -161,7 +161,7 @@ def eyes(d, m, brow):
     elif m == "thinking": ring(d, L, -12, 9, -12); ring(d, R, -12, 9, -12)
     elif m in ("angry", "yell"): b((-32, 20), (-32, -20)); lid(d, L, -12, 14); lid(d, R, -12, -14)
     elif m == "grit": b((-30, 24), (-30, -24)); lid(d, L, -10, 18, 2, 10); lid(d, R, -10, -18, 2, 10)
-    elif m == "blink": ln(d, "M -56,-10 L -13,-10", 6.4); ln(d, "M 13,-10 L 56,-10", 6.4)
+    elif m == "blink": ln(d, "M -55,-13 Q -34,-3 -13,-12", 6.4); ln(d, "M 13,-12 Q 34,-3 55,-13", 6.4)
 def hole(d, rx, ry, y=66, x=4): d.add(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#4A1C26" stroke="{K}" stroke-width="5.6"/>')
 def grin(d, w, h, t=52):
     a = w / 2; p = f"M {-a},{t} L {a},{t} C {a},{t+h*.7:.1f} {a*.5:.1f},{t+h} 0,{t+h} C {-a*.5:.1f},{t+h} {-a},{t+h*.7:.1f} {-a},{t} Z"
