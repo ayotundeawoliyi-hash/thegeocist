@@ -19,10 +19,15 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   vec2 d = uv - 0.5;
   vec2 o = d * ca;
   vec3 c = vec3(texture2D(inputBuffer, uv + o).r, inputColor.g, texture2D(inputBuffer, uv - o).b);
-  if (clean > 0.5) {   // bright, clean and crisp: no grain, no fringes, no tint; gently opened shadows and a little sharpening
+  if (clean > 0.5) {   // bright, clean and crisp: no grain, no fringes, no tint; shadows, midtones and highlights set apart, crisp materials
     vec2 px = 1.0 / resolution; vec3 m = inputColor.rgb; vec3 q = texture2D(inputBuffer, uv + vec2(px.x, 0.0)).rgb + texture2D(inputBuffer, uv - vec2(px.x, 0.0)).rgb + texture2D(inputBuffer, uv + vec2(0.0, px.y)).rgb + texture2D(inputBuffer, uv - vec2(0.0, px.y)).rgb;
     vec3 g = pow(max(m, 0.0), vec3(1.0 / 2.2)), a = pow(max(q * 0.25, 0.0), vec3(1.0 / 2.2)); g += clamp((g - a) * 0.55, -0.06, 0.06);
-    float y = dot(g, vec3(0.2126, 0.7152, 0.0722)); g += 0.045 * smoothstep(0.05, 0.25, y) * (1.0 - smoothstep(0.25, 0.8, y)); g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.08);
+    float y = dot(g, vec3(0.2126, 0.7152, 0.0722)); vec2 pw = 7.0 / resolution; vec3 w = texture2D(inputBuffer, uv + pw).rgb + texture2D(inputBuffer, uv - pw).rgb + texture2D(inputBuffer, uv + vec2(pw.x, -pw.y)).rgb + texture2D(inputBuffer, uv + vec2(-pw.x, pw.y)).rgb; float yw = dot(pow(max(w * 0.25, 0.0), vec3(1.0 / 2.2)), vec3(0.2126, 0.7152, 0.0722));
+    float y2 = y + clamp((y - yw) * 0.22, -0.035, 0.035);                                   // clarity: the relief of brick, wood and stone
+    y2 -= 0.036 * smoothstep(0.08, 0.3, y) * (1.0 - smoothstep(0.34, 0.6, y));               // shadows: firmer, but never crushed (nothing below 0.08 moves)
+    y2 += 0.012 * smoothstep(0.45, 0.6, y) * (1.0 - smoothstep(0.6, 0.8, y));               // midtones keep their light
+    y2 = y2 > 0.84 ? 0.84 + (y2 - 0.84) * 0.82 : y2;                                        // highlights: whites stay clean and keep their detail
+    g *= clamp(y2 / max(y, 0.02), 0.6, 1.3); float hi = max(g.r, max(g.g, g.b)), lo = min(g.r, min(g.g, g.b)); g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.02 + 0.15 * smoothstep(0.05, 0.2, hi - lo) * (1.0 - smoothstep(0.35, 0.65, hi - lo)));
     outputColor = vec4(pow(clamp(g, 0.0, 1.0), vec3(2.2)), inputColor.a); return;
   }
   // perc = 1: grade in display (gamma) space, so saturation/contrast cannot crush dark channels to zero
