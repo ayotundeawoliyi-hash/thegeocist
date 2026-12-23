@@ -1,7 +1,7 @@
 // THE FILM: "Why Does This Road Get Shorter Every Day?" Times are seconds of the voice. Render a part with a frame range.
 import React from "react"; import * as THREE from "three"; import { Composition, getInputProps, registerRoot } from "remotion";
 import { makeShort } from "../Short"; import { Key, Look, RUN, SetModule, ShotSpec, V3, keys } from "../core"; import { GOLDEN, buildStreet } from "../sets/rstreet"; import type { Mood } from "../sets/vkit"; import { nightCast } from "../sets/rnight"; import { DESK, buildPolice } from "../sets/rpolice"; import { dayCast } from "../sets/rday"; import { arrive } from "../sets/rarrive"; import { buildChoc, buildEdge, buildRussia, buildUnder } from "../sets/rplaces"; import { Bits } from "../sets/rbits";
-import { RoadPuppet, needRoadPuppets, key, at, blinks } from "../sets/rpuppet"; import { ROAD_CAPS } from "../roadWords";
+import { ACT, acted, RoadPuppet, needRoadPuppets, key, at, blinks } from "../sets/rpuppet"; import { ROAD_CAPS } from "../roadWords";
 needRoadPuppets(["mailman", "boss", "digger", "crane", "driver", "cop", "cop2", "neighbor", "barber"]);
 /** three daylight set-ups to compare (input prop "look"): where the sun stands, how strong it is, how cool and how strong the sky fill is, exposure, tone curve */
 const LOOKS: Record<string, { sun: V3; day: Partial<Mood>; tone: Look }> = {
@@ -45,7 +45,7 @@ const SETS: SetModule[] = [
     shot("mud", 42.6, [[42.6, [0.9, 1.9, 3.0], [-0.7, 0.75, -8], 44], [44.6, [0.7, 1.75, 1.0], [-0.8, 0.7, -6.5], 44], [46.6, [0.45, 1.6, -0.6], [-0.75, 0.55, -6.5], 42]], { focus: [-0.6, 0.9, -6] }),
     shot("boss", 46.6, [[46.6, [-1.3, 1.45, 10.2], [0.35, 0.98, 4.9], 45], [47.7, [-1.2, 1.4, 10.0], [0.6, 0.95, 5.0], 45], [48.7, [-1.3, 1.35, 10.6], [0.8, 0.9, 5.2], 45], [49.8, [-1.9, 1.5, 12.8], [1.1, 0.8, 8.4], 47]], { focus: (t) => [0.8, 1, t < 48.7 ? 5 : 5 + (t - 48.7) * 3] }),
   ], build: (root) => {
-    const S = buildStreet(root, false), N = nightCast(S), D = dayCast(S), A = arrive(S, N); return { root: S.root, update: (c) => { const night = c.t >= 14.5 && c.t < 28.5; S.update(c, night); N.show(night); D.G.visible = !night; if (!night) { A.hide(); D.update(c); } else { D.stones.visible = false; D.reset(); S.CR.visible = true; S.HOLE.visible = c.t > 20.35; S.WORKS.visible = c.t > 23; A.trucks(c.t); if (c.t < 23) A.update(c); else { A.hide(); N.show(true); S.road((q, k) => k <= -1 || S.GONE.has(`${q}:${k}`)); N.update(c); } } } }; } },
+    const S = buildStreet(root, false), N = nightCast(S), D = dayCast(S), A = arrive(S, N); return { root: S.root, update: (c) => { const night = c.t >= 14.5 && c.t < 28.5; if (ACT.probe == null) S.update(c, night); N.show(night); D.G.visible = !night; if (!night) { A.hide(); D.update(c); } else { D.stones.visible = false; D.reset(); S.CR.visible = true; S.HOLE.visible = c.t > 20.35; S.WORKS.visible = c.t > 23; A.trucks(c.t); if (c.t < 23) A.update(c); else { A.hide(); N.show(true); S.road((q, k) => k <= -1 || S.GONE.has(`${q}:${k}`)); N.update(c); } } } }; } },
   { name: "choc", ink: 0.0001, grade: G, shots: [shot("choc", 22.15, [[22.15, [1.0, 2.7, 4.3], [0.12, 0.3, 0], 40], [23.2, [0.7, 2.3, 3.8], [0.2, 0.5, 0.1], 40]], { shadowR: 4, focus: [0.2, 0.3, 0.3] })], build: buildChoc },
   { name: "under", ink: 0.0001, grade: G, shots: [shot("under", 28.5, [[28.5, [-1.9, 1.5, 4.6], [-2.25, 1.2, -1], 44], [29.4, [-1.8, 1.3, 5.2], [-2.0, 0.95, -1], 46], [30.5, [-1.0, 0.3, 7.6], [-1.5, 0.0, -0.8], 47], [31.7, [-0.4, 0.5, 8.4], [-0.6, 0.1, -0.8], 47], [32.6, [1.6, 0.9, 9.4], [1.7, 0.35, -0.8], 47], [34.0, [2.3, 1.2, 8.6], [2.4, 0.75, -0.9], 47], [36.18, [2.9, 1.4, 8.0], [2.7, 0.95, -0.9], 47]], { shadowR: 10, dof: 0.5, focus: (t) => [t < 31 ? -2 : 1.8, 0.8, -0.9] })], build: buildUnder },
   { name: "russia", ink: 0.0001, grade: G, shots: [
@@ -54,4 +54,5 @@ const SETS: SetModule[] = [
   ], build: buildRussia },
   { name: "edge", ink: 0.0001, grade: G, shots: [shot("edge", 49.8, [[49.8, [-0.9, 1.15, 5.8], [0.4, 0.9, -9], 46], [51.0, [-1.2, 1.1, 5.6], [0.4, 0.75, -3], 46], [52.2, [-1.0, 1.35, 4.6], [-0.15, 1.05, -2], 44], [53.4, [-0.9, 1.4, 3.3], [-0.3, 1.2, -2], 43], [55.35, [-0.8, 1.35, 3.0], [-0.22, 1.18, -2], 43]], { shadowR: 12, focus: [0, 1.2, -2] })], build: buildEdge },
 ];
+/* everybody acts: see acted() */ for (const m of SETS) { const b = m.build; m.build = (root) => { const S = b(root); return { ...S, update: S.update && acted(S.update) }; }; }
 const C = makeShort(SETS); registerRoot(() => <Composition id="Dev" component={C} durationInFrames={Math.round(RUN.end * 30)} fps={30} width={1080} height={1920} />);

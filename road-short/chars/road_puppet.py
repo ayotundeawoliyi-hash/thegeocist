@@ -6,9 +6,10 @@ from concurrent.futures import ProcessPoolExecutor
 os.environ["CARDS"] = "1"
 import road_cast as RC
 from road_cast import V, C, INK, mix, ink
-import vodka_puppet as VP, road_backs as RB
+import vodka_puppet as VP, road_backs as RB, road_hands as RH
 V.P.update(RC.CAST); V.P.update({n + '_b': dict(q, hat=RB.BACK[n][0], fit=RB.BACK[n][1], marks=None) for n, q in RC.CAST.items()})
 TB, HB, BB, EB, MB, GB = (-185, 60, 370, 330), (-165, -250, 330, 375), (-65, -45, 130, 135), (-110, -90, 220, 150), (-80, 5, 160, 115), (-18, -72, 124, 140)
+CX = (-64, -60, 128, 110)
 fist = lambda x, y: dict(k="fist", at=[x, y])
 def right(item, y, box): return lambda w: (fist(-w * .72, 238), dict(k=item.__name__, item=item, g=(138, y, 6, 1), box=box))
 def bitten(n):
@@ -78,22 +79,29 @@ if __name__ == "__main__":
                 if k in ("c0", "c1", "t2c", "happyc"): crumbs(d)
             wrap(d, q, f); add(f"m_{k}", d, MB, (0, 75))
         d = doc(n + "boot", BB); V.boot(d, 0, 0, q["boots"], 1, 0, False); add("boot", d, BB, (0, 440)); d = doc(n + "bootb", BB); RC.boot_back(d, 0, 0, q["boots"]); add("boot_b", d, BB, (0, 440))
-        for k in ("fist", "open", "point"): d = doc(n + k, GB); glove(d, q, k); add("h_" + k, d, GB, (60, 200))
-        L, R = HANDS[n](q["w"][1] / 2); hs = {k: dict(box=GB) for k in ("fist", "open", "point")}; rest = {}
+        for k in ("fist", "open", "point"):
+            for b in ("", "b"): d = doc(n + k + b, RH.HX); RH.frame(d, RH.HX); RH.loose(d, q, k, bool(b)); add(f"h_{k}{b}", d, RH.HX, (60, 200))
+        for l in ("u", "o", "bu", "bo"): d = doc(n + "grip" + l, RH.HX); RH.frame(d, RH.HX); RH.grip(d, q, l); add(f"h_grip{l}", d, RH.HX, (60, 200))
+        for b in ("", "b"): d = doc(n + "cap" + b, CX); RH.frame(d, CX); RH.cap(d, q, bool(b)); add(f"h_cap{b}", d, CX, (60, 200))
+        d = doc(n + "cuff", RH.HX); RH.frame(d, RH.HX); d.add(RH._cuff(q["glove"][1])); add("h_cuff", d, RH.HX, (60, 200))
+        L, R = HANDS[n](q["w"][1] / 2); hs = {k: dict(box=RH.HX) for k in ("fist", "open", "point", "grip")}; hs["cap"] = dict(box=CX); rest = {}
+        def held(k, item, g, box, back=None):   # the thing alone; 0,0 = where the hand closes on it, off = from there to the wrist
+            x, y, r, _ = g; a = math.radians(r); rel = [box[0] - x, box[1] - y, box[2], box[3]]
+            for suf, f in (("", item), ("_b", back)):
+                if f: d = doc(n + "i" + k + suf, box); RH.frame(d, box); f(d); add(f"i_{k}{suf}", d, box, (0, 0))
+            hs[k] = dict(box=rel, held=1, off=[-40 * math.sin(a), 40 * math.cos(a)], **({"back": 1} if back else {})); return [x - 40 * math.sin(a), y + 40 * math.cos(a)]
         for s, h in (("L", L), ("R", R)):
-            if "item" in h:
-                x, y, r, fl = h["g"]; a = math.radians(r); w = (x - 40 * math.sin(a), y + 40 * math.cos(a)); d = doc(n + h["k"], h["box"]); RC.grip(d, q, w, w, x, y, r, h["item"], fl); add("h_" + h["k"], d, h["box"], (0, 0))
-                b = h["box"]
+            if h["k"] == "cane": d = doc("ncane", (-60, -40, 120, 320)); RH.frame(d, (-60, -40, 120, 320)); RH.cane(d); add("i_cane", d, (-60, -40, 120, 320), (110, 228)); hs["cane"] = dict(box=[-60, -40, 120, 320], held=1, cap=1, off=[-22, -20], tip=[-25, 257]); h["at"] = [90, 208]
+            elif "item" in h:
+                h["at"] = held(h["k"], h["item"], h["g"], h["box"], RH.BACKS.get(h["k"]))
                 if n == "cop":
-                    for i in (1, 2, 3): d = doc(f"{n}b{i}", b); RC.grip(d, q, w, w, x, y, r, bitten(i), fl); add(f"h_doughnut{i}", d, b, (0, 0)); hs[f"doughnut{i}"] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1)
-                hs[h["k"]] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1); h["at"] = list(w)
+                    for i in (1, 2, 3): held(f"doughnut{i}", bitten(i), h["g"], h["box"])
             rest[s] = dict(k=h["k"], at=h["at"])
         if n == "digger":   # the shovel alone, stuck in the ground
             b = hs["shovel"]["box"]; bx = (-200, 12, 115, 500); d = doc("shovelfree", bx); RC.shovel(d); add("h_shovelfree", d, bx, (0, 0)); hs["shovelfree"] = dict(box=b, held=1)
         if n == "mailman":   # the letter alone, falling
             bx = (70, 40, 150, 165); d = doc("letterfree", bx); RC.letter(d, 144, 98, 12, 96, 64); add("h_letterfree", d, bx, (0, 0)); hs["letterfree"] = dict(box=[-74, -58, 150, 165], held=1)
-        for h in RB.EXTRA.get(n, []):
-            x, y, r, fl = h["g"]; a = math.radians(r); w = (x - 40 * math.sin(a), y + 40 * math.cos(a)); b = h["box"]; d = doc(n + "x" + h["k"], b); RC.grip(d, q, w, w, x, y, r, h["item"], fl); add("h_" + h["k"], d, b, (0, 0)); hs[h["k"]] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1)
+        for h in RB.EXTRA.get(n, []): held(h["k"], h["item"], h["g"], h["box"], RH.BACKS.get(h["k"]))
         wt, wb = q["w"]; hx, hy, rot = q["head"]
         meta[n] = dict(bot=90 + (q["bot"] - 90) * V.S, wt=wt * V.S, wb=wb * V.S, head=[hx, hy + 16, rot], legs=[l[1][0] * .86 for l in q["legs"]], hands=hs, rest=rest)
     tmp = os.path.join(os.path.dirname(os.path.abspath(out)), "_svg_road"); os.makedirs(tmp, exist_ok=True); args = []
