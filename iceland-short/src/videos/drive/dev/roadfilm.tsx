@@ -7,18 +7,20 @@ needRoadPuppets(["mailman", "boss", "digger", "crane", "driver", "cop", "cop2", 
 const LOOKS: Record<string, { sun: V3; day: Partial<Mood>; tone: Look }> = {
   // A: sun low along the street; light rakes over the brick, long shadows run away from us
   A: { sun: [0.5, 0.62, 0.8], day: { sky: "#bfd2f6", ground: "#a39c9a", hemi: 1.75, key: "#fff3df", keyI: 6.2, env: 0.55 }, tone: { expo: 1.0, fill: 1, env: 1, sun: 1, toe: 0.02, mid: 0.0, knee: 0.9 } },
+  // D: A with exposure +0.15 EV, fill light 115 %, colours 92 % (G.sat), the same contrast; red-brown midtones and blue shade calmed
+  D: { sun: [0.5, 0.62, 0.8], day: { sky: "#d0dbf0", ground: "#a8a09b", hemi: 1.75, key: "#fff4e4", keyI: 6.2, env: 0.55 }, tone: { expo: 2 ** 0.15, fill: 1.15, env: 1.15, sun: 1, toe: 0.02, mid: 0.0, knee: 0.9, deep: 0.02, calmR: 0.26, calmB: 0.55 } },
   // B: sun from the right, as in the reference; shadows fall across the pavement, shade is cool
   B: { sun: [0.85, 0.72, 0.28], day: { sky: "#aec6f5", ground: "#989298", hemi: 1.7, key: "#fff0d8", keyI: 5.4, env: 0.5 }, tone: { expo: 1.0, fill: 1, env: 1, sun: 1, toe: 0.015, mid: 0.0, knee: 0.95 } },
   // C: sun behind on the right; bright edges, shadows come towards us, deepest shade
   C: { sun: [0.72, 0.62, -0.62], day: { sky: "#a6c0f4", ground: "#8f8a94", hemi: 1.6, key: "#ffecd0", keyI: 6.6, env: 0.45 }, tone: { expo: 1.0, fill: 1, env: 1, sun: 1, toe: 0.0, mid: 0.01, knee: 0.95 } },
 };
-const LK = LOOKS[(getInputProps() as { look?: string }).look ?? "B"]; Object.assign(GOLDEN, LK.day); RUN.look = LK.tone;
+const LK = LOOKS[(getInputProps() as { look?: string }).look ?? "D"]; Object.assign(GOLDEN, LK.day); RUN.look = LK.tone;
 RUN.neutral = true; RUN.end = 55.35; RUN.flashes = []; RUN.capPx = 82; RUN.capY = 0.765; RUN.caps = ROAD_CAPS;
 // scene changes: the camera swings to the right out of one scene and arrives in the next still swinging the same way
 RUN.whips = [2.42, 4.1, 5.55, 9.35, 11.9, 14.5, 22.15, 23.2, 28.5, 36.18, 42.6, 46.6, 49.8].map((t) => ({ t, out: true, in: true }));
 const swing = (t: number, q: { pos: V3; look: V3 }): V3 => { let a = 0; for (const w of RUN.whips!) { const d = t + 0.5 / 30 - w.t; if (d < 0 && d > -0.26) a = 0.8 * Math.pow(1 + d / 0.26, 2.2); else if (d >= 0 && d < 0.3) a = -0.8 * Math.pow(1 - d / 0.3, 2.6); } const x = q.look[0] - q.pos[0], z = q.look[2] - q.pos[2], c = Math.cos(a), s = Math.sin(a); return [q.pos[0] + x * c - z * s, q.look[1], q.pos[2] + x * s + z * c]; };
 const shot = (k: string, a: number, K: Key[], o: Partial<ShotSpec> = {}): ShotSpec => { const c = keys(K); return { key: k, a, tod: "day", fog: [60, 400], sunDir: LK.sun, shadowR: 11, dof: 0.9, cam: (u, t) => { const q = c(u, t); return { ...q, look: swing(t, q), pos: q.pos.map((x, i) => x + Math.sin(t * (1.1 + i * 0.35) + i) * 0.01) as typeof q.pos, roll: (q.roll ?? 0) + Math.sin(t * 0.8) * 0.003 }; }, ...o }; };
-const G = { sat: 0.02, con: 0, bright: 0.0, vig: 0.04, bloom: 0.12, bloomT: 0.95, ao: 0.9, aoColor: "#4c4a4e", clean: true };
+const G = { sat: LK === LOOKS.D ? 1.02 * 0.92 - 1 : 0.02, con: 0, bright: 0.0, vig: 0.04, bloom: 0.12, bloomT: 0.95, ao: 0.9, aoColor: "#4c4a4e", clean: true };
 const SETS: SetModule[] = [
   { name: "police", ink: 0.0001, grade: { ...G, bloom: 0.12 }, shots: [shot("police", 9.35, [[9.35, [-1.55, 1.62, 2.75], [-0.5, 1.6, -0.5], 41], [10.12, [0.75, 1.58, 3.1], [0.36, 1.56, -0.5], 42], [10.95, [0.35, 1.72, 4.15], [-0.02, 1.56, -0.5], 45], [11.9, [-0.85, 1.7, 3.7], [-0.08, 1.6, -0.5], 45]], { sunAz: 2.5, sunEl: 48, shadowR: 6, dof: 0.7, focus: [0, 1.5, -0.45] })], build: (root) => {
     const S = buildPolice(root), R = S.root, A = new RoadPuppet("cop2"), P = new RoadPuppet("cop"); A.position.set(-0.6, 0.3, -0.54); P.position.set(0.62, 0.3, -0.52); R.add(A, P); const col = ["#d99a52", "#f6dda6", "#f08ab0", "#b9793e", "#d99a52"], cr = [new Bits(R, col, 26, 0.0095, 0.28, 0.45, 9, undefined, 0.5), new Bits(R, col, 26, 0.0095, 0.28, 0.45, 19, undefined, 0.5)], mp = new THREE.Vector3();
