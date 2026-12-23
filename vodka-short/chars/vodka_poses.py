@@ -88,8 +88,8 @@ def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
     if OPT["hands"] == "skin":   # a soft mitten fist with a white cuff
         sk = d.lin([(0, "#FBE0CC"), (1, "#D9A488")], 0, 0, 0, 1); f = -1 if 90 < abs(a) else 1
         d.add(f'<g transform="translate({x},{y}) rotate({a:.1f}) scale(1.05,{1.05*f})"><path d="M -31,-16 L -15,-19 L -15,19 L -31,16 Z" fill="#fff" {ink(7)}/><path d="M -13,-16 C 0,-25 20,-25 28,-15 C 35,-6 34,10 26,17 C 16,24 -2,21 -13,16 Z" fill="{sk}" {ink(7)}/><path d="M 29,-7 L 18,-6 M 31,2 L 19,3 M 27,11 L 18,11" stroke="#8A5444" stroke-width="3" stroke-linecap="round"/><path d="M -4,-17 C 6,-14 12,-8 8,0" fill="none" stroke="#8A5444" stroke-width="3" stroke-linecap="round"/></g>'); return
-    """a solid black ball with a faint soft light so it reads round"""
-    d.add(f'<circle cx="{x}" cy="{y}" r="20" fill="{INK}"/><ellipse cx="{x-7}" cy="{y-9}" rx="7" ry="5" fill="#8A8298" opacity=".45" {d.blur(2)}/>')
+    """a plain flat black ball: no shine"""
+    d.add(f'<circle cx="{x}" cy="{y}" r="20" fill="{INK}"/>')
 
 
 def arm(d, p0, p1, p2, kind, cuff, flip=1):
@@ -134,6 +134,7 @@ def bent_fit(d, q, top, bot):
     """the outfit, squeezed to the tube, turned a little and bent along the spine in thin slices"""
     k = len(d.body); q["fit"](d, top, bot); art = "".join(d.body[k:]); del d.body[k:]; g = d.uid("fit")
     d.defs.append(f'<g id="{g}"><g transform="translate({q["turn"]},0) scale({q["sq"]},1)">{art}</g></g>')
+    if not q["bend"]: d.add(f'<use href="#{g}"/>'); return   # a straight body needs no slices (they leave faint lines)
     y = top - 20
     while y < bot + 30:
         c = d.clip(f'<rect x="-260" y="{y}" width="520" height="3.8"/>'); d.add(f'<g transform="translate({bend_at(y+1.5, top, bot, q["bend"]):.2f},0)"><g clip-path="url(#{c})"><use href="#{g}"/></g></g>'); y += 3
@@ -192,7 +193,7 @@ def draw(n, fkind=None, only_head=False, torso=False, part=None):
     front = []
     # arms behind the body
     d.add(f'<g transform="rotate({q["lean"]} 0 {hy}) translate(0,{top}) scale({S}) translate(0,{-top})">')
-    path = tube(top, bot, wt, wb, q["bend"]); d.add(f'<path d="{path}" fill="{INK}" {ink(12)} transform="translate(-2,2)"/>')
+    path = tube(top, bot, wt, wb, q["bend"], 40, q.get("rb", 66)); d.add(f'<path d="{path}" fill="{INK}" {ink(12)} transform="translate(-2,2)"/>')
     M.painted(d, path, q["coat"], rim="#E4ECF8", rim_op=.3, inner=lambda d: bent_fit(d, q, top, bot))
     cid = d.clip(f'<path d="{path}"/>'); d.defs.append(f'<filter id="{d.cid}_cloth" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.55 0.18" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .06  0 0 0 0 .1  1.6 0 0 0 -.62"/></filter><filter id="{d.cid}_worn" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .9  0 2.4 0 0 -1.15"/></filter>')
     d.add(f'<g clip-path="url(#{cid})"><rect x="-200" y="60" width="400" height="340" filter="url(#{d.cid}_cloth)" opacity=".5"/><rect x="-200" y="60" width="400" height="340" filter="url(#{d.cid}_worn)" opacity=".12"/><ellipse cx="0" cy="{top-6}" rx="{wt*.62}" ry="52" fill="{INK}" opacity=".5" {d.blur(9)}/></g>')
@@ -228,6 +229,7 @@ def draw(n, fkind=None, only_head=False, torso=False, part=None):
         d.add(f'<path d="M -176,104 L -120,104 L -128,158 L -168,158 Z" fill="#DCEFF6" fill-opacity=".85" {ink(7)}/><path d="M -172,126 L -124,126 L -130,154 L -166,154 Z" fill="#EADFA0"/><path d="M -168,110 L -164,146" stroke="#fff" stroke-width="6"/>')
         arm(d, (-46, 146), (-82, 212), (-140, 172), "fist", q["cuff"], -1)
         d.add('<path d="M -184,84 l -14,-16 M -148,82 l 0,-22 M -114,86 l 12,-16" stroke="#7FA64E" stroke-width="7" stroke-linecap="round"/>')
+    if q.get("prop"): q["prop"](d, q)
     hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2+16}) rotate({t} 0 90) scale(.9)">'); head(d, q, fkind or q["face"]); d.add('</g>')
     return d
 
