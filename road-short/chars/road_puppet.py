@@ -88,6 +88,7 @@ if __name__ == "__main__":
         for k in ("fist", "open", "point"):
             for b in ("", "b"): d = doc(n + k + b, RH.HX); RH.frame(d, RH.HX); RH.loose(d, q, k, bool(b)); add(f"h_{k}{b}", d, RH.HX, (60, 200))
         for l in ("u", "o", "bu", "bo"): d = doc(n + "grip" + l, RH.HX); RH.frame(d, RH.HX); RH.grip(d, q, l); add(f"h_grip{l}", d, RH.HX, (60, 200))
+        for l in "uo": d = doc(n + "hold" + l, RH.HX); RH.frame(d, RH.HX); RH.hold(d, q, l); add(f"h_hold{l}", d, RH.HX, (60, 200))
         for b in ("", "b"): d = doc(n + "cap" + b, CX); RH.frame(d, CX); RH.cap(d, q, bool(b)); add(f"h_cap{b}", d, CX, (60, 200))
         d = doc(n + "cuff", RH.HX); RH.frame(d, RH.HX); d.add(RH._cuff(q["glove"][1])); add("h_cuff", d, RH.HX, (60, 200))
         L, R = HANDS[n](q["w"][1] / 2); hs = {k: dict(box=RH.HX) for k in ("fist", "open", "point", "grip")}; hs["cap"] = dict(box=CX); rest = {}

@@ -33,6 +33,13 @@ def grip(d, q, layer):
     if layer == "bo":
         F = [((30, -17), (55, -19)), ((32, -6), (62, -6.5)), ((32, 6), (62, 6.5)), ((30, 17), (55, 18))]; top = _bars(d, F, c, 9.5)
         d.add(f'<path d="M 8,-17 C 18,-25 34,-27 42,-22 L 42,22 C 34,26 18,23 8,17 Z" fill="{g}" {ink(8)}/>{top}<path d="M 36,-19 L 46,-19 L 46,19 L 36,19 Z" fill="{mix(c, "#ffffff", .1)}"/><path d="M 10,-14 C 18,-21 32,-22 42,-19 L 42,19 C 32,22 18,20 10,14 Z" fill="{mix(c, "#ffffff", .1)}"/><path d="M 44,-12 L 56,-13 M 44,0 L 60,0 M 44,12 L 56,12" {ink(4)}/>' + _darts(c, 18, 33) + _cuff(cf))
+def hold(d, q, layer):
+    """holding a picture by its side: the edge runs up the page at x = 38. o: the back of the hand stays outside the edge and four bent fingers close round it onto the front.
+    u: the thumb, which goes up behind the frame, and the ball of the thumb"""
+    c, cf = q["glove"]; g = _g(d, c); dk = mix(c, INK, .5); hi = mix(c, "#ffffff", .1)
+    if layer == "u": d.add(f'<path d="M 11,-6 C 8,-24 12,-45 24,-49 C 35,-52 42,-43 39,-31 C 37,-22 38,-14 38,-6 Z" fill="{g}" {ink(7.5)}/>'); return
+    F = [((36, -16), (57, -17)), ((37, -5.4), (62, -5.8)), ((37, 5.4), (61, 5.4)), ((35, 16), (54, 16))]; top = _bars(d, F, c, 9)
+    d.add(f'<path d="M 8,-15 C 14,-23 29,-26 38,-21 L 38,21 C 30,25 16,22 8,16 Z" fill="{g}" {ink(8)}/>{top}<path d="M 10,-13 C 17,-20 29,-22 41,-18 L 41,18 C 30,22 18,19 10,13 Z" fill="{hi}"/><path d="M 42,-10.6 L 53,-11 M 42,0 L 57,0 M 42,10.6 L 53,10.6" {ink(3.6)}/><path d="M 33,-16 Q 37,-15 37,-12 M 34,-5 Q 38,-4 38,-1 M 34,6 Q 38,7 37,10" fill="none" stroke="{dk}" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>' + _cuff(cf))
 def cap(d, q, back):
     """a hand resting on top of a stick's handle, drawn for the hand on the right of the picture (body to the left). 0,0 = the top of the handle under the palm.
     The back of the hand faces UP. Front: four fingers close over the handle, the thumb comes round from the body side. Back view: heel of the hand and the thumb."""

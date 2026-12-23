@@ -2,6 +2,7 @@
 // gradient sky dome (sun / moon disc + glow, stars at night), a ring of puffy flat-bottomed clouds that follows the
 // camera, the sun (shadowed directional light, placed relative to the camera view), hemisphere fill, a PMREM sky
 // environment for smooth gradient shading + glossy car paint, fog the colour of the horizon, and the flat cast.
+import { Rig, applyRig, patchShaders } from "./rig";
 import * as THREE from "three";
 import { Cast, Act, inSeat } from "./cast";
 
@@ -54,14 +55,14 @@ export class World {
   key = new THREE.DirectionalLight("#ffffff", 2);
   hemi = new THREE.HemisphereLight("#ffffff", "#888888", 1);
   focus = new THREE.Vector3(); dofScale = 0; exposure = 1; grade: import("./core").Grade = {};
-  shots: Shot[] = []; inst = new Map<string, SetInstance>(); sets: SetModule[];
+  rig: Rig | null = null; shots: Shot[] = []; inst = new Map<string, SetInstance>(); sets: SetModule[];
   cast: Cast; castRoot = new THREE.Group();
   sky: THREE.Mesh; skyU = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() },
     sunD: { value: new THREE.Vector3(0, 1, 0) }, disc: { value: 0 }, moon: { value: 0 }, stars: { value: 0 } };
   clouds = new THREE.Group(); cloudMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, vertexColors: true, fog: false, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.35 });
   envs = new Map<Tod, THREE.Texture>(); private envBusy = false;
   constructor(sets: SetModule[]) {
-    this.sets = sets;
+    this.sets = sets; if (RUN.rig) patchShaders();
     for (const S of sets) {
       const g = new THREE.Group(); g.name = "set:" + S.name; this.scene.add(g);
       const inst = S.build(g); inkAll(inst.root, S.ink ?? 0.0032); inst.root.visible = false; this.inst.set(S.name, inst);
@@ -97,7 +98,7 @@ export class World {
   }
   update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer | null) {
     if (!this.shots.length) return null;
-    const t = Math.min(f / FPS, RUN.end - 1e-3), S = this.shotAt(t), u = cl((t - S.a) / Math.max(1e-3, S.b - S.a)), P = PAL[S.tod];
+    const t = Math.min(f / FPS, RUN.end - 1e-3), S0 = this.shotAt(t), G9 = RUN.rig?.(t, S0.set, S0.key) ?? null, S = G9 ? { ...S0, sunDir: G9.sun ?? S0.sunDir, shadowR: G9.shR ?? S0.shadowR, dof: G9.dof ?? S0.dof } : S0, u = cl((t - S.a) / Math.max(1e-3, S.b - S.a)), P = PAL[S.tod];
     for (const [n, inst] of this.inst) inst.root.visible = n === S.set;
     const inst = this.inst.get(S.set)!;
     // camera
@@ -127,6 +128,7 @@ export class World {
     inst.root.updateMatrixWorld(true);
     inst.update?.({ t, u, shot: S, cam });
     if (RUN.look) { const L = RUN.look; this.key.intensity *= L.sun; this.hemi.intensity *= L.fill; (scene as unknown as { environmentIntensity: number }).environmentIntensity *= L.env; }
+    if (G9) applyRig(G9, renderer, scene, this.key, this.hemi, sunDir, R); this.rig = G9;
     this.scene.updateMatrixWorld(true);
     const list: Act[] = S.cast?.(t) ?? [];
     // every seated card on (or right by) a vehicle's driver / front-passenger seat uses the canonical placement

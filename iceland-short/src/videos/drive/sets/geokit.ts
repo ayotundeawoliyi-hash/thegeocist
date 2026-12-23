@@ -1,19 +1,20 @@
 // THE GEOCIST KIT: reusable stylised materials, lighting presets and quality helpers. Rules and examples: iceland-short/GEOKIT.md
 //   needKit([...kinds])            at module load          kit("brick", "#b5654a")   a material: our palette colour, real surface relief
 //   mood(root, PRESETS.nightLake)  every frame             bake(group)               merge a finished building into a few draw calls
+import { RIGU } from "../rig";
 import * as THREE from "three";
 import { staticFile } from "remotion";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 const PRE: Promise<unknown>[] = ((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload ??= []);
 /** tex: scanned relief (Poly Haven, CC0); tile: metres per repeat; amt: how strongly the relief tones the palette colour;
  *  keep: how much of the scan's own colour survives; dir: grain = along the longest side, up = courses stay level, slope = runs down a roof */
-type Kind = { tex: string; tile: number; rough: number; amt: number; keep: number; n: number; dir: "grain" | "up" | "slope"; metal?: number };
+type Kind = { tex: string; tile: number; rough: number; amt: number; keep: number; n: number; dir: "grain" | "up" | "slope"; metal?: number; /** how much smoother the worn, raised parts are (light rig only) */ gloss?: number };
 export const KINDS = {
-  brick: { tex: "red_brick_03", tile: 2.3, rough: 0.9, amt: 0.85, keep: 0.35, n: 1, dir: "up" }, plaster: { tex: "plastered_wall", tile: 2.4, rough: 0.95, amt: 1, keep: 0, n: 1.2, dir: "up" },
-  stone: { tex: "sandstone_blocks_08", tile: 2.6, rough: 0.92, amt: 1, keep: 0.2, n: 1.3, dir: "up" }, rubble: { tex: "stacked_stone_wall", tile: 2.2, rough: 0.95, amt: 0.6, keep: 0.25, n: 1, dir: "up" },
-  cobble: { tex: "cobblestone_floor_08", tile: 2.1, rough: 0.78, amt: 0.9, keep: 0.3, n: 1.2, dir: "up" }, tile: { tex: "clay_roof_tiles_02", tile: 3.2, rough: 0.85, amt: 0.6, keep: 0.25, n: 1, dir: "slope" }, slate: { tex: "roof_slates_02", tile: 2.4, rough: 0.85, amt: 0.7, keep: 0.1, n: 1, dir: "slope" },
-  wood: { tex: "oak_veneer_01", tile: 1.1, rough: 0.62, amt: 1, keep: 0.3, n: 0.9, dir: "grain" }, planks: { tex: "wood_planks_grey", tile: 1.7, rough: 0.85, amt: 0.85, keep: 0.1, n: 1.1, dir: "grain" },
-  rust: { tex: "rusty_metal_02", tile: 2.0, rough: 0.8, amt: 0.6, keep: 0.6, n: 0.6, dir: "up", metal: 0.25 }, fabric: { tex: "velour_velvet", tile: 0.7, rough: 1, amt: 1, keep: 0, n: 1.4, dir: "up" }, leather: { tex: "fabric_leather_02", tile: 0.9, rough: 0.6, amt: 0.8, keep: 0.1, n: 1, dir: "up" },
+  brick: { tex: "red_brick_03", tile: 2.3, rough: 0.9, amt: 0.85, keep: 0.35, n: 1, dir: "up", gloss: 0.06 }, plaster: { tex: "plastered_wall", tile: 2.4, rough: 0.95, amt: 1, keep: 0, n: 1.2, dir: "up", gloss: 0 },
+  stone: { tex: "sandstone_blocks_08", tile: 2.6, rough: 0.92, amt: 1, keep: 0.2, n: 1.3, dir: "up", gloss: 0.16 }, rubble: { tex: "stacked_stone_wall", tile: 2.2, rough: 0.95, amt: 0.6, keep: 0.25, n: 1, dir: "up", gloss: 0.05 },
+  cobble: { tex: "cobblestone_floor_08", tile: 2.1, rough: 0.78, amt: 0.9, keep: 0.3, n: 1.2, dir: "up", gloss: 0.42 }, tile: { tex: "clay_roof_tiles_02", tile: 3.2, rough: 0.85, amt: 0.6, keep: 0.25, n: 1, dir: "slope", gloss: 0.2 }, slate: { tex: "roof_slates_02", tile: 2.4, rough: 0.85, amt: 0.7, keep: 0.1, n: 1, dir: "slope", gloss: 0.3 },
+  wood: { tex: "oak_veneer_01", tile: 1.1, rough: 0.62, amt: 1, keep: 0.3, n: 0.9, dir: "grain", gloss: 0.3 }, planks: { tex: "wood_planks_grey", tile: 1.7, rough: 0.85, amt: 0.85, keep: 0.1, n: 1.1, dir: "grain", gloss: 0.12 },
+  rust: { tex: "rusty_metal_02", tile: 2.0, rough: 0.8, amt: 0.6, keep: 0.6, n: 0.6, dir: "up", gloss: 0.25, metal: 0.25 }, fabric: { tex: "velour_velvet", tile: 0.7, rough: 1, amt: 1, keep: 0, n: 1.4, dir: "up", gloss: 0 }, leather: { tex: "fabric_leather_02", tile: 0.9, rough: 0.6, amt: 0.8, keep: 0.1, n: 1, dir: "up", gloss: 0.2 },
 } satisfies Record<string, Kind>;
 export type KindName = keyof typeof KINDS;
 const TX = new Map<string, { d: THREE.Texture; n: THREE.Texture; avg: number }>(), asked = new Set<string>();
@@ -34,11 +35,12 @@ const NOISE = "float gh(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract
 /** hand-made surface: soft uneven tone, faint wear, roughness that varies. Turns flat plastic colour into painted material */
 export function surface(m: THREE.MeshStandardMaterial, k0?: Kind, avg = 1) {
   const k = k0 as Kind | undefined;
-  m.onBeforeCompile = (s) => { s.uniforms.gAvg = { value: avg }; s.uniforms.gAmt = { value: k?.amt ?? 0 }; s.uniforms.gKeep = { value: k?.keep ?? 0 };
+  m.onBeforeCompile = (s) => { s.uniforms.gRig = RIGU.gloss; s.uniforms.gSpec = { value: k ? k.gloss ?? 0 : 0.14 }; s.uniforms.gAvg = { value: avg }; s.uniforms.gAmt = { value: k?.amt ?? 0 }; s.uniforms.gKeep = { value: k?.keep ?? 0 };
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGp;").replace("#include <begin_vertex>", "#include <begin_vertex>\n vGp = position;\n#ifdef USE_INSTANCING\n vGp += instanceMatrix[3].xyz;\n#endif");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vGp; uniform float gAvg, gAmt, gKeep; float gTone; ${NOISE}`)
-      .replace("#include <map_fragment>", `#include <map_fragment>\n gTone = gn(vGp*1.9)*0.55 + gn(vGp*6.3+4.0)*0.3 + gn(vGp*19.0)*0.15;\n${k ? "vec3 gt = sampledDiffuseColor.rgb / gAvg; float gl = dot(gt, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = diffuse * mix(vec3(1.0), clamp(mix(vec3(gl), gt, gKeep), 0.3, 1.9), gAmt);" : ""}\n diffuseColor.rgb *= 0.86 + 0.28 * gTone; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.02, 1.0, 0.98), gTone);${k === KINDS.plaster ? AGE.plaster : k === KINDS.planks ? AGE.planks : ""}${k === KINDS.plaster || k === KINDS.brick || k === KINDS.stone || k === KINDS.planks ? AGE.low : ""}`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + (0.5 - gTone) * 0.3, 0.12, 1.0);"); };
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vGp; uniform float gAvg, gAmt, gKeep, gRig, gSpec; float gTone; float gCav = 1.0; ${NOISE}`)
+      .replace("#include <map_fragment>", `#include <map_fragment>\n gTone = gn(vGp*1.9)*0.55 + gn(vGp*6.3+4.0)*0.3 + gn(vGp*19.0)*0.15;\n${k ? "vec3 gt = sampledDiffuseColor.rgb / gAvg; float gl = dot(gt, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = diffuse * mix(vec3(1.0), clamp(mix(vec3(gl), gt, gKeep), 0.3, 1.9), gAmt); gCav = clamp(gl, 0.0, 1.3);" : ""}\n diffuseColor.rgb *= 0.86 + 0.28 * gTone; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.02, 1.0, 0.98), gTone);${k === KINDS.plaster ? AGE.plaster : k === KINDS.planks ? AGE.planks : ""}${k === KINDS.plaster || k === KINDS.brick || k === KINDS.stone || k === KINDS.planks ? AGE.low : ""}`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + (0.5 - gTone) * 0.3, 0.12, 1.0); { float hiR = smoothstep(0.55, 1.15, gCav) * (0.45 + 0.75 * gTone); roughnessFactor = mix(roughnessFactor, clamp(roughnessFactor - gSpec * hiR, 0.16, 1.0), gRig); }")
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n { float cv = mix(1.0, smoothstep(0.1, 0.9, gCav), 0.55 * gRig); reflectedLight.indirectDiffuse *= cv; reflectedLight.indirectSpecular *= cv; reflectedLight.directSpecular *= cv; }"); };
   m.customProgramCacheKey = () => "geo" + (k ? (k === KINDS.plaster ? "p" : k === KINDS.planks ? "w" : k === KINDS.brick || k === KINDS.stone ? "b" : 1) : 0); return m;
 }
 const MC = new Map<string, THREE.MeshStandardMaterial>();
