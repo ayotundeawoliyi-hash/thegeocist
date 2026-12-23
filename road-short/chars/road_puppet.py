@@ -49,11 +49,12 @@ if __name__ == "__main__":
     def doc(n, box): d = V.M.Doc(n, seed=9); d.clean = False; d.vb = box; return d
     for n, q in RC.CAST.items():
         add = lambda k, d, box, off: (setattr(d, "vb", box), jobs.append((f"{n}_{k}", d, box, off)))
-        d = V.draw(n, torso=True); bag(d) if n == "mailman" else None; add("torso", d, TB, (0, 0))
+        d = V.draw(n, torso=True); add("torso", d, TB, (0, 0))
+        if n == "mailman": d = doc("mbag", TB); bag(d); add("bag", d, TB, (0, 0))
         d = V.draw(n, "neutral", True, part="skull"); m = q["marks"]
         if m: V.dots(d, V.FREC if m[0] == "F" else V.STUB, m[1] if m[0] == "F" else "#6A5A60", 3.2 if m[0] == "F" else 2.1)
         add("skull", d, HB, (0, 75)); add("hat", V.draw(n, "neutral", True, part="hat"), HB, (0, 75))
-        d = V.draw(n + "_b", torso=True); bag(d) if n == "mailman" else None; add("torso_b", d, TB, (0, 0)); add("skull_b", V.draw(n + "_b", "neutral", True, part="skull"), HB, (0, 75)); add("hat_b", V.draw(n + "_b", "neutral", True, part="hat"), HB, (0, 75))
+        d = V.draw(n + "_b", torso=True); add("torso_b", d, TB, (0, 0)); add("skull_b", V.draw(n + "_b", "neutral", True, part="skull"), HB, (0, 75)); add("hat_b", V.draw(n + "_b", "neutral", True, part="hat"), HB, (0, 75))
         for k in RC.MOODS + ["blink"]:
             for s, l in ((("_l", -1), ("", 0), ("_r", 1)) if k != "blink" else (("", 0),)): LOOK[0] = l; d = doc(f"{n}e{k}{s}", EB); wrap(d, q, lambda: RC.eyes(d, k, q["brow"])); add(f"e_{k}{s}", d, EB, (0, 75))
         LOOK[0] = 0
@@ -79,6 +80,8 @@ if __name__ == "__main__":
                     for i in (1, 2, 3): d = doc(f"{n}b{i}", b); RC.grip(d, q, w, w, x, y, r, bitten(i), fl); add(f"h_doughnut{i}", d, b, (0, 0)); hs[f"doughnut{i}"] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1)
                 hs[h["k"]] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1); h["at"] = list(w)
             rest[s] = dict(k=h["k"], at=h["at"])
+        if n == "digger":   # the shovel alone, stuck in the ground
+            b = hs["shovel"]["box"]; bx = (-200, 12, 115, 500); d = doc("shovelfree", bx); RC.shovel(d); add("h_shovelfree", d, bx, (0, 0)); hs["shovelfree"] = dict(box=b, held=1)
         for h in RB.EXTRA.get(n, []):
             x, y, r, fl = h["g"]; a = math.radians(r); w = (x - 40 * math.sin(a), y + 40 * math.cos(a)); b = h["box"]; d = doc(n + "x" + h["k"], b); RC.grip(d, q, w, w, x, y, r, h["item"], fl); add("h_" + h["k"], d, b, (0, 0)); hs[h["k"]] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1)
         wt, wb = q["w"]; hx, hy, rot = q["head"]
