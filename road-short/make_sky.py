@@ -17,7 +17,7 @@ def ramp(y, K):
     return out
 def paint(w, h, clouds, night, seed, wrap=True):
     y = np.linspace(1, 0, h)[:, None] * np.ones((1, w))          # 0 = horizon
-    sky = ramp(y, [(0, "#3A4276"), (.18, "#2B3670"), (.5, "#18235A"), (1, "#0C1440")] if night else [(0, "#C4B4DC"), (.1, "#93A0DC"), (.28, "#5C84D2"), (.55, "#3A6CC2"), (1, "#2450A0")])
+    sky = ramp(y, [(0, "#3A4276"), (.18, "#2B3670"), (.5, "#18235A"), (1, "#0C1440")] if night else [(0, "#D8B4CC"), (.08, "#C0A4D0"), (.2, "#9494D0"), (.34, "#6C82C8"), (.52, "#4668B4"), (1, "#28509C")])
     sky += (noise(w, h, 7, seed, wrap)[..., None] - .5) * (.03 if night else .05)
     if night:
         r = np.random.default_rng(5)
@@ -36,6 +36,6 @@ def paint(w, h, clouds, night, seed, wrap=True):
     return Image.fromarray((np.clip(sky + (np.random.default_rng(1).random((h, w, 1)) - .5) * .008, 0, 1) * 255).astype("uint8"))
 if __name__ == "__main__":
     o = sys.argv[1]; r = np.random.default_rng(12); C = []
-    for k in range(13): s = [150, 95, 60, 120, 72][k % 5] * (.85 + .3 * r.random()); C.append(((k + .25 + r.random() * .4) * W / 13, H * [.44, .66, .79, .30, .72][k % 5] , s, 40 + k))
+    for k in range(11): s = [300, 170, 235, 130][k % 4] * (.9 + .25 * r.random()); C.append(((k + .3 + r.random() * .3) * W / 11, H * [.52, .74, .40, .80][k % 4], s, 40 + k))   # big round ones, low enough to show over the roofs
     paint(W, H, C, False, 3).save(f"{o}/sky_day.jpg", quality=95); paint(W, H, [(x, y, s * .8, d) for x, y, s, d in C if d % 2], True, 3).save(f"{o}/sky_night.jpg", quality=95)
     paint(1080, 1920, [(760, 560, 330, 7), (210, 950, 210, 21), (900, 1240, 170, 33), (330, 1420, 110, 14), (780, 1560, 80, 9), (150, 250, 190, 27)], False, 8, False).save(f"{o}/sky_day_tall.jpg", quality=95)
