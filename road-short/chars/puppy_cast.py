@@ -11,7 +11,9 @@ btn = lambda d, x, y, r=8: d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{GOLD
 _eyes, _mouth = RC.eyes, RC.mouth
 BROWS = {"neutral": ((-37, 2), (-37, -2)), "happy": ((-46, -8), (-46, 8)), "laugh": ((-42, -10), (-42, 10)), "smug": ((-34, 8), (-43, 6)), "wink": ((-46, -8), (-36, 8)), "shock": ((-49, -8), (-49, 8)), "scared": ((-46, -20), (-46, 20)), "panic": ((-46, 16), (-46, -16)), "thinking": ((-37, 6), (-48, 8)), "blink": ((-36, 2), (-36, -2))}
 def eyes(d, m, brow):
-    d.add('<g transform="translate(0,5) scale(.95)">'); _eyes(d, m, brow)
+    d.add('<g transform="translate(0,5) scale(.95)">'); dr = RC.drop
+    if m == "sad": RC.drop = lambda *k, **q: None   # the tear is a moving part of the puppet (rpuppet.ts), not painted on
+    _eyes(d, m, brow); RC.drop = dr
     if m in BROWS: RC.brow_(d, brow, *BROWS[m])
     d.add('</g>')
 LINES = {"neutral": "M -19,62 Q 3,67 24,61", "blink": "M -19,62 Q 3,67 24,61", "happy": "M -25,54 Q 4,83 32,53", "wink": "M -25,54 Q 4,83 32,53", "smug": "M -14,63 Q 14,75 33,53 M 28,46 L 39,56", "proud": "M -21,57 Q 3,75 26,57", "sad": "M -21,71 Q 3,52 26,71", "confused": "M -23,62 Q -9,73 3,63 T 28,59", "suspicious": "M -17,67 Q 4,65 27,58", "thinking": "M -10,65 Q 8,56 27,63", "angry": "M -21,70 Q 3,54 26,70", "t0": "M -17,62 Q 4,67 23,61"}
