@@ -17,12 +17,12 @@ def ramp(y, K):
     return out
 def paint(w, h, clouds, night, seed, wrap=True):
     y = np.linspace(1, 0, h)[:, None] * np.ones((1, w))          # 0 = horizon
-    sky = ramp(y, [(0, "#3A4276"), (.18, "#2B3670"), (.5, "#18235A"), (1, "#0C1440")] if night else [(0, "#D8B4CC"), (.08, "#C0A4D0"), (.2, "#9494D0"), (.34, "#6C82C8"), (.52, "#4668B4"), (1, "#28509C")])
+    sky = ramp(y, [(0, "#3A4276"), (.18, "#2B3670"), (.5, "#18235A"), (1, "#0C1440")] if night else [(0, "#FFC890"), (.07, "#FBB08E"), (.16, "#DD9AA8"), (.28, "#A488C0"), (.42, "#6C74BE"), (.62, "#4458A6"), (1, "#28408C")])
     sky += (noise(w, h, 7, seed, wrap)[..., None] - .5) * (.03 if night else .05)
     if night:
         r = np.random.default_rng(5)
         for _ in range(420): a, b = r.integers(0, w), r.integers(0, int(h * .86)); s = r.random() ** 3; sky[b:b+1+(s > .6), a:a+1+(s > .6)] += .25 + s * .7
-    lit, mid, shd = map(hexc, ("#8C9AD0", "#5C69A8", "#343F7C") if night else ("#FFF3E4", "#F3D8D2", "#B7A3CC"))
+    lit, mid, shd = map(hexc, ("#8C9AD0", "#5C69A8", "#343F7C") if night else ("#FFE6C0", "#F6B69C", "#9A82B8"))
     N, N2 = noise(w, h, 40, seed + 3, wrap), noise(w, h, 16, seed + 9, wrap); YY, XX = np.mgrid[0:h, 0:w]
     for cx, cy, s, sd in sorted(clouds, key=lambda c: c[2]):      # small far ones first
         r = np.random.default_rng(sd); n = r.integers(8, 12); x0, x1, y0, y1 = int(cx - s * 1.8), int(cx + s * 1.8), max(0, int(cy - s * 1.35)), min(h, int(cy + s * .5)); X = np.arange(x0, x1); xi = X % w if wrap else np.clip(X, 0, w - 1)

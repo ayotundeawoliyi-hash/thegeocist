@@ -112,6 +112,7 @@ export class World {
     const fwd = look.clone().sub(pos), cy = Math.atan2(fwd.x, fwd.z), az = cy + (S.sunAz ?? 2.6), el = ((S.sunEl ?? P.el) * Math.PI) / 180;
     const sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     if (S.sunDir) { sunDir.set(...S.sunDir).normalize(); const g = ((S.shadowR ?? 18) * 2) / 2048 * 8; look.set(Math.round(look.x / g) * g, Math.round(look.y / g) * g, Math.round(look.z / g) * g); }
+    RUN.sunNow = [sunDir.x, sunDir.y, sunDir.z];
     this.sky.position.copy(cam.position); const U = this.skyU;
     U.top.value.set(P.top); U.mid.value.set(P.mid); U.hor.value.set(P.hor); U.glow.value.set(P.glow); U.disc.value = P.disc; U.moon.value = P.moon; U.stars.value = P.stars;
     // the visible sun / moon sits low in front of the camera for golden, dusk, sunrise and night (backlit look); the light stays behind

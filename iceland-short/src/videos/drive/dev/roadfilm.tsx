@@ -14,10 +14,12 @@ const LOOKS: Record<string, { sun: V3; day: Partial<Mood>; tone: Look }> = {
   // C: sun behind on the right; bright edges, shadows come towards us, deepest shade
   C: { sun: [0.72, 0.62, -0.62], day: { sky: "#a6c0f4", ground: "#8f8a94", hemi: 1.6, key: "#ffecd0", keyI: 6.6, env: 0.45 }, tone: { expo: 1.0, fill: 1, env: 1, sun: 1, toe: 0.0, mid: 0.01, knee: 0.95 } },
 };
+// G: half past five: a low warm sun behind our right shoulder, long shadows down the street, violet shade
+LOOKS.G = { sun: [0.62, 0.44, 0.66], day: { sky: "#a9a4e6", ground: "#a0847e", hemi: 1.0, key: "#ffcf96", keyI: 5.6, env: 0.32 }, tone: { expo: 0.88, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.95 } };
 // E / F: measured on the reference: a quarter of the picture is really dark, few pixels are near white, the sun side stays bright
 LOOKS.E = { ...LOOKS.B, day: { ...LOOKS.B.day, hemi: 1.05, keyI: 5.2, env: 0.34 }, tone: { expo: 0.86, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.95 } };
 LOOKS.F = { ...LOOKS.B, day: { ...LOOKS.B.day, hemi: 0.7, keyI: 5.6, env: 0.24 }, tone: { expo: 0.8, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.95 } };
-const LK = LOOKS[(getInputProps() as { look?: string }).look ?? "E"]; Object.assign(GOLDEN, LK.day); RUN.look = LK.tone;
+const LK = LOOKS[(getInputProps() as { look?: string }).look ?? "G"]; Object.assign(GOLDEN, LK.day); RUN.look = LK.tone;
 RUN.neutral = true; RUN.end = 55.35; RUN.flashes = []; RUN.capPx = 82; RUN.capY = 0.765; RUN.caps = ROAD_CAPS;
 // Measured on the reference: every scene change is a plain cut on a word, with the camera already gliding on both sides of it.
 // a swing out of one scene into the next, or a flight INTO a thing and out of a like thing somewhere else (receiver -> receiver, slab -> chocolate, concrete -> concrete)
@@ -33,7 +35,7 @@ const burst = (a: number, b: number, K: B[]) => { const F = (k: B) => [...k[1], 
 const shot = (k: string, a: number, b: number, K: B[], o: Partial<ShotSpec> = {}): ShotSpec => { const c = burst(a, b, K); return { key: k, a, tod: "day", fog: [60, 400], sunDir: LK.sun, shadowR: 11, dof: 0.9, cam: (_u, t) => { const q0 = c(t), q = { ...q0, ...fly(t, q0) }; return { ...q, look: swing(t, q), pos: q.pos.map((x, i) => x + Math.sin(t * (1.1 + i * 0.35) + i) * 0.012) as V3, roll: q.roll + Math.sin(t * 0.8) * 0.004 }; }, ...o }; };
 const G = { sat: LK === LOOKS.D ? 1.02 * 0.92 - 1 : 0.02, con: 0, bright: 0.0, vig: 0.04, bloom: 0.12, bloomT: 0.95, ao: 0.9, aoColor: "#4c4a4e", clean: true };
 const SETS: SetModule[] = [
-  { name: "police", ink: 0.0001, grade: { ...G, bloom: 0.12 }, shots: [shot("police", 10.9, 11.9, [[10.9, [-0.5, 1.6, 3.5], [-0.05, 1.46, -0.45], 44]], { sunAz: 2.5, sunEl: 48, shadowR: 6, dof: 0.7, focus: [0, 1.5, -0.45] })], build: (root) => {
+  { name: "police", ink: 0.0001, grade: { ...G, bloom: 0.12 }, shots: [shot("police", 10.9, 11.9, [[10.9, [-0.3, 1.6, 3.95], [0.13, 1.44, -0.45], 45]], { sunAz: 2.5, sunEl: 48, shadowR: 6, dof: 0.7, focus: [0, 1.5, -0.45] })], build: (root) => {
     const S = buildPolice(root), R = S.root, A = new RoadPuppet("cop2"), P = new RoadPuppet("cop"); A.position.set(-0.6, 0.3, -0.54); P.position.set(0.62, 0.3, -0.52); R.add(A, P); const col = ["#d99a52", "#f6dda6", "#f08ab0", "#b9793e", "#d99a52"], cr = [new Bits(R, col, 26, 0.0095, 0.28, 0.45, 9, undefined, 0.5), new Bits(R, col, 26, 0.0095, 0.28, 0.45, 19, undefined, 0.5)], mp = new THREE.Vector3();
     return { root: R, update: (c) => { S.update(c); const t = c.t, k = t - 10.62, tint = "#ffffff";
       // takes a doughnut out of the box, bites, chews slowly, looks over at the phone, does not care, bites again
@@ -51,8 +53,8 @@ const SETS: SetModule[] = [
     shot("wed", 4.1, 5.55, [[4.1, [0.1, 1.3, -11.6], [-1.15, 1.3, -15.6], 46]], { focus: [-1.2, 1.2, -15.6] }),
     shot("fri", 5.55, 10.9, [[5.55, [-2.3, 1.35, 3.9], [-3.95, 1.1, -0.9], 48, 0, 3.6, 0.7], [7.7, [-3.3, 1.45, 2.3], [-4.35, 1.3, -0.95], 45, 0, 2.2]], { focus: [-4.5, 1.2, -1.0] }),
     shot("keys", 11.9, 14.5, [[11.9, [0.3, 1.35, 5.8], [-0.5, 1.2, 2.5], 43], [12.95, [0.6, 2.7, 7.8], [-0.35, 0.95, -4], 47, 0, 3]], { focus: [-0.55, 1.2, 2.5] }),
-    shot("bush", 14.5, 22.15, [[14.5, [-2.9, 1.25, 7.9], [-3.6, 1.1, 4.1], 44], [16.1, [-1.2, 0.9, 9.1], [-0.6, 1.6, -1], 49, 0, 3], [18.7, [-0.1, 1.2, 9.9], [0.3, 1.4, 4.4], 47, 0, 3], [20.5, [-0.4, 1.2, 10.9], [0.1, 1.8, 2.5], 47, 0, 3]], { focus: (t) => (t < 16.4 ? [-3.8, 1, 4.1] : [-0.3, 1.2, 4]), sunDir: [-0.5, 1, 0.75] }),
-    shot("night", 23.2, 28.5, [[23.2, [-1.9, 1.25, 9.2], [-2.7, 1.2, 4.7], 45], [24.5, [-0.5, 1.35, 10.2], [-1.25, 1.2, 5], 46], [26.6, [-2.2, 1.6, 9.6], [-1.4, 1.3, 3], 46]], { focus: (t) => [-1.6, 1.2, t < 27 ? 5 : 5 - Math.min(1, (t - 27) / 0.8) * 1.6], sunDir: [-0.5, 1, 0.75] }),
+    shot("bush", 14.5, 22.15, [[14.5, [-2.9, 1.25, 7.9], [-3.6, 1.1, 4.1], 44], [16.1, [-1.2, 0.9, 9.1], [-0.6, 1.6, -1], 49, 0, 3], [18.7, [-0.1, 1.2, 9.9], [0.3, 1.4, 4.4], 47, 0, 3], [20.5, [-0.4, 1.2, 10.9], [0.1, 1.8, 2.5], 47, 0, 3]], { focus: (t) => (t < 16.4 ? [-3.8, 1, 4.1] : [-0.3, 1.2, 4]), sunDir: [0.12, 0.8, -0.62] }),
+    shot("night", 23.2, 28.5, [[23.2, [-1.9, 1.25, 9.2], [-2.7, 1.2, 4.7], 45], [24.5, [-0.5, 1.35, 10.2], [-1.25, 1.2, 5], 46], [26.6, [-2.2, 1.6, 9.6], [-1.4, 1.3, 3], 46]], { focus: (t) => [-1.6, 1.2, t < 27 ? 5 : 5 - Math.min(1, (t - 27) / 0.8) * 1.6], sunDir: [0.12, 0.8, -0.62] }),
     shot("mud", 42.6, 46.6, [[42.6, [0.7, 1.1, 0.6], [-0.6, 0.85, -8], 46], [44.3, [0.2, 1.3, -1.0], [-0.6, 0.65, -6.5], 45, 0, 3]], { focus: [-0.6, 0.9, -6] }),
     shot("boss", 46.6, 49.8, [[46.6, [-0.9, 1.3, 9.7], [0.2, 1.05, 5], 45], [48.1, [-0.8, 1.2, 11.6], [1.1, 0.85, 6.5], 47, 0, 3]], { focus: (t) => [0.8, 1, t < 48.7 ? 5 : 5 + (t - 48.7) * 3] }),
   ], build: (root) => {
