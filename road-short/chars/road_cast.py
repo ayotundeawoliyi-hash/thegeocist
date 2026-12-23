@@ -114,29 +114,10 @@ def p_cop(d, q):
     grip(d, q, (58, 148), (112, 236), 138, 162, 6, doughnut); V.arm(d, (-58, 146), (-128, 186), (-74, 238), "fist", q["cuff"], -1)
 
 
-# ---------------------------------------------------------------- boots: one side view with the toe out, one square front view
-def boot(d, x, y, c, dirn=1, rot=0, shadow=True, view=None):
-    """flat leather, dark collar, cream crossed laces, a flat dark sole; (x, y) = the ankle; view: side | front (default: the left foot is side-on)"""
-    side = (view or ("side" if dirn < 0 else "front")) == "side"; lace = "#F3E2B4"; col = mix(c, INK, .88); sh = mix(c, INK, .3)
-    if side:
-        out = "M -20,-20 C -20,-32 25,-32 25,-20 L 26,40 Q 27,62 29,80 L -52,80 C -57,66 -50,55 -37,48 C -26,42 -21,34 -21,20 Z"; collar = "M -20,-20 C -20,-32 25,-32 25,-20 L 25,-3 Q 2,2 -20,-3 Z"
-        shade = "M 12,-4 L 40,-4 L 40,90 L 14,90 C 20,60 16,30 12,-4 Z"; sole = "M -56,74 L 30,74 L 31,87 Q 31,91 27,91 L -51,91 Q -57,91 -57,84 Z"
-        pts = [(-11, 7, 0), (-12, 19, 4), (-15, 31, 14), (-22, 42, 32)]; seam = "M -30,52 L -38,60"
-    else:
-        out = "M -22,-20 C -22,-32 22,-32 22,-20 L 24,40 Q 26,64 26,80 L -26,80 Q -26,64 -24,40 Z"; collar = "M -22,-20 C -22,-32 22,-32 22,-20 L 22,-3 Q 0,2 -22,-3 Z"
-        shade = "M 13,-4 L 40,-4 L 40,90 L 17,90 Z"; sole = "M -29,74 L 29,74 L 30,87 Q 30,91 26,91 L -26,91 Q -30,91 -30,87 Z"
-        pts = [(0, 8, 0), (0, 20, 0), (0, 32, 0), (0, 44, 0), (0, 56, 0)]; seam = "M 0,64 L 0,72"
-    if shadow: d.add(f'<ellipse cx="{x+(6*dirn if side else 0)}" cy="{y+77}" rx="{46 if side else 34}" ry="9" fill="#120C20" opacity=".7" {d.blur(6)}/>')
-    cid = d.clip(f'<path d="{out}"/>'); X = "".join(f'<g transform="translate({a},{b}) rotate({r})"><path d="M -8,-6 L 8,6 M 8,-6 L -8,6" stroke="{lace}" stroke-width="3.6" stroke-linecap="round"/></g>' for a, b, r in pts)
-    d.add(f'<g transform="translate({x},{y}) scale({(-dirn if side else 1)*.86},.86)"><path d="{sole}" fill="{INK}" {ink(5)}/><path d="{out}" fill="{c}" {ink(10)}/><g clip-path="url(#{cid})"><path d="{shade}" fill="{sh}" opacity=".6"/><path d="{collar}" fill="{col}"/></g>'
-          f'<path d="{seam}" stroke="{mix(c, lace, .5)}" stroke-width="3" stroke-linecap="round"/><path d="{"M -46,83 L 4,83" if side else "M -20,83 L 12,83"}" stroke="{mix(c, "#F6DFC0", .4)}" stroke-width="2.8" stroke-linecap="round" opacity=".8"/><path d="{out}" fill="none" {ink(8)}/>{X}</g>')
-V.boot = boot
-
-
 CAST = {
-    "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#A85A2E", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, legs=[((-32, 0), (-46, 32), -1), ((32, 0), (48, 32), 1)]),
-    "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#C98A3A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, legs=[((-38, 0), (-56, 34), -1), ((40, 0), (60, 34), 1)]),
-    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, face="deadpan", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#4C5578", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, legs=[((-36, 0), (-50, 33), -1), ((36, 0), (54, 33), 1)]),
+    "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, legs=[((-32, 0), (-46, 32), -1), ((32, 0), (48, 32), 1)]),
+    "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, legs=[((-38, 0), (-56, 34), -1), ((40, 0), (60, 34), 1)]),
+    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, face="deadpan", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, legs=[((-36, 0), (-50, 33), -1), ((36, 0), (54, 33), 1)]),
 }
 V.OPT["stache"] = True; V.OPT["hands"] = "glove"
 if __name__ == "__main__":
