@@ -102,12 +102,13 @@ def p_cop(d, q):
 
 
 CAST = {
-    "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", prop=p_mail, legs=[((-32, 0), (-46, 32), -1), ((32, 0), (48, 32), 1)]),
-    "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", prop=p_boss, legs=[((-38, 0), (-56, 34), -1), ((40, 0), (60, 34), 1)]),
-    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, face="deadpan", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", prop=p_cop, legs=[((-36, 0), (-50, 33), -1), ((36, 0), (54, 33), 1)]),
+    "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, legs=[((-32, 0), (-46, 32), -1), ((32, 0), (48, 32), 1)]),
+    "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, legs=[((-38, 0), (-56, 34), -1), ((40, 0), (60, 34), 1)]),
+    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, face="deadpan", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, legs=[((-36, 0), (-50, 33), -1), ((36, 0), (54, 33), 1)]),
 }
 V.OPT["stache"] = True
 if __name__ == "__main__":
+    if "--gloves" in sys.argv: sys.argv.remove("--gloves"); V.OPT["hands"] = "glove"
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); V.P.update(CAST); V.NAMES = list(CAST)
     src = open(V.__file__).read().split('if __name__ == "__main__":')[1].replace('draw("planner", f, True)', 'draw("mailman", f, True)').replace("for n in P]", "for n in NAMES]").replace("list(P)", "NAMES")
     exec("if True:" + src, V.__dict__)

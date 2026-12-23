@@ -88,6 +88,9 @@ def hand(d, x, y, a, kind="fist", cuff="#fff", flip=1):
     if OPT["hands"] == "skin":   # a soft mitten fist with a white cuff
         sk = d.lin([(0, "#FBE0CC"), (1, "#D9A488")], 0, 0, 0, 1); f = -1 if 90 < abs(a) else 1
         d.add(f'<g transform="translate({x},{y}) rotate({a:.1f}) scale(1.05,{1.05*f})"><path d="M -31,-16 L -15,-19 L -15,19 L -31,16 Z" fill="#fff" {ink(7)}/><path d="M -13,-16 C 0,-25 20,-25 28,-15 C 35,-6 34,10 26,17 C 16,24 -2,21 -13,16 Z" fill="{sk}" {ink(7)}/><path d="M 29,-7 L 18,-6 M 31,2 L 19,3 M 27,11 L 18,11" stroke="#8A5444" stroke-width="3" stroke-linecap="round"/><path d="M -4,-17 C 6,-14 12,-8 8,0" fill="none" stroke="#8A5444" stroke-width="3" stroke-linecap="round"/></g>'); return
+    if OPT["hands"] == "glove" and OPT.get("glove"):   # a chunky mitten with a thumb and a wide cuff, in the character's own colour
+        c, cf = OPT["glove"]; f = -1 if 90 < abs(a) else 1; g = d.lin([(0, mix(c, "#ffffff", .22)), (.55, c), (1, mix(c, INK, .34))], 0, 0, 0, 1); dk = mix(c, INK, .5)
+        d.add(f'<g transform="translate({x},{y}) rotate({a:.1f}) scale(1.12,{1.12*f})"><path d="M -10,-14 C 2,-24 24,-23 32,-12 C 38,-3 36,11 27,17 C 15,23 0,21 -10,15 Z" fill="{g}" {ink(8)}/><path d="M -4,-13 C -8,-28 6,-34 12,-24 C 15,-18 13,-12 9,-7" fill="{g}" {ink(6)}/><path d="M 2,13 Q 14,18 25,10" fill="none" stroke="{dk}" stroke-width="2.6" stroke-dasharray="5 4" stroke-linecap="round"/><path d="M 31,-5 L 20,-4 M 32,5 L 21,5" stroke="{dk}" stroke-width="3" stroke-linecap="round"/><path d="M -25,-17 L -9,-19 L -8,19 L -25,17 Q -28,0 -25,-17 Z" fill="{cf}" {ink(7)}/><path d="M -17,-11 L -16,11" stroke="{mix(cf, INK, .4)}" stroke-width="2.6" stroke-linecap="round"/></g>'); return
     """a plain flat black ball: no shine"""
     d.add(f'<circle cx="{x}" cy="{y}" r="20" fill="{INK}"/>')
 
@@ -229,6 +232,7 @@ def draw(n, fkind=None, only_head=False, torso=False, part=None):
         d.add(f'<path d="M -176,104 L -120,104 L -128,158 L -168,158 Z" fill="#DCEFF6" fill-opacity=".85" {ink(7)}/><path d="M -172,126 L -124,126 L -130,154 L -166,154 Z" fill="#EADFA0"/><path d="M -168,110 L -164,146" stroke="#fff" stroke-width="6"/>')
         arm(d, (-46, 146), (-82, 212), (-140, 172), "fist", q["cuff"], -1)
         d.add('<path d="M -184,84 l -14,-16 M -148,82 l 0,-22 M -114,86 l 12,-16" stroke="#7FA64E" stroke-width="7" stroke-linecap="round"/>')
+    OPT["glove"] = q.get("glove")
     if q.get("prop"): q["prop"](d, q)
     hx, hy2, t = q["head"]; d.add(f'<g transform="translate({hx},{hy2+16}) rotate({t} 0 90) scale(.9)">'); head(d, q, fkind or q["face"]); d.add('</g>')
     return d
