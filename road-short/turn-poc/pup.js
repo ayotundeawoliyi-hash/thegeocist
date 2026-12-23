@@ -1,13 +1,13 @@
 // The puppy: the same ink, flat colours and lidded eyes as the people. 0,0 = the floor under him, about 190 units tall when he sits; he looks to the right in "walk" and "sleep".
-const INK = "#1b1720", FUR = "#fffaf0", TAN = "#d98f4a", DARK = "#a8622f", SHADE = "rgba(92,74,140,.20)", RED = "#d8443c", GOLD = "#f0c85a";
+const INK = "#2c1f29", FUR = "#fffaf0", TAN = "#d98f4a", DARK = "#a8622f", SHADE = "rgba(92,74,140,.20)", RED = "#d8443c", GOLD = "#f0c85a";
 const { sin, cos, PI, max } = Math;
 export function drawPup(g, P = {}) {
   const { pose = "sit", mood = "neutral", t = 0, wag = 0, look = 0, tilt = 0, lid = 0, ears = 0, hold = null, headOnly = false, dir = 0, hdir = dir } = P;
   // dir = which way he sits, degrees: 0 us, 90 right, 180 away. Every mark has its own place round the head and body and slides round with it; the outline stays.
   const D = dir * PI / 180, HD = hdir * PI / 180, sD = sin(D), cD = cos(D), sH = sin(HD), cH = cos(HD), rnd3 = Math.abs(sH) > 0.02 || cH < 0;
   g.save(); g.lineJoin = g.lineCap = "round";
-  const S = (d, fill, w = 9, ink = INK) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (w) { g.lineWidth = w; g.strokeStyle = ink; g.stroke(p); } return p; };
-  const shape = (d, fill, inner, w = 9) => { const p = new Path2D(d); g.fillStyle = fill; g.fill(p); g.save(); g.clip(p); inner?.(); g.restore(); g.lineWidth = w; g.strokeStyle = INK; g.stroke(p); };
+  const S = (d, fill, w = 9, ink = INK) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (w) { g.lineWidth = w > 7 ? w * 0.76 : w; g.strokeStyle = ink; g.stroke(p); } return p; };
+  const shape = (d, fill, inner, w = 9) => { const p = new Path2D(d); g.fillStyle = fill; g.fill(p); g.save(); g.clip(p); inner?.(); g.restore(); g.lineWidth = w > 7 ? w * 0.76 : w; g.strokeStyle = INK; g.stroke(p); };
   const fuzz = (L) => { for (const [x, y, a] of L) { g.save(); g.translate(x, y); g.rotate(a); S("M -5,0 Q 0,4 6,1", null, 2.6, "#c9b9a8"); g.restore(); } };
   // front of the face: 0,0 = middle of the head, about 62 across each way
   const eye = (x, y, i) => { if (rnd3) { const a = HD + (i ? 1 : -1) * 0.42; if (cos(a) < 0.12) return; const k = max(0.45, cos(a) / cos(0.42)); g.save(); g.translate(sin(a) * 56, 0); g.scale(Math.min(1, k), 1); g.translate(-x, 0); eye0(x, y, i); g.restore(); } else eye0(x, y, i); };

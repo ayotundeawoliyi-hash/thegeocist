@@ -6,8 +6,9 @@ Units: head about 206 wide, centre (0, 0), +y down. Characters face viewer-left.
 """
 import os, sys, subprocess
 
-INK = "#18151C"
+INK = os.environ.get("PUPINK", "#18151C")   # the puppy cast uses a softer brown ink and a finer line (PUPLINE)
 SW = 10.5
+FINE = float(os.environ.get("PUPLINE", "1"))
 VB = (-230, -190, 460, 780)
 HERE = os.path.dirname(os.path.abspath(__file__))
 FACE = {"blink": False, "talk": False, "happy": False, "mood": None, "turn": 0, "stick": False, "pose": ""}   # sprite variants for animation
@@ -20,6 +21,7 @@ def mix(a, b, t):
 
 
 def ink(w=SW):
+    w = w if w < 7 else max(6, w * FINE)
     return f'stroke="{INK}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
 
 
