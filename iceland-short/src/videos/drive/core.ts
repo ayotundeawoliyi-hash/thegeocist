@@ -14,7 +14,8 @@ export const FLASHES = [4.33, CRASH_T];  // white pops (after the hook, and the 
 
 /** Per-video run settings. A video entry may override these before rendering (e.g. the winter short sets its own end,
  *  flashes and captions); defaults are the drive-left short's values, so older entries are unchanged. */
-export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** seconds where the camera swings from one scene into the next: sideways motion blur around them */ /** neutral daylight bounce in the reflections instead of the time-of-day tint */ neutral?: boolean; whips?: { t: number; out: boolean; in: boolean }[]; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
+export type Look = { expo: number; fill: number; env: number; sun: number; toe: number; mid: number; knee: number };
+export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** seconds where the camera swings from one scene into the next: sideways motion blur around them */ /** neutral daylight bounce in the reflections instead of the time-of-day tint */ neutral?: boolean; /** light set-up, each part on its own: camera exposure, sky fill, reflections, sun, and the three zones of the tone curve */ look?: Look; whips?: { t: number; out: boolean; in: boolean }[]; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
 
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };

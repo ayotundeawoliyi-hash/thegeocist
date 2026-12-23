@@ -13,7 +13,7 @@ uniform float sepia;
 uniform float perc;
 uniform float lift;
 uniform float roll;
-uniform float clean;
+uniform float clean, toe, midl, knee;
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec2 d = uv - 0.5;
@@ -24,9 +24,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     vec3 g = pow(max(m, 0.0), vec3(1.0 / 2.2)), a = pow(max(q * 0.25, 0.0), vec3(1.0 / 2.2)); g += clamp((g - a) * 0.55, -0.06, 0.06);
     float y = dot(g, vec3(0.2126, 0.7152, 0.0722)); vec2 pw = 7.0 / resolution; vec3 w = texture2D(inputBuffer, uv + pw).rgb + texture2D(inputBuffer, uv - pw).rgb + texture2D(inputBuffer, uv + vec2(pw.x, -pw.y)).rgb + texture2D(inputBuffer, uv + vec2(-pw.x, pw.y)).rgb; float yw = dot(pow(max(w * 0.25, 0.0), vec3(1.0 / 2.2)), vec3(0.2126, 0.7152, 0.0722));
     float y2 = y + clamp((y - yw) * 0.22, -0.035, 0.035);                                   // clarity: the relief of brick, wood and stone
-    y2 -= 0.036 * smoothstep(0.08, 0.3, y) * (1.0 - smoothstep(0.34, 0.6, y));               // shadows: firmer, but never crushed (nothing below 0.08 moves)
-    y2 += 0.012 * smoothstep(0.45, 0.6, y) * (1.0 - smoothstep(0.6, 0.8, y));               // midtones keep their light
-    y2 = y2 > 0.84 ? 0.84 + (y2 - 0.84) * 0.82 : y2;                                        // highlights: whites stay clean and keep their detail
+    y2 -= toe * smoothstep(0.08, 0.3, y) * (1.0 - smoothstep(0.34, 0.6, y));               // shadows: firmer, but never crushed (nothing below 0.08 moves)
+    y2 += midl * smoothstep(0.45, 0.6, y) * (1.0 - smoothstep(0.6, 0.8, y));               // midtones keep their light
+    y2 = y2 > 0.84 ? 0.84 + (y2 - 0.84) * knee : y2;                                        // highlights: whites stay clean and keep their detail
     g *= clamp(y2 / max(y, 0.02), 0.6, 1.3); float hi = max(g.r, max(g.g, g.b)), lo = min(g.r, min(g.g, g.b)); g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.02 + 0.15 * smoothstep(0.05, 0.2, hi - lo) * (1.0 - smoothstep(0.35, 0.65, hi - lo)));
     outputColor = vec4(pow(clamp(g, 0.0, 1.0), vec3(2.2)), inputColor.a); return;
   }
@@ -51,10 +51,11 @@ export class GradeEffect extends Effect {
     super("GradeEffect", frag, {
       blendFunction: BlendFunction.NORMAL,
       attributes: EffectAttribute.CONVOLUTION,
-      uniforms: new Map<string, Uniform>([["seed", new Uniform(0)], ["grain", new Uniform(grain)], ["vig", new Uniform(vig)], ["ca", new Uniform(ca)], ["sepia", new Uniform(0)], ["perc", new Uniform(perc)], ["lift", new Uniform(lift)], ["roll", new Uniform(roll)], ["clean", new Uniform(0)]]),
+      uniforms: new Map<string, Uniform>([["seed", new Uniform(0)], ["grain", new Uniform(grain)], ["vig", new Uniform(vig)], ["ca", new Uniform(ca)], ["sepia", new Uniform(0)], ["perc", new Uniform(perc)], ["lift", new Uniform(lift)], ["roll", new Uniform(roll)], ["clean", new Uniform(0)], ["toe", new Uniform(0.036)], ["midl", new Uniform(0.012)], ["knee", new Uniform(0.82)]]),
     });
   }
   set seed(v: number) { this.uniforms.get("seed")!.value = v; }
+  /** tone curve in three separate zones: shadows down, midtones up, highlight slope */ zones(toe: number, mid: number, knee: number) { this.uniforms.get("toe")!.value = toe; this.uniforms.get("midl")!.value = mid; this.uniforms.get("knee")!.value = knee; }
   set clean(v: number) { this.uniforms.get("clean")!.value = v; }
   set sepia(v: number) { this.uniforms.get("sepia")!.value = v; }
 }

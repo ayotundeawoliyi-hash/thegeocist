@@ -77,7 +77,7 @@ if __name__ == "__main__":
                 V.stache(d, *q["st"])
                 if k in ("c0", "c1", "t2c", "happyc"): crumbs(d)
             wrap(d, q, f); add(f"m_{k}", d, MB, (0, 75))
-        d = doc(n + "boot", BB); V.boot(d, 0, 0, q["boots"], 1, 0, False); add("boot", d, BB, (0, 440))
+        d = doc(n + "boot", BB); V.boot(d, 0, 0, q["boots"], 1, 0, False); add("boot", d, BB, (0, 440)); d = doc(n + "bootb", BB); RC.boot_back(d, 0, 0, q["boots"]); add("boot_b", d, BB, (0, 440))
         for k in ("fist", "open", "point"): d = doc(n + k, GB); glove(d, q, k); add("h_" + k, d, GB, (60, 200))
         L, R = HANDS[n](q["w"][1] / 2); hs = {k: dict(box=GB) for k in ("fist", "open", "point")}; rest = {}
         for s, h in (("L", L), ("R", R)):

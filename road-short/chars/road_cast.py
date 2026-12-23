@@ -132,6 +132,14 @@ def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
           f'<path d="M -64,62 C -40,70 0,70 40,60 L 40,90 L -64,90 Z" fill="{INK}" opacity=".3"/><path d="M 9,-24 C 14,10 10,40 14,80 L 40,80 L 40,-24 Z" fill="{INK}" opacity=".22"/><ellipse cx="-37" cy="48" rx="11" ry="5" transform="rotate(-24 -37 48)" fill="#fff" opacity=".28"/><path d="M -20,-2 Q 0,5 23,-2" fill="none" stroke="{dk}" stroke-width="3"/>'
           f'<path d="M -30,36 C -20,44 -18,56 -22,72" fill="none" stroke="{dk}" stroke-width="3" stroke-linecap="round" opacity=".8"/></g><path d="{out}" fill="none" {ink(9)}/><ellipse cx="1" cy="-19" rx="14" ry="5" fill="{mix(c, INK, .72)}"/>{X}<path d="M -46,76 L 18,76" stroke="{mix(c, lace, .4)}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g>')
 V.boot = boot
+def boot_back(d, x, y, c):
+    """the same boot from behind: straight shaft, back seam, pull loop, stiff heel cup and heel block; no laces, the toe only peeps out on the outer side"""
+    dk, lt = mix(c, INK, .45), mix(c, "#ffffff", .2); out = "M -20,-20 C -20,-30 21,-30 21,-20 L 22,20 C 24,40 27,54 26,72 L -28,72 C -28,54 -23,40 -21,20 Z"
+    toe = "M -20,44 C -34,46 -41,58 -39,72 L -20,72 Z"; g = d.lin([(0, lt), (.45, c), (1, dk)], .1, 0, .95, .8); cid = d.clip(f'<path d="{out}"/>')
+    d.add(f'<g transform="translate({x},{y}) scale(-.86,.86)"><path d="{toe}" fill="{mix(c, INK, .25)}" {ink(9)}/><path d="M -40,67 L -20,67 L -20,80 L -38,80 C -45,80 -45,70 -40,67 Z" fill="{INK}" {ink(4)}/><path d="M -30,66 L 28,66 L 29,83 L -31,83 Z" fill="{INK}" {ink(5)}/><path d="{out}" fill="{g}" {ink(10)}/><g clip-path="url(#{cid})">'
+          f'<path d="M 10,-24 C 15,10 12,40 15,80 L 40,80 L 40,-24 Z" fill="{INK}" opacity=".2"/><path d="M -30,76 L -30,46 C -16,34 16,34 30,46 L 30,76 Z" fill="{dk}" opacity=".55"/><path d="M -29,46 C -16,34 16,34 29,46" fill="none" stroke="{mix(c, INK, .6)}" stroke-width="3"/><path d="M -21,-2 Q 0,5 23,-2" fill="none" stroke="{dk}" stroke-width="3"/></g>'
+          f'<path d="{out}" fill="none" {ink(9)}/><ellipse cx="1" cy="-19" rx="14" ry="5" fill="{mix(c, INK, .72)}"/><path d="M 0,-14 L 0,36" stroke="{mix(c, INK, .6)}" stroke-width="3" stroke-linecap="round"/><path d="M 5,-12 L 5,34" stroke="{mix(c, "#F6DFC0", .55)}" stroke-width="1.8" stroke-dasharray="4 4"/>'
+          f'<path d="M -6,-16 L -6,-31 C -6,-37 7,-37 7,-31 L 7,-16" fill="{lt}" {ink(5)}/><path d="M -24,75 L 22,75" stroke="{mix(c, "#F6DFC0", .4)}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g>')
 
 
 # ---------------------------------------------------------------- expressions: eyes and mouth are separate, so every mood can also talk

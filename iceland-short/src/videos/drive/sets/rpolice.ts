@@ -6,7 +6,7 @@ import { Mood, V3, add, bake, box, canvasTex, clean, flat, glow, kit, lathe, moo
 import { deskPhone } from "./rprops";
 import { METAL, windowUnit } from "./arch";
 void needPH;
-export const OFFICE: Mood = { sky: "#e4e4f2", ground: "#b8aea6", hemi: 2.3, key: "#fff9f0", keyI: 2.9, fog: "#5a4850", fn: 12, ff: 40, env: 0.5 }, DESK = 1.02;
+export const OFFICE: Mood = { sky: "#f4e2cc", ground: "#8e7460", hemi: 1.75, key: "#ffe6c0", keyI: 2.7, fog: "#5a4850", fn: 12, ff: 40, env: 0.4 }, DESK = 1.02;
 const serif = (px: number) => `700 ${px}px "DejaVu Serif", Georgia, serif`;
 /** a pink-iced ring doughnut with sprinkles */
 export function ringDoughnut(P: THREE.Object3D, p: V3, s = 1, ice = "#f08ab0", seed = 3) { const G = new THREE.Group(), q = rnd(seed * 71); G.position.set(...p); G.scale.setScalar(s); P.add(G); add(G, new THREE.TorusGeometry(0.062, 0.036, 18, 40).rotateX(Math.PI / 2), std("#d99a52", { roughness: 0.75 }), [0, 0.034, 0]); const g = new THREE.TorusGeometry(0.062, 0.0375, 18, 60).rotateX(Math.PI / 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), lim = 0.004 + 0.006 * Math.sin(Math.atan2(a.getZ(i), a.getX(i)) * 7); if (y < lim) a.setY(i, lim - 0.002); } g.computeVertexNormals(); add(G, g, std(ice, { roughness: 0.28 }), [0, 0.036, 0]); for (let k = 0; k < 22; k++) { const u = q() * 6.28, r = 0.062 + (q() - 0.5) * 0.04, o = add(G, new THREE.CapsuleGeometry(0.0026, 0.008, 3, 6), std(["#fff6e0", "#4fb4cc", "#f2c23a", "#d8402e"][k % 4]), [Math.cos(u) * r, 0.036 + Math.sqrt(Math.max(0, 0.0375 ** 2 - (r - 0.062) ** 2)), Math.sin(u) * r]); o.rotation.set(1.57, 0, q() * 6); } return G; }

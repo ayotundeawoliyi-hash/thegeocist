@@ -125,6 +125,7 @@ export class World {
     // set animation, then the cast in set-local coordinates
     inst.root.updateMatrixWorld(true);
     inst.update?.({ t, u, shot: S, cam });
+    if (RUN.look) { const L = RUN.look; this.key.intensity *= L.sun; this.hemi.intensity *= L.fill; (scene as unknown as { environmentIntensity: number }).environmentIntensity *= L.env; }
     this.scene.updateMatrixWorld(true);
     const list: Act[] = S.cast?.(t) ?? [];
     // every seated card on (or right by) a vehicle's driver / front-passenger seat uses the canonical placement
