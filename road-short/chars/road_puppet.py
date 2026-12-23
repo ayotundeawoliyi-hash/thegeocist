@@ -44,6 +44,13 @@ def glove(d, q, kind):
     else: S(INK, 22); d.add(f'<path d="M -10,-14 C 0,-22 18,-20 24,-10 C 29,-1 27,12 19,17 C 8,22 -2,20 -10,15 Z" fill="{g}" {ink(8)}/>'); S(mix(c, "#ffffff", .1), 13.5); d.add(f'<path d="M 24,2 L 13,2 M 23,10 L 13,10" stroke="{dk}" stroke-width="3" stroke-linecap="round"/><path d="M -5,-2 C 2,-8 12,-6 13,1" fill="none" {ink(5)}/>')
     d.add(f'<path d="M -25,-17 L -9,-19 L -8,19 L -25,17 Q -28,0 -25,-17 Z" fill="{cf}" {ink(7)}/><path d="M -17,-11 L -16,11" stroke="{mix(cf, INK, .4)}" stroke-width="2.6" stroke-linecap="round"/></g>')
 def bag(d): RC.grip_, a = RC.grip, RC.V.arm; RC.grip = RC.V.arm = lambda *k, **m: None; RC.p_mail(d, {"cuff": "", "glove": None}); RC.grip, RC.V.arm = RC.grip_, a
+def soft_lit(path, box):
+    """the same soft daylight on everybody: a gentle fall-off, dark cloth lifted, colours a little calmer"""
+    import numpy as np; from PIL import Image
+    a = np.asarray(Image.open(path).convert("RGBA")).astype(float); H, W = a.shape[:2]; x0, y0, w, h = box; x = ((x0 + np.linspace(0, 1, W) * w) + 310) / 620; y = ((y0 + np.linspace(0, 1, H) * h) + 235) / 815
+    t = np.clip((x[None, :] - .24) / .5 * .62 + y[:, None] * .42, 0, 1)[..., None]; c = a[..., :3] / 255; l = (c @ np.array([.3, .59, .11]))[..., None]; k = np.clip((l - .1) / .12, 0, 1)   # k: leave the ink alone
+    c = l + (c - l) * .84; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .8) * k; L = np.array([1.02, 1.01, 1.0]) * (1 - t) + np.array([.88, .88, .92]) * t
+    a[..., :3] = np.clip(c * L * 255 + 6, 0, 255); Image.fromarray(a.astype("uint8")).save(path)
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); jobs = []; meta = {}
     def doc(n, box): d = V.M.Doc(n, seed=9); d.clean = False; d.vb = box; return d
@@ -89,5 +96,5 @@ if __name__ == "__main__":
     tmp = os.path.join(os.path.dirname(os.path.abspath(out)), "_svg_road"); os.makedirs(tmp, exist_ok=True); args = []
     for k, d, *_ in jobs: open(f"{tmp}/{k}.svg", "w").write(d.svg()); args.append((f"{tmp}/{k}.svg", f"{out}/{k}.png"))
     ps = [subprocess.Popen(["node", V.REND, "2.6"] + [x for p in args[k::4] for x in p]) for k in range(4)]; assert not any(p.wait() for p in ps)
-    with ProcessPoolExecutor(4) as ex: list(ex.map(VP.lit, [f"{out}/{j[0]}.png" for j in jobs], [(j[2][0] + j[3][0], j[2][1] + j[3][1], j[2][2], j[2][3]) for j in jobs]))
+    with ProcessPoolExecutor(4) as ex: list(ex.map(soft_lit, [f"{out}/{j[0]}.png" for j in jobs], [(j[2][0] + j[3][0], j[2][1] + j[3][1], j[2][2], j[2][3]) for j in jobs]))
     json.dump(dict(moods=RC.MOODS, boxes=dict(torso=TB, head=HB, boot=BB, eyes=EB, mouth=MB), who=meta), open(f"{out}/puppets.json", "w")); print(len(jobs), "layers")

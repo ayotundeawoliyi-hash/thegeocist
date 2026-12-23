@@ -9,6 +9,8 @@ import math
 import vodka_poses as V
 import vodka_cast as C
 from vodka_cast import W, INK, mix, ink, clean_shape, GOLD, line, gloss, st
+_gl = gloss
+def gloss(d, p, w=8, op=.9): _gl(d, p, w * 1.5, op * .2)   # matt: a faint wide sheen, no polished plastic
 SILVER = "#D9DEE4"
 
 

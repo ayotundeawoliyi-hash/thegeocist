@@ -14,7 +14,7 @@ export const FLASHES = [4.33, CRASH_T];  // white pops (after the hook, and the 
 
 /** Per-video run settings. A video entry may override these before rendering (e.g. the winter short sets its own end,
  *  flashes and captions); defaults are the drive-left short's values, so older entries are unchanged. */
-export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
+export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** seconds where the camera swings from one scene into the next: sideways motion blur around them */ whips?: { t: number; out: boolean; in: boolean }[]; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
 
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };

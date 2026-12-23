@@ -15,7 +15,7 @@ export function nightCast(S: Street) {
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 8).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: "#1e1a26" })); rope.userData.noInk = true; R.add(rope); const tip = S.L.position.clone();
   const all = [M, B, D, K, V], shovel = roadProp("digger", "shovelfree"); R.add(shovel);
   return { M, B, D, K, V, H, all, show: (v: boolean) => { [...all, H, shovel, leaves.m, dust.m, grit.m, rope].forEach((o) => (o.visible = v)); if (!v) { S.L.position.copy(tip); S.L.rotation.set(0, 0, 0); } },
-    update: (c: Ctx) => { const t = c.t, tint = "#b9c0e4", say = says(t, WORDS, 26.07, 26.98);
+    update: (c: Ctx) => { const t = c.t, tint = "#e6e8f2", say = says(t, WORDS, 26.07, 26.98);
       // the slab: hangs high, comes down to the two men, then rolls back towards the truck as they push
       const down = 2.62 * ease((t - 25.9) / 1.75), push = -0.95 * ease((t - 25.9) / 1.75) + 1.1 * ease((t - 27.85) / 1.7); S.L.position.set(tip.x + 0.1 * Math.sin(t * 0.9), tip.y - down, tip.z - push); S.L.rotation.set(Math.sin(t * 1.0) * 0.01, 0, Math.sin(t * 1.2 + 1) * 0.012); rope.position.copy(tip); rope.scale.y = Math.max(0.001, tip.distanceTo(S.L.position)); rope.lookAt(S.L.position); rope.rotateX(-Math.PI / 2);
       // mailman: eyes over the leaves, one short step up out of the bush, two angry strides to the boss

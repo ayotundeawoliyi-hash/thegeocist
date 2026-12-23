@@ -44,5 +44,13 @@
 - Blinks: every 1-2 s, plus one on each turn. Mouths only move for real character lines.
 - The camera swings round them during the action (close, round to the side, then wide).
 
+## Light and colour rules (user's notes)
+- Shadows stay open: uniforms and rubble readable, nothing near black except the ink.
+- Low contrast between buildings and the people in front; same soft neutral light on both.
+- Blue, yellow and orange calm; white is white, no yellow tint. Hats are cloth: no shiny streaks.
+
+## Transitions
+Scene changes: the camera swings out of one scene and arrives in the next still swinging the same way, with sideways blur (RUN.whips). Inside one place: no cut, the camera travels.
+
 ## Cars
 The old `makeCar` cars are out (see-through cabin, stray black lines, blob nose). Street cars and the police car: the Tesla body (Cyberbotics/Webots, CC BY 4.0). The boss's red sports car: own open-top model, so the boss is visible and the mailman can lean in. No glass-heavy cabins.

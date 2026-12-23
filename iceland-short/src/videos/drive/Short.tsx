@@ -82,6 +82,11 @@ const Flash: React.FC = () => {
   return <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,252,240,0.8) 45%, rgba(255,255,255,0.5) 100%)", opacity: o }} />;
 };
 
+/** sideways motion blur while the camera swings into the next scene (0 = none) */
+const WHIP = 0.2;
+export const whipAt = (t: number) => { let k = 0; for (const w of RUN.whips ?? []) { const d = t + 0.5 / FPS - w.t; if (d < 0 && w.out && d > -WHIP) k = Math.max(k, Math.pow(1 + d / WHIP, 1.5)); if (d >= 0 && w.in && d < WHIP) k = Math.max(k, Math.pow(1 - d / WHIP, 1.5)); } return k; };
+const Blur: React.FC<{ children: React.ReactNode }> = ({ children }) => { const k = whipAt(useShortFrame() / FPS), on = k > 0.02; return <AbsoluteFill style={on ? { filter: "url(#whip)", transform: `scale(${(1 + k * 0.32).toFixed(3)})` } : undefined}><svg width="0" height="0" style={{ position: "absolute" }}><filter id="whip" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation={`${(k * 62).toFixed(1)} 0`} edgeMode="duplicate" /></filter></svg>{children}</AbsoluteFill>; };
+
 export const makeShort = (sets: SetModule[]) => {
   const C: React.FC = () => {
     const [ready, setReady] = useState(false);
@@ -89,9 +94,9 @@ export const makeShort = (sets: SetModule[]) => {
     useEffect(() => { Promise.all([loadSprites(), document.fonts.load('900 40px Inter'), ...(((globalThis as unknown as { __preload?: Promise<unknown>[] }).__preload) ?? [])]).then(() => setReady(true)); }, []);
     return (
       <AbsoluteFill style={{ background: "#7fb2ee" }}>
-        {ready ? <ThreeCanvas width={1080} height={1920} shadows="soft" gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.08, far: 6000 }}>
+        <Blur>{ready ? <ThreeCanvas width={1080} height={1920} shadows="soft" gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.08, far: 6000 }}>
           <Inner handle={handle} sets={sets} />
-        </ThreeCanvas> : null}
+        </ThreeCanvas> : null}</Blur>
         <Flash />
         {RUN.overlay ? React.createElement(RUN.overlay) : null}
         {(getInputProps() as { caps?: boolean }).caps === false ? null : <Captions />}
