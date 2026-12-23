@@ -5,7 +5,9 @@
 Run: python3 road_cast.py OUTDIR   -> <name>.png, dusk.png, faces_road.png"""
 import os, sys, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../../vodka-short/chars"))
+import math
 import vodka_poses as V
+import vodka_cast as C
 from vodka_cast import W, INK, mix, ink, clean_shape, GOLD, line, gloss, st
 SILVER = "#D9DEE4"
 
@@ -34,8 +36,8 @@ def star(d, x=0, y=-110, r=25, w=6):
     d.add(f'<path d="{p}" fill="{GOLD}" {ink(w)}/><path d="{p}" fill="none" stroke="#FFF0B8" stroke-width="2" transform="translate({x*.2:.1f},{y*.2:.1f}) scale(.8)"/><circle cx="{x}" cy="{y}" r="{r*.25:.1f}" fill="#2F6FB0" {ink(2.5)}/>')
 def mail_cap(d): peaked(d, "#3576CC", "#214A8C", "#B9622C", envelope)
 def cop_cap(d): peaked(d, "#35437A", "#232B4C", "#3A2C26", star, check=True)
-def hard_hat(d):
-    c = "#F5B81E"; side_hair(d, "#2A2028")
+def hard_hat(d, c="#F5B81E", hair="#2A2028"):
+    side_hair(d, hair)
     clean_shape(d, "M -106,-58 C -112,-126 -62,-164 0,-164 C 62,-164 112,-126 106,-58 Z", c, light=.38, dark=.42, inner=lambda d: (
         gloss(d, "M -86,-88 C -82,-118 -62,-136 -44,-143", 11, .9), gloss(d, "M -88,-72 L -88,-70", 10, .9),
         d.add(f'<path d="M 58,-120 l 16,9 M 62,-108 l 9,5 M 78,-84 l 10,-7 M -62,-74 l 13,6" stroke="{mix(c, INK, .45)}" stroke-width="3.4" stroke-linecap="round"/><path d="M 84,-64 q 6,-14 -4,-22" fill="none" stroke="#8A6A48" stroke-width="7" opacity=".5"/>')))
@@ -130,13 +132,209 @@ def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
 V.boot = boot
 
 
+# ---------------------------------------------------------------- expressions: eyes and mouth are separate, so every mood can also talk
+MOODS = "neutral happy laugh smug proud wink shock scared panic sad confused suspicious thinking angry grit yell".split()
+FACE_NAMES = MOODS + ["talk_neutral_0", "talk_neutral_1", "talk_neutral_2", "blink"]
+def drop(d, x, y, c="#A9DCF2", k=1): d.add(f'<path d="M {x},{y} q {-11*k},{17*k} 0,{22*k} q {11*k},{-5*k} 0,{-22*k} Z" fill="{c}" stroke="#33242C" stroke-width="3.6" stroke-linejoin="round"/>')
+K = "#1E1822"
+def ln(d, p, w=6): d.add(f'<path d="{p}" fill="none" stroke="{K}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
+def shut(d, x, y, up=True, w=20): ln(d, f"M {x-w},{y} Q {x},{y-28 if up else y+20} {x+w},{y}", 6.4)
+def ring(d, x, y=-14, px=7, py=-6, r=26, p=6.4): d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" stroke="{K}" stroke-width="5.6"/><circle cx="{x+px}" cy="{y+py}" r="{p}" fill="{K}"/>')
+def lid(d, x, y=-14, a=0, look=2, r=12.5): d.add(f'<g transform="translate({x},{y}) rotate({a})"><path d="M {look-r},0 A {r},{r} 0 0 0 {look+r},0 Z" fill="{K}"/><path d="M -23,0 L 23,0" stroke="{K}" stroke-width="6.4" stroke-linecap="round"/></g>')
+def brow_(d, c, l, r, w=8):
+    for x, (y, a) in ((-34, l), (34, r)): d.add(f'<path d="M -17,2 Q 0,-4 17,2" transform="translate({x},{y}) rotate({a})" fill="none" stroke="{mix(c, INK, .45)}" stroke-width="{w}" stroke-linecap="round"/>')
+def blush(d): d.add('<g fill="#F2A0A0" opacity=".5"><ellipse cx="-62" cy="24" rx="14" ry="9"/><ellipse cx="62" cy="24" rx="14" ry="9"/></g>')
+def eyes(d, m, brow):
+    L, R = -34, 34; b = lambda l, r: brow_(d, brow, l, r)
+    if m == "neutral": lid(d, L); lid(d, R)
+    elif m == "happy": blush(d); ring(d, L); ring(d, R)
+    elif m == "laugh": blush(d); shut(d, L, -8); shut(d, R, -8)
+    elif m == "smug": blush(d); lid(d, L, -14, 3, 5); lid(d, R, -14, -4, 5)
+    elif m == "proud": blush(d); b((-40, -6), (-40, 6)); shut(d, L, -16, False); shut(d, R, -16, False)
+    elif m == "wink": blush(d); ring(d, L, -14, 6, 0); shut(d, R, -10)
+    elif m == "shock": ring(d, L, -14, 0, 0, 28, 5); ring(d, R, -14, 0, 0, 28, 5)
+    elif m == "scared": ring(d, L, -12, 0, 8, 27, 4.4); ring(d, R, -12, 0, 8, 27, 4.4); drop(d, 82, -30)
+    elif m == "panic": ln(d, "M -54,-30 L -20,-14 L -54,2", 7); ln(d, "M 54,-30 L 20,-14 L 54,2", 7); drop(d, 82, -36); drop(d, -84, -20, k=.8)
+    elif m == "sad": b((-34, -20), (-34, 20)); lid(d, L, -10, -10, 0); lid(d, R, -10, 10, 0); drop(d, -46, 8, "#8CCBEE")
+    elif m == "confused": b((-33, 4), (-50, 8)); lid(d, L, -12); ring(d, R, -12, 0, 0)
+    elif m == "suspicious": b((-28, 7), (-28, -7)); lid(d, L, -12, 0, 9, 9); lid(d, R, -12, 0, 9, 9)
+    elif m == "thinking": ring(d, L, -12, 9, -12); ring(d, R, -12, 9, -12)
+    elif m in ("angry", "yell"): b((-32, 20), (-32, -20)); lid(d, L, -12, 14); lid(d, R, -12, -14)
+    elif m == "grit": b((-30, 24), (-30, -24)); lid(d, L, -10, 18, 2, 10); lid(d, R, -10, -18, 2, 10)
+    elif m == "blink": ln(d, "M -56,-10 L -13,-10", 6.4); ln(d, "M 13,-10 L 56,-10", 6.4)
+def hole(d, rx, ry, y=66, x=4): d.add(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#4A1C26" stroke="{K}" stroke-width="5.6"/>')
+def grin(d, w, h, t=52):
+    a = w / 2; p = f"M {-a},{t} L {a},{t} C {a},{t+h*.7:.1f} {a*.5:.1f},{t+h} 0,{t+h} C {-a*.5:.1f},{t+h} {-a},{t+h*.7:.1f} {-a},{t} Z"
+    cid = d.clip(f'<path d="{p}"/>'); d.add(f'<path d="{p}" fill="#4A1C26"/><g clip-path="url(#{cid})"><rect x="{-a}" y="{t}" width="{w}" height="{h*.3:.1f}" fill="#FFFDF8"/><ellipse cx="2" cy="{t+h+1}" rx="{a*.5:.1f}" ry="{h*.32:.1f}" fill="#C8606A"/></g><path d="{p}" fill="none" stroke="{K}" stroke-width="5.6" stroke-linejoin="round"/>')
+def mouth(d, m):
+    b = lambda p, w=6: ln(d, p, w)
+    if m in ("neutral", "blink"): b("M -13,62 L 17,62")
+    elif m in ("happy", "wink"): b("M -18,56 Q 4,78 26,55")
+    elif m == "laugh": grin(d, 56, 34)
+    elif m == "smug": b("M -4,62 Q 14,72 28,54 M 24,48 L 33,56")
+    elif m == "proud": b("M -14,58 Q 2,70 18,58")
+    elif m == "shock": hole(d, 13, 16, 67)
+    elif m == "scared": b("M -22,64 q 6.5,-9 13,0 t 13,0 t 13,0 t 13,0")
+    elif m == "panic": V.teeth(d, 0, 65, 52, 21, 2)
+    elif m == "sad": b("M -16,70 Q 2,54 20,70")
+    elif m == "confused": b("M -18,62 Q -8,71 2,63 T 22,60")
+    elif m == "suspicious": b("M -4,65 L 22,60")
+    elif m == "thinking": b("M 6,64 Q 14,58 22,63")
+    elif m == "angry": b("M -16,68 Q 2,56 20,68")
+    elif m == "grit": V.teeth(d, 0, 65, 56, 22, 0)
+    elif m == "yell": grin(d, 48, 38, 50)
+_st = V.stache
+def stache(d, kind, c): d.add('<g transform="translate(0,-3.5) scale(.86)">'); _st(d, kind, c); d.add("</g>")   # under the nose, always clear of the mouth
+V.stache = stache
+def face(d, kind, brow):
+    if kind.startswith("talk_"):
+        _, m, k = kind.split("_"); eyes(d, m, brow)
+        if k == "0": ln(d, "M -11,62 Q 4,66 18,61")
+        elif k == "1": hole(d, 12, 7, 64)
+        else: grin(d, 40, 26)
+        return
+    eyes(d, kind, brow); mouth(d, kind)
+V.face = face
+def face_sheets(out, names):
+    """every expression of every character, three characters to a picture"""
+    from PIL import Image, ImageDraw, ImageFont
+    import vodka_puppet as VP
+    os.makedirs(out, exist_ok=True); args = []; T = dict(mailman="MAILMAN", boss="BOSS", cop="COP", digger="WORKER", crane="CRANE MAN", driver="TRUCK DRIVER", cop2="SECOND COP", barber="BARBER", neighbor="NEIGHBOUR")
+    for n in names:
+        for f in FACE_NAMES: d = V.draw(n, f, True); open(f"{out}/{n}_{f}.svg", "w").write(d.svg()); args += [(f"{out}/{n}_{f}.svg", f"{out}/{n}_{f}.png")]
+    ps = [subprocess.Popen(["node", V.REND, "0.9"] + [x for q in args[k::4] for x in q]) for k in range(4)]; assert not any(p.wait() for p in ps)
+    F = lambda s: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", s)
+    for g in range(0, len(names), 3):
+        cw, ch, top = 270, 335, 60; per = top + 4 * ch; S = Image.new("RGB", (5 * cw, per), "#111")
+        for n in names[g:g+3]:
+            S = Image.new("RGB", (5 * cw, per), "#2A2036"); dr = ImageDraw.Draw(S); dr.text((16, 10), T[n], fill="#FFD27A", font=F(36))
+            for k, f in enumerate(FACE_NAMES):
+                VP.lit(f"{out}/{n}_{f}.png", (-150, -140, 300, 340)); im = Image.open(f"{out}/{n}_{f}.png").convert("RGBA"); x, y = (k % 5) * cw, top + (k // 5) * ch
+                dr.rounded_rectangle([x + 5, y + 5, x + cw - 5, y + ch - 5], 14, fill="#B9764E" if (k // 5 + k) % 2 else "#A5684E"); im = im.crop((8, 0, im.width - 8, round(im.height * .93))); im.thumbnail((cw - 14, ch - 44), Image.LANCZOS); S.paste(im, (x + (cw - im.width) // 2, y + 6), im)
+                t = {"talk_neutral_0": "talk 1", "talk_neutral_1": "talk 2", "talk_neutral_2": "talk 3"}.get(f, f); w = dr.textlength(t, font=F(24)); dr.text((x + (cw - w) / 2, y + ch - 42), t, fill="white", font=F(24))
+            S.save(f"{out}/sheet_{n}.png")
+
+
 CAST = {
-    "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, straight=True, legs=[((-34, 0), (-34, 32), -1), ((34, 0), (34, 32), 1)]),
-    "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, straight=True, legs=[((-41, 0), (-41, 32), -1), ((41, 0), (41, 32), 1)]),
-    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, face="deadpan", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, straight=True, legs=[((-38, 0), (-38, 32), -1), ((38, 0), (38, 32), 1)]),
+    "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, dy=9, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, straight=True, legs=[((-34, 0), (-34, 32), -1), ((34, 0), (34, 32), 1)]),
+    "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, dy=8, face="smug", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, straight=True, legs=[((-41, 0), (-41, 32), -1), ((41, 0), (41, 32), 1)]),
+    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, dy=9, face="neutral", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, straight=True, legs=[((-38, 0), (-38, 32), -1), ((38, 0), (38, 32), 1)]),
 }
+# ---------------------------------------------------------------- the rest of the cast
+def crew_hat(d): hard_hat(d, "#F4F1EA", "#A8562A")
+def crane_hat(d): hard_hat(d, "#F0702A", "#4A3A30")
+def cop2_cap(d): peaked(d, "#35437A", "#232B4C", "#D9A24A", star, check=True)
+def trucker(d):
+    c = "#3E8A5A"; side_hair(d, "#6A4A30")
+    clean_shape(d, "M -104,-52 C -114,-122 -66,-158 0,-158 C 66,-158 114,-122 104,-52 Z", "#EDE6D6", light=.2, dark=.35,
+                inner=lambda d: d.add("".join(f'<path d="M {x},-160 L {x},-40" stroke="#B9AE9C" stroke-width="2.4"/>' for x in range(-110, 112, 13)) + "".join(f'<path d="M -120,{y} L 120,{y}" stroke="#B9AE9C" stroke-width="2.4"/>' for y in range(-150, -44, 13))))
+    clean_shape(d, "M -66,-56 C -72,-120 -44,-154 0,-154 C 44,-154 72,-120 66,-56 Z", c, light=.34, dark=.35, inner=lambda d: (gloss(d, "M -50,-96 C -46,-120 -34,-134 -22,-139", 8, .6), st(d, "M 0,-152 L 0,-140", mix(c, "#ffffff", .5))))
+    d.add(f'<ellipse cx="0" cy="-98" rx="38" ry="25" fill="#FFF9EC" {ink(5)}/><path d="M -24,-91 L -24,-105 L 4,-105 L 4,-91 Z M 4,-101 L 15,-101 L 22,-94 L 22,-91 L 4,-91 Z" fill="#C8352B"/><circle cx="-14" cy="-89" r="5" fill="{INK}"/><circle cx="13" cy="-89" r="5" fill="{INK}"/>')
+    clean_shape(d, "M -96,-52 C -76,-80 76,-80 96,-52 C 92,-38 70,-36 46,-42 C 18,-47 -18,-47 -46,-42 C -70,-36 -92,-38 -96,-52 Z", mix(c, INK, .15), light=.3, dark=.35, inner=lambda d: (gloss(d, "M -64,-58 C -44,-65 -20,-67 0,-67", 5, .55), st(d, "M -78,-50 C -50,-60 50,-60 78,-50", mix(c, "#ffffff", .45), 2.6)))
+def flat_cap(d):
+    c = "#7C6A58"; side_hair(d, "#D8D2DA")
+    def tweed(d):
+        for x in range(-150, 160, 24): d.add(f'<path d="M {x},-160 L {x+22},-30" stroke="{mix(c, INK, .32)}" stroke-width="3"/><path d="M {x+12},-160 L {x-12},-30" stroke="{mix(c, "#ffffff", .3)}" stroke-width="2.4"/>')
+        gloss(d, "M -90,-96 C -80,-116 -56,-128 -34,-132", 7, .4)
+    clean_shape(d, "M -108,-54 C -136,-96 -96,-144 -10,-146 C 80,-148 136,-112 112,-54 C 60,-74 -50,-74 -108,-54 Z", c, light=.28, dark=.36, inner=tweed)
+    clean_shape(d, "M -92,-54 C -50,-78 60,-78 100,-54 C 92,-40 66,-40 40,-44 C 10,-48 -20,-48 -46,-44 C -70,-38 -88,-42 -92,-54 Z", mix(c, INK, .3), light=.25, dark=.3); d.add(f'<circle cx="4" cy="-143" r="8" fill="{c}" {ink(4.5)}/>')
+def lime_vest(d, top, bot):
+    o = "#C6DE34"; d.add(f'<rect x="-190" y="{top-10}" width="380" height="{bot-top+40}" fill="#6C7488"/><path d="M -30,{top-6} Q 0,{top+34} 30,{top-6}" fill="#4A5066" {ink(5)}/><path d="M -14,{top+20} l -3,44 M 14,{top+20} l 3,44" {ink(6)}/><path d="M -14,{top+20} l -3,42 M 14,{top+20} l 3,42" stroke="#F4F1EA" stroke-width="3"/>')
+    d.add(f'<rect x="-190" y="{bot-44}" width="380" height="80" fill="#5A4636"/>')
+    for s in (-1, 1):
+        clean_shape(d, f"M {s*36},{top-10} L {s*200},{top-10} L {s*200},{bot-32} L {s*12},{bot-28} C {s*14},{top+170} {s*22},{top+80} {s*36},{top-10} Z", o, light=.3, dark=.3)
+        for y in (top + 96, top + 156): d.add(f'<path d="M {s*18},{y} L {s*200},{y-12} L {s*200},{y+14} L {s*16},{y+26} Z" fill="#F26A21" {ink(4)}/><path d="M {s*18},{y+8} L {s*200},{y-4} L {s*200},{y+6} L {s*17},{y+18} Z" fill="{SILVER}"/>')
+        st(d, f"M {s*46},{top+16} L {s*34},{top+84}", mix(o, INK, .35))
+    line(d, f"M 0,{top+92} L 0,{bot-30}", SILVER, 4, 6)
+    d.add(f'<path d="M 40,{top+38} l 40,-3 l 1,34 l -40,4 Z" fill="{mix(o, INK, .12)}" {ink(4)}/><path d="M 50,{top+40} l 1,-15 M 62,{top+39} l 1,-15" stroke="#C8352B" stroke-width="6"/><path d="M -98,{top+196} q 18,-9 28,6 q -6,16 -24,9 Z" fill="#6A4A34" opacity=".5"/>')
+def overalls(d, top, bot):
+    b = "#3E6AA6"
+    for y in range(top - 6, bot, 24): d.add(f'<path d="M -190,{y} L 190,{y}" stroke="#F3E8D2" stroke-width="9"/>')
+    clean_shape(d, f"M -56,{top+66} L 56,{top+66} L 66,{top+134} C 100,{top+142} 150,{top+142} 180,{top+132} L 180,{bot+30} L -180,{bot+30} L -180,{top+132} C -150,{top+142} -100,{top+142} -66,{top+134} Z", b, light=.28, dark=.35)
+    for s in (-1, 1): line(d, f"M {s*50},{top-6} L {s*44},{top+80}", b, 15); d.add(f'<circle cx="{s*44}" cy="{top+82}" r="10" fill="{GOLD}" {ink(4.5)}/>'); d.add(f'<path d="M {s*54},{top+182} q {s*26},14 {s*50},-6" fill="none" {ink(5)}/>'); st(d, f"M {s*56},{top+174} q {s*24},12 {s*46},-6", mix(b, "#ffffff", .5), 2.6)
+    d.add(f'<path d="M -30,{top+92} L 30,{top+92} L 28,{top+134} Q 0,{top+144} -28,{top+134} Z" fill="{mix(b, INK, .15)}" {ink(4.5)}/><path d="M -12,{top+94} l -2,-24 l 9,0 l 2,24" fill="{SILVER}" {ink(3.5)}/><path d="M 0,{top+142} L 0,{bot}" {ink(4)}/>'); st(d, f"M -24,{top+101} L 24,{top+101}", mix(b, "#ffffff", .5), 2.6)
+    d.add(f'<path d="M -78,{top+214} q 14,-10 26,2 q -4,14 -20,10 Z M 70,{top+150} q 12,-6 18,4 q -6,10 -16,6 Z" fill="{INK}" opacity=".32"/>')
+def plaid(d, top, bot):
+    r, v = "#C9553A", "#4C6C98"
+    d.add(f'<rect x="-190" y="{top-10}" width="380" height="{bot-top+40}" fill="{r}"/>')
+    for x in range(-180, 190, 34): d.add(f'<rect x="{x}" y="{top-10}" width="13" height="300" fill="{INK}" opacity=".34"/><rect x="{x+21}" y="{top-10}" width="3" height="300" fill="#F6E3B0" opacity=".8"/>')
+    for y in range(top - 6, bot + 20, 34): d.add(f'<rect x="-190" y="{y}" width="380" height="13" fill="{INK}" opacity=".34"/><rect x="-190" y="{y+21}" width="380" height="3" fill="#F6E3B0" opacity=".8"/>')
+    d.add(f'<path d="M -24,{top-4} Q 0,{top+36} 24,{top-4}" fill="#F4F1EA" {ink(5)}/><path d="M 0,{top+26} L 0,{bot}" {ink(4)}/>')
+    for y in (top + 60, top + 98, top + 136): d.add(f'<circle cx="7" cy="{y}" r="4.6" fill="#F4F1EA" {ink(2.6)}/>')
+    d.add(f'<rect x="-190" y="{bot-46}" width="380" height="90" fill="#3A4668"/>'); line(d, f"M -190,{bot-48} Q 0,{bot-38} 190,{bot-48}", "#5A3A22", 15, 7); d.add(f'<ellipse cx="0" cy="{bot-42}" rx="22" ry="15" fill="{GOLD}" {ink(5)}/>')
+    for s in (-1, 1):
+        clean_shape(d, f"M {s*44},{top-10} L {s*200},{top-10} L {s*200},{bot-34} L {s*52},{bot-30} C {s*46},{top+160} {s*38},{top+80} {s*44},{top-10} Z", v, light=.28, dark=.34)
+        st(d, f"M {s*54},{top+12} C {s*50},{top+90} {s*54},{top+150} {s*60},{bot-42}", "#E0B07A", 2.8); d.add(f'<path d="M {s*60},{top+76} l {s*36},-3 l {s*2},32 l {s*-18},10 l {s*-18},-8 Z" fill="{mix(v, INK, .15)}" {ink(4)}/>')
+def tunic(d, top, bot):
+    t = "#2E9C9A"
+    for s in (-1, 1): clean_shape(d, f"M {s*8},{top-2} L {s*40},{top-10} L {s*46},{top+26} L {s*10},{top+30} Z", t, light=.25, dark=.3)
+    d.add(f'<path d="M 34,{top+24} C 44,{top+80} 40,{top+160} 44,{bot+10}" {ink(5)} fill="none"/>'); line(d, f"M 34,{top+24} C 44,{top+80} 40,{top+160} 44,{bot+10}", t, 7, 6)
+    for y in (top + 56, top + 96, top + 136, top + 176): d.add(f'<circle cx="24" cy="{y}" r="6.5" fill="{t}" {ink(3.5)}/>')
+    d.add(f'<path d="M -88,{top+76} l 54,-3 l 1,46 l -27,9 l -28,-7 Z" fill="#E6E2EC" {ink(4.5)}/><rect x="-78" y="{top+50}" width="9" height="34" rx="2" fill="{INK}"/><path d="M -60,{top+50} l 0,30 M -52,{top+54} l 0,26" stroke="#C8352B" stroke-width="6"/><rect x="-88" y="{top+75}" width="54" height="10" fill="{t}" {ink(3)}/>')
+    for k in range(-6, 8): d.add(f'<path d="M {k*30},{bot-18} l 15,0 l -10,30 l -15,0 Z" fill="{"#C8352B" if k % 2 else "#2F6FB0"}"/>')
+    d.add(f'<path d="M -190,{bot-20} L 190,{bot-20}" {ink(4)}/>')
+def cardigan(d, top, bot):
+    c = "#8E3B52"
+    d.add(f'<path d="M -46,{top-8} L 46,{top-8} L 0,{top+110} Z" fill="#F7F1E2" {ink(5)}/>')
+    for s in (-1, 1): d.add(f'<path d="M 0,{top+20} L {s*26},{top+6} L {s*26},{top+36} Z" fill="#3E8A5A" {ink(4.5)}/>')
+    d.add(f'<circle cx="0" cy="{top+21}" r="7" fill="#2E6A44" {ink(4)}/>')
+    for x in range(-140, 150, 40):
+        for y in range(top + 60, bot - 30, 58): d.add(f'<path d="M {x},{y-22} l 14,22 l -14,22 l -14,-22 Z" fill="{mix(c, "#F3C47A" if (x // 40) % 2 else "#ffffff", .3)}" opacity=".8"/>') if abs(x) > 24 or y > top + 130 else None
+    for s in (-1, 1): line(d, f"M {s*46},{top-8} L 0,{top+112}", mix(c, INK, .28), 13, 6)
+    line(d, f"M 0,{top+112} L 0,{bot+6}", mix(c, INK, .28), 13, 6)
+    for y in (top + 132, top + 168, top + 204): d.add(f'<circle cx="0" cy="{y}" r="7" fill="#E0B07A" {ink(3.5)}/>')
+    for k in range(-12, 14): d.add(f'<path d="M {k*14},{bot-20} l 0,34" stroke="{mix(c, INK, .45)}" stroke-width="4"/>')
+    d.add(f'<path d="M -190,{bot-22} L 190,{bot-22}" {ink(4)}/>')
+
+
+def shovel(d):
+    d.add(f'<path d="M -144,40 L -140,410" {ink(20)}/><path d="M -144,44 L -140,408" stroke="#C08A4E" stroke-width="10"/><path d="M -146,60 L -143,380" stroke="#E6B878" stroke-width="2.6"/><path d="M -168,34 L -120,30 L -126,56 L -162,58 Z" fill="none" {ink(17)} stroke-linejoin="round"/><path d="M -168,34 L -120,30 L -126,56 L -162,58 Z" fill="none" stroke="#C8352B" stroke-width="8" stroke-linejoin="round"/>')
+    clean_shape(d, "M -172,402 L -110,398 C -106,444 -116,480 -139,496 C -164,482 -176,446 -172,402 Z", "#A7ADB8", light=.35, dark=.4); d.add(f'<path d="M -140,404 L -139,452" {ink(5)}/><path d="M -164,452 C -160,474 -150,486 -139,492 C -126,484 -116,470 -113,450 C -130,460 -148,460 -164,452 Z" fill="#6A4A34" opacity=".8"/>')
+def remote(d):
+    d.add(f'<g transform="translate(140,96) rotate(8)"><path d="M 24,-40 L 30,-86" {ink(7)}/><circle cx="30" cy="-88" r="6" fill="#C8352B" {ink(4)}/><rect x="-38" y="-44" width="76" height="86" rx="10" fill="#F0C038" {ink(8)}/><rect x="-28" y="-34" width="56" height="20" rx="3" fill="#2A3A34" {ink(4)}/><path d="M -20,-24 l 14,0 M -2,-24 l 8,0 M 10,-24 l 10,0" stroke="#7CE08A" stroke-width="4"/><circle cx="-14" cy="6" r="11" fill="#C8352B" {ink(4.5)}/><path d="M 14,8 L 18,-6" {ink(8)}/><circle cx="18" cy="-8" r="7" fill="#35303E" {ink(4)}/><path d="M -28,28 l 8,-8 M -12,28 l 8,-8 M 4,28 l 8,-8 M 20,28 l 8,-8" stroke="{INK}" stroke-width="5"/></g>')
+def mug(d):
+    d.add(f'<path d="M 128,56 q -10,-13 0,-25 q 8,-11 0,-21 M 150,56 q -10,-13 0,-25" fill="none" stroke="#D8D2E2" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M 166,92 q 28,0 25,21 q -4,18 -29,15" fill="none" {ink(16)}/><path d="M 166,92 q 28,0 25,21 q -4,18 -29,15" fill="none" stroke="#2F8FB0" stroke-width="7"/><path d="M 108,72 L 170,72 L 166,144 Q 139,150 112,144 Z" fill="#2F8FB0" {ink(8)}/><path d="M 109,96 L 169,96 L 168,112 L 110,112 Z" fill="#F7F3E8"/><ellipse cx="139" cy="73" rx="30" ry="8" fill="#4A2A1A" {ink(5)}/><path d="M 118,84 L 120,130" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>')
+PH = "#C8352B"
+def handset(d):
+    d.add(f'<g transform="translate(140,96) rotate(10)"><path d="M 16,-52 L 16,52" stroke="{INK}" stroke-width="35" stroke-linecap="round"/><path d="M 16,-52 L 16,52" stroke="{PH}" stroke-width="20" stroke-linecap="round"/>'
+          + "".join(f'<path d="M 28,{y-24} L -4,{y-24} L -20,{y-28} L -20,{y+28} L -4,{y+24} L 28,{y+24} Q 34,{y} 28,{y-24} Z" fill="{PH}" {ink(8)} stroke-linejoin="round"/><path d="M -20,{y-27} L -20,{y+27}" stroke="{mix(PH, INK, .5)}" stroke-width="7"/><path d="M -2,{y-13} L 18,{y-13}" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".5"/>' for y in (-62, 62)) + '</g>')
+def telephone(d):
+    d.add(f'<path d="M -196,118 L -90,118 M -186,116 l 0,-16 M -100,116 l 0,-16" {ink(17)}/><path d="M -196,118 L -90,118 M -186,116 l 0,-14 M -100,116 l 0,-14" stroke="{PH}" stroke-width="7" stroke-linecap="round"/>')
+    clean_shape(d, "M -178,130 L -108,130 C -98,150 -88,176 -82,204 Q -80,218 -94,218 L -192,218 Q -206,218 -204,204 C -198,176 -188,150 -178,130 Z", PH, light=.3, dark=.34)
+    d.add(f'<circle cx="-143" cy="174" r="33" fill="#F7F3E8" {ink(5.5)}/>' + "".join(f'<circle cx="{-143+22*math.cos(math.radians(a)):.1f}" cy="{174+22*math.sin(math.radians(a)):.1f}" r="4.7" fill="{INK}"/>' for a in range(75, 386, 34)) + f'<circle cx="-143" cy="174" r="9.5" fill="{PH}" {ink(3.5)}/><path d="M -176,140 Q -186,158 -190,180" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>')
+def p_phone(d, q):
+    w = q["w"][1] / 2; x0, y0, x1, y1, n = -84, 208, 132, 176, 26; pts = []     # the curly cord, hanging in front of the belly
+    for k in range(n * 8 + 1):
+        t = k / (n * 8); a = t * n * 2 * math.pi; pts.append(f"{x0+(x1-x0)*t+5*math.sin(a):.1f},{y0+(y1-y0)*t+58*4*t*(1-t)+6*math.cos(a):.1f}")
+    d.add(f'<path d="M {" L ".join(pts)}" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>')
+    grip(d, q, (w * .55, 148), (w * .72 + 46, 214), 142, 96, 4, handset)
+    grip(d, q, (-w * .55, 150), (-w * .7 - 26, 260), -143, 236, 0, telephone, -1)
+def scissors(d):   # closed: the two blades lie together, one point
+    d.add(f'<path d="M 128,104 L 133,28 Q 140,2 145,28 L 152,104 Z" fill="{SILVER}" {ink(8)} stroke-linejoin="round"/><path d="M 139,14 L 141,100" {ink(3.6)}/><path d="M 134,42 L 132,92" stroke="#fff" stroke-width="4" stroke-linecap="round"/>')
+    for x, r in ((117, -14), (163, 14)): d.add(f'<path d="M {140+(x-140)*.3:.0f},98 L {x},124" {ink(19)}/><path d="M {140+(x-140)*.3:.0f},98 L {x},124" stroke="#C8352B" stroke-width="10"/><g transform="rotate({r} {x} 142)"><ellipse cx="{x}" cy="142" rx="16" ry="21" fill="none" {ink(18)}/><ellipse cx="{x}" cy="142" rx="16" ry="21" fill="none" stroke="#C8352B" stroke-width="8.5"/></g>')
+    d.add(f'<circle cx="140" cy="100" r="7.5" fill="{GOLD}" {ink(4)}/>')
+def cane(d):
+    d.add(f'<path d="M 138,488 L 138,150 C 138,112 188,112 186,152" fill="none" {ink(21)} stroke-linecap="round"/><path d="M 138,486 L 138,150 C 138,112 188,112 186,152" fill="none" stroke="#8A5630" stroke-width="11" stroke-linecap="round"/><path d="M 135,470 L 135,160" stroke="#C08A56" stroke-width="3"/><path d="M 138,478 L 138,490" stroke="{INK}" stroke-width="20"/>')
+def right(item, y, hip=True):
+    def f(d, q):
+        w = q["w"][1] / 2; grip(d, q, (w * .55, 148), (w * .72 + 42, y + 74), 138, y, 6, item)
+        V.arm(d, (-w * .55, 146), (-w * .7 - 58, 188), (-w * .72, 238), "fist", q["cuff"], -1)
+    return f
+def p_shovel(d, q): grip(d, q, (-60, 150), (-88, 252), -143, 196, -4, shovel, -1); V.arm(d, (64, 146), (132, 192), (80, 240), "fist", q["cuff"], -1)
+def man(coat, fit, w, bot, hat, face, hair, st_, boots, cuff, glove, prop, x, head=(0, 2, 4), marks=None, rb=48):
+    return dict(dy=5 if hat is C.slick else 9, coat=coat, fit=fit, w=w, rb=rb, bot=bot, bend=0, sq=.86, turn=-6, hat=hat, face=face, brow=hair, st=st_, marks=marks, head=head, lean=0, boots=boots, cuff=cuff, glove=glove, prop=prop, straight=True, legs=[((-x, 0), (-x, 32), -1), ((x, 0), (x, 32), 1)])
+MORE = {
+    "digger": man("#6C7488", lime_vest, (158, 226), 368, crew_hat, "grit", "#A8562A", ("bushy", "#A8562A"), "#6A4A34", "#6C7488", ("#B9793E", "#F26A21"), p_shovel, 40, (2, 3, 5), ("F", "#D98A52")),
+    "crane": man("#C8432F", overalls, (134, 188), 374, crane_hat, "happy", "#4A3A30", ("pencil", "#4A3A30"), "#5A4A3A", "#C8432F", ("#8A8F9C", "#3E6AA6"), right(remote, 134), 35, (-3, 2, -5), ("S", "#A9A0A8")),
+    "driver": man("#C9553A", plaid, (172, 248), 366, trucker, "neutral", "#6A4A30", ("walrus", "#6A4A30"), "#7A4A28", "#C9553A", ("#A4683A", "#4C6C98"), right(mug, 140), 43, (3, 4, 4), ("S", "#A9A0A8"), 52),
+    "cop2": man("#46558A", uniform, (126, 176), 378, cop2_cap, "laugh", "#D9A24A", ("brush", "#C98A3A"), "#3C3A48", "#46558A", ("#F4F1EA", "#C9CED6"), p_phone, 33, (4, 2, 7), ("F", "#D98A52"), 44),
+    "barber": man("#F4F1F6", tunic, (132, 184), 374, C.slick, "shock", "#2A2028", ("pencil", "#2A2028"), "#2F2C38", "#F4F1F6", ("#F0B9A0", "#2E9C9A"), right(scissors, 152), 34, (-4, 2, -6)),
+    "neighbor": man("#8E3B52", cardigan, (142, 202), 360, flat_cap, "angry", "#CFC6CC", ("walrus", "#D8D2DA"), "#5A3A2A", "#8E3B52", ("#6E7F5A", "#E0B07A"), right(cane, 190), 36, (-2, 5, -3)),
+}
+CAST.update(MORE)
 V.OPT["stache"] = True; V.OPT["hands"] = "glove"
 if __name__ == "__main__":
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True); V.P.update(CAST); V.NAMES = list(CAST)
-    src = open(V.__file__).read().split('if __name__ == "__main__":')[1].replace('draw("planner", f, True)', 'draw("mailman", f, True)').replace("for n in P]", "for n in NAMES]").replace("list(P)", "NAMES")
+    if "--faces" in sys.argv: sys.argv.remove("--faces"); V.P.update(CAST); face_sheets(sys.argv[1], sys.argv[2:] or list(CAST)); print("faces done"); sys.exit(0)
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True); V.P.update(CAST); V.NAMES = sys.argv[2:] or list(CAST)
+    src = open(V.__file__).read().split('if __name__ == "__main__":')[1].replace('F = ["smug", "shock", "grit", "laugh", "strain"]', 'F = ["smug", "shock", "grit", "laugh", "sad"]').replace('draw("planner", f, True)', 'draw("mailman", f, True)').replace("for n in P]", "for n in NAMES]").replace("list(P)", "NAMES")
     exec("if True:" + src, V.__dict__)

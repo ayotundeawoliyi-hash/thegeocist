@@ -176,7 +176,7 @@ def head(d, q, fkind, part=None):
         if fkind == "strain": d.add(f'<ellipse cx="0" cy="20" rx="110" ry="70" fill="#F08A7A" opacity=".16" {d.blur(14)}/>')
         d.add(f'</g><ellipse cx="0" cy="0" rx="106" ry="102" fill="none" {ink(10.5)}/>')
     if on('face') and q["marks"]: dots(d, (FREC if fkind == "smug" else [(x + (4 if x > 0 else -2), y + 15) for x, y in FREC]) if q["marks"][0] == "F" else STUB, q["marks"][1] if q["marks"][0] == "F" else "#6A5A60", 3.2 if q["marks"][0] == "F" else 2.1)
-    dy = {"#7E2430": 2, "#EFE3C6": 13, "#4E617E": 13, "#6E3A92": 6}.get(q["coat"], 4)
+    dy = {"#7E2430": 2, "#EFE3C6": 13, "#4E617E": 13, "#6E3A92": 6}.get(q["coat"], 4); dy = q.get("dy", dy)
     if on('face'):
         d.add(f'<g transform="translate(0,{dy}) scale({1 if q["hat"] is C.swim_cap else .97})">'); face(d, fkind, q["brow"]); stache(d, *q["st"]) if OPT["stache"] or q["hat"] is not C.swim_cap else None; d.add("</g>")
     if on('face') and q["fit"] is C.braces: d.add(f'<g fill="none"><circle cx="-35" cy="-10" r="29" {ink(4.6)}/><circle cx="31" cy="-10" r="29" {ink(4.6)}/><path d="M -6,-11 Q -2,-15 2,-11 M 60,-12 L 100,-18 M -64,-12 L -98,-18" {ink(5.5)}/><path d="M -53,-1 L -47,6 M 13,-1 L 19,6" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>')
