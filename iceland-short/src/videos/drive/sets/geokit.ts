@@ -29,7 +29,7 @@ const AGE = { plaster: `
   planks: `
  { float ch = gn(vGp*vec3(5.0,9.0,5.0))*0.5+gn(vGp*vec3(1.3,1.6,1.3)+3.0)*0.5; float c1 = smoothstep(0.66,0.69,ch); diffuseColor.rgb = mix(diffuseColor.rgb*(1.0-0.3*smoothstep(0.62,0.66,ch)*(1.0-c1)), vec3(0.25,0.165,0.1)*(0.7+0.6*gTone), c1*0.85); }`,
   low: `
- { float gr = smoothstep(1.0,0.0,vGp.y)*step(-0.05,vGp.y)*(0.25+0.35*gTone); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.5,0.43,0.36), gr); }` };
+ { float gr = smoothstep(1.0,0.0,vGp.y)*step(-0.05,vGp.y)*(0.25+0.35*gTone); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.66,0.61,0.56), gr); }` };
 const NOISE = "float gh(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float gn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }";
 /** hand-made surface: soft uneven tone, faint wear, roughness that varies. Turns flat plastic colour into painted material */
 export function surface(m: THREE.MeshStandardMaterial, k0?: Kind, avg = 1) {
@@ -37,7 +37,7 @@ export function surface(m: THREE.MeshStandardMaterial, k0?: Kind, avg = 1) {
   m.onBeforeCompile = (s) => { s.uniforms.gAvg = { value: avg }; s.uniforms.gAmt = { value: k?.amt ?? 0 }; s.uniforms.gKeep = { value: k?.keep ?? 0 };
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGp;").replace("#include <begin_vertex>", "#include <begin_vertex>\n vGp = position;\n#ifdef USE_INSTANCING\n vGp += instanceMatrix[3].xyz;\n#endif");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vGp; uniform float gAvg, gAmt, gKeep; float gTone; ${NOISE}`)
-      .replace("#include <map_fragment>", `#include <map_fragment>\n gTone = gn(vGp*1.9)*0.55 + gn(vGp*6.3+4.0)*0.3 + gn(vGp*19.0)*0.15;\n${k ? "vec3 gt = sampledDiffuseColor.rgb / gAvg; float gl = dot(gt, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = diffuse * mix(vec3(1.0), clamp(mix(vec3(gl), gt, gKeep), 0.3, 1.9), gAmt);" : ""}\n diffuseColor.rgb *= 0.86 + 0.28 * gTone; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, 0.99, 0.9), gTone);${k === KINDS.plaster ? AGE.plaster : k === KINDS.planks ? AGE.planks : ""}${k === KINDS.plaster || k === KINDS.brick || k === KINDS.stone || k === KINDS.planks ? AGE.low : ""}`)
+      .replace("#include <map_fragment>", `#include <map_fragment>\n gTone = gn(vGp*1.9)*0.55 + gn(vGp*6.3+4.0)*0.3 + gn(vGp*19.0)*0.15;\n${k ? "vec3 gt = sampledDiffuseColor.rgb / gAvg; float gl = dot(gt, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = diffuse * mix(vec3(1.0), clamp(mix(vec3(gl), gt, gKeep), 0.3, 1.9), gAmt);" : ""}\n diffuseColor.rgb *= 0.86 + 0.28 * gTone; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.02, 1.0, 0.98), gTone);${k === KINDS.plaster ? AGE.plaster : k === KINDS.planks ? AGE.planks : ""}${k === KINDS.plaster || k === KINDS.brick || k === KINDS.stone || k === KINDS.planks ? AGE.low : ""}`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + (0.5 - gTone) * 0.3, 0.12, 1.0);"); };
   m.customProgramCacheKey = () => "geo" + (k ? (k === KINDS.plaster ? "p" : k === KINDS.planks ? "w" : k === KINDS.brick || k === KINDS.stone ? "b" : 1) : 0); return m;
 }

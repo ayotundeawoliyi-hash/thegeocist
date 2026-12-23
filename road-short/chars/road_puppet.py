@@ -49,7 +49,7 @@ def soft_lit(path, box):
     import numpy as np; from PIL import Image
     a = np.asarray(Image.open(path).convert("RGBA")).astype(float); H, W = a.shape[:2]; x0, y0, w, h = box; x = ((x0 + np.linspace(0, 1, W) * w) + 310) / 620; y = ((y0 + np.linspace(0, 1, H) * h) + 235) / 815
     t = np.clip((x[None, :] - .24) / .5 * .62 + y[:, None] * .42, 0, 1)[..., None]; c = a[..., :3] / 255; l = (c @ np.array([.3, .59, .11]))[..., None]; k = np.clip((l - .1) / .12, 0, 1)   # k: leave the ink alone
-    c = l + (c - l) * .84; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .8) * k; L = np.array([1.02, 1.01, 1.0]) * (1 - t) + np.array([.88, .88, .92]) * t
+    c = l + (c - l) * .97; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .74) * k; L = np.array([1.03, 1.03, 1.02]) * (1 - t) + np.array([.93, .93, .97]) * t
     a[..., :3] = np.clip(c * L * 255 + 6, 0, 255); Image.fromarray(a.astype("uint8")).save(path)
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); jobs = []; meta = {}
@@ -60,6 +60,7 @@ if __name__ == "__main__":
         if n == "mailman": d = doc("mbag", TB); bag(d); add("bag", d, TB, (0, 0))
         d = V.draw(n, "neutral", True, part="skull"); m = q["marks"]
         if m: V.dots(d, V.FREC if m[0] == "F" else V.STUB, m[1] if m[0] == "F" else "#6A5A60", 3.2 if m[0] == "F" else 2.1)
+        d.add(f'<path d="M -98,-66 Q 0,-34 98,-66 L 99,-40 Q 60,-20 0,-17 Q -60,-20 -99,-40 Z" fill="#8E86B0" opacity=".34"/>')   # the hat shades the forehead
         add("skull", d, HB, (0, 75)); add("hat", V.draw(n, "neutral", True, part="hat"), HB, (0, 75))
         d = V.draw(n + "_b", torso=True); add("torso_b", d, TB, (0, 0)); add("skull_b", V.draw(n + "_b", "neutral", True, part="skull"), HB, (0, 75)); add("hat_b", V.draw(n + "_b", "neutral", True, part="hat"), HB, (0, 75))
         for k in RC.MOODS + ["blink"]:
@@ -89,6 +90,8 @@ if __name__ == "__main__":
             rest[s] = dict(k=h["k"], at=h["at"])
         if n == "digger":   # the shovel alone, stuck in the ground
             b = hs["shovel"]["box"]; bx = (-200, 12, 115, 500); d = doc("shovelfree", bx); RC.shovel(d); add("h_shovelfree", d, bx, (0, 0)); hs["shovelfree"] = dict(box=b, held=1)
+        if n == "mailman":   # the letter alone, falling
+            bx = (70, 40, 150, 165); d = doc("letterfree", bx); RC.letter(d, 144, 98, 12, 96, 64); add("h_letterfree", d, bx, (0, 0)); hs["letterfree"] = dict(box=[-74, -58, 150, 165], held=1)
         for h in RB.EXTRA.get(n, []):
             x, y, r, fl = h["g"]; a = math.radians(r); w = (x - 40 * math.sin(a), y + 40 * math.cos(a)); b = h["box"]; d = doc(n + "x" + h["k"], b); RC.grip(d, q, w, w, x, y, r, h["item"], fl); add("h_" + h["k"], d, b, (0, 0)); hs[h["k"]] = dict(box=[b[0] - w[0], b[1] - w[1], b[2], b[3]], held=1)
         wt, wb = q["w"]; hx, hy, rot = q["head"]

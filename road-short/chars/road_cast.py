@@ -17,36 +17,36 @@ SILVER = "#D9DEE4"
 # ---------------------------------------------------------------- hats
 def side_hair(d, c):
     for s in (-1, 1): clean_shape(d, f"M {s*88},-52 C {s*112},-50 {s*112},-10 {s*101},12 C {s*92},8 {s*88},-14 {s*84},-34 Z", c, light=.25, dark=.3)
-def peaked(d, c, band, hair, badge, visor="#23202C", check=False, back=False):
+def peaked(d, c, band, hair, badge, visor="#2E2C3A", check=False, back=False):
+    """a soft cloth cap pulled down on the head: the crown is only a little wider than the skull, the band wraps round it (lowest in the middle)"""
     side_hair(d, hair)
-    clean_shape(d, "M -96,-72 C -140,-92 -134,-136 -84,-150 C -40,-164 44,-164 88,-150 C 136,-136 140,-92 96,-72 Z", c, light=.34, dark=.38,
-                inner=lambda d: (gloss(d, "M -104,-108 C -98,-126 -78,-136 -56,-141", 8, .55), d.add(f'<path d="M -70,-78 Q -84,-104 -66,-122 M 74,-78 Q 92,-100 76,-124 M 24,-78 Q 34,-92 28,-104" fill="none" stroke="{mix(c, INK, .45)}" stroke-width="4" stroke-linecap="round"/>'),
-                                 st(d, "M -110,-98 C -60,-116 60,-116 110,-98", mix(c, "#ffffff", .35))))
-    clean_shape(d, "M -98,-84 C -40,-100 40,-100 98,-84 L 101,-50 C 40,-66 -40,-66 -101,-50 Z", band, light=.2, dark=.3)
+    clean_shape(d, "M -100,-74 C -124,-88 -122,-122 -88,-140 C -46,-160 46,-160 88,-140 C 122,-122 124,-88 100,-74 Z", c, light=.3, dark=.26,
+                inner=lambda d: (d.add(f'<path d="M -84,-82 Q -96,-104 -78,-120 M 86,-82 Q 98,-102 80,-122 M 46,-78 Q 56,-92 48,-104" fill="none" stroke="{mix(c, INK, .38)}" stroke-width="4" stroke-linecap="round"/>'),
+                                 st(d, "M -108,-104 C -60,-90 60,-90 108,-104", mix(c, "#ffffff", .3))))
+    clean_shape(d, "M -104,-86 C -50,-70 50,-70 104,-86 L 105,-58 C 50,-40 -50,-40 -105,-58 Z", band, light=.2, dark=.24)
     if check:
         for r in range(2):
             for k in range(-6, 7):
-                if (k + r) % 2 == 0: x = k * 15; y = -93 + r * 13 + (x / 98) ** 2 * 14; d.add(f'<rect x="{x-7.5}" y="{y}" width="15" height="12.5" fill="#F4F1EA"/>')
+                if (k + r) % 2 == 0: x = k * 15.5; y = -73 + r * 12 - (x / 104) ** 2 * 13; d.add(f'<rect x="{x-7.75:.1f}" y="{y:.1f}" width="15.5" height="12" fill="#F4F1EA"/>')
     if back: return
-    clean_shape(d, "M -92,-60 C -40,-76 40,-76 92,-60 C 90,-44 70,-34 44,-36 C 16,-40 -16,-40 -44,-36 C -70,-34 -90,-44 -92,-60 Z", visor, light=.3, dark=.25, inner=lambda d: gloss(d, "M -66,-54 C -44,-60 -18,-63 4,-63", 6, .7))
-    d.add(f'<circle cx="-88" cy="-62" r="6" fill="{GOLD}" {ink(3)}/><circle cx="88" cy="-62" r="6" fill="{GOLD}" {ink(3)}/>'); badge(d)
+    clean_shape(d, "M -86,-56 C -44,-42 44,-42 86,-56 C 88,-44 66,-31 0,-30 C -66,-31 -88,-44 -86,-56 Z", visor, light=.26, dark=.2)
+    d.add(f'<circle cx="-86" cy="-57" r="6" fill="{GOLD}" {ink(3)}/><circle cx="86" cy="-57" r="6" fill="{GOLD}" {ink(3)}/>'); badge(d)
 def envelope(d):
     d.add(f'<rect x="-27" y="-129" width="54" height="37" rx="5" fill="{GOLD}" {ink(6)}/><rect x="-20" y="-123" width="40" height="25" rx="2" fill="#FFF9EC" {ink(3)}/><path d="M -20,-122 L 0,-107 L 20,-122" fill="none" {ink(3.4)}/>')
 def star(d, x=0, y=-110, r=25, w=6):
     import math
     p = " ".join(f"{'M' if k == 0 else 'L'} {x+(r if k%2==0 else r*.5)*math.sin(k*math.pi/5):.1f},{y-(r if k%2==0 else r*.5)*math.cos(k*math.pi/5):.1f}" for k in range(10)) + " Z"
     d.add(f'<path d="{p}" fill="{GOLD}" {ink(w)}/><path d="{p}" fill="none" stroke="#FFF0B8" stroke-width="2" transform="translate({x*.2:.1f},{y*.2:.1f}) scale(.8)"/><circle cx="{x}" cy="{y}" r="{r*.25:.1f}" fill="#2F6FB0" {ink(2.5)}/>')
-def mail_cap(d): peaked(d, "#3576CC", "#214A8C", "#B9622C", envelope)
-def cop_cap(d): peaked(d, "#35437A", "#232B4C", "#3A2C26", star, check=True)
-def hard_hat(d, c="#F5B81E", hair="#2A2028"):
+def mail_cap(d): peaked(d, "#3F86E0", "#214A8C", "#B9622C", envelope)
+def cop_cap(d): peaked(d, "#3F66B8", "#2A4078", "#3A2C26", star, check=True)
+def hard_hat(d, c="#FFC629", hair="#2A2028"):
     side_hair(d, hair)
-    clean_shape(d, "M -106,-58 C -112,-126 -62,-164 0,-164 C 62,-164 112,-126 106,-58 Z", c, light=.38, dark=.42, inner=lambda d: (
-        gloss(d, "M -86,-88 C -82,-118 -62,-136 -44,-143", 11, .9), gloss(d, "M -88,-72 L -88,-70", 10, .9),
-        d.add(f'<path d="M 58,-120 l 16,9 M 62,-108 l 9,5 M 78,-84 l 10,-7 M -62,-74 l 13,6" stroke="{mix(c, INK, .45)}" stroke-width="3.4" stroke-linecap="round"/><path d="M 84,-64 q 6,-14 -4,-22" fill="none" stroke="#8A6A48" stroke-width="7" opacity=".5"/>')))
-    for x in (-52, 52): line(d, f"M {x},-64 Q {x*1.02:.0f},-128 {x*.55:.0f},-150", mix(c, INK, .1), 6, 5)
-    clean_shape(d, "M -20,-62 L -17,-160 Q 0,-172 17,-160 L 20,-62 Z", mix(c, "#ffffff", .12), light=.35, dark=.3)
-    clean_shape(d, "M -124,-50 C -120,-74 -60,-80 0,-80 C 60,-80 120,-74 124,-50 C 118,-38 100,-40 84,-44 C 40,-54 -40,-54 -84,-44 C -100,-40 -118,-38 -124,-50 Z", c, light=.35, dark=.4, inner=lambda d: gloss(d, "M -92,-60 C -60,-67 -30,-69 -8,-69", 5, .7))
-    d.add(f'<path d="M -21,-132 L 21,-132 L 19,-98 L -19,-98 Z" fill="#FFF9EC" {ink(5)}/><path d="M -11,-104 L -5,-126 M 11,-104 L 5,-126 M 0,-125 l 0,5 M 0,-115 l 0,8" stroke="#33242C" stroke-width="3.4" stroke-linecap="round"/>')   # a road badge
+    clean_shape(d, "M -101,-60 C -108,-124 -62,-160 0,-160 C 62,-160 108,-124 101,-60 Z", c, light=.34, dark=.26, inner=lambda d:
+        d.add(f'<path d="M 62,-118 l 14,8 M 66,-106 l 9,5 M -72,-84 l 13,6" stroke="{mix(c, INK, .32)}" stroke-width="3.4" stroke-linecap="round"/>'))
+    for x in (-50, 50): line(d, f"M {x},-62 Q {x*1.02:.0f},-124 {x*.55:.0f},-147", mix(c, INK, .08), 6, 5)
+    clean_shape(d, "M -19,-58 L -16,-156 Q 0,-167 16,-156 L 19,-58 Z", mix(c, "#ffffff", .14), light=.3, dark=.2)
+    clean_shape(d, "M -118,-66 C -84,-60 -50,-54 0,-54 C 50,-54 84,-60 118,-66 C 122,-52 100,-40 60,-34 C 20,-29 -20,-29 -60,-34 C -100,-40 -122,-52 -118,-66 Z", c, light=.32, dark=.24)
+    d.add(f'<path d="M -21,-128 L 21,-128 L 19,-94 L -19,-94 Z" fill="#FFF9EC" {ink(5)}/><path d="M -11,-100 L -5,-122 M 11,-100 L 5,-122 M 0,-121 l 0,5 M 0,-111 l 0,8" stroke="#33242C" stroke-width="3.4" stroke-linecap="round"/>')   # a road badge
 
 
 # ---------------------------------------------------------------- outfits
@@ -74,7 +74,7 @@ def hivis(d, top, bot):
     d.add(f'<rect x="-104" y="{top+34}" width="8" height="34" rx="3" fill="#2F6FB0" {ink(3.5)}/><rect x="-92" y="{top+38}" width="8" height="30" rx="3" fill="#C8352B" {ink(3.5)}/>')
     d.add(f'<path d="M 96,{top+192} q 18,-9 28,6 q -6,16 -24,9 Z M -84,{top+196} q 12,-8 20,4 q -8,10 -18,5 Z" fill="#6A4A34" opacity=".55"/>')
 def uniform(d, top, bot):
-    c = "#46558A"; dk = mix(c, INK, .3)
+    c = "#4B70BC"; dk = mix(c, INK, .3)
     d.add(f'<path d="M 0,{top+20} L 0,{bot}" {ink(5)}/><path d="M -9,{top+10} L 9,{top+10} L 13,{top+112} L 0,{top+126} L -13,{top+112} Z" fill="#1E2236" {ink(5)}/><rect x="-17" y="{top+70}" width="34" height="8" rx="3" fill="{GOLD}" {ink(3)}/>')
     for s in (-1, 1):
         clean_shape(d, f"M 0,{top+16} L {s*30},{top-8} L {s*46},{top+22} L {s*18},{top+46} Z", mix(c, "#ffffff", .1), light=.25, dark=.3)
@@ -220,12 +220,12 @@ def face_sheets(out, names):
 CAST = {
     "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, dy=9, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, straight=True, legs=[((-34, 0), (-34, 32), -1), ((34, 0), (34, 32), 1)]),
     "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, dy=8, face="smug", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, straight=True, legs=[((-41, 0), (-41, 32), -1), ((41, 0), (41, 32), 1)]),
-    "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, dy=9, face="neutral", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, straight=True, legs=[((-38, 0), (-38, 32), -1), ((38, 0), (38, 32), 1)]),
+    "cop": dict(coat="#4B70BC", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, dy=9, face="neutral", brow="#3A2C26", st=("bushy", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, straight=True, legs=[((-38, 0), (-38, 32), -1), ((38, 0), (38, 32), 1)]),
 }
 # ---------------------------------------------------------------- the rest of the cast
 def crew_hat(d): hard_hat(d, "#F4F1EA", "#A8562A")
 def crane_hat(d): hard_hat(d, "#F0702A", "#4A3A30")
-def cop2_cap(d): peaked(d, "#35437A", "#232B4C", "#D9A24A", star, check=True)
+def cop2_cap(d): peaked(d, "#3F66B8", "#2A4078", "#D9A24A", star, check=True)
 def trucker(d):
     c = "#3E8A5A"; side_hair(d, "#6A4A30")
     clean_shape(d, "M -104,-52 C -114,-122 -66,-158 0,-158 C 66,-158 114,-122 104,-52 Z", "#EDE6D6", light=.2, dark=.35,
@@ -329,7 +329,7 @@ MORE = {
     "digger": man("#6C7488", lime_vest, (158, 226), 368, crew_hat, "grit", "#A8562A", ("bushy", "#A8562A"), "#6A4A34", "#6C7488", ("#B9793E", "#F26A21"), p_shovel, 40, (2, 3, 5), ("F", "#D98A52")),
     "crane": man("#C8432F", overalls, (134, 188), 374, crane_hat, "happy", "#4A3A30", ("pencil", "#4A3A30"), "#5A4A3A", "#C8432F", ("#8A8F9C", "#3E6AA6"), right(remote, 134), 35, (-3, 2, -5), ("S", "#A9A0A8")),
     "driver": man("#C9553A", plaid, (172, 248), 366, trucker, "neutral", "#6A4A30", ("walrus", "#6A4A30"), "#7A4A28", "#C9553A", ("#A4683A", "#4C6C98"), right(mug, 140), 43, (3, 4, 4), ("S", "#A9A0A8"), 52),
-    "cop2": man("#46558A", uniform, (126, 176), 378, cop2_cap, "laugh", "#D9A24A", ("brush", "#C98A3A"), "#3C3A48", "#46558A", ("#F4F1EA", "#C9CED6"), p_phone, 33, (4, 2, 7), ("F", "#D98A52"), 44),
+    "cop2": man("#4B70BC", uniform, (126, 176), 378, cop2_cap, "laugh", "#D9A24A", ("walrus", "#C98A3A"), "#3C3A48", "#4B70BC", ("#F4F1EA", "#C9CED6"), p_phone, 33, (4, 2, 7), ("F", "#D98A52"), 44),
     "barber": man("#F4F1F6", tunic, (132, 184), 374, C.slick, "shock", "#2A2028", ("pencil", "#2A2028"), "#2F2C38", "#F4F1F6", ("#F0B9A0", "#2E9C9A"), right(scissors, 152), 34, (-4, 2, -6)),
     "neighbor": man("#8E3B52", cardigan, (142, 202), 360, flat_cap, "angry", "#CFC6CC", ("walrus", "#D8D2DA"), "#5A3A2A", "#8E3B52", ("#6E7F5A", "#E0B07A"), right(cane, 190), 36, (-2, 5, -3)),
 }

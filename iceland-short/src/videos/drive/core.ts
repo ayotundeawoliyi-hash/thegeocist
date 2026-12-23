@@ -14,7 +14,7 @@ export const FLASHES = [4.33, CRASH_T];  // white pops (after the hook, and the 
 
 /** Per-video run settings. A video entry may override these before rendering (e.g. the winter short sets its own end,
  *  flashes and captions); defaults are the drive-left short's values, so older entries are unchanged. */
-export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** seconds where the camera swings from one scene into the next: sideways motion blur around them */ whips?: { t: number; out: boolean; in: boolean }[]; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
+export const RUN: { end: number; flashes: number[]; caps: { w: string[]; s: number; e: number }[] | null; overlay?: ComponentType | null; capY?: number; /** small Montserrat captions: font size in px */ capPx?: number; /** seconds where the camera swings from one scene into the next: sideways motion blur around them */ /** neutral daylight bounce in the reflections instead of the time-of-day tint */ neutral?: boolean; whips?: { t: number; out: boolean; in: boolean }[]; /** play every nth frame (quick looks only) */ step?: number } = { end: END, flashes: FLASHES, caps: null, overlay: null };
 
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };
@@ -30,6 +30,7 @@ export type Shot = {
   near?: number;                               // camera near plane (default 0.08; use 0.02 for interiors / macro)
   shadowR?: number;                            // half size of the sun shadow box around the look point (default 18)
   sunAz?: number;                              // sun azimuth relative to the camera's view (rad, default 2.6 = behind-right)
+  sunDir?: V3;                                 // fixed direction to the sun in the world (overrides sunAz / sunEl): the same from every camera
   sunEl?: number;                              // sun elevation override (deg)
   fog?: [number, number];                      // fog near/far override
   exposure?: number;                           // brightness multiplier (default 1)
@@ -38,7 +39,7 @@ export type Shot = {
 export type ShotSpec = Omit<Shot, "b" | "set">;
 export type Ctx = { t: number; u: number; shot: Shot; cam: THREE.PerspectiveCamera };
 export interface SetInstance { root: THREE.Group; update?: (ctx: Ctx) => void }
-export type Grade = { sat?: number; con?: number; bright?: number; vig?: number; bloom?: number; bloomT?: number; ao?: number; aoColor?: string; film?: boolean };
+export type Grade = { sat?: number; con?: number; bright?: number; vig?: number; bloom?: number; bloomT?: number; ao?: number; aoColor?: string; film?: boolean; /** bright, clean, crisp finish instead of the film grade */ clean?: boolean };
 export interface SetModule { name: string; build: (root: THREE.Group) => SetInstance; shots: ShotSpec[]; ink?: number; grade?: Grade }
 
 // ---------------- easing + camera helpers ----------------

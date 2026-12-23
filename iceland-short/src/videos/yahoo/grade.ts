@@ -13,11 +13,18 @@ uniform float sepia;
 uniform float perc;
 uniform float lift;
 uniform float roll;
+uniform float clean;
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec2 d = uv - 0.5;
   vec2 o = d * ca;
   vec3 c = vec3(texture2D(inputBuffer, uv + o).r, inputColor.g, texture2D(inputBuffer, uv - o).b);
+  if (clean > 0.5) {   // bright, clean and crisp: no grain, no fringes, no tint; gently opened shadows and a little sharpening
+    vec2 px = 1.0 / resolution; vec3 m = inputColor.rgb; vec3 q = texture2D(inputBuffer, uv + vec2(px.x, 0.0)).rgb + texture2D(inputBuffer, uv - vec2(px.x, 0.0)).rgb + texture2D(inputBuffer, uv + vec2(0.0, px.y)).rgb + texture2D(inputBuffer, uv - vec2(0.0, px.y)).rgb;
+    vec3 g = pow(max(m, 0.0), vec3(1.0 / 2.2)), a = pow(max(q * 0.25, 0.0), vec3(1.0 / 2.2)); g += clamp((g - a) * 0.55, -0.06, 0.06);
+    float y = dot(g, vec3(0.2126, 0.7152, 0.0722)); g += 0.045 * smoothstep(0.05, 0.25, y) * (1.0 - smoothstep(0.25, 0.8, y)); g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.08);
+    outputColor = vec4(pow(clamp(g, 0.0, 1.0), vec3(2.2)), inputColor.a); return;
+  }
   // perc = 1: grade in display (gamma) space, so saturation/contrast cannot crush dark channels to zero
   if (perc > 0.5) c = pow(max(c, 0.0), vec3(1.0 / 2.2));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -39,9 +46,10 @@ export class GradeEffect extends Effect {
     super("GradeEffect", frag, {
       blendFunction: BlendFunction.NORMAL,
       attributes: EffectAttribute.CONVOLUTION,
-      uniforms: new Map<string, Uniform>([["seed", new Uniform(0)], ["grain", new Uniform(grain)], ["vig", new Uniform(vig)], ["ca", new Uniform(ca)], ["sepia", new Uniform(0)], ["perc", new Uniform(perc)], ["lift", new Uniform(lift)], ["roll", new Uniform(roll)]]),
+      uniforms: new Map<string, Uniform>([["seed", new Uniform(0)], ["grain", new Uniform(grain)], ["vig", new Uniform(vig)], ["ca", new Uniform(ca)], ["sepia", new Uniform(0)], ["perc", new Uniform(perc)], ["lift", new Uniform(lift)], ["roll", new Uniform(roll)], ["clean", new Uniform(0)]]),
     });
   }
   set seed(v: number) { this.uniforms.get("seed")!.value = v; }
+  set clean(v: number) { this.uniforms.get("clean")!.value = v; }
   set sepia(v: number) { this.uniforms.get("sepia")!.value = v; }
 }

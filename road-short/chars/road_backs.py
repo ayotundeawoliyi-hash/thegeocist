@@ -44,7 +44,7 @@ def b_vest(o, tape, under, trousers, word=None):
         folds(d, top, bot)
     return f
 def b_uniform(d, top, bot):
-    c = "#46558A"; dk = mix(c, INK, .3); clean_shape(d, f"M -50,{top-8} L 50,{top-8} L 54,{top+18} Q 0,{top+36} -54,{top+18} Z", mix(c, "#ffffff", .1), light=.25, dark=.3)
+    c = "#5468AC"; dk = mix(c, INK, .3); clean_shape(d, f"M -50,{top-8} L 50,{top-8} L 54,{top+18} Q 0,{top+36} -54,{top+18} Z", mix(c, "#ffffff", .1), light=.25, dark=.3)
     seam(d, f"M -120,{top+62} Q 0,{top+78} 120,{top+62}"); seam(d, f"M 0,{top+72} L 0,{top+166}"); folds(d, top, bot); line(d, f"M -170,{top+172} Q 0,{top+184} 170,{top+172}", "#23202C", 20, 7)
     for x in (-70, 38): d.add(f'<rect x="{x}" y="{top+164}" width="32" height="40" rx="6" fill="#35303E" {ink(5)}/><circle cx="{x+16}" cy="{top+178}" r="4" fill="{SILVER}"/>')
 def b_overalls(d, top, bot):

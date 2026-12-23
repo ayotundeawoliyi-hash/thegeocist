@@ -92,7 +92,7 @@ export class World {
     this.envBusy = true; const P = PAL[tod], sc = new THREE.Scene();
     const u = { top: { value: new THREE.Color(P.top) }, mid: { value: new THREE.Color(P.mid) }, hor: { value: new THREE.Color(P.hor) }, glow: { value: new THREE.Color(P.glow) }, sunD: { value: new THREE.Vector3(0.5, 0.4, -0.7) }, disc: { value: 0 }, moon: { value: 0 }, stars: { value: 0 } };
     sc.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: u, vertexShader: SKY_VS, fragmentShader: SKY_FS })));
-    const gnd = new THREE.Mesh(new THREE.CircleGeometry(90, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(P.hemiG).multiplyScalar(0.8) })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -2; sc.add(gnd);
+    const gnd = new THREE.Mesh(new THREE.CircleGeometry(90, 24), new THREE.MeshBasicMaterial({ color: RUN.neutral ? new THREE.Color("#a9a6a4") : new THREE.Color(P.hemiG).multiplyScalar(0.8) })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -2; sc.add(gnd);
     const pm = new THREE.PMREMGenerator(renderer); e = pm.fromScene(sc, 0.02).texture; pm.dispose(); this.envs.set(tod, e); this.envBusy = false; return e;
   }
   update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer | null) {
@@ -111,6 +111,7 @@ export class World {
     const e = this.env(renderer, S.tod); scene.environment = e; (scene as unknown as { environmentIntensity: number }).environmentIntensity = P.env;
     const fwd = look.clone().sub(pos), cy = Math.atan2(fwd.x, fwd.z), az = cy + (S.sunAz ?? 2.6), el = ((S.sunEl ?? P.el) * Math.PI) / 180;
     const sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    if (S.sunDir) { sunDir.set(...S.sunDir).normalize(); const g = ((S.shadowR ?? 18) * 2) / 2048 * 8; look.set(Math.round(look.x / g) * g, Math.round(look.y / g) * g, Math.round(look.z / g) * g); }
     this.sky.position.copy(cam.position); const U = this.skyU;
     U.top.value.set(P.top); U.mid.value.set(P.mid); U.hor.value.set(P.hor); U.glow.value.set(P.glow); U.disc.value = P.disc; U.moon.value = P.moon; U.stars.value = P.stars;
     // the visible sun / moon sits low in front of the camera for golden, dusk, sunrise and night (backlit look); the light stays behind
