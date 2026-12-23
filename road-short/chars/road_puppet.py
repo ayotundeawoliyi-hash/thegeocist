@@ -76,7 +76,7 @@ if __name__ == "__main__":
         for k in RC.MOODS + ["t0", "t1", "t2"] + (["c0", "c1", "t2c", "happyc"] if n == "cop" else []):
             d = doc(f"{n}m{k}", MB)
             def f():
-                if k == "t0": RC.ln(d, "M -11,62 Q 4,66 18,61")
+                if k == "t0": RC.ln(d, "M -11,62 Q 4,66 18,61") if CAST is RC.CAST else RC.mouth(d, "t0")
                 elif k == "t1": RC.hole(d, 12, 7, 64)
                 elif k[:2] == "t2": RC.grin(d, 40, 26)
                 elif k in ("c0", "c1"): chew(d, 1 if k == "c0" else -1)

@@ -178,7 +178,7 @@ def grin(d, w, h, t=52):
     cid = d.clip(f'<path d="{p}"/>'); d.add(f'<path d="{p}" fill="#4A1C26"/><g clip-path="url(#{cid})"><rect x="{-a}" y="{t}" width="{w}" height="{h*.3:.1f}" fill="#FFFDF8"/><ellipse cx="2" cy="{t+h+1}" rx="{a*.5:.1f}" ry="{h*.32:.1f}" fill="#C8606A"/></g><path d="{p}" fill="none" stroke="{K}" stroke-width="5.6" stroke-linejoin="round"/>')
 def mouth(d, m):
     b = lambda p, w=6: ln(d, p, w)
-    if m in ("neutral", "blink"): b("M -13,62 L 17,62")
+    if m in ("neutral", "blink"): b("M -13,62 Q 2,63.5 17,61.5")   # never a dead level line: a zero-height path under a filter is not drawn at all
     elif m in ("happy", "wink"): b("M -18,56 Q 4,78 26,55")
     elif m == "laugh": grin(d, 56, 34)
     elif m == "smug": b("M -4,62 Q 14,72 28,54 M 24,48 L 33,56")

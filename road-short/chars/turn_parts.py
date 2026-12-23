@@ -27,6 +27,14 @@ class Pr:
     def front(s, P, back=False): return [(s.lon(x, y, back), y) for x, y in P]
     def fill(s, d, P, c, light=.2, dark=.25, inner=None, n=6):
         for p in s.poly(P, n): clean_shape(d, p, c, light=light, dark=dark, **({"inner": inner} if inner else {}))
+    def ring(s, d, K, top, c, light=.2, dark=.25, inner=None):
+        """a collar or shawl that goes all the way round: K = [(lon 0..180, lower edge)], no seam anywhere"""
+        def low(l):
+            l = abs((l + 180) % 360 - 180)
+            for (a, b), (g, e) in zip(K, K[1:]):
+                if a <= l <= g: return b + (e - b) * (l - a) / max(1e-6, g - a)
+            return K[-1][1]
+        E = [(v, low(v - s.th)) for v in range(-90, 91, 3)]; clean_shape(d, f"M {s.x(-90, top):.1f},{top} L {s.x(90, top):.1f},{top} L " + " L ".join(f"{s.x(v, y):.1f},{y:.1f}" for v, y in E[::-1]) + " Z", c, light=light, dark=dark, **({"inner": inner} if inner else {}))
     def ln(s, d, P, c=INK, w=4.5, dash=None, n=6):
         for p in s.poly(P, n, False): d.add(f'<path d="{p}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"' + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
     def spot(s, d, lon, y, f, lo=.14, mn=.3):
@@ -34,9 +42,13 @@ class Pr:
         a = (lon + s.th + 180) % 360 - 180; k = math.cos(rad(a))
         if k > lo: d.add(f'<g transform="translate({s.x(a, y):.1f},{y:.1f}) scale({max(mn, k):.3f},1)">'); f(d); d.add('</g>')
 def ball(y): return 107 * math.sqrt(max(.02, 1 - (y / 108) ** 2))
+def face_turn(h):
+    """how far the face has gone round when the head faces h: it lags behind at first, so a side view still has an eye and a mouth (the same curve as rpuppet.ts)"""
+    h = (h + 180) % 360 - 180; a = abs(h); r = .62 * a if a < 90 else 55.8 + (a - 90) * 2.0 if a < 140 else 155.8 + (a - 140) * .605; return math.copysign(r, h)
 def smooth(a, b, x): k = max(0, min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k)
 # ---------------------------------------------------------------- heads
 def short_hair(d, p, c, A=60):
+    p = Pr(face_turn(p.th), p.R)   # the hairline goes round with the face
     low = lambda l: 10 + 44 * smooth(A, A + 52, min(l, 360 - l)) + (3 if int(l / 9) % 2 else -1)
     E = [(A + (360 - 2 * A) * k / 44, 0) for k in range(45)]; E = [(l, low(l)) for l, _ in E]
     def strands(d): [p.ln(d, [(l, -44), (l, low(l) - 9)], mix(c, INK, .42), 3.4) for l in range(int(A) + 14, 360 - int(A) - 6, 15)]
@@ -59,30 +71,44 @@ def h_captain(d, th):
     q.spot(d, 0, -111, lambda d: (d.add('<g transform="translate(0,111)">'), PC.anchor(d), d.add('</g>')), .16, .3)
 def h_dixie(hair):
     def f(d, th):
-        p = Pr(th, ball); short_hair(d, p, hair); clean_shape(d, "M -86,-104 C -84,-148 -44,-156 0,-156 C 44,-156 84,-148 86,-104 Z", "#F6F3EC", light=.1, dark=.2, inner=lambda d: Pr(th, lambda y: 86 * math.sqrt(max(.01, 1 - ((y + 104) / 53) ** 2)) if y < -104 else 86).ln(d, [(150, -104), (150, -128), (150, -152)], "#A7A0B6", 3))
+        p = Pr(th, ball); short_hair(d, p, hair); d.add('<g transform="translate(0,-15)">'); clean_shape(d, "M -86,-104 C -84,-148 -44,-156 0,-156 C 44,-156 84,-148 86,-104 Z", "#F6F3EC", light=.1, dark=.2, inner=lambda d: Pr(th, lambda y: 86 * math.sqrt(max(.01, 1 - ((y + 104) / 53) ** 2)) if y < -104 else 86).ln(d, [(150, -104), (150, -128), (150, -152)], "#A7A0B6", 3))
         q = Pr(th, lambda y: 108)
         def rows(d): d.add("".join(f'<path d="M -114,{y} Q 0,{y+17} 114,{y}" fill="none" stroke="#A7A0B6" stroke-width="2.6" stroke-dasharray="9 6" stroke-dashoffset="{-th*1.5:.1f}"/>' for y in (-104, -93, -82, -71))); [q.ln(d, [(l + 5 * math.sin((y + 106) / 60 * 3.1), y) for y in range(-106, -44, 6)], "#8F889E", 3.4) for l in (-30, 150)]
         clean_shape(d, "M -112,-122 C -60,-106 60,-106 112,-122 L 102,-56 C 60,-38 -60,-38 -102,-56 Z", "#FBF9F4", light=.1, dark=.2, inner=rows)
     return f
-def h_boy(d, th):
-    c = "#A8744A"; p = Pr(th, ball); short_hair(d, p, "#6B4630"); s = math.sin(rad(th)); r = lambda y: 122 * math.sqrt(max(.01, 1 - ((y + 84) / 66) ** 2)) if y < -84 else 122 - (y + 84) * .5; q = Pr(th, r)
+def h_boy(d, th, c="#A8744A", hair="#6B4630"):
+    p = Pr(th, ball); short_hair(d, p, hair); d.add('<g transform="translate(0,-15)">'); s = math.sin(rad(th)); r = lambda y: 122 * math.sqrt(max(.01, 1 - ((y + 84) / 66) ** 2)) if y < -84 else 122 - (y + 84) * .5; q = Pr(th, r)
     def tweed(d): d.add("".join(f'<path d="M -130,{y} L 130,{y}" stroke="{mix(c, "#ffffff", .3)}" stroke-width="2.2" stroke-dasharray="6 10" stroke-dashoffset="{-th*1.6:.1f}"/>' for y in range(-134, -44, 12))); [q.ln(d, [(l, y) for y in range(-146, -43, 8)], mix(c, INK, .42), 4, n=2) for l in range(0, 360, 60)]
     visor(d, p, mix(c, INK, .3), -50, 30); clean_shape(d, f"M -106,-54 C -138,-84 -108,-140 {-4+s*8:.1f},-146 C 108,-146 138,-88 106,-54 C 56,-44 -56,-44 -106,-54 Z", c, light=.24, dark=.26, inner=tweed)
-    d.add(f'<path d="M -104,-55 C -56,-44 56,-44 104,-55" fill="none" stroke="{INK}" stroke-width="15" stroke-linecap="round"/><path d="M -103,-55 C -56,-44 56,-44 103,-55" fill="none" stroke="{mix(c, INK, .22)}" stroke-width="6.5" stroke-linecap="round"/><circle cx="{s*4:.1f}" cy="-145" r="8" fill="{c}" {ink(4.5)}/>')
+    d.add(f'<path d="M -104,-55 C -56,-44 56,-44 104,-55" fill="none" stroke="{INK}" stroke-width="15" stroke-linecap="round"/><path d="M -103,-55 C -56,-44 56,-44 103,-55" fill="none" stroke="{mix(c, INK, .22)}" stroke-width="6.5" stroke-linecap="round"/><circle cx="{s*4:.1f}" cy="-145" r="8" fill="{c}" {ink(4.5)}/></g>')
 def h_girl(d, th):
-    H = PC.HAIR; R = lambda y: 109 * math.sqrt(max(.004, 1 - ((y + 20) / 115) ** 2)) if y < -20 else 109 - (y + 20) * .13; p = Pr(th, R); A = 55
+    H = PC.HAIR; R = lambda y: 109 * math.sqrt(max(.004, 1 - ((y + 20) / 115) ** 2)) if y < -20 else 109 - (y + 20) * .13; p = Pr(face_turn(th), R); A = 55
     b = lambda y: A * smooth(-96, -26, y) if y < -26 else A + (y + 26) * .1; low = lambda l: 48 + 20 * smooth(A, A + 50, min(l, 360 - l)) + (3.5 if int(l / 10) % 2 else -1.5)
     ys = [-134, -122, -108, -98] + list(range(-90, 47, 8)); E = [(b(46) + (360 - 2 * b(46)) * k / 40) for k in range(41)]
     def strands(d): [p.ln(d, [(l * (1 if abs(l) > 0 else 1), y) for y in range(-120 if m % 2 else -96, int(low(l % 360)) - 8, 8)], mix(H, INK, .38), 3.4, n=2) for m, l in enumerate(range(int(A) + 13, 360 - int(A) - 6, 15))]; [p.ln(d, [(sg * (4 + (A + 9) * smooth(-120, -20, y)), y) for y in range(-118, -18, 8)], mix(H, INK, .38), 3.4, n=2) for sg in (-1, 1)]
     p.fill(d, [(b(y), y) for y in ys] + [(l, low(l)) for l in E] + [(360 - b(y), y) for y in ys[::-1]], H, .3, .26, strands, 3)
     Pr(th, lambda y: 62).spot(d, 44, -112, lambda d: PC.ribbon(d, 0, 0), -.3, .5)
 FRE_L = [(x, y) for x, y in V.FREC]
+def h_nell(d, th):
+    """auburn hair in a bun under a small straw hat with a plum ribbon"""
+    H = "#8A5230"; p = Pr(th, ball); a = face_turn(th) % 360 - 180; k = math.cos(rad(a)); bx = 104 * math.sin(rad(a))
+    bun = lambda: clean_shape(d, f"M {bx-31},14 C {bx-33},-26 {bx+33},-26 {bx+31},14 C {bx+33},52 {bx-33},52 {bx-31},14 Z", H, light=.3, dark=.3, inner=lambda d: d.add("".join(f'<path d="{q}" fill="none" stroke="{mix(H, INK, .42)}" stroke-width="3.2"/>' for q in (f"M {bx-24:.1f},22 C {bx-22:.1f},-14 {bx+22:.1f},-14 {bx+20:.1f},14 C {bx+18:.1f},36 {bx-12:.1f},34 {bx-10:.1f},16 C {bx-8:.1f},4 {bx+8:.1f},4 {bx+7:.1f},15", f"M {bx-16:.1f},38 Q {bx+8:.1f},44 {bx+24:.1f},26"))))
+    if -.5 < k <= .05: bun()
+    short_hair(d, p, H, 56)
+    if k > .05: bun()
+    c = "#E8C376"; weave = lambda d: d.add("".join(f'<path d="M -150,{y} Q 0,{y+16} 150,{y}" fill="none" stroke="{mix(c, INK, .26)}" stroke-width="2.4" stroke-dasharray="8 5" stroke-dashoffset="{-th*1.5:.1f}"/>' for y in range(-150, -30, 9)))
+    clean_shape(d, "M -138,-66 C -140,-92 -90,-100 0,-100 C 90,-100 140,-92 138,-66 C 132,-48 70,-42 0,-42 C -70,-42 -132,-48 -138,-66 Z", c, light=.24, dark=.26, inner=weave)
+    clean_shape(d, "M -82,-74 C -86,-118 -70,-142 0,-144 C 70,-142 86,-118 82,-74 C 50,-62 -50,-62 -82,-74 Z", c, light=.3, dark=.22, inner=weave); clean_shape(d, "M -83,-98 C -40,-86 40,-86 83,-98 L 82,-74 C 46,-62 -46,-62 -82,-74 Z", "#6A3E6E", light=.2, dark=.24)
+    q = Pr(th, lambda y: 82)
+    q.spot(d, 62, -82, lambda d: d.add("".join(f'<ellipse cx="{12*math.cos(i*1.256):.1f}" cy="{12*math.sin(i*1.256):.1f}" rx="10" ry="10" fill="#F4E6EE" {ink(4)}/>' for i in range(5)) + f'<circle r="7" fill="#F0B84A" {ink(3.4)}/>'), .05, .4)
+def h_docker(d, th): h_boy(d, th, "#5E6678", "#5A4638")
 def marks(d, n, th):
+    th = face_turn(th)
     m = PC.PUP[n]["marks"]
     if m:
         p = Pr(th, ball); pts, c = (V.FREC, m[1]) if m[0] == "F" else (V.STUB, "#6A5A60"); r = 3.2 if m[0] == "F" else 2.1
         for i, (x, y) in enumerate(pts): p.spot(d, p.lon(x, y), y, lambda d: d.add(f'<ellipse rx="{r*(1.25 if i%2 else .8):.1f}" ry="{r*(.8 if i%3 else 1.1):.1f}" fill="{c}" opacity=".95"/>'), .1)
-HEAD = {"captain": h_captain, "salt": h_dixie("#B9622C"), "stoker": h_dixie("#3A2C26"), "alfie": h_boy, "ruth": h_girl}
+HEAD = {"captain": h_captain, "salt": h_dixie("#B9622C"), "stoker": h_dixie("#3A2C26"), "alfie": h_boy, "ruth": h_girl, "nell": h_nell, "docker": h_docker}
 # ---------------------------------------------------------------- clothes: fit(th, w) gives the drawing V.draw wants
 def Rt(w, top, bot): return lambda y: (w[0] + (w[1] - w[0]) * max(0, min(1, (y - top) / (bot - top)))) / 2 * 1.02
 def f_coat(th, w):
@@ -106,7 +132,7 @@ def f_sailor(th, w):
         d.add(f'<path d="M -190,{bot-44} Q 0,{bot-34} 190,{bot-44} L 190,{bot+30} L -190,{bot+30} Z" fill="{dk}" {ink(5)}/>'); [p.ln(d, [(l, bot - 36), (l, bot + 10)], INK, 4) for l in (0, 180)]
         def stripes(d):
             for s in (-1, 1): [p.ln(d, [(s * (6 + a * .967), y) for a, y in e(u)], WH, 3.6, n=4) for u in (9, 18)]
-        p.fill(d, [(-a, y) for a, y in e(0)][::-1] + e(0)[1:] + [(180, top - 20), (-180, top - 20)], lt, .18, .26, stripes)
+        p.ring(d, e(0), top - 20, lt, .18, .26, stripes)
         p.fill(d, F([(-30, top - 12), (30, top - 12), (0, top + 62)]), WH, .05, .1); [p.ln(d, F([(-x, top + y), (x, top + y)]), "#4D78B4", 6) for x, y in ((19, 12), (11, 29))]
         for s in (-1, 1): p.fill(d, F([(s * 1, top + 86), (s * 12, top + 82), (s * 20, top + 148), (s * 5, top + 156)][::s]), "#2B2636", .1, .1)
         p.spot(d, 0, top + 85, lambda d: d.add(f'<rect x="-13" y="-11" width="26" height="22" rx="6" fill="#2B2636" {ink(4.5)}/><path d="M -5,-4 L 6,-4" stroke="#6C6684" stroke-width="3" stroke-linecap="round"/>'))
@@ -133,7 +159,32 @@ def f_gown(th, w):
         for s in (-1, 1): p.fill(d, F([(0, top + 20), (s * 24, top + 8), (s * 24, top + 34)][::s]), "#D8403A", .1, .1)
         p.spot(d, 0, top + 21, lambda d: d.add(f'<circle r="6.5" fill="#EE625A" {ink(4)}/>'))
     return f
-FIT = {"captain": f_coat, "salt": f_sailor, "stoker": f_sailor, "alfie": f_woolly, "ruth": f_gown}
+def f_lady(th, w):
+    """a long wine-red coat with a cream knitted shawl crossed in front"""
+    def f(d, top, bot):
+        c = "#A8485A"; p = Pr(th, Rt(w, top, bot)); F = p.front; s = "#F1E4CC"
+        for l in (-128, -84, -40, 44, 88, 132, 176): p.ln(d, [(l * .94, top + 120), (l, bot + 10)], mix(c, INK, .4), 3.6)
+        p.ln(d, [(4, top + 90), (4, bot + 10)], INK, 4.4); [p.spot(d, -7, y, lambda d: d.add(f'<circle r="7" fill="#4A2A3A" {ink(3.6)}/><circle cx="-2" cy="-2" r="2" fill="#D8A8B4"/>')) for y in (top + 122, top + 156, top + 190)]
+        [p.fill(d, [(g * 34, top + 160), (g * 70, top + 158), (g * 70, top + 172), (g * 34, top + 175)][::g], mix(c, INK, .18), .1, .1) for g in (-1, 1)]
+        K = [(0, 104), (22, 84), (50, 74), (84, 78), (120, 92), (150, 116), (180, 134)]; knit = lambda d: [p.ln(d, [(l, top - 20), (l + 14, top + 140)], mix(s, INK, .24), 3, "7 6") for l in range(-180, 180, 17)]
+        p.ring(d, [(a, top + y) for a, y in K], top - 20, s, .12, .24, knit)
+        for l in range(-176, 180, 9): y = [b + (e - b) * ((abs(l) - a) / (g - a)) for (a, b), (g, e) in zip(K, K[1:]) if a <= abs(l) <= g][0]; p.ln(d, [(l, top + y), (l + 1, top + y + 13)], mix(s, INK, .1), 4)
+        p.ln(d, [(-26, top + 10), (0, top + 62), (14, top + 96)], INK, 4.4); p.spot(d, -2, top + 58, lambda d: d.add(f'<circle r="10" fill="{GOLD}" {ink(4)}/><circle r="4" fill="#4E9A8C"/>'))
+    return f
+def f_docker(th, w):
+    """rolled shirt, slate waistcoat, red neckerchief, leather apron"""
+    def f(d, top, bot):
+        p = Pr(th, Rt(w, top, bot)); F = p.front; v = "#5A6880"; le = "#A06C42"
+        d.add(f'<path d="M -190,{bot-26} Q 0,{bot-16} 190,{bot-26} L 190,{bot+30} L -190,{bot+30} Z" fill="#4A4654" {ink(4.5)}/>')
+        [p.ln(d, [(l, top), (l, bot - 30)], mix(v, INK, .24), 2.6, "3 7") for l in range(-170, 180, 14)]; [p.ln(d, [(l, top + 60), (l, bot - 30)], mix(v, INK, .5), 3.6) for l in (-100, 100, 180)]
+        p.fill(d, [(-34, top - 16), (34, top - 16), (4, top + 118), (-4, top + 118)], "#F6EEDC", .05, .14, lambda d: [p.ln(d, [(l, top - 10), (l, top + 120)], mix("#F1E6D2", "#5A78A8", .5), 3) for l in range(-26, 34, 10)])
+        p.ln(d, [(140, top + 150), (220, top + 150)], INK, 15, n=3); p.ln(d, [(140, top + 150), (220, top + 150)], mix(v, "#ffffff", .1), 8, n=3); p.spot(d, 180, top + 150, lambda d: d.add(f'<rect x="-10" y="-9" width="20" height="18" rx="3" fill="none" stroke="{SILVER}" stroke-width="4.4"/>'))
+        p.fill(d, [(-62, top + 128), (62, top + 128), (74, bot - 4), (-74, bot - 4)], le, .2, .28, lambda d: [p.ln(d, [(-54, top + 140), (54, top + 140)], "#F0D0A0", 2.8, "7 6"), p.ln(d, [(-24, top + 172), (24, top + 172)], mix(le, INK, .4), 4)])
+        p.ln(d, [(l, top + 131) for l in range(62, 299, 12)], INK, 13, n=1); p.ln(d, [(l, top + 131) for l in range(62, 299, 12)], mix(le, INK, .2), 6, n=1)
+        p.fill(d, [(-92, top - 18), (92, top - 18), (60, top + 16), (0, top + 58), (-60, top + 16)], "#D2483C", .2, .24, lambda d: [p.spot(d, l, y, lambda d: d.add('<circle r="4" fill="#FBEFD8"/>')) for l, y in ((-40, top + 6), (-14, top + 14), (14, top + 10), (40, top + 4), (0, top + 34))])
+        p.fill(d, [(92, top - 18), (268, top - 18), (262, top + 14), (98, top + 14)], "#D2483C", .1, .2)
+    return f
+FIT = {"nell": f_lady, "docker": f_docker, "captain": f_coat, "salt": f_sailor, "stoker": f_sailor, "alfie": f_woolly, "ruth": f_gown}
 STEP = 15
 def frames(n, doc, add, TB, HB):
     q = PC.PUP[n]

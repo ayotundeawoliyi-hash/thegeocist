@@ -7,6 +7,16 @@ from road_cast import V, C, INK, mix, ink, clean_shape, GOLD, line, st, SILVER, 
 _s = V.stache; V.stache = RC.V.stache = lambda d, kind, c: None if kind == "none" else _s(d, kind, c)
 WH, NAVY = "#F7F3E8", "#3A5DA8"
 btn = lambda d, x, y, r=8: d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{GOLD}" {ink(4)}/><circle cx="{x-2}" cy="{y-2}" r="2.4" fill="#FFF0B8"/>')
+# ---- faces: the same eyes and mouths as the stolen-road cast, but nobody is ever without a mouth or eyebrows
+_eyes, _mouth = RC.eyes, RC.mouth
+BROWS = {"neutral": ((-37, 2), (-37, -2)), "happy": ((-46, -8), (-46, 8)), "laugh": ((-42, -10), (-42, 10)), "smug": ((-34, 8), (-43, 6)), "wink": ((-46, -8), (-36, 8)), "shock": ((-49, -8), (-49, 8)), "scared": ((-46, -20), (-46, 20)), "panic": ((-46, 16), (-46, -16)), "thinking": ((-37, 6), (-48, 8)), "blink": ((-36, 2), (-36, -2))}
+def eyes(d, m, brow):
+    d.add('<g transform="translate(0,5) scale(.95)">'); _eyes(d, m, brow)
+    if m in BROWS: RC.brow_(d, brow, *BROWS[m])
+    d.add('</g>')
+LINES = {"neutral": "M -19,62 Q 3,67 24,61", "blink": "M -19,62 Q 3,67 24,61", "happy": "M -25,54 Q 4,83 32,53", "wink": "M -25,54 Q 4,83 32,53", "smug": "M -14,63 Q 14,75 33,53 M 28,46 L 39,56", "proud": "M -21,57 Q 3,75 26,57", "sad": "M -21,71 Q 3,52 26,71", "confused": "M -23,62 Q -9,73 3,63 T 28,59", "suspicious": "M -17,67 Q 4,65 27,58", "thinking": "M -10,65 Q 8,56 27,63", "angry": "M -21,70 Q 3,54 26,70", "t0": "M -17,62 Q 4,67 23,61"}
+def mouth(d, m): RC.ln(d, LINES[m], 7.6) if m in LINES else _mouth(d, m)
+RC.eyes, RC.mouth = eyes, mouth; V.face = RC.face
 # ---- hats and hair
 def anchor(d): d.add(f'<ellipse cx="0" cy="-111" rx="26" ry="23" fill="#2A4078" {ink(5.5)}/><g fill="none" stroke="{GOLD}" stroke-width="5" stroke-linecap="round"><circle cx="0" cy="-124" r="3.6" stroke-width="3.4"/><path d="M 0,-119 L 0,-97 M -7,-115 L 7,-115 M -12,-106 Q -10,-97 0,-96 Q 10,-97 12,-106"/></g>')
 def captain_cap(d): peaked(d, "#F4F1EA", "#2A4078", "#CFC9D4", anchor)
@@ -69,11 +79,14 @@ def hang(d, q):
     for s in (-1, 1): V.arm(d, (s * w * .55, 146), (s * (w * .7 + 40), 192), (s * w * .76, 240 if q["bot"] > 340 else 226), "fist", q["cuff"], -1)
 FRE, STU = ("F", "#D98A52"), ("S", "#A9A0A8"); NO = ("none", "#000000")
 PUP = {
-    "captain": person(NAVY, bridge, (140, 200), 380, captain_cap, "suspicious", "#8F8794", ("walrus", "#D8D2DA"), "#3C3A48", NAVY, ("#F4F1EA", "#E8C24A"), None, 38, (0, 2, -3)),
-    "salt": person(NAVY, sailor, (126, 178), 376, dixie("#B9622C"), "shock", "#B9622C", NO, "#4A3A3A", NAVY, ("#F0B9A0", "#2F4F8E"), None, 33, (2, 2, 4), FRE),
-    "stoker": person(NAVY, sailor, (162, 232), 366, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 42, (-2, 3, -4), STU),
-    "alfie": person("#4F9A6C", woolly, (118, 164), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
-    "ruth": person("#F2B8BC", nightgown, (114, 168), 330, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
+    "captain": person(NAVY, bridge, (152, 212), 398, captain_cap, "suspicious", "#8F8794", ("walrus", "#D8D2DA"), "#3C3A48", NAVY, ("#F4F1EA", "#E8C24A"), None, 38, (0, 2, -3)),
+    "salt": person(NAVY, sailor, (114, 156), 390, dixie("#B9622C"), "shock", "#B9622C", NO, "#4A3A3A", NAVY, ("#F0B9A0", "#2F4F8E"), None, 33, (2, 2, 4), FRE),
+    "stoker": person(NAVY, sailor, (188, 268), 352, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 50, (-2, 3, -4), STU),
+    "alfie": person("#4F9A6C", woolly, (112, 154), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
+    "ruth": person("#F2B8BC", nightgown, (108, 172), 326, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
+    # townspeople of Devonport
+    "nell": person("#A8485A", lambda d, t, b: None, (124, 214), 372, lambda d: None, "happy", "#7A4A2C", NO, "#4A3040", "#A8485A", ("#5A4668", "#F1E4CC"), None, 34, (1, 2, 3)),
+    "docker": person("#5A6880", lambda d, t, b: None, (166, 222), 370, boy_cap, "neutral", "#5A4638", ("bushy", "#5A4638"), "#5A4030", "#4A5568", ("#D79A78", "#F1E6D2"), None, 42, (-2, 3, -4), STU),
 }
 # ---- back views (drawn in FRONT orientation, the puppet mirrors itself when it turns)
 from road_backs import nape, h_peak, folds, seam
@@ -106,11 +119,13 @@ def nightgown_b(d, top, bot):
         for x in range(-120 + (i % 2) * 22, 130, 44): d.add(f'<g transform="translate({x},{y})"><path d="M 0,-5 L 0,5 M -5,0 L 5,0" stroke="#D8506A" stroke-width="5.4" stroke-linecap="round"/><circle r="2.2" fill="#F6D06A"/></g>')
     d.add(f'<path d="M -190,{bot-28} Q 0,{bot-18} 190,{bot-28} L 190,{bot+30} L -190,{bot+30} Z" fill="#FFFAF2" {ink(4.5)}/>' + "".join(f'<path d="M {x},{bot-22} l 1,24" stroke="#CDBDB4" stroke-width="3"/>' for x in range(-96, 100, 16)))
     clean_shape(d, f"M -74,{top-14} L 74,{top-14} L 66,{top+18} Q 0,{top+40} -66,{top+18} Z", "#FFFAF2", light=.1, dark=.16)
-BACK = {"captain": (h_peak("#F4F1EA", "#2A4078", "#CFC9D4"), bridge_b), "salt": (dixie_b("#B9622C"), sailor_b), "stoker": (dixie_b("#3A2C26"), sailor_b), "alfie": (boy_cap_b, woolly_b), "ruth": (girl_hair_b, nightgown_b)}
+BACK = {"captain": (h_peak("#F4F1EA", "#2A4078", "#CFC9D4"), bridge_b), "salt": (dixie_b("#B9622C"), sailor_b), "stoker": (dixie_b("#3A2C26"), sailor_b), "alfie": (boy_cap_b, woolly_b), "ruth": (girl_hair_b, nightgown_b), "nell": (lambda d: None, lambda d, t, b: None), "docker": (boy_cap_b, lambda d, t, b: None)}
 _f = lambda x, y: dict(k="fist", at=[x, y])
+REST = {"salt": ((-.66, 278), (.66, 284)), "stoker": ((-.5, 252), (.5, 252)), "docker": ((-.78, 236), (.6, 282)), "nell": ((-.14, 234), (.2, 244)), "alfie": ((-.62, 258), (.62, 262)), "ruth": ((-.16, 226), (.2, 236))}   # everybody stands in their own way
 HANDS = {n: (lambda y: lambda w: (_f(-w * .76, y), _f(w * .76, y)))(240 if q["bot"] > 340 else 226) for n, q in PUP.items()}
-MOOD5 = {"captain": "neutral suspicious smug laugh".split(), "salt": "neutral shock scared laugh".split(), "stoker": "neutral smug angry happy".split(), "alfie": "neutral sad shock laugh".split(), "ruth": "neutral sad happy proud".split()}
-SHOW = {"captain": "suspicious", "salt": "shock", "stoker": "smug", "alfie": "laugh", "ruth": "happy"}
+HANDS.update({n: (lambda r: lambda w: (_f(w * r[0][0], r[0][1]), _f(w * r[1][0], r[1][1])))(r) for n, r in REST.items()})
+MOOD5 = {"captain": "neutral suspicious smug laugh".split(), "salt": "neutral shock scared laugh".split(), "stoker": "neutral smug angry happy".split(), "alfie": "neutral sad shock laugh".split(), "ruth": "neutral sad happy proud".split(), "nell": "neutral happy shock laugh".split(), "docker": "neutral smug shock laugh".split()}
+SHOW = {"captain": "suspicious", "salt": "shock", "stoker": "smug", "alfie": "laugh", "ruth": "happy", "nell": "happy", "docker": "neutral"}
 if __name__ == "__main__":
     from PIL import Image
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); V.P.update(RC.CAST); V.P.update(PUP); N = sys.argv[2:] or list(PUP); jobs = ["mailman_neutral_0"]; open(f"{out}/mailman_neutral_0.svg", "w").write(V.draw("mailman", "neutral").svg())
