@@ -22,7 +22,7 @@ export const tubeG = (pts: V3[], r: number, seg = 40, rs = 10) => new THREE.Tube
 export const mood = (root: THREE.Object3D, m: Mood) => {
   /* the world's own scene, which holds the lights: once mounted it sits inside the canvas scene, so stop at the group with the sky light */ let o: THREE.Object3D = root; while (o.parent && !o.children.some((c) => (c as THREE.HemisphereLight).isHemisphereLight)) o = o.parent; const sc = o as THREE.Scene; root.userData.vset = true;
   const mine = (g: THREE.Object3D) => { let y = false; g.traverse((q) => { if (q.userData.vset || q.userData.vroot) y = true; }); return y; };
-  for (const g of sc.children) if (((g as THREE.Group).isGroup || ((g as THREE.Mesh).isMesh && ((g as THREE.Mesh).material as THREE.ShaderMaterial).isShaderMaterial)) && g.visible && !(g.userData.keep ??= mine(g))) g.visible = false;
+  for (const g of sc.children) if (((g as THREE.Group).isGroup || ((g as THREE.Mesh).isMesh && ((g as THREE.Mesh).material as THREE.ShaderMaterial).isShaderMaterial)) && g.visible && !(g.userData.keep ??= g.name.startsWith("set:") || mine(g))) g.visible = false; /* the sets themselves are switched by the World */
   sc.fog = new THREE.Fog(m.fog, m.fn, m.ff); (sc as unknown as { environmentIntensity: number }).environmentIntensity = m.env;
   for (const g of sc.children) { const h = g as THREE.HemisphereLight, d = g as THREE.DirectionalLight; if (h.isHemisphereLight) { h.color.set(m.sky); h.groundColor.set(m.ground); h.intensity = m.hemi; } if (d.isDirectionalLight) { d.color.set(m.key); d.intensity = m.keyI; if (d.shadow) { d.shadow.radius = 4; d.shadow.bias = -0.0004; } } }
 };
