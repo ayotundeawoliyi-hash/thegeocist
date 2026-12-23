@@ -114,6 +114,22 @@ def p_cop(d, q):
     grip(d, q, (58, 148), (112, 236), 138, 162, 6, doughnut); V.arm(d, (-58, 146), (-128, 186), (-74, 238), "fist", q["cuff"], -1)
 
 
+def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
+    """a round leather boot standing flat: upright shaft, the foot turned outward, the whole sole on the ground; (x, y) = the ankle"""
+    lace = "#F6DFC0"; dk, lt = mix(c, INK, .45), mix(c, "#ffffff", .22)
+    out = "M -19,-20 C -19,-30 21,-30 21,-20 L 22,20 C 23,38 26,50 25,72 L -50,72 C -58,60 -54,44 -40,37 C -28,32 -21,26 -20,10 Z"
+    sole = "M -50,66 L 25,66 C 31,68 31,82 24,82 L -48,82 C -58,82 -60,70 -50,66 Z"
+    g = d.lin([(0, lt), (.45, c), (1, dk)], .1, 0, .95, .8); cid = d.clip(f'<path d="{out}"/>')
+    if shadow:
+        k = d.uid("shd"); d.defs.append(f'<radialGradient id="{k}"><stop offset="0" stop-color="#0E0918" stop-opacity=".9"/><stop offset=".6" stop-color="#0E0918" stop-opacity=".55"/><stop offset="1" stop-color="#0E0918" stop-opacity="0"/></radialGradient>')
+        d.add(f'<ellipse cx="{x+dirn*13}" cy="{y+70}" rx="56" ry="11" fill="url(#{k})"/>')
+    X = "".join(f'<g transform="translate({a},{b}) rotate({r})"><path d="M -7.5,-5.5 L 7.5,5.5 M 7.5,-5.5 L -7.5,5.5" stroke="{lace}" stroke-width="2.9" stroke-linecap="round"/></g>' for a, b, r in ((-7, 0, 0), (-7.5, 11, 4), (-10, 22, 16), (-17, 32, 34)))
+    d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({-dirn*.86},.86)"><path d="{sole}" fill="{INK}" {ink(5)}/><path d="{out}" fill="{g}" {ink(10)}/><g clip-path="url(#{cid})">'
+          f'<path d="M -64,62 C -40,70 0,70 40,60 L 40,90 L -64,90 Z" fill="{INK}" opacity=".3"/><path d="M 9,-24 C 14,10 10,40 14,80 L 40,80 L 40,-24 Z" fill="{INK}" opacity=".22"/><ellipse cx="-37" cy="48" rx="11" ry="5" transform="rotate(-24 -37 48)" fill="#fff" opacity=".28"/><path d="M -20,-2 Q 0,5 23,-2" fill="none" stroke="{dk}" stroke-width="3"/>'
+          f'<path d="M -30,36 C -20,44 -18,56 -22,72" fill="none" stroke="{dk}" stroke-width="3" stroke-linecap="round" opacity=".8"/></g><path d="{out}" fill="none" {ink(9)}/><ellipse cx="1" cy="-19" rx="14" ry="5" fill="{mix(c, INK, .72)}"/>{X}<path d="M -46,76 L 18,76" stroke="{mix(c, lace, .4)}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g>')
+V.boot = boot
+
+
 CAST = {
     "mailman": dict(coat="#3F82D6", fit=postal, w=(130, 190), rb=46, bot=374, bend=0, sq=.86, turn=-8, hat=mail_cap, face="shock", brow="#B9622C", st=("walrus", "#B9622C"), marks=("F", "#D98A52"), head=(-4, 2, -5), lean=0, boots="#7A4A28", cuff="#F7F3E8", glove=("#A4683A", "#F2E4C8"), prop=p_mail, straight=True, legs=[((-34, 0), (-34, 32), -1), ((34, 0), (34, 32), 1)]),
     "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, straight=True, legs=[((-41, 0), (-41, 32), -1), ((41, 0), (41, 32), 1)]),
