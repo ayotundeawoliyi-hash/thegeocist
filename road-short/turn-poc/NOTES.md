@@ -8,3 +8,9 @@ How this works: figure.js = 3D forms (elliptical rings) with ink lines placed by
 Arms, fingers, bag and boots are points in space. act.js = targets per joint, one spring per joint, stepping feet.
 Run: node render.cjs sheet out.png | node render.cjs film OUTDIR 0 390
 To do: moustache and glove cuff shapes in profile, cloth texture, other eight characters, drawing it onto a card in the 3D street.
+
+## Flat faces + post office preview
+- `faces.js` holds the approved expression drawings (from `chars/road_cast.py`) as points on the head. Moods are timed in `act.js` (`MD`, `close`). The user wants these flat drawings, not round eyeballs or ball shading.
+- Post office set: `iceland-short/src/videos/drive/sets/rpost.ts`; the figure on a card: `sets/rround.ts`; stills: `dev/postfilm.tsx` (frame 0 with him, 3 empty front, 2 window).
+- Preview: `BG=<folder with bg_wide.jpg, bg_close.jpg> node render.cjs film OUT 0 530`. The backdrop there is a still, so the sign does not move yet.
+- To do: mouth in full profile, relaxed wrist when his left hand lifts, sign interaction in the live set.
