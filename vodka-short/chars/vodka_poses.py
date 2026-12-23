@@ -111,8 +111,10 @@ def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
     top = "M -14,-7 Q 0,-1 14,-7 L 15.5,14 C 17,26 16,38 12,50 C 8,62 0,70 -9,71 C -18,71 -24,65 -23.5,56 C -23,44 -19,32 -15,20 Z"
     dk, lt = mix(c, INK, .4), mix(c, "#ffffff", .16); g = d.lin([(0, lt), (.55, c), (1, dk)], .2, 0, .9, 1)
     # the flat sole it stands on (lowercase m: vodka_backs.py looks for the two outlines by their capital M)
-    sole = f'<path d="m -35,60 L -35,83 Q -35,87 -30,87 L 17,87 Q 22,87 22,82 L 24,52 Z" fill="{INK}" {ink(3)}/>'; rim = f'<path d="m -31,80 Q -8,86 18,78" fill="none" stroke="{mix(c, "#F6DFC0", .35)}" stroke-width="3" stroke-linecap="round" opacity=".85"/>'
-    if shadow: d.add(f'<ellipse cx="{x-4*dirn}" cy="{y+56}" rx="46" ry="17" fill="#120C20" opacity=".72" {d.blur(9)}/>')
+    sole = f'<path d="m -26,34 C -40,62 -34,90 -9,90 C 14,90 27,70 21,34 Z" fill="{INK}" {ink(3)}/>'; rim = f'<path d="m -27,80 Q -10,91 12,81" fill="none" stroke="{mix(c, "#F6DFC0", .35)}" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>'
+    if shadow:   # one clean soft pool right under the sole
+        a = math.radians(rot); sx, sy = x + dirn * 7 * math.cos(a) - 66 * math.sin(a), y + 71 * math.cos(a) + dirn * 7 * math.sin(a); k = d.uid("shd")
+        d.defs.append(f'<radialGradient id="{k}"><stop offset="0" stop-color="#0E0918" stop-opacity=".85"/><stop offset=".55" stop-color="#0E0918" stop-opacity=".5"/><stop offset="1" stop-color="#0E0918" stop-opacity="0"/></radialGradient>'); d.add(f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="46" ry="12" fill="url(#{k})"/>')
     X = "".join(f'<path d="M {-7+o},{k} L {8+o},{k+11} M {8+o},{k} L {-7+o},{k+11}" stroke="#F6DFC0" stroke-width="2.7" stroke-linecap="round"/>' for k, o in ((-2, 0), (9, 0), (20, -1), (31, -2.5)))
     d.add(f'<g transform="translate({x},{y}) rotate({rot}) scale({-dirn*.86},.86)">{sole}<path d="{out}" fill="{INK}" {ink(3)}/><path d="{top}" fill="{g}" stroke="{g}" stroke-width="5" stroke-linejoin="round"/>{X}<path d="M -3,43 L -7,53" stroke="{mix(c, "#F6DFC0", .55)}" stroke-width="2.7" stroke-linecap="round"/><ellipse cx="0" cy="-14" rx="11" ry="4.6" fill="{mix(c, INK, .25)}"/>{rim}</g>')
 
