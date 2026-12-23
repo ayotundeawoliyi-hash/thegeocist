@@ -35,5 +35,14 @@
 | 49.8 | slams the brakes | car skids to the very edge, front wheels at the drop | boss shocked |
 | 52.1 | mailman leans in | mailman at the car window, "You sold that part last night." | taps the roof, points down; boss turns to look |
 
+## Turning rules (counted from the reference: 8 actions in its first 5 seconds)
+- The narrator talks; the people DO things. Nobody stands facing the camera waiting for the line to end.
+- Everyone is turned to what they work on or who they deal with: three-quarter left/right, side-on, or back to us. Straight to camera only for a moment, on purpose.
+- A turn = eyes, then head, then body (about 0.1 s apart), with a blink in the middle.
+- A new small action about every 0.6-0.8 s: look, turn, reach, grab, step, lean, put down, look back.
+- Two people look at each other, then at the thing, then back.
+- Blinks: every 1-2 s, plus one on each turn. Mouths only move for real character lines.
+- The camera swings round them during the action (close, round to the side, then wide).
+
 ## Cars
 The old `makeCar` cars are out (see-through cabin, stray black lines, blob nose). Street cars and the police car: the Tesla body (Cyberbotics/Webots, CC BY 4.0). The boss's red sports car: own open-top model, so the boss is visible and the mailman can lean in. No glass-heavy cabins.
