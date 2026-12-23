@@ -28,7 +28,7 @@ export type PPose = { face: string; tilt?: number; nod?: number; lean?: number; 
 const inkM = () => { const m = new THREE.MeshBasicMaterial({ color: INKC, side: THREE.DoubleSide }); m.userData.noInk = true; return m; };
 
 /** a flat stroke with a round start, rebuilt in place every frame */
-class Ribbon {
+export class Ribbon {
   mesh: THREE.Mesh; private n = 26; private pos: Float32Array;
   constructor(private w: number, z: number, mat: THREE.Material) {
     const g = new THREE.BufferGeometry(); this.pos = new Float32Array((this.n + 1) * 6 + 13 * 3); const idx: number[] = [];
