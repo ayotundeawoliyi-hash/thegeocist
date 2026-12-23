@@ -21,10 +21,12 @@ PART 3
 
 PART 4
 
-[soft] "Your papa was my best friend. He asked me not to let you feel alone at Christmas." [short pause] So he kept writing back.
+[soft] "Your papa was my best friend. When he died, I couldn't let his letters stop."
 
-[calm] He hands Marcel a wooden horse. Papa carved the front. [short pause] The soldier had to finish it.
+[calm] Then he hands Marcel one last letter. At the bottom, there's a horse. [short pause] A perfect one. [warm] This one is really from Papa.
 
-[amused] Marcel looks at it. "It looks like a dog."
+[soft] "Dear Marcel. My friend has no family. [short pause] Please, give him my plate."
 
-[soft] For the first time in months, Mama laughs. [short pause] [warm] And Marcel pulls out Papa's chair.
+[amused] Marcel looks up at the soldier. "So you drew the dogs?" [short pause] For the first time in months, Mama laughs.
+
+[warm] And that night, there's no empty chair.
