@@ -191,9 +191,10 @@ def draw(n, fkind=None, only_head=False, torso=False, part=None):
     if only_head: head(d, q, fkind, part); return d
     top, bot = 90, q["bot"]; wt, wb = q["w"]; hy = top + (bot - top) * S
     for (hx, _), (fx, fy), t in ([] if torso else q["legs"]):
-        x0, y0 = hx * .68, hy - 4; x1, y1 = fx * .86, hy + fy + 70 - (9 if t < 0 and n != "partner" else 0)
-        lift = n == "partner" and t == 1; rot = -22 if lift else (20 if t < 0 and n != "partner" else -3 * t); a = math.radians(rot)
+        x0, y0 = hx * .68, hy - 4; x1, y1 = fx * .86, hy + fy + 70 - (9 if t < 0 and n != "partner" and not q.get("straight") else 0)
+        lift = n == "partner" and t == 1; rot = -22 if lift else (20 if t < 0 and n != "partner" else -3 * t); rot = 0 if q.get("straight") else rot; a = math.radians(rot)
         boot(d, x1, y1, q["boots"], t, rot, not lift); ex, ey = x1 + 20 * math.sin(a), y1 - 20 * math.cos(a)   # the leg drops into the boot's opening
+        if q.get("straight"): d.add(f'<path d="M {x1:.1f},{y0:.1f} L {x1:.1f},{y1-20:.1f}" fill="none" {ink(11.5)}/>'); continue
         d.add(f'<path d="M {x0:.1f},{y0:.1f} C {x0+t*3:.1f},{y0+34:.1f} {ex+34*math.sin(a):.1f},{ey-34*math.cos(a):.1f} {ex:.1f},{ey:.1f}" fill="none" {ink(11.5)}/>')
     front = []
     # arms behind the body
