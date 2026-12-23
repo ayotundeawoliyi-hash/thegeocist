@@ -95,7 +95,7 @@ def tune(a, b, chords, mel, db, beat=.62):
 Dm, Bb, F, C, Gm, A = (50, 57, 65), (46, 58, 65), (53, 60, 69), (48, 60, 67), (43, 58, 62), (45, 57, 64)
 tune(0.1, 25.6, [Dm, Bb, F, C, Dm, Gm, A, A], [74, 0, 77, 76, 74, 0, 72, 0, 69, 72, 0, 0, 74, 0, 77, 82, 81, 0, 79, 76, 73, 74, 0, 0], -36)
 tune(31.75, 44.0, [Dm, Bb, Gm, A], [69, 0, 74, 77, 0, 76, 74, 0, 70, 73, 0, 0], -37, .68)
-tune(44.95, 62.3, [F, C, Dm, Bb, F, Bb, C, F], [81, 0, 84, 79, 0, 76, 77, 81, 0, 82, 0, 81, 84, 0, 81, 82, 79, 0, 76, 79, 84, 81, 0, 0], -34, .62)
+tune(44.95, 62.3, [F, C, Dm, Bb, F, Bb, C, F], [81, 0, 84, 79, 0, 76, 77, 81, 0, 82, 0, 81, 84, 0, 81, 82, 79, 0, 76, 79, 84, 81, 0, 0], -30, .62)
 # ---- voice on top, slowed with the picture
 tmp = tempfile.mktemp(".wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-af", f"loudnorm=I=-14.6:TP=-1.5:LRA=8,aresample={SR}", "-ac", "1", "-c:a", "pcm_s16le", tmp], check=True)
 w = wave.open(tmp); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; os.remove(tmp); v = np.pad(v, (0, max(0, N - len(v))))[:N]
