@@ -19,10 +19,11 @@ float wv(vec2 q, float t, out vec2 g) { float h = 0.0; g = vec2(0.0);
   return h; }
 float hullW(float s) { return bow.z * pow(max(sin(clamp(s / 74.0 / 0.188, 0.0, 1.0) * 1.5708), 0.0001), 0.77) * step(0.0, s); }
 // x: height of the wave the ship pushes up, y: how much foam lies there
-vec2 wake(vec2 p) { if (bow.w <= 0.0) return vec2(0.0); float s = bow.y - p.y, x = abs(p.x - bow.x), H = hullW(s), a = max(s, 0.0), c = H + 0.35 + 0.30 * a * exp(-a / 60.0), w = 0.42 + 0.055 * a, on = smoothstep(-0.7, 0.5, s);
-  float r = exp(-pow((x - c) / w, 2.0)) * on, side = exp(-max(x - H, 0.0) / (0.5 + 0.03 * a)) * on, r2 = exp(-pow((x - c * 1.0 - 2.2 - 0.12 * a) / (w * 1.2), 2.0)) * on * smoothstep(3.0, 12.0, s);
+vec2 wake(vec2 p) { if (bow.w <= 0.0) return vec2(0.0); float s = bow.y - p.y, x = abs(p.x - bow.x), H = hullW(s), a = max(s, 0.0), c = H + 0.35 + 0.30 * a * exp(-a / 60.0), w = 0.75 + 0.055 * a, on = smoothstep(-0.7, 0.5, s);
+  float r = (x < c ? 1.0 : exp(-pow((x - c) / w, 2.0))) * on, side = exp(-max(x - H, 0.0) / (0.5 + 0.03 * a)) * on, r2 = exp(-pow((x - c * 1.0 - 2.2 - 0.12 * a) / (w * 1.2), 2.0)) * on * smoothstep(3.0, 12.0, s);
+  float lace = exp(-pow((x - c) / (0.42 + 0.055 * a), 2.0)) * on;
   float front = exp(-(p.x - bow.x) * (p.x - bow.x) * 1.5 - (s + 0.15) * (s + 0.15) * 1.2);
-  return vec2(0.62 * r * exp(-a / 26.0) + 0.45 * front + 0.2 * r2 * exp(-a / 40.0), (1.05 * r * exp(-a / 34.0) + 0.85 * side * exp(-a / 90.0) + 0.45 * r2 * exp(-a / 30.0) + 0.9 * front)); }
+  return vec2(0.62 * r * exp(-a / 26.0) + 0.45 * front + 0.2 * r2 * exp(-a / 40.0), (0.8 * lace * exp(-a / 30.0) + 0.8 * side * exp(-a / 90.0) + 0.45 * r2 * exp(-a / 30.0) + 0.7 * front)); }
 `;
 const VS = /* glsl */`
 uniform float time; varying vec2 flat2;
@@ -80,7 +81,7 @@ void main() {
   float t = time; vec2 p = worldPosition.xz, gS = vec2(0.0); float foam = 0.0, hS = 0.0;
   if (swell > 0.0) { p.y += bow.w * t; hS = wv(p, t, gS); vec2 wk = wake(flat2), wx = wake(flat2 + vec2(0.12, 0.0)), wz = wake(flat2 + vec2(0.0, 0.12)); gS = gS * swell + vec2(wx.x - wk.x, wz.x - wk.x) / 0.12 * 0.8;
     float n1 = texture2D(normalSampler, p / 5.5).r * 0.5 + texture2D(normalSampler, p.yx / 1.9 + 0.3).g * 0.32 + texture2D(normalSampler, p / 0.62).r * 0.18, cap = smoothstep(0.30, 0.62, hS) * smoothstep(0.50, 0.62, texture2D(normalSampler, p / 47.0).r);
-    float a = clamp(wk.y, 0.0, 1.0); foam = smoothstep(0.78 - a * 0.62, 0.98 - a * 0.5, n1 + 0.22 * a) * smoothstep(0.03, 0.22, a) + 0.75 * cap * smoothstep(0.5, 0.62, n1); foam = clamp(foam, 0.0, 1.0); }
+    float a = clamp(wk.y, 0.0, 1.0); foam = smoothstep(0.74 - a * 0.42, 1.0 - a * 0.36, n1 + 0.16 * a) * smoothstep(0.03, 0.22, a) + 0.75 * cap * smoothstep(0.5, 0.62, n1); foam = clamp(foam, 0.0, 1.0); }
   // slow gust patches: where the breeze touches the water the ripples are stronger (cat's paws), elsewhere glassy
   float gust = texture2D(normalSampler, p / 90.0 + vec2(t * 0.004, t * 0.003)).r;
   gust = 0.35 + 0.65 * smoothstep(0.35, 0.75, gust);
@@ -138,7 +139,7 @@ export class LakeWater extends THREE.Mesh {
   private lastT = -1; private t = 0;
   constructor(o: { size?: number; normals: THREE.Texture; depth?: DepthInfo; level?: number; deep?: THREE.ColorRepresentation; waveScale?: number; distortion?: number; /** open sea: wave height factor, and a ship under way [x, z of the stem, half breadth, speed] */ swell?: number; bow?: [number, number, number, number] }) {
     const N0 = o.swell ? 420 : 1, S0 = o.size ?? 6000, geo = new THREE.PlaneGeometry(S0, S0, N0, N0); geo.rotateX(-Math.PI / 2);
-    if (o.swell) { /* fine near the ship, coarse at the horizon */ const p = geo.attributes.position, f = (v: number) => { const u = (v / S0) * 2, a = Math.abs(u); return Math.sign(u) * (a < 0.8 ? a * 90 / 0.8 : 90 + (S0 / 2 - 90) * Math.pow((a - 0.8) / 0.2, 3)); }; for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
+    if (o.swell) { /* fine near the ship, coarse at the horizon */ const p = geo.attributes.position, f = (v: number) => { const u = (v / S0) * 2, a = Math.abs(u); return Math.sign(u) * (a < 0.8 ? 14 * (a / 0.8) + 76 * Math.pow(a / 0.8, 3) : 90 + (S0 / 2 - 90) * Math.pow((a - 0.8) / 0.2, 3)); }; for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
     const empty = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
     const uni = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, {
       mirrorSampler: { value: null }, normalSampler: { value: null }, depthMap: { value: null }, depthBox: { value: new THREE.Vector4(0, 0, 1, 1) },

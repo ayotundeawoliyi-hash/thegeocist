@@ -64,7 +64,7 @@ const AIR = { c: "#ccd5e0", near: 16, len: 210 }, TOUCH = { pen: 0.022, ao: 1.8,
 export const DAY: Rig = { ...TOUCH, sun: [0.55, 0.5, 0.67], shR: 16, sunI: 6.0, sunC: "#ffd29c", hemi: 0.5, sky: "#c6cede", ground: "#94846f", around: "quay", env: 0.72, fog: AIR };
 export const FILM_RIG: Record<string, Rig> = {
   harbor: DAY, "harbor:ship": { ...DAY, sun: [-0.42, 0.52, 0.74] },
-  street: { ...TOUCH, hemiK: 0.55, keyK: 0.92, envK: 0.9 }, sea: { ...DAY, pen: undefined, sun: undefined, shR: undefined, sunI: 5.2, sunC: "#ffe2bc", around: "sea", fog: { c: "#ccd5e0", near: 30, len: 420 } }, deck: { ...TOUCH, hemiK: 0.5, keyK: 1.2, around: "sea", env: 0.7 },
+  street: { ...TOUCH, hemiK: 0.55, keyK: 0.92, envK: 0.9 }, sea: { ...DAY, pen: undefined, sun: undefined, shR: undefined, sunI: 1.9, sunC: "#c4d0ff", hemi: 0.62, sky: "#7f90d2", ground: "#3a4070", env: 0.26, around: "sea", fog: { c: "#8f8cb8", near: 60, len: 700 } }, deck: { ...TOUCH, hemiK: 0.5, keyK: 1.2, around: "sea", env: 0.7 },
   hold: { ...TOUCH, hemiK: 0.8, pen: 0.03 }, cabin: { ...TOUCH, hemiK: 0.62, keyK: 1.15, pen: 0.03 }, girl: { ...TOUCH, hemiK: 0.8, pen: 0.03 }, boy: { ...TOUCH, hemiK: 0.85, pen: 0.03 },
 };
 export const filmRig = (_t: number, set: string, shot: string) => FILM_RIG[set + ":" + shot] ?? FILM_RIG[set] ?? null;
