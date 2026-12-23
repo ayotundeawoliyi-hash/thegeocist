@@ -84,21 +84,34 @@ def uniform(d, top, bot):
 # ---------------------------------------------------------------- props
 def letter(d, x, y, r, w=58, h=38, stamp="#C8352B"):
     d.add(f'<g transform="translate({x},{y}) rotate({r})"><rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" rx="2" fill="#FFF9EC" {ink(6)}/><rect x="{w/2-17}" y="{-h/2+6}" width="11" height="13" fill="{stamp}"/><path d="M {-w/2+9},{-2} h {w*.42} M {-w/2+9},{7} h {w*.3}" stroke="#8A8298" stroke-width="3"/></g>')
+def grip(d, q, p0, elbow, x, y, r, item, flip=1):
+    """really holding it: palm and fingers behind the item, the thumb pressed over its front; (x, y) = the item's lower edge, r = the hand's tilt"""
+    import math
+    c, cf = q["glove"]; a = math.radians(r); w = (x - 40 * math.sin(a), y + 40 * math.cos(a)); e = elbow
+    def tow(k, n=26): L = math.hypot(k[0] - e[0], k[1] - e[1]) or 1; n = min(n, L * .6); return f"{e[0]+(k[0]-e[0])*n/L:.1f},{e[1]+(k[1]-e[1])*n/L:.1f}"
+    d.add(f'<path d="M {p0[0]},{p0[1]} L {tow(p0)} Q {e[0]},{e[1]} {tow(w)} L {w[0]:.1f},{w[1]:.1f}" fill="none" {ink(13)}/>')
+    g = d.lin([(0, mix(c, "#ffffff", .22)), (.5, c), (1, mix(c, INK, .32))], 0, 0, 1, 1); T = f'<g transform="translate({x},{y}) rotate({r}) scale({flip*1.08},1.08)">'
+    d.add(T + f'<path d="M -21,26 C -27,8 -27,-22 -19,-33 C -14,-42 -5,-40 -3,-34 C 0,-43 11,-42 13,-33 C 18,-39 27,-32 26,-20 C 27,-4 26,12 21,26 Z" fill="{g}" {ink(7.5)}/></g>')
+    item(d)
+    d.add(T + f'<path d="M -21,20 C -28,4 -24,-12 -13,-21 C -4,-28 7,-22 5,-12 C 3,-3 -1,4 2,14" fill="{g}" {ink(7)}/><path d="M -20,14 C -25,4 -22,-8 -13,-15 L 1,-12 C -2,-3 -4,4 -1,14 L 0,22 L -18,22 Z" fill="{g}"/><path d="M -9,-17 Q -4,-20 0,-16" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".5"/>'
+          f'<path d="M -25,22 Q 0,28 25,22 L 23,40 Q 0,46 -23,40 Z" fill="{cf}" {ink(7)}/><path d="M -14,33 Q 0,36 14,33" fill="none" stroke="{mix(cf, INK, .4)}" stroke-width="2.6" stroke-linecap="round"/></g>')
+def clipboard(d):
+    d.add(f'<g transform="translate(-138,128) rotate(-8)"><rect x="-50" y="-66" width="100" height="130" rx="7" fill="#9A6A3C" {ink(8)}/><rect x="-41" y="-52" width="82" height="108" fill="#FFF9EC" {ink(4)}/><rect x="-20" y="-75" width="40" height="19" rx="5" fill="{SILVER}" {ink(5)}/><rect x="-33" y="-44" width="66" height="13" fill="#F26A21"/>'
+          + "".join(f'<rect x="-33" y="{y}" width="13" height="13" fill="none" {ink(3)}/><path d="M -31,{y+6} l 5,6 l 9,-14" fill="none" stroke="#3E8A5A" stroke-width="4.6"/><path d="M -12,{y+7} h {44 if y % 2 else 34}" stroke="#8A8298" stroke-width="4"/>' for y in (-24, -3, 18)) + '</g>')
+def doughnut(d):
+    d.add(f'<g transform="translate(140,122) rotate(14) scale(1.12)"><circle r="37" fill="#D99A52" {ink(7.5)}/><path d="M 0,-33 C 22,-34 34,-18 32,0 C 36,12 24,20 22,28 C 12,26 6,34 -4,30 C -14,34 -20,24 -28,20 C -36,8 -34,-6 -28,-16 C -22,-28 -12,-33 0,-33 Z" fill="#F08AB0" {ink(3.5)}/><circle r="11" fill="#5A3A48" {ink(5)}/>'
+          + "".join(f'<path d="M {x},{y} l {a},{b}" stroke="{c}" stroke-width="5" stroke-linecap="round"/>' for x, y, a, b, c in ((-20, -12, 5, 5, "#fff"), (-6, -24, 7, 1, "#4FB4CC"), (14, -20, 5, 5, "#F3E04A"), (22, 0, 1, 7, "#fff"), (10, 20, 6, -3, "#4FB4CC"), (-14, 17, -5, -5, "#F3E04A"))) + '</g>')
 def p_mail(d, q):
     letter(d, -128, 196, -16); letter(d, -100, 192, 9, stamp="#2F6FB0"); letter(d, -114, 188, -3, stamp="#3E8A5A")   # the bag on his hip
     clean_shape(d, "M -164,214 C -164,204 -72,200 -70,210 L -62,286 C -64,300 -164,304 -168,292 Z", "#8A5630", light=.28, dark=.38)
     clean_shape(d, "M -166,212 C -164,202 -72,198 -68,208 L -66,244 C -90,264 -140,266 -166,248 Z", "#A0683C", light=.3, dark=.32, inner=lambda d: st(d, "M -158,242 C -138,256 -94,254 -74,238", "#E0B07A", 2.8))
     d.add(f'<rect x="-128" y="246" width="22" height="24" rx="4" fill="{GOLD}" {ink(5)}/>')
-    V.arm(d, (-48, 146), (-104, 176), (-86, 226), "fist", q["cuff"], -1)
-    letter(d, 144, 92, 12, 78, 52); V.arm(d, (50, 146), (112, 186), (128, 118), "fist", q["cuff"])
+    V.arm(d, (-48, 146), (-108, 160), (-92, 204), "fist", q["cuff"], -1)
+    grip(d, q, (52, 148), (108, 220), 138, 134, 8, lambda d: letter(d, 144, 98, 12, 96, 64))
 def p_boss(d, q):
-    d.add(f'<g transform="translate(-132,150) rotate(-10)"><rect x="-48" y="-64" width="96" height="124" rx="7" fill="#9A6A3C" {ink(8)}/><rect x="-39" y="-50" width="78" height="102" fill="#FFF9EC" {ink(4)}/><rect x="-20" y="-73" width="40" height="19" rx="5" fill="{SILVER}" {ink(5)}/><rect x="-32" y="-40" width="64" height="13" fill="#F26A21"/>'
-          + "".join(f'<rect x="-32" y="{y}" width="11" height="11" fill="none" {ink(3)}/><path d="M -30,{y+5} l 4,5 l 8,-12" fill="none" stroke="#3E8A5A" stroke-width="4"/><path d="M -14,{y+6} h {44 if y % 2 else 34}" stroke="#8A8298" stroke-width="4"/>' for y in (-18, 1, 20)) + '<path d="M 0,44 q 8,-12 12,0 t 14,-3" fill="none" stroke="#2F6FB0" stroke-width="3.6"/></g>')
-    V.arm(d, (-64, 144), (-92, 214), (-116, 214), "fist", q["cuff"], -1); V.arm(d, (68, 146), (134, 196), (84, 240), "fist", q["cuff"], -1)
+    grip(d, q, (-64, 150), (-96, 262), -128, 194, -8, clipboard, -1); V.arm(d, (68, 146), (134, 196), (84, 240), "fist", q["cuff"], -1)
 def p_cop(d, q):
-    d.add(f'<g transform="translate(136,100) rotate(14)"><circle r="37" fill="#D99A52" {ink(8)}/><path d="M 0,-33 C 22,-34 34,-18 32,0 C 36,12 24,20 22,28 C 12,26 6,34 -4,30 C -14,34 -20,24 -28,20 C -36,8 -34,-6 -28,-16 C -22,-28 -12,-33 0,-33 Z" fill="#F08AB0" {ink(3.5)}/><circle r="11" fill="#5A3A48" {ink(5)}/>'
-          + "".join(f'<path d="M {x},{y} l {a},{b}" stroke="{c}" stroke-width="5" stroke-linecap="round"/>' for x, y, a, b, c in ((-20, -12, 5, 5, "#fff"), (-6, -24, 7, 1, "#4FB4CC"), (14, -20, 5, 5, "#F3E04A"), (22, 0, 1, 7, "#fff"), (10, 20, 6, -3, "#4FB4CC"), (-14, 17, -5, -5, "#F3E04A"))) + '</g>')
-    V.arm(d, (58, 146), (124, 192), (128, 146), "fist", q["cuff"]); V.arm(d, (-58, 146), (-128, 186), (-74, 238), "fist", q["cuff"], -1)
+    grip(d, q, (58, 148), (112, 236), 138, 162, 6, doughnut); V.arm(d, (-58, 146), (-128, 186), (-74, 238), "fist", q["cuff"], -1)
 
 
 CAST = {
@@ -106,9 +119,8 @@ CAST = {
     "boss": dict(coat="#F26A21", fit=hivis, w=(166, 240), rb=50, bot=368, bend=0, sq=.86, turn=-6, hat=hard_hat, face="t_smug_0", brow="#2A2028", st=("curl", "#2A2028"), marks=("S", "#A9A0A8"), head=(4, 2, 6), lean=0, boots="#8A5A2A", cuff="#EFEAF2", glove=("#F0C038", "#3E8A5A"), prop=p_boss, legs=[((-38, 0), (-56, 34), -1), ((40, 0), (60, 34), 1)]),
     "cop": dict(coat="#46558A", fit=uniform, w=(150, 216), rb=48, bot=372, bend=0, sq=.86, turn=-7, hat=cop_cap, face="deadpan", brow="#3A2C26", st=("brush", "#3A2C26"), marks=("S", "#A9A0A8"), head=(-3, 3, -4), lean=0, boots="#3C3A48", cuff="#3A4466", glove=("#F4F1EA", "#C9CED6"), prop=p_cop, legs=[((-36, 0), (-50, 33), -1), ((36, 0), (54, 33), 1)]),
 }
-V.OPT["stache"] = True
+V.OPT["stache"] = True; V.OPT["hands"] = "glove"
 if __name__ == "__main__":
-    if "--gloves" in sys.argv: sys.argv.remove("--gloves"); V.OPT["hands"] = "glove"
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); V.P.update(CAST); V.NAMES = list(CAST)
     src = open(V.__file__).read().split('if __name__ == "__main__":')[1].replace('draw("planner", f, True)', 'draw("mailman", f, True)').replace("for n in P]", "for n in NAMES]").replace("list(P)", "NAMES")
     exec("if True:" + src, V.__dict__)
