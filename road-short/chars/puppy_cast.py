@@ -9,9 +9,29 @@ WH, NAVY = "#F7F3E8", "#3A5DA8"
 btn = lambda d, x, y, r=8: d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{GOLD}" {ink(4)}/><circle cx="{x-2}" cy="{y-2}" r="2.4" fill="#FFF0B8"/>')
 # ---- faces: the same eyes and mouths as the stolen-road cast, but nobody is ever without a mouth or eyebrows
 _eyes, _mouth = RC.eyes, RC.mouth
-BROWS = {"neutral": ((-37, 2), (-37, -2)), "happy": ((-46, -8), (-46, 8)), "laugh": ((-42, -10), (-42, 10)), "smug": ((-34, 8), (-43, 6)), "wink": ((-46, -8), (-36, 8)), "shock": ((-49, -8), (-49, 8)), "scared": ((-46, -20), (-46, 20)), "panic": ((-46, 16), (-46, -16)), "thinking": ((-37, 6), (-48, 8)), "blink": ((-36, 2), (-36, -2))}
+K = RC.K
+def ring(d, x, y=-14, px=7, py=-6, r=26, p=6.4):
+    """a round eye with a big dark pupil and a catch-light: he looks AT something. p says how frightened: small = shock"""
+    p = {6.4: 11.5, 5: 7.6, 4.4: 7}.get(p, p * 1.7); m = r - 3.5 - p; l = (px * px + py * py) ** .5; k = min(1, m / l) if l else 1; px, py = px * k, py * k
+    d.add(f'<ellipse cx="{x}" cy="{y}" rx="{r*.96:.1f}" ry="{r}" fill="#fff" stroke="{K}" stroke-width="5.8"/><path d="M {x-r*.8:.1f},{y-r*.42:.1f} A {r*.9:.1f},{r*.9:.1f} 0 0 1 {x+r*.8:.1f},{y-r*.42:.1f}" fill="none" stroke="#B9B4CC" stroke-width="4" opacity=".55" stroke-linecap="round"/><circle cx="{x+px:.1f}" cy="{y+py:.1f}" r="{p}" fill="{K}"/><circle cx="{x+px-p*.34:.1f}" cy="{y+py-p*.38:.1f}" r="{p*.32:.1f}" fill="#fff"/>')
+def lid(d, x, y=-14, a=0, look=2, r=12.5):
+    """a heavy eyelid with most of a big pupil under it"""
+    r *= 1.2; look = max(-10, min(10, look)); d.add(f'<g transform="translate({x},{y}) rotate({a})"><path d="M {look-r:.1f},0 C {look-r:.1f},{r*1.3:.1f} {look+r:.1f},{r*1.3:.1f} {look+r:.1f},0 Z" fill="{K}"/><circle cx="{look-r*.34:.1f}" cy="{r*.36:.1f}" r="{r*.2:.1f}" fill="#fff"/><path d="M -25,1 Q 0,-3 25,1" fill="none" stroke="{K}" stroke-width="7.2" stroke-linecap="round"/></g>')
+_brow = RC.brow_
+def brow_(d, c, l, r, w=8): _brow(d, c, l, r, 10.5)
+RC.ring, RC.lid, RC.brow_ = ring, lid, brow_
+BROWS = {"neutral": ((-41, 2), (-41, -2)), "happy": ((-46, -8), (-46, 8)), "laugh": ((-42, -10), (-42, 10)), "smug": ((-34, 8), (-43, 6)), "wink": ((-46, -8), (-36, 8)), "shock": ((-49, -8), (-49, 8)), "scared": ((-46, -20), (-46, 20)), "panic": ((-46, 16), (-46, -16)), "thinking": ((-37, 6), (-48, 8)), "blink": ((-36, 2), (-36, -2))}
+CHILD = ("#6B4630", "#A8742A")   # the children's brow colours: they look at the world with open eyes
+def sad_eye(d, x, s, px=0):
+    """a big wet eye under a lid that hangs down on the outside (s = -1 left, 1 right)"""
+    y = -10; ring(d, x, y, px, 4, 25, 7.2); d.add(f'<circle cx="{x+px+4}" cy="{y+9}" r="2.6" fill="#fff"/><path d="M {x+s*31},{y+1} L {x+s*31},{y-31} L {x-s*27},{y-31} L {x-s*27},{y-17} Q {x+s*4},{y-15} {x+s*31},{y+1} Z" fill="#FBF9FE"/><path d="M {x-s*24},{y-18} Q {x+s*5},{y-16} {x+s*29},{y}" fill="none" stroke="{K}" stroke-width="7" stroke-linecap="round"/>')
 def eyes(d, m, brow):
-    d.add('<g transform="translate(0,5) scale(.95)">'); _eyes(d, m, brow)
+    d.add('<g transform="translate(0,5) scale(.95)">')
+    if m == "sad":
+        import sys; g = getattr(sys.modules.get("__main__"), "LOOK", [0])[0] * 8
+        sad_eye(d, -34, -1, g); sad_eye(d, 34, 1, g); RC.brow_(d, brow, (-44, -22), (-44, 22)); RC.drop(d, -52, 18, "#8CCBEE") if brow in CHILD else None
+    elif m == "neutral" and brow in CHILD: RC.ring(d, -34, -14, 0, 1, 24); RC.ring(d, 34, -14, 0, 1, 24)
+    else: _eyes(d, m, brow)
     if m in BROWS: RC.brow_(d, brow, *BROWS[m])
     d.add('</g>')
 LINES = {"neutral": "M -19,62 Q 3,67 24,61", "blink": "M -19,62 Q 3,67 24,61", "happy": "M -25,54 Q 4,83 32,53", "wink": "M -25,54 Q 4,83 32,53", "smug": "M -14,63 Q 14,75 33,53 M 28,46 L 39,56", "proud": "M -21,57 Q 3,75 26,57", "sad": "M -21,71 Q 3,52 26,71", "confused": "M -23,62 Q -9,73 3,63 T 28,59", "suspicious": "M -17,67 Q 4,65 27,58", "thinking": "M -10,65 Q 8,56 27,63", "angry": "M -21,70 Q 3,54 26,70", "t0": "M -17,62 Q 4,67 23,61"}
@@ -84,6 +104,7 @@ PUP = {
     "stoker": person(NAVY, sailor, (188, 268), 352, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 50, (-2, 3, -4), STU),
     "alfie": person("#4F9A6C", woolly, (112, 154), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
     "ruth": person("#F2B8BC", nightgown, (108, 172), 326, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
+    "nightb": person("#F2B8BC", nightgown, (112, 160), 330, lambda d: None, "scared", "#6B4630", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 30, (0, 2, 4), FRE),   # the boy in bed (puppy_kids.py turns the red to blue)
     # townspeople of Devonport
     "nell": person("#A8485A", lambda d, t, b: None, (124, 214), 372, lambda d: None, "happy", "#7A4A2C", NO, "#4A3040", "#A8485A", ("#5A4668", "#F1E4CC"), None, 34, (1, 2, 3)),
     "docker": person("#5A6880", lambda d, t, b: None, (166, 222), 370, boy_cap, "neutral", "#5A4638", ("bushy", "#5A4638"), "#5A4030", "#4A5568", ("#D79A78", "#F1E6D2"), None, 42, (-2, 3, -4), STU),
@@ -119,7 +140,7 @@ def nightgown_b(d, top, bot):
         for x in range(-120 + (i % 2) * 22, 130, 44): d.add(f'<g transform="translate({x},{y})"><path d="M 0,-5 L 0,5 M -5,0 L 5,0" stroke="#D8506A" stroke-width="5.4" stroke-linecap="round"/><circle r="2.2" fill="#F6D06A"/></g>')
     d.add(f'<path d="M -190,{bot-28} Q 0,{bot-18} 190,{bot-28} L 190,{bot+30} L -190,{bot+30} Z" fill="#FFFAF2" {ink(4.5)}/>' + "".join(f'<path d="M {x},{bot-22} l 1,24" stroke="#CDBDB4" stroke-width="3"/>' for x in range(-96, 100, 16)))
     clean_shape(d, f"M -74,{top-14} L 74,{top-14} L 66,{top+18} Q 0,{top+40} -66,{top+18} Z", "#FFFAF2", light=.1, dark=.16)
-BACK = {"captain": (h_peak("#F4F1EA", "#2A4078", "#CFC9D4"), bridge_b), "salt": (dixie_b("#B9622C"), sailor_b), "stoker": (dixie_b("#3A2C26"), sailor_b), "alfie": (boy_cap_b, woolly_b), "ruth": (girl_hair_b, nightgown_b), "nell": (lambda d: None, lambda d, t, b: None), "docker": (boy_cap_b, lambda d, t, b: None)}
+BACK = {"captain": (h_peak("#F4F1EA", "#2A4078", "#CFC9D4"), bridge_b), "salt": (dixie_b("#B9622C"), sailor_b), "stoker": (dixie_b("#3A2C26"), sailor_b), "alfie": (boy_cap_b, woolly_b), "ruth": (girl_hair_b, nightgown_b), "nightb": (lambda d: None, nightgown_b), "nell": (lambda d: None, lambda d, t, b: None), "docker": (boy_cap_b, lambda d, t, b: None)}
 _f = lambda x, y: dict(k="fist", at=[x, y])
 REST = {"salt": ((-.66, 278), (.66, 284)), "stoker": ((-.5, 252), (.5, 252)), "docker": ((-.78, 236), (.6, 282)), "nell": ((-.14, 234), (.2, 244)), "alfie": ((-.62, 258), (.62, 262)), "ruth": ((-.16, 226), (.2, 236))}   # everybody stands in their own way
 HANDS = {n: (lambda y: lambda w: (_f(-w * .76, y), _f(w * .76, y)))(240 if q["bot"] > 340 else 226) for n, q in PUP.items()}

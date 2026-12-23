@@ -44,7 +44,7 @@ class Pr:
 def ball(y): return 107 * math.sqrt(max(.02, 1 - (y / 108) ** 2))
 def face_turn(h):
     """how far the face has gone round when the head faces h: it lags behind at first, so a side view still has an eye and a mouth (the same curve as rpuppet.ts)"""
-    h = (h + 180) % 360 - 180; a = abs(h); r = .62 * a if a < 90 else 55.8 + (a - 90) * 2.0 if a < 140 else 155.8 + (a - 140) * .605; return math.copysign(r, h)
+    h = (h + 180) % 360 - 180; a = abs(h); r = .48 * a if a < 90 else 43.2 + (a - 90) * 2.252 if a < 140 else 155.8 + (a - 140) * .605; return math.copysign(r, h)
 def smooth(a, b, x): k = max(0, min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k)
 # ---------------------------------------------------------------- heads
 def short_hair(d, p, c, A=60):
@@ -107,8 +107,19 @@ def marks(d, n, th):
     m = PC.PUP[n]["marks"]
     if m:
         p = Pr(th, ball); pts, c = (V.FREC, m[1]) if m[0] == "F" else (V.STUB, "#6A5A60"); r = 3.2 if m[0] == "F" else 2.1
-        for i, (x, y) in enumerate(pts): p.spot(d, p.lon(x, y), y, lambda d: d.add(f'<ellipse rx="{r*(1.25 if i%2 else .8):.1f}" ry="{r*(.8 if i%3 else 1.1):.1f}" fill="{c}" opacity=".95"/>'), .1)
-HEAD = {"captain": h_captain, "salt": h_dixie("#B9622C"), "stoker": h_dixie("#3A2C26"), "alfie": h_boy, "ruth": h_girl, "nell": h_nell, "docker": h_docker}
+        for i, (x, y) in enumerate(pts): p.spot(d, p.lon(x, y), y, lambda d: d.add(f'<ellipse rx="{r*(1.25 if i%2 else .8):.1f}" ry="{r*(.8 if i%3 else 1.1):.1f}" fill="{c}" opacity=".95"/>'), .5)
+def h_night(d, th):
+    """a striped nightcap: the end flops over to one side and has a bobble"""
+    p = Pr(th, ball); short_hair(d, p, "#6B4630"); c, r = "#FBF3EA", "#D8404E"; a = th - 82; tx, front = 116 * math.sin(rad(a)), math.cos(rad(a)) > -.25
+    def tail():
+        clean_shape(d, f"M {-30 if tx < 0 else 30},-150 C {tx*.75:.1f},-158 {tx*1.18:.1f},-120 {tx*1.12:.1f},-34 L {tx*.94:.1f},-36 C {tx*.9:.1f},-80 {tx*.62:.1f},-96 {8 if tx < 0 else -8},-104 Z", c, light=.12, dark=.24, inner=lambda d: d.add("".join(f'<path d="M {tx*(.3+k*.2):.1f},{-166+k*k*7} L {tx*(.18+k*.2):.1f},{-84+k*k*4}" stroke="{r}" stroke-width="11"/>' for k in range(1, 4)) + f'<path d="M {tx*.8:.1f},-62 L {tx*1.25:.1f},-62" stroke="{r}" stroke-width="11"/>'))
+        clean_shape(d, f"M {tx*1.03-19:.1f},-22 C {tx*1.03-20:.1f},-48 {tx*1.03+20:.1f},-48 {tx*1.03+19:.1f},-22 C {tx*1.03+20:.1f},4 {tx*1.03-20:.1f},4 {tx*1.03-19:.1f},-22 Z", "#FFFDF8", light=.1, dark=.2)
+    if not front: tail()
+    q = Pr(th, lambda y: 108 * math.sqrt(max(.01, 1 - ((y + 50) / 112) ** 2)) if y < -50 else 108)
+    clean_shape(d, "M -106,-54 C -112,-112 -70,-158 0,-160 C 70,-158 112,-112 106,-54 C 56,-40 -56,-40 -106,-54 Z", c, light=.1, dark=.22, inner=lambda d: [q.ln(d, [(l, y) for y in range(-158, -40, 8)], r, 11, n=2) for l in range(0, 360, 30)])
+    clean_shape(d, "M -110,-76 C -50,-60 50,-60 110,-76 L 108,-46 C 50,-30 -50,-30 -108,-46 Z", "#FFFDF8", light=.08, dark=.2, inner=lambda d: [q.ln(d, [(l, -70), (l + 3, -38)], "#CFC6D2", 3, n=2) for l in range(0, 360, 10)])
+    if front: tail()
+HEAD = {"nightb": h_night, "captain": h_captain, "salt": h_dixie("#B9622C"), "stoker": h_dixie("#3A2C26"), "alfie": h_boy, "ruth": h_girl, "nell": h_nell, "docker": h_docker}
 # ---------------------------------------------------------------- clothes: fit(th, w) gives the drawing V.draw wants
 def Rt(w, top, bot): return lambda y: (w[0] + (w[1] - w[0]) * max(0, min(1, (y - top) / (bot - top)))) / 2 * 1.02
 def f_coat(th, w):
@@ -184,7 +195,7 @@ def f_docker(th, w):
         p.fill(d, [(-92, top - 18), (92, top - 18), (60, top + 16), (0, top + 58), (-60, top + 16)], "#D2483C", .2, .24, lambda d: [p.spot(d, l, y, lambda d: d.add('<circle r="4" fill="#FBEFD8"/>')) for l, y in ((-40, top + 6), (-14, top + 14), (14, top + 10), (40, top + 4), (0, top + 34))])
         p.fill(d, [(92, top - 18), (268, top - 18), (262, top + 14), (98, top + 14)], "#D2483C", .1, .2)
     return f
-FIT = {"nell": f_lady, "docker": f_docker, "captain": f_coat, "salt": f_sailor, "stoker": f_sailor, "alfie": f_woolly, "ruth": f_gown}
+FIT = {"nell": f_lady, "docker": f_docker, "captain": f_coat, "salt": f_sailor, "stoker": f_sailor, "alfie": f_woolly, "ruth": f_gown, "nightb": f_gown}
 STEP = 15
 def frames(n, doc, add, TB, HB):
     q = PC.PUP[n]

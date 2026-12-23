@@ -15,6 +15,8 @@ import { CAPS } from "./captions";
 import { loadSprites } from "./cast";
 import { N8AOPostPass } from "n8ao";
 import { GradeEffect } from "../yahoo/grade";
+/** A single broken pixel (NaN / infinity from a degenerate normal) gets smeared over the whole picture by blur and bloom: a white frame. Every material repairs such pixels as it draws. */
+THREE.ShaderChunk.tonemapping_fragment = "if (!(dot(gl_FragColor.rgb, vec3(1.0)) < 3000.0)) gl_FragColor.rgb = vec3(0.3, 0.26, 0.26);\n" + THREE.ShaderChunk.tonemapping_fragment;
 
 const Inner: React.FC<{ handle: number; sets: SetModule[] }> = ({ handle, sets }) => {
   const f = useShortFrame();
