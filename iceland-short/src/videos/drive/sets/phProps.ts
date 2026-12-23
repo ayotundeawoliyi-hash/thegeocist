@@ -13,7 +13,7 @@ export function needPH(names: string[]) {
     if (asked.has(n)) continue; asked.add(n);
     PRE.push(new GLTFLoader().loadAsync(staticFile(`winter/m/${n}/model.gltf`)).then((g) => {
       g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.userData.noInk = true;
-        for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) { if (mt.map) mt.map.anisotropy = 8; mt.userData.noInk = true; } });
+        for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) { if (mt.map) mt.map.anisotropy = 8; mt.userData.noInk = true; if (n === "street_lamp_01" && mt.name.endsWith("_glass")) { mt.color.set("#fff0d0"); mt.map = null; mt.transparent = true; mt.opacity = 0.14; mt.depthWrite = false; mt.metalness = 0; mt.roughness = 0.2; } /* the file's glass comes out nearly opaque black */ } });
       cache.set(n, g.scene);
     }).catch((e) => { console.warn("PH model missing", n, e); }));
   }

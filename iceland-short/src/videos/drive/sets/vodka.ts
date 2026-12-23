@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Cam, SetModule, ShotSpec, V3, bc, lerp3 } from "../core";
 import { Lake, buildLake } from "./vlake";
 import { buildDock, buildUnder, dk } from "./vdock";
-import { buildRoad, buildShops } from "./vland";
+import { ROAD_LAMP_X, buildRoad, buildShops } from "./vland";
 import { buildBar, buildCellar } from "./vroom";
 import { FISH_EYE, HEADLAMP } from "./vtruck";
 import { PPose, Puppet, mouthAt, turnK } from "./puppet";
@@ -74,6 +74,10 @@ const T0: V3 = [0, 0, -1.0], push = (key: string, end: number, len: number, clos
 const pull = (key: string, len: number, close: (t: number) => Cam, arc = 0) => { const s = ALL.find((q) => q.key === key)!, base = s.cam; s.cam = (u: number, t: number) => { const b = base(u, t), k = cl((t - s.a) / len), m = mixCam(close(t), b, 1 - Math.pow(1 - k, 3)); m.pos[1] += Math.sin(Math.sqrt(k) * Math.PI) * arc; return k >= 1 ? b : m; }; };
 push("rich", 43.46, 0.42, (t) => { eye.position.set(0.05, 1.55, 4.3); eye.updateMatrixWorld(true); cellarAct(t, "rich"); CE.hero.update(t, eye); const p = CE.hero.headPoint(43, -121); return { pos: [p.x + 0.02, p.y, p.z + 0.36], look: [p.x, p.y, p.z], fov: 44, roll: 0 }; });
 pull("drive", 0.75, (t) => { const x = truckX(t) + FISH_EYE[0], y = FISH_EYE[1], z = T0[2] + FISH_EYE[2]; return { pos: [x, y, z + 0.34], look: [x, y, z], fov: 44, roll: 0 }; });
+// the truck leaves; the camera sails on into the street lamp by the road and comes out of the lamp over the bar
+const ROAD_LAMP: V3 = [ROAD_LAMP_X, 3.46, 3.9];
+push("drive", 45.16, 0.5, () => ({ pos: [ROAD_LAMP[0] - 0.19, ROAD_LAMP[1], ROAD_LAMP[2]], look: ROAD_LAMP, fov: 46, roll: 0 }));
+pull("pourglass", 0.7, () => ({ pos: [-0.3, BAR_LAMP[1] - 0.12, BAR_LAMP[2] + 0.42], look: [-0.3, BAR_LAMP[1], BAR_LAMP[2]], fov: 46, roll: 0 }));
 push("nobody", 52.14, 0.42, () => ({ pos: [BAR_LAMP[0], BAR_LAMP[1] - 0.12, BAR_LAMP[2] + 0.5], look: BAR_LAMP, fov: 46, roll: 0 }));
 pull("stop", 0.7, (t) => { const x = stopX(t) + HEADLAMP[0], y = HEADLAMP[1], z = T0[2] + HEADLAMP[2]; return { pos: [x + 0.5, y + 0.04, z + 0.22], look: [x, y, z], fov: 46, roll: 0 }; }, 1.0);
 // ---------------------------------------------------------------- acting
