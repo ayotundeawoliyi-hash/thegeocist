@@ -34,3 +34,6 @@
 | 46.6 | boss laughs, sports car | boss slaps his knee, gets in the red car, takes off | laugh, wave of cash |
 | 49.8 | slams the brakes | car skids to the very edge, front wheels at the drop | boss shocked |
 | 52.1 | mailman leans in | mailman at the car window, "You sold that part last night." | taps the roof, points down; boss turns to look |
+
+## Cars
+The old `makeCar` cars are out (see-through cabin, stray black lines, blob nose). Street cars and the police car: the Tesla body (Cyberbotics/Webots, CC BY 4.0). The boss's red sports car: own open-top model, so the boss is visible and the mailman can lean in. No glass-heavy cabins.
