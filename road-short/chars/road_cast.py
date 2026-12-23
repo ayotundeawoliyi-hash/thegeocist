@@ -122,7 +122,7 @@ def boot(d, x, y, c, dirn=1, rot=0, shadow=True):
     out = "M -19,-20 C -19,-30 21,-30 21,-20 L 22,20 C 23,38 26,50 25,72 L -50,72 C -58,60 -54,44 -40,37 C -28,32 -21,26 -20,10 Z"
     sole = "M -50,66 L 25,66 C 31,68 31,82 24,82 L -48,82 C -58,82 -60,70 -50,66 Z"
     g = d.lin([(0, lt), (.45, c), (1, dk)], .1, 0, .95, .8); cid = d.clip(f'<path d="{out}"/>')
-    if shadow:
+    if shadow and not os.environ.get("CARDS"):
         k = d.uid("shd"); d.defs.append(f'<radialGradient id="{k}"><stop offset="0" stop-color="#0E0918" stop-opacity=".9"/><stop offset=".6" stop-color="#0E0918" stop-opacity=".55"/><stop offset="1" stop-color="#0E0918" stop-opacity="0"/></radialGradient>')
         d.add(f'<ellipse cx="{x+dirn*13}" cy="{y+70}" rx="56" ry="11" fill="url(#{k})"/>')
     X = "".join(f'<g transform="translate({a},{b}) rotate({r})"><path d="M -7.5,-5.5 L 7.5,5.5 M 7.5,-5.5 L -7.5,5.5" stroke="{lace}" stroke-width="2.9" stroke-linecap="round"/></g>' for a, b, r in ((-7, 0, 0), (-7.5, 11, 4), (-10, 22, 16), (-17, 32, 34)))
@@ -296,8 +296,8 @@ def mug(d):
     d.add(f'<path d="M 128,56 q -10,-13 0,-25 q 8,-11 0,-21 M 150,56 q -10,-13 0,-25" fill="none" stroke="#D8D2E2" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M 166,92 q 28,0 25,21 q -4,18 -29,15" fill="none" {ink(16)}/><path d="M 166,92 q 28,0 25,21 q -4,18 -29,15" fill="none" stroke="#2F8FB0" stroke-width="7"/><path d="M 108,72 L 170,72 L 166,144 Q 139,150 112,144 Z" fill="#2F8FB0" {ink(8)}/><path d="M 109,96 L 169,96 L 168,112 L 110,112 Z" fill="#F7F3E8"/><ellipse cx="139" cy="73" rx="30" ry="8" fill="#4A2A1A" {ink(5)}/><path d="M 118,84 L 120,130" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>')
 PH = "#C8352B"
 def handset(d):
-    d.add(f'<g transform="translate(140,96) rotate(10)"><path d="M 16,-52 L 16,52" stroke="{INK}" stroke-width="35" stroke-linecap="round"/><path d="M 16,-52 L 16,52" stroke="{PH}" stroke-width="20" stroke-linecap="round"/>'
-          + "".join(f'<path d="M 28,{y-24} L -4,{y-24} L -20,{y-28} L -20,{y+28} L -4,{y+24} L 28,{y+24} Q 34,{y} 28,{y-24} Z" fill="{PH}" {ink(8)} stroke-linejoin="round"/><path d="M -20,{y-27} L -20,{y+27}" stroke="{mix(PH, INK, .5)}" stroke-width="7"/><path d="M -2,{y-13} L 18,{y-13}" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".5"/>' for y in (-62, 62)) + '</g>')
+    d.add(f'<g transform="translate(140,96) rotate(10)"><path d="M 16,-52 L 16,52" stroke="{INK}" stroke-width="30" stroke-linecap="round"/><path d="M 16,-52 L 16,52" stroke="{PH}" stroke-width="16" stroke-linecap="round"/>'
+          + "".join(f'<path d="M 28,{y-17} L -6,{y-17} L -24,{y-23} L -24,{y+23} L -6,{y+17} L 28,{y+17} Q 34,{y} 28,{y-17} Z" fill="{PH}" {ink(8)} stroke-linejoin="round"/><path d="M -24,{y-22} L -24,{y+22}" stroke="{mix(PH, INK, .5)}" stroke-width="7"/><path d="M -2,{y-8} L 18,{y-8}" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".5"/>' for y in (-68, 68)) + '</g>')
 def telephone(d):
     d.add(f'<path d="M -196,118 L -90,118 M -186,116 l 0,-16 M -100,116 l 0,-16" {ink(17)}/><path d="M -196,118 L -90,118 M -186,116 l 0,-14 M -100,116 l 0,-14" stroke="{PH}" stroke-width="7" stroke-linecap="round"/>')
     clean_shape(d, "M -178,130 L -108,130 C -98,150 -88,176 -82,204 Q -80,218 -94,218 L -192,218 Q -206,218 -204,204 C -198,176 -188,150 -178,130 Z", PH, light=.3, dark=.34)

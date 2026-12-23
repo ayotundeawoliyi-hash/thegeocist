@@ -30,7 +30,7 @@ const fishArt = (dir: number) => (g: CanvasRenderingContext2D, W: number, H: num
   g.fillStyle = "#8fd0cc"; g.beginPath(); g.moveTo(-320, 14); g.bezierCurveTo(-200, 130, 40, 130, 190, 12); g.bezierCurveTo(40, 70, -200, 70, -320, 14); g.fill(); g.strokeStyle = "#1f6f76"; g.lineWidth = 9; g.lineCap = "round"; g.beginPath(); g.arc(-250, 0, 92, -0.9, 0.9); g.stroke(); for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(-90 + k * 90, -8, 42, -0.8, 0.8); g.stroke(); }
   g.fillStyle = "#fff"; g.beginPath(); g.arc(-248, -34, 27, 0, 7); g.fill(); g.fillStyle = "#1a1420"; g.beginPath(); g.arc(-254, -31, 13, 0, 7); g.fill(); g.restore(); g.fillStyle = "#1a1420"; g.font = '900 118px "MontserratCap", Inter, "DejaVu Sans", sans-serif'; g.textAlign = "center"; g.fillText("VÄRSKE KALA", 0, 240, 980); g.restore(); };
 
-function wheel(dual: boolean, side: number) {
+export function wheel(dual: boolean, side: number) {
   const w = new THREE.Group(), R = WHEEL_R, rub = std("#26242a", { roughness: 0.92 }), steel = std("#c9c6c4", { roughness: 0.42, metalness: 0.65 }), dark = std("#1b1a1f", { roughness: 0.8 }), nut = std("#8d8a88", { roughness: 0.4, metalness: 0.7 });
   const tyre = (z: number) => { const t = add(w, lathe([[0.205, -0.085], [0.25, -0.1], [R - 0.045, -0.105], [R - 0.012, -0.09], [R, -0.07], [R, -0.035], [R - 0.012, -0.03], [R - 0.012, -0.022], [R, -0.017], [R, 0.017], [R - 0.012, 0.022], [R - 0.012, 0.03], [R, 0.035], [R, 0.07], [R - 0.012, 0.09], [R - 0.045, 0.105], [0.25, 0.1], [0.205, 0.085]], 56), rub, [0, 0, z]); t.rotation.x = Math.PI / 2; (t.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide; };
   tyre(0); if (dual) tyre(-side * 0.225);
@@ -39,7 +39,7 @@ function wheel(dual: boolean, side: number) {
   add(f, new THREE.CylinderGeometry(0.05, 0.056, dual ? 0.09 : 0.05, 28).rotateX(Math.PI / 2), nut, [0, 0, zc + 0.03]); add(f, new THREE.CylinderGeometry(0.036, 0.046, 0.014, 28).rotateX(Math.PI / 2), std("#c8432f", { roughness: 0.5 }), [0, 0, zc + (dual ? 0.08 : 0.06)]); return w;
 }
 
-function cab(G: THREE.Group, teal: THREE.Material, lights: THREE.Group) {
+export function cab(G: THREE.Group, teal: THREE.Material, lights: THREE.Group) {
   if (!CAB) return; const c = CAB.clone(true); c.scale.setScalar(K); c.position.x = X0 - CUT * K; G.add(c);
   const plastic = std("#2b2a31", { roughness: 0.75 }), glass = std("#5d8494", { roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.66, envMapIntensity: 1.5, depthWrite: false }), M: Record<string, THREE.Material> = { paint: teal, WINDOWS: glass, HANDLES: plastic, FRONT_RADIATOR: std("#17161b", { roughness: 0.7 }), part3: std("#a9c0cc", { roughness: 0.08, metalness: 0.9 }), part7: std("#f6f1e2", { roughness: 0.18, metalness: 0.1, emissive: "#ffdf9c", emissiveIntensity: 0.35 }), part8: std("#ee8a2c", { roughness: 0.3, emissive: "#a04808", emissiveIntensity: 0.5 }), BODY: std("#77706c", { roughness: 0.9 }), COCKPIT: std("#544c4e", { roughness: 0.9 }) };
   c.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = M[m.name] ?? M[m.parent?.name ?? ""] ?? plastic; m.castShadow = m.name !== "WINDOWS"; m.receiveShadow = true; if (m.material === glass) m.renderOrder = 2; });
