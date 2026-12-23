@@ -1,7 +1,7 @@
 // Night in the street, one long take (23.2 - 28.5 s): the mailman steps out of the bush, marches up, reads the clipboard, sighs, turns his back to us and helps to push the slab.
 import * as THREE from "three";
 import { Ctx, V3, ease } from "../core";
-import { FOOT, RoadPuppet, UK, at, blinks, key, roadProp, says } from "./rpuppet";
+import { FOOT, UK, at, blinks, key, roadProp, says } from "./rpuppet"; import { RoadPuppet } from "./rcast";
 import { Bits, bush } from "./rbits";
 import { KERB, buildStreet } from "./rstreet";
 import { WORDS } from "../roadWords";

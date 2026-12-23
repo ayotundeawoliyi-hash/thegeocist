@@ -85,7 +85,7 @@ const Flash: React.FC = () => {
 /** sideways motion blur while the camera swings into the next scene (0 = none) */
 const WHIP = 0.2;
 export const whipAt = (t: number) => { let k = 0; for (const w of RUN.whips ?? []) { const d = t + 0.5 / FPS - w.t; if (d < 0 && w.out && d > -WHIP) k = Math.max(k, Math.pow(1 + d / WHIP, 1.5)); if (d >= 0 && w.in && d < WHIP) k = Math.max(k, Math.pow(1 - d / WHIP, 1.5)); } return k; };
-const Blur: React.FC<{ children: React.ReactNode }> = ({ children }) => { const k = whipAt(useShortFrame() / FPS), on = k > 0.02; return <AbsoluteFill style={on ? { filter: "url(#whip)", transform: `scale(${(1 + k * 0.32).toFixed(3)})` } : undefined}><svg width="0" height="0" style={{ position: "absolute" }}><filter id="whip" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation={`${(k * 62).toFixed(1)} 0`} edgeMode="duplicate" /></filter></svg>{children}</AbsoluteFill>; };
+const Blur: React.FC<{ children: React.ReactNode }> = ({ children }) => { const T = useShortFrame() / FPS, k = whipAt(T), on = k > 0.02, zm = !!RUN.whips?.find((w) => w.zoom && Math.abs(T + 0.5 / FPS - w.t) < WHIP); return <AbsoluteFill style={on ? { filter: "url(#whip)", transform: `scale(${(1 + k * (zm ? 0.1 : 0.32)).toFixed(3)})` } : undefined}><svg width="0" height="0" style={{ position: "absolute" }}><filter id="whip" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation={zm ? `${(k * k * 13).toFixed(1)}` : `${(k * 62).toFixed(1)} 0`} edgeMode="duplicate" /></filter></svg>{children}</AbsoluteFill>; };
 
 export const makeShort = (sets: SetModule[]) => {
   const C: React.FC = () => {

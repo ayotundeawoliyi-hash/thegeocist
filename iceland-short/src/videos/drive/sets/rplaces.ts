@@ -1,7 +1,7 @@
 // The other places of the stolen-road film: the chocolate bar (22.2 s), the cut-away under the street (28.5 s), the slab road in the Russian forest (36.2 s) and the end of the road (49.8 s).
 import * as THREE from "three";
 import { Ctx, V3, ease } from "../core";
-import { RoadPuppet, at, blinks, key, says } from "./rpuppet";
+import { at, blinks, key, says } from "./rpuppet"; import { RoadPuppet } from "./rcast";
 import { Bits, rockG } from "./rbits";
 import { GOLDEN, KERB, Shop, craneTruck, dome, kirk, shop } from "./rstreet";
 import { rollWheels } from "./rarrive";

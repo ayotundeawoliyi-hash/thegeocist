@@ -1,7 +1,7 @@
 // The street by day: the road that ends sooner every day (0 - 9.35 s), the neighbour who lost a street (11.9 - 14.5 s), the police in the mud and the boss's car (42.6 - 49.8 s).
 import * as THREE from "three";
 import { Ctx, V3, ease } from "../core";
-import { RoadPuppet, at, blinks, key, roadProp } from "./rpuppet";
+import { at, blinks, key, roadProp } from "./rpuppet"; import { RoadPuppet } from "./rcast";
 import { Bits, rockG } from "./rbits";
 import { KERB, buildStreet } from "./rstreet";
 import { stroll } from "./rnight";
