@@ -40,7 +40,7 @@ export type Shot = {
 export type ShotSpec = Omit<Shot, "b" | "set">;
 export type Ctx = { t: number; u: number; shot: Shot; cam: THREE.PerspectiveCamera };
 export interface SetInstance { root: THREE.Group; update?: (ctx: Ctx) => void }
-export type Grade = { sat?: number; con?: number; bright?: number; vig?: number; bloom?: number; bloomT?: number; ao?: number; aoColor?: string; film?: boolean; /** bright, clean, crisp finish instead of the film grade */ clean?: boolean };
+export type Grade = { sat?: number; con?: number; bright?: number; vig?: number; bloom?: number; bloomT?: number; ao?: number; aoColor?: string; film?: boolean; /** bright, clean, crisp finish instead of the film grade */ clean?: boolean; /** film finish: natural edges, folded colours, soft highlights */ cine?: boolean };
 export interface SetModule { name: string; build: (root: THREE.Group) => SetInstance; shots: ShotSpec[]; ink?: number; grade?: Grade }
 
 // ---------------- easing + camera helpers ----------------

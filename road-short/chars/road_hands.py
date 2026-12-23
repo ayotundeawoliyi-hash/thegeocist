@@ -40,6 +40,14 @@ def hold(d, q, layer):
     if layer == "u": d.add(f'<path d="M 11,-6 C 8,-24 12,-45 24,-49 C 35,-52 42,-43 39,-31 C 37,-22 38,-14 38,-6 Z" fill="{g}" {ink(7.5)}/>'); return
     F = [((36, -16), (57, -17)), ((37, -5.4), (62, -5.8)), ((37, 5.4), (61, 5.4)), ((35, 16), (54, 16))]; top = _bars(d, F, c, 9)
     d.add(f'<path d="M 8,-15 C 14,-23 29,-26 38,-21 L 38,21 C 30,25 16,22 8,16 Z" fill="{g}" {ink(8)}/>{top}<path d="M 10,-13 C 17,-20 29,-22 41,-18 L 41,18 C 30,22 18,19 10,13 Z" fill="{hi}"/><path d="M 42,-10.6 L 53,-11 M 42,0 L 57,0 M 42,10.6 L 53,10.6" {ink(3.6)}/><path d="M 33,-16 Q 37,-15 37,-12 M 34,-5 Q 38,-4 38,-1 M 34,6 Q 38,7 37,10" fill="none" stroke="{dk}" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>' + _cuff(cf))
+def tray(d, q, layer):
+    """carrying a box: the flat hand lies under it, palm up. The bottom edge of the box runs along y = 0 (contact at x = 38).
+    u: palm and fingers below the edge; o: the thumb, bent up over the edge onto the face of the box"""
+    c, cf = q["glove"]; g = _g(d, c); dk = mix(c, INK, .5); hi = mix(c, "#ffffff", .1)
+    if layer == "u":
+        F = [((38, 21), (62, 22)), ((40, 9), (72, 9.5))]; top = _bars(d, F, c, 11)
+        d.add(f'<path d="M 6,-6 C 14,-1 30,0 46,1 L 47,27 C 34,34 16,31 6,26 Z" fill="{g}" {ink(8)}/>{top}<path d="M 9,-2 C 18,2 32,3 50,4.5 L 50,25 C 36,30 18,28 9,23 Z" fill="{hi}"/><path d="M 45,15.4 L 60,15.8" {ink(3.6)}/><path d="M 50,4.6 Q 53,9 50,13" fill="none" stroke="{dk}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><g transform="translate(0,10)">' + _cuff(cf) + '</g>'); return
+    d.add(f'<path d="M 17,10 C 17,-6 22,-24 32,-31 C 40,-36 48,-29 45,-20 C 42,-11 38,-4 37,12" fill="{g}" {ink(7)}/><path d="M 18,14 L 20.5,2 L 35,2 L 35,16 Z" fill="{hi}"/><path d="M 35,-26 Q 40,-26 40,-20" fill="none" stroke="{dk}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>')
 def cap(d, q, back):
     """a hand resting on top of a stick's handle, drawn for the hand on the right of the picture (body to the left). 0,0 = the top of the handle under the palm.
     The back of the hand faces UP. Front: four fingers close over the handle, the thumb comes round from the body side. Back view: heel of the hand and the thumb."""

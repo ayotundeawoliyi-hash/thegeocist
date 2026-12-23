@@ -10,7 +10,23 @@
 //   w.setRipple(i, x, z, amp, phase)          ring ripples (boat hull, dock piles, bobber)
 import * as THREE from "three";
 
+const SEA = /* glsl */`
+uniform float swell;        // height of an open sea (0 = a lake)
+uniform vec4 bow;           // a ship under way: x, z of the stem at the waterline, half breadth, speed (0 = none); it points to +z
+float wv(vec2 q, float t, out vec2 g) { float h = 0.0; g = vec2(0.0);
+  #define WV(dx, dz, L, A, S) { vec2 D = vec2(dx, dz); float k = 6.28318 / L, s = dot(D, q) * k + t * S, e = exp(sin(s) - 1.0) * A * 1.7; h += e - A * 0.8; g += D * (k * cos(s) * e); }
+  WV(0.42, 0.907, 37.0, 0.30, 0.9) WV(-0.62, 0.785, 23.0, 0.20, 1.2) WV(0.86, 0.51, 13.1, 0.13, 1.7) WV(-0.2, 0.98, 7.7, 0.075, 2.2) WV(0.97, -0.24, 4.6, 0.04, 2.9)
+  return h; }
+float hullW(float s) { return bow.z * pow(max(sin(clamp(s / 74.0 / 0.188, 0.0, 1.0) * 1.5708), 0.0001), 0.77) * step(0.0, s); }
+// x: height of the wave the ship pushes up, y: how much foam lies there
+vec2 wake(vec2 p) { if (bow.w <= 0.0) return vec2(0.0); float s = bow.y - p.y, x = abs(p.x - bow.x), H = hullW(s), a = max(s, 0.0), c = H + 0.35 + 0.30 * a * exp(-a / 60.0), w = 0.42 + 0.055 * a, on = smoothstep(-0.7, 0.5, s);
+  float r = exp(-pow((x - c) / w, 2.0)) * on, side = exp(-max(x - H, 0.0) / (0.5 + 0.03 * a)) * on, r2 = exp(-pow((x - c * 1.0 - 2.2 - 0.12 * a) / (w * 1.2), 2.0)) * on * smoothstep(3.0, 12.0, s);
+  float front = exp(-(p.x - bow.x) * (p.x - bow.x) * 1.5 - (s + 0.15) * (s + 0.15) * 1.2);
+  return vec2(0.62 * r * exp(-a / 26.0) + 0.45 * front + 0.2 * r2 * exp(-a / 40.0), (1.05 * r * exp(-a / 34.0) + 0.85 * side * exp(-a / 90.0) + 0.45 * r2 * exp(-a / 30.0) + 0.9 * front)); }
+`;
 const VS = /* glsl */`
+uniform float time; varying vec2 flat2;
+${SEA}
 uniform mat4 textureMatrix;
 varying vec4 mirrorCoord;
 varying vec4 worldPosition;
@@ -21,8 +37,9 @@ varying vec4 worldPosition;
 void main() {
   mirrorCoord = modelMatrix * vec4(position, 1.0);
   worldPosition = mirrorCoord.xyzw;
-  mirrorCoord = textureMatrix * mirrorCoord;
-  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  flat2 = worldPosition.xz; mirrorCoord = textureMatrix * mirrorCoord; vec3 pos2 = position;
+  if (swell > 0.0) { vec2 g; float far2 = 1.0 - smoothstep(180.0, 420.0, length(worldPosition.xz - cameraPosition.xz)); pos2.y += (wv(flat2 + vec2(0.0, bow.w * time), time, g) * swell + wake(flat2).x) * far2; worldPosition.y += pos2.y; }
+  vec4 mvPosition = modelViewMatrix * vec4(pos2, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
@@ -31,6 +48,8 @@ void main() {
   #include <shadowmap_vertex>
 }`;
 const FS = /* glsl */`
+varying vec2 flat2;
+${SEA}
 uniform sampler2D mirrorSampler;
 uniform sampler2D normalSampler;
 uniform sampler2D depthMap;
@@ -58,8 +77,10 @@ varying vec4 worldPosition;
 vec3 nrm(vec2 uv) { return texture2D(normalSampler, uv).xyz * 2.0 - 1.0; }
 void main() {
   #include <logdepthbuf_fragment>
-  vec2 p = worldPosition.xz;
-  float t = time;
+  float t = time; vec2 p = worldPosition.xz, gS = vec2(0.0); float foam = 0.0, hS = 0.0;
+  if (swell > 0.0) { p.y += bow.w * t; hS = wv(p, t, gS); vec2 wk = wake(flat2), wx = wake(flat2 + vec2(0.12, 0.0)), wz = wake(flat2 + vec2(0.0, 0.12)); gS = gS * swell + vec2(wx.x - wk.x, wz.x - wk.x) / 0.12 * 0.8;
+    float n1 = texture2D(normalSampler, p / 5.5).r * 0.5 + texture2D(normalSampler, p.yx / 1.9 + 0.3).g * 0.32 + texture2D(normalSampler, p / 0.62).r * 0.18, cap = smoothstep(0.30, 0.62, hS) * smoothstep(0.50, 0.62, texture2D(normalSampler, p / 47.0).r);
+    float a = clamp(wk.y, 0.0, 1.0); foam = smoothstep(0.78 - a * 0.62, 0.98 - a * 0.5, n1 + 0.22 * a) * smoothstep(0.03, 0.22, a) + 0.75 * cap * smoothstep(0.5, 0.62, n1); foam = clamp(foam, 0.0, 1.0); }
   // slow gust patches: where the breeze touches the water the ripples are stronger (cat's paws), elsewhere glassy
   float gust = texture2D(normalSampler, p / 90.0 + vec2(t * 0.004, t * 0.003)).r;
   gust = 0.35 + 0.65 * smoothstep(0.35, 0.75, gust);
@@ -76,6 +97,7 @@ void main() {
     slope += (d / r) * env * cos(r * 7.0 - t * 3.2 + R.w);
   }
   vec3 N = normalize(vec3(slope.x, 1.0, slope.y));
+  if (swell > 0.0) { float dd = distance(eye, worldPosition.xyz); N = normalize(vec3(slope.x - gS.x * (1.0 - smoothstep(120.0, 700.0, dd) * 0.8), 1.0, slope.y - gS.y * (1.0 - smoothstep(120.0, 700.0, dd) * 0.8))); }
   vec3 toEye = eye - worldPosition.xyz; float dist = length(toEye); vec3 V = toEye / dist;
   // calm far water: the ripples average out with distance (keeps the far reflection of the hills crisp-ish)
   N = normalize(mix(N, vec3(0.0, 1.0, 0.0), smoothstep(60.0, 600.0, dist) * 0.75));
@@ -100,6 +122,7 @@ void main() {
   // lapping line on the beach
   float lap = smoothstep(0.06, 0.0, dep) * (0.55 + 0.45 * sin(t * 1.4 + p.x * 0.8 + p.y * 0.5)) * smoothstep(0.0, 0.01, dep + 0.003);
   col = mix(col, vec3(0.92, 0.95, 0.97) * (skyAmb + sunColor * 0.4), lap * 0.5); a = max(a, lap * 0.5);
+  if (swell > 0.0) { col += deepColor * vec3(0.55, 1.0, 0.95) * 0.55 * smoothstep(0.1, 0.8, hS) * max(sunDirection.y, 0.2); col = mix(col, vec3(0.93, 0.96, 0.98) * (skyAmb * 0.42 + sunColor * 0.5 * mix(0.4, 1.0, shadow)), foam * 0.92); }
   gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -113,14 +136,16 @@ export class LakeWater extends THREE.Mesh {
   private mirrorCam = new THREE.PerspectiveCamera();
   private textureMatrix = new THREE.Matrix4();
   private lastT = -1; private t = 0;
-  constructor(o: { size?: number; normals: THREE.Texture; depth?: DepthInfo; level?: number; deep?: THREE.ColorRepresentation; waveScale?: number; distortion?: number }) {
-    const geo = new THREE.PlaneGeometry(o.size ?? 6000, o.size ?? 6000, 1, 1); geo.rotateX(-Math.PI / 2);
+  constructor(o: { size?: number; normals: THREE.Texture; depth?: DepthInfo; level?: number; deep?: THREE.ColorRepresentation; waveScale?: number; distortion?: number; /** open sea: wave height factor, and a ship under way [x, z of the stem, half breadth, speed] */ swell?: number; bow?: [number, number, number, number] }) {
+    const N0 = o.swell ? 420 : 1, S0 = o.size ?? 6000, geo = new THREE.PlaneGeometry(S0, S0, N0, N0); geo.rotateX(-Math.PI / 2);
+    if (o.swell) { /* fine near the ship, coarse at the horizon */ const p = geo.attributes.position, f = (v: number) => { const u = (v / S0) * 2, a = Math.abs(u); return Math.sign(u) * (a < 0.8 ? a * 90 / 0.8 : 90 + (S0 / 2 - 90) * Math.pow((a - 0.8) / 0.2, 3)); }; for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
     const empty = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
     const uni = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, {
       mirrorSampler: { value: null }, normalSampler: { value: null }, depthMap: { value: null }, depthBox: { value: new THREE.Vector4(0, 0, 1, 1) },
       time: { value: 0 }, waveScale: { value: o.waveScale ?? 0.16 }, distortionScale: { value: o.distortion ?? 3.2 }, textureMatrix: { value: new THREE.Matrix4() },
       sunColor: { value: new THREE.Color("#fff0d8") }, sunDirection: { value: new THREE.Vector3(0, 1, 0) }, eye: { value: new THREE.Vector3() },
       deepColor: { value: new THREE.Color(o.deep ?? "#0d2a26") }, skyAmb: { value: new THREE.Color("#9fb8d6") }, level: { value: o.level ?? 0 },
+      swell: { value: o.swell ?? 0 }, bow: { value: new THREE.Vector4(...(o.bow ?? [0, 0, 0, 0])) },
       ripples: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) } }]);
     const mat = new THREE.ShaderMaterial({ name: "LakeWater", uniforms: uni, vertexShader: VS, fragmentShader: FS, lights: true, fog: true, transparent: true, depthWrite: true });
     super(geo, mat);

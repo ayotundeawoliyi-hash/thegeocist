@@ -17,11 +17,11 @@ export function patchShaders() {
 				vec3 dxS = dFdx( shadowCoord.xyz ), dyS = dFdy( shadowCoord.xyz );
 				float pk = shadowRadius - 100.0, tx = 1.0 / shadowMapSize.x, ro = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.28318, bs = 0.0, bn = 0.0, sr = pk * 0.05;
 				/* the surface's own slope in the shadow map: every sample is compared with the surface at that spot, so a wide blur never shades a slanting wall with itself */
-				float dt = dxS.x * dyS.y - dxS.y * dyS.x; vec2 gz = abs( dt ) > 1e-14 ? vec2( dyS.y * dxS.z - dxS.y * dyS.z, dxS.x * dyS.z - dyS.x * dxS.z ) / dt : vec2( 0.0 ); gz *= min( 1.0, 1.2 / max( length( gz ), 1e-6 ) );
-				for ( int i = 0; i < 10; i ++ ) { float a = float( i ) * 2.39996 + ro, r = sqrt( ( float( i ) + 0.5 ) / 10.0 ) * sr; float d = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r ) ); if ( d < shadowCoord.z + dot( gz, vec2( cos( a ), sin( a ) ) * r ) - 0.00004 ) { bs += d; bn += 1.0; } }
+				float dt = dxS.x * dyS.y - dxS.y * dyS.x; vec2 gz = abs( dt ) > 1e-14 ? vec2( dyS.y * dxS.z - dxS.y * dyS.z, dxS.x * dyS.z - dyS.x * dxS.z ) / dt : vec2( 0.0 ); gz *= min( 1.0, 1.2 / max( length( gz ), 1e-6 ) ); /* a texel is flat: on a slope it may be off by this much */ float sb = 0.8 * tx * ( abs( gz.x ) + abs( gz.y ) );
+				for ( int i = 0; i < 10; i ++ ) { float a = float( i ) * 2.39996 + ro, r = sqrt( ( float( i ) + 0.5 ) / 10.0 ) * sr; float d = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r ) ); if ( d < shadowCoord.z + dot( gz, vec2( cos( a ), sin( a ) ) * r ) - 0.00004 - sb ) { bs += d; bn += 1.0; } }
 				if ( bn < 0.5 ) return 1.0;
 				float pw = clamp( pk * ( shadowCoord.z - bs / bn ), 1.3 * tx, pk * 0.06 ), s = 0.0;
-				for ( int i = 0; i < 20; i ++ ) { float a = float( i ) * 2.39996 + ro, r = sqrt( ( float( i ) + 0.5 ) / 20.0 ) * pw; s += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r, shadowCoord.z + dot( gz, vec2( cos( a ), sin( a ) ) * r ) - 0.00003 ); }
+				for ( int i = 0; i < 20; i ++ ) { float a = float( i ) * 2.39996 + ro, r = sqrt( ( float( i ) + 0.5 ) / 20.0 ) * pw; s += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r, shadowCoord.z + dot( gz, vec2( cos( a ), sin( a ) ) * r ) - 0.00003 - sb ); }
 				return mix( 1.0, s / 20.0, shadowIntensity );
 			}`);
   // walls and sheets seen from both sides: the small push off the surface goes toward the eye, not into the thing

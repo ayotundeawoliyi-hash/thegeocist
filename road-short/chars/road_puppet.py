@@ -89,6 +89,7 @@ if __name__ == "__main__":
             for b in ("", "b"): d = doc(n + k + b, RH.HX); RH.frame(d, RH.HX); RH.loose(d, q, k, bool(b)); add(f"h_{k}{b}", d, RH.HX, (60, 200))
         for l in ("u", "o", "bu", "bo"): d = doc(n + "grip" + l, RH.HX); RH.frame(d, RH.HX); RH.grip(d, q, l); add(f"h_grip{l}", d, RH.HX, (60, 200))
         for l in "uo": d = doc(n + "hold" + l, RH.HX); RH.frame(d, RH.HX); RH.hold(d, q, l); add(f"h_hold{l}", d, RH.HX, (60, 200))
+        for l in "uo": d = doc(n + "tray" + l, RH.HX); RH.frame(d, RH.HX); RH.tray(d, q, l); add(f"h_tray{l}", d, RH.HX, (60, 200))
         for b in ("", "b"): d = doc(n + "cap" + b, CX); RH.frame(d, CX); RH.cap(d, q, bool(b)); add(f"h_cap{b}", d, CX, (60, 200))
         d = doc(n + "cuff", RH.HX); RH.frame(d, RH.HX); d.add(RH._cuff(q["glove"][1])); add("h_cuff", d, RH.HX, (60, 200))
         L, R = HANDS[n](q["w"][1] / 2); hs = {k: dict(box=RH.HX) for k in ("fist", "open", "point", "grip")}; hs["cap"] = dict(box=CX); rest = {}
@@ -110,7 +111,7 @@ if __name__ == "__main__":
             bx = (70, 40, 150, 165); d = doc("letterfree", bx); RC.letter(d, 144, 98, 12, 96, 64); add("h_letterfree", d, bx, (0, 0)); hs["letterfree"] = dict(box=[-74, -58, 150, 165], held=1)
         for h in RB.EXTRA.get(n, []): held(h["k"], h["item"], h["g"], h["box"], RH.BACKS.get(h["k"]))
         wt, wb = q["w"]; hx, hy, rot = q["head"]
-        meta[n] = dict(bot=90 + (q["bot"] - 90) * V.S, wt=wt * V.S, wb=wb * V.S, head=[hx, hy + 16, rot], legs=[l[1][0] * .86 for l in q["legs"]], hands=hs, rest=rest, **({"turn": TP.STEP} if CAST is not RC.CAST else {}))
+        meta[n] = dict(bot=90 + (q["bot"] - 90) * V.S, wt=wt * V.S, wb=wb * V.S, head=[hx, hy + 16, rot], legs=[l[1][0] * .86 for l in q["legs"]], hands=hs, rest=rest, **({"turn": TP.STEP, "carry": 1} if CAST is not RC.CAST else {}))
     tmp = os.path.join(os.path.dirname(os.path.abspath(out)), "_svg_road"); os.makedirs(tmp, exist_ok=True); args = []
     for k, d, *_ in jobs: open(f"{tmp}/{k}.svg", "w").write(d.svg()); args.append((f"{tmp}/{k}.svg", f"{out}/{k}.png"))
     ps = [subprocess.Popen(["node", V.REND, "2.6"] + [x for p in args[k::4] for x in p]) for k in range(4)]; assert not any(p.wait() for p in ps)
