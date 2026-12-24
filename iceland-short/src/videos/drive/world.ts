@@ -86,7 +86,7 @@ export class World {
       g.position.set(Math.sin(a) * R, 80 + r() * 200, -Math.cos(a) * R); g.lookAt(0, g.position.y, 0); this.clouds.add(g);
     }
   }
-  shotAt(t: number) { let s = this.shots[0]; for (const x of this.shots) if (t >= x.a) s = x; return s; }
+  shotAt(t: number) { const f = RUN.pick && this.shots.find((x) => x.key === RUN.pick); if (f) return f; let s = this.shots[0]; for (const x of this.shots) if (t >= x.a) s = x; return s; }
   /** sky environment (PMREM) per time of day, made on first use */
   private env(renderer: THREE.WebGLRenderer | null, tod: Tod) {
     let e = this.envs.get(tod); if (e || !renderer || this.envBusy) return e ?? null;

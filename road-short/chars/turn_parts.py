@@ -69,9 +69,14 @@ def h_captain(d, th):
     clean_shape(d, "M -104,-86 C -50,-70 50,-70 104,-86 L 105,-58 C 50,-40 -50,-40 -105,-58 Z", band, light=.2, dark=.24); b = Pr(th, lambda y: 103)
     for l in (-62, 62): a = (l + th + 180) % 360 - 180; b.spot(d, l, -56 + 9 * math.cos(rad(a)), lambda d: d.add(f'<circle r="6.5" fill="{GOLD}" {ink(3.4)}/>'), .05, .55)
     q.spot(d, 0, -111, lambda d: (d.add('<g transform="translate(0,111)">'), PC.anchor(d), d.add('</g>')), .16, .3)
+def mop(d, th, c):
+    """a whole head of hair, all of it inside the ball of the head"""
+    p = Pr(face_turn(th), ball); short_hair(d, p, c); bk = smooth(80, 120, abs((th + 180) % 360 - 180)); sh = 40 * math.sin(rad(p.th)) * (1 - bk)
+    fl = lambda x: (-50 - 8 * math.cos((x - sh) / 104 * 1.5) + (5 if int((x + 200) / 17) % 2 else -3)) * (1 - bk) - 4 * bk + 26 * smooth(66, 92, abs(x)) * (1 - bk)
+    clean_shape(d, "M -104,-22 C -112,-84 -58,-109 0,-109 C 58,-109 112,-84 104,-22 L " + " L ".join(f"{x},{fl(x):.0f}" for x in range(96, -97, -8)) + " Z", c, light=.3, dark=.26, inner=lambda d: [d.add(f'<path d="M {x*.3+sh*.5:.0f},-108 Q {x*.9+sh*.5:.0f},-92 {x+sh*.3:.0f},{-50 if bk < .5 else -10}" fill="none" stroke="{mix(c, INK, .42)}" stroke-width="3.4" stroke-linecap="round"/>') for x in range(-90, 91, 18)])
 def h_dixie(hair):
     def f(d, th):
-        p = Pr(th, ball); short_hair(d, p, hair); d.add('<g transform="translate(0,-15)">'); clean_shape(d, "M -86,-104 C -84,-148 -44,-156 0,-156 C 44,-156 84,-148 86,-104 Z", "#F6F3EC", light=.1, dark=.2, inner=lambda d: Pr(th, lambda y: 86 * math.sqrt(max(.01, 1 - ((y + 104) / 53) ** 2)) if y < -104 else 86).ln(d, [(150, -104), (150, -128), (150, -152)], "#A7A0B6", 3))
+        p = Pr(th, ball); short_hair(d, p, hair) if hair else None; d.add('<g transform="translate(0,-15)">'); clean_shape(d, "M -86,-104 C -84,-148 -44,-156 0,-156 C 44,-156 84,-148 86,-104 Z", "#F6F3EC", light=.1, dark=.2, inner=lambda d: Pr(th, lambda y: 86 * math.sqrt(max(.01, 1 - ((y + 104) / 53) ** 2)) if y < -104 else 86).ln(d, [(150, -104), (150, -128), (150, -152)], "#A7A0B6", 3))
         q = Pr(th, lambda y: 108)
         def rows(d): d.add("".join(f'<path d="M -114,{y} Q 0,{y+17} 114,{y}" fill="none" stroke="#A7A0B6" stroke-width="2.6" stroke-dasharray="9 6" stroke-dashoffset="{-th*1.5:.1f}"/>' for y in (-104, -93, -82, -71))); [q.ln(d, [(l + 5 * math.sin((y + 106) / 60 * 3.1), y) for y in range(-106, -44, 6)], "#8F889E", 3.4) for l in (-30, 150)]
         clean_shape(d, "M -112,-122 C -60,-106 60,-106 112,-122 L 102,-56 C 60,-38 -60,-38 -102,-56 Z", "#FBF9F4", light=.1, dark=.2, inner=rows)
@@ -198,7 +203,21 @@ def f_docker(th, w):
     return f
 FIT = {"nell": f_lady, "docker": f_docker, "captain": f_coat, "salt": f_sailor, "stoker": f_sailor, "alfie": f_woolly, "ruth": f_gown, "nightb": f_gown}
 STEP = 15
+def worn(fit, th, w):
+    """cloth that has been worn: soft folds rising from the hem and out of the elbows' reach, with a stroke of light beside each"""
+    def f(d, top, bot):
+        fit(d, top, bot); p = Pr(th, Rt(w, top, bot)); h = bot - top
+        for op, c, wd, dx in ((.42, INK, 5.2, 0), (.5, "#ffffff", 3, 5)):
+            d.add(f'<g opacity="{op}">')
+            for l, a, b, s in ((-64, .30, .06, 7), (-40, .16, .05, -4), (36, .22, .05, 5), (72, .34, .07, -8), (112, .2, .05, 6), (150, .28, .06, -6), (200, .24, .05, 6), (246, .32, .06, -7)): p.ln(d, [(l + dx, bot - h * b), (l + dx + s * .4, bot - h * (a + b) * .5), (l + dx + s, bot - h * a)], c, wd)
+            d.add('</g>')
+        d.add('<g opacity=".5">')
+        for l, y in ((-66, .40), (-59, .43), (58, .62), (65, .65), (128, .45), (214, .4)): p.ln(d, [(l, top + h * y), (l + 9, top + h * (y - .085))], "#ffffff", 3.6)
+        d.add('</g>')
+    return f
 def frames(n, doc, add, TB, HB):
     q = PC.PUP[n]
     for th in range(0, 360, STEP):
-        k = f"{n}_t{th}"; V.P[k] = dict(q, fit=FIT[n](th, q["w"])); add(f"torso_{th}", V.draw(k, torso=True), TB, (0, 0)); d = doc(f"{n}h{th}", HB); marks(d, n, th); d.add('<g transform="translate(0,0) scale(1.0)">'); HEAD[n](d, th); d.add('</g>'); add(f"hat_{th}", d, HB, (0, 75))
+        k = f"{n}_t{th}"; V.P[k] = dict(q, fit=worn(FIT[n](th, q["w"]), th, q["w"])); add(f"torso_{th}", V.draw(k, torso=True), TB, (0, 0)); d = doc(f"{n}h{th}", HB); marks(d, n, th); d.add('<g transform="translate(0,0) scale(1.0)">'); HEAD[n](d, th); d.add('</g>'); add(f"hat_{th}", d, HB, (0, 75))
+        if n == "salt": d = doc(f"{n}r{th}", HB); marks(d, n, th); mop(d, th, "#B9622C"); add(f"hair_{th}", d, HB, (0, 75))   # his hat jumps off his head once: the hair that was under it
+    if n == "salt": d = doc(f"{n}cap", HB); h_dixie(None)(d, 0); add("cap", d, HB, (0, 75))

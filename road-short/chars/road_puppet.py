@@ -54,8 +54,9 @@ def soft_lit(path, box):
     import numpy as np; from PIL import Image
     a = np.asarray(Image.open(path).convert("RGBA")).astype(float); H, W = a.shape[:2]; x0, y0, w, h = box; x = ((x0 + np.linspace(0, 1, W) * w) + 310) / 620; y = ((y0 + np.linspace(0, 1, H) * h) + 235) / 815
     t = np.clip((x[None, :] - .24) / .5 * .62 + y[:, None] * .42, 0, 1)[..., None]; c = a[..., :3] / 255; l = (c @ np.array([.3, .59, .11]))[..., None]; k = np.clip((l - .1) / .12, 0, 1)   # k: leave the ink alone
-    c = l + (c - l) * .97; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .74) * k; L = np.array([1.03, 1.03, 1.02]) * (1 - t) + np.array([.93, .93, .97]) * t
-    a[..., :3] = np.clip(c * L * 255 + 6, 0, 255); im = Image.fromarray(a.astype("uint8")); im = im.resize((round(W * .66), round(H * .66)), Image.LANCZOS) if path.rsplit("_", 1)[-1][:-4].isdigit() else im; im.save(path)
+    if CAST is RC.CAST: c = l + (c - l) * .97; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .74) * k; L = np.array([1.03, 1.03, 1.02]) * (1 - t) + np.array([.93, .93, .97]) * t; b = 6
+    else: c = l + (c - l) * 1.1; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .80) * k; t = t * t * (3 - 2 * t); L = np.array([1.07, 1.06, 1.03]) * (1 - t) + (np.array([.90, .92, .97]) if "skull" in path else np.array([.80, .80, .90])) * t; b = 0   # the ship cast: bright on the lit side, deep on the other, strong colours
+    a[..., :3] = np.clip(c * L * 255 + b, 0, 255); im = Image.fromarray(a.astype("uint8")); im = im.resize((round(W * .66), round(H * .66)), Image.LANCZOS) if path.rsplit("_", 1)[-1][:-4].isdigit() else im; im.save(path)
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); jobs = []; meta = {}
     def doc(n, box): d = V.M.Doc(n, seed=9); d.clean = False; d.vb = box; return d

@@ -5,7 +5,7 @@ import os, sys, subprocess
 import road_cast as RC
 from road_cast import V, C, INK, mix, ink, clean_shape, GOLD, line, st, SILVER, side_hair, peaked
 _s = V.stache; V.stache = RC.V.stache = lambda d, kind, c: None if kind == "none" else _s(d, kind, c)
-WH, NAVY = "#F7F3E8", "#3A5DA8"
+WH, NAVY = "#F7F3E8", "#4670C8"
 btn = lambda d, x, y, r=8: d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{GOLD}" {ink(4)}/><circle cx="{x-2}" cy="{y-2}" r="2.4" fill="#FFF0B8"/>')
 # ---- faces: the same eyes and mouths as the stolen-road cast, but nobody is ever without a mouth or eyebrows
 _eyes, _mouth = RC.eyes, RC.mouth
@@ -81,15 +81,15 @@ def hang(d, q):
     for s in (-1, 1): V.arm(d, (s * w * .55, 146), (s * (w * .7 + 40), 192), (s * w * .76, 240 if q["bot"] > 340 else 226), "fist", q["cuff"], -1)
 FRE, STU = ("F", "#D98A52"), ("S", "#A9A0A8"); NO = ("none", "#000000")
 PUP = {
-    "captain": person(NAVY, bridge, (152, 212), 398, captain_cap, "suspicious", "#8F8794", ("walrus", "#D8D2DA"), "#3C3A48", NAVY, ("#F4F1EA", "#E8C24A"), None, 38, (0, 2, -3)),
-    "salt": person(NAVY, sailor, (114, 156), 390, dixie("#B9622C"), "shock", "#B9622C", NO, "#4A3A3A", NAVY, ("#F0B9A0", "#2F4F8E"), None, 33, (2, 2, 4), FRE),
-    "stoker": person(NAVY, sailor, (188, 268), 352, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 50, (-2, 3, -4), STU),
-    "alfie": person("#4F9A6C", woolly, (112, 154), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
-    "ruth": person("#F2B8BC", nightgown, (108, 172), 326, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
-    "nightb": person("#F2B8BC", nightgown, (112, 160), 330, lambda d: None, "scared", "#6B4630", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 30, (0, 2, 4), FRE),   # the boy in bed (puppy_kids.py turns the red to blue)
+    "captain": person(NAVY, bridge, (170, 246), 398, captain_cap, "suspicious", "#8F8794", ("walrus", "#D8D2DA"), "#3C3A48", NAVY, ("#F4F1EA", "#E8C24A"), None, 38, (0, 2, -3)),
+    "salt": person(NAVY, sailor, (142, 204), 390, dixie("#B9622C"), "shock", "#B9622C", NO, "#4A3A3A", NAVY, ("#F0B9A0", "#2F4F8E"), None, 33, (2, 2, 4), FRE),
+    "stoker": person(NAVY, sailor, (198, 288), 352, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 50, (-2, 3, -4), STU),
+    "alfie": person("#4F9A6C", woolly, (144, 192), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
+    "ruth": person("#F2B8BC", nightgown, (134, 208), 326, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
+    "nightb": person("#F2B8BC", nightgown, (136, 196), 330, lambda d: None, "scared", "#6B4630", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 30, (0, 2, 4), FRE),   # the boy in bed (puppy_kids.py turns the red to blue)
     # townspeople of Devonport
-    "nell": person("#A8485A", lambda d, t, b: None, (124, 214), 372, lambda d: None, "happy", "#7A4A2C", NO, "#4A3040", "#A8485A", ("#5A4668", "#F1E4CC"), None, 34, (1, 2, 3)),
-    "docker": person("#5A6880", lambda d, t, b: None, (166, 222), 370, boy_cap, "neutral", "#5A4638", ("bushy", "#5A4638"), "#5A4030", "#4A5568", ("#D79A78", "#F1E6D2"), None, 42, (-2, 3, -4), STU),
+    "nell": person("#A8485A", lambda d, t, b: None, (146, 246), 372, lambda d: None, "happy", "#7A4A2C", NO, "#4A3040", "#A8485A", ("#5A4668", "#F1E4CC"), None, 34, (1, 2, 3)),
+    "docker": person("#5A6880", lambda d, t, b: None, (186, 262), 370, boy_cap, "neutral", "#5A4638", ("bushy", "#5A4638"), "#5A4030", "#4A5568", ("#D79A78", "#F1E6D2"), None, 42, (-2, 3, -4), STU),
 }
 # ---- back views (drawn in FRONT orientation, the puppet mirrors itself when it turns)
 from road_backs import nape, h_peak, folds, seam
