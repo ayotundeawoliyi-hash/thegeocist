@@ -124,8 +124,9 @@ put(49.3, creak(.6, 120), -37, -.4); put(50.05, thud(60, .15), -38, .4)
 for i in range(7): put(51.1 + i * .15, env(bp(ns(.1), 200, 1300), .01, .02), -35, -.4 + i * .06)
 put(52.55, cloth(.3), -34); put(53.2, fade(bp(ns(.8), 200, 900), .3, .4), -39)
 put(56.5, cloth(.25), -37); put(57.1, cloth(.25), -38); put(60.55, cloth(.3), -36); put(61.02, click(1800, .012), -25, .3)
+put(9.55, swish(.5, 300, 1800), -36, 0); put(34.66, swish(.42, 300, 2000), -36, 0)
 FXL, FXR = L.copy(), Rr.copy(); L[:] = 0; Rr[:] = 0
-# ---- a small tune of our own on a music box and an old piano (the same tune, untouched)
+# ---- a small tune of our own on a music box and an old piano (the same tune)
 def note(m, d=2.4, box=False): f = 440 * 2 ** ((m - 69) / 12); t = T(d); return (sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * s) for k, a, s in [(1, 1, 2.2), (3.01, .25, 6), (5.4, .12, 11)]) if box else sum(a * np.sin(2 * np.pi * f * k * 1.0004 ** (k * k) * t) * np.exp(-t * (1.1 + .5 * k)) for k, a in [(1, 1), (2, .42), (3, .2), (4, .09)])) * np.clip(t / .006, 0, 1) * np.clip((d - t) / .3, 0, 1)
 def tune(a, b, chords, mel, db, beat=.62):
     t, i = a, 0
@@ -137,19 +138,46 @@ def tune(a, b, chords, mel, db, beat=.62):
         if m: put(t, note(m, 2.6, True), db + 1, .2)
         t += beat; i += 1
 Dm, Bb, F, C, Gm, A = (50, 57, 65), (46, 58, 65), (53, 60, 69), (48, 60, 67), (43, 58, 62), (45, 57, 64)
-tune(0.05, 9.9, [F, C, Bb, C], [81, 0, 84, 79, 0, 76, 77, 0, 82, 79, 0, 76], -35, .56)
-tune(10.3, 14.3, [Dm, Gm], [74, 0, 0, 70, 0, 0], -40, .7)
-tune(14.55, 19.6, [F, Bb, C, F], [81, 0, 84, 82, 0, 81, 79, 0, 76, 77, 0, 0], -34, .6)
-tune(19.8, 28.7, [F, F, C, C, Bb, C], [77, 0, 81, 77, 0, 72, 76, 0, 79, 76, 0, 72, 74, 77, 82, 79, 0, 76], -37, .46)
-tune(28.95, 34.9, [Dm, A], [74, 0, 0, 73, 0, 0], -39, .72)
-tune(35.05, 38.2, [F, C, Bb, C], [81, 84, 81, 79, 84, 79, 82, 86, 82, 79, 0, 76], -34, .42)
-tune(38.4, 45.2, [Dm, Gm, Bb, A], [77, 0, 74, 0, 70, 0, 74, 0, 69, 73, 0, 0], -36, .7)
-tune(45.4, 48.6, [F, C, F], [84, 0, 81, 79, 0, 84, 81, 0, 0], -31, .52)
-tune(48.9, 52.2, [Dm, Gm], [69, 0, 74, 70, 0, 0], -38, .72)
-tune(52.3, 63.0, [F, C, Dm, Bb, F, C, F], [81, 0, 84, 79, 0, 76, 77, 0, 81, 82, 0, 77, 84, 0, 81, 79, 0, 76, 77, 0, 0], -31, .68)
+# ---- one tune, dressed for each part of the story: strings, plucked strings, bells, piano and music box, all made here
+def strings(m, d, swell=.5):   # five bows, a little apart, slow to speak
+    f = 440 * 2 ** ((m - 69) / 12); t = T(d); vib = .0035 * np.sin(2 * np.pi * 5.1 * t) * np.clip(t / .8, 0, 1); x = sum(sum(np.sin(2 * np.pi * f * k * det * (t + np.cumsum(vib) / SR) + p + k) * k ** -1.35 * np.exp(-(f * k / 2600) ** 2) for k in range(1, 9)) for det, p in ((.9968, 0), (.9987, 1.3), (1, 2.1), (1.0014, 4), (1.0031, 5.2)))
+    return x * np.clip(t / swell, 0, 1) ** 1.3 * np.clip((d - t) / .55, 0, 1)
+def pizz(m): f = 440 * 2 ** ((m - 69) / 12); t = T(.7); return (sum(np.sin(2 * np.pi * f * k * t) / k ** 1.1 * np.exp(-t * (6.5 + 4.5 * k)) for k in range(1, 7)) + .05 * bp(ns(.7), 400, 2500) * np.exp(-t * 90)) * np.clip(t / .003, 0, 1)
+MEL = [81, 0, 84, 79, 0, 76, 77, 0, 82, 79, 0, 76]; CH = [F, C, Bb, C]
+def part(a, b, beat, chords, mel, piano=None, box=None, pad=None, pluck=None, bells=None, oct_=0, lead=None):
+    n = int(round((b - a) / beat))
+    for i in range(n):
+        t = a + i * beat; c = chords[(i // 3) % len(chords)]; k = i % 3; m = mel[i % len(mel)]; left = b - t
+        if piano is not None: put(t, note(c[0] - 12, 2.8) if k == 0 else sum(note(x, 1.8) for x in c[1:]), piano - 5 * (k > 0), -.15 + .25 * (k > 0))
+        if pluck is not None: put(t, pizz(c[0]) if k == 0 else pizz(c[1 + (k - 1) % 2] + 12), pluck - 3 * (k > 0), -.25 + .2 * k)
+        if pad is not None and k == 0: d = min(3 * beat + .55, left + .55); [put(t, strings(x + o, d, .35), pad - q, p) for x, o, q, p in ((c[0], 0, 0, -.3), (c[1], 12, 2, .3), (c[2], 0, 2, .1))]
+        if m:
+            if box is not None: put(t, note(m + oct_, 2.6, True), box, .2)
+            if lead is not None: put(t, strings(m - 12, min(beat * 2 + .5, left + .5), .14), lead, 0)
+            if bells is not None and k == 0: put(t, bell(440 * 2 ** ((m - 69) / 12), 2.2), bells, .35)
+part(0.05, 4.4, .56, CH, MEL, piano=-34, box=-33, pad=-37, bells=-41)                                    # the great ship: everybody plays
+part(4.53, 6.8, .56, [Dm, Bb], [74, 0, 77, 72, 0, 0], box=-34, pad=-43)                                  # the boy and the sea: thin
+part(6.9, 9.9, .5, CH, MEL, piano=-38, box=-34, pluck=-35)                                               # children in America: light feet
+put(10.2, strings(38, 2.6, 1.0), -39, -.2); put(10.9, note(74, 2.6, True), -42, .3); put(12.4, strings(37, 2.1, .7), -39, .2); put(13.2, note(70, 2.4, True), -43, .3)   # the dark hold: almost nothing
+part(14.6, 19.55, .62, [F, Bb, C, F], [81, 0, 84, 82, 0, 81, 79, 0, 76, 77, 0, 0], box=-33, pad=-40, lead=-45)       # the puppy and the letter
+part(19.8, 28.75, .45, [F, F, C, C, Bb, C], [77, 0, 81, 77, 0, 72, 76, 0, 79, 76, 0, 72, 74, 77, 82, 79, 0, 76], pluck=-32, box=-39)       # hide him! plucked and quick
+for i, m in enumerate((50, 0, 53, 52, 0, 49, 50, 0, 57, 56, 0, 49)):                                                      # the clues: on tiptoe, then a stop
+    if m: put(29.0 + i * .4, pizz(m), -31, -.2 + .05 * i); put(29.0 + i * .4, pizz(m - 12), -34, -.2)
+put(33.85, note(73, 1.6, True), -39, .2)
+part(35.02, 38.2, .42, CH, [81, 84, 81, 79, 84, 79, 82, 86, 82, 79, 0, 76], piano=-37, box=-34, pluck=-33, pad=-41, bells=-39)        # England: bells
+for t, m in ((38.5, 77), (39.35, 74), (40.2, 70), (41.05, 69)): put(t, note(m - 12, 2.8), -33, 0); put(t, note(m - 24, 2.8), -38, -.1)         # one boy, one finger on the piano; then nothing at all
+[put(44.1, strings(m, 1.75, 1.35), -36, p) for m, p in ((48, -.3), (60, .3), (67, .1), (72, 0))]                              # the coat opens: a held breath
+part(45.42, 48.6, .53, [F, C, F], [81, 0, 84, 79, 0, 84, 81, 0, 0], piano=-31, box=-31, pad=-32, lead=-32, bells=-36)       # the tune comes back, all of it
+for t, m in ((48.95, 69), (49.75, 74), (50.55, 70), (51.35, 69)): put(t, note(m - 12, 2.8), -36, 0)
+part(52.3, 60.9, .717, [F, C, Dm, Bb, F, C, F], [81, 0, 84, 79, 0, 76, 77, 0, 81, 82, 0, 77, 84, 0, 81, 79, 0, 76, 77, 0, 0], box=-32, pad=-39, piano=-40)
+put(61.55, note(77, 1.45, True), -31, .1); put(61.55, strings(53, 1.4, .3), -40, 0)                                      # the lamp is off: one last note
+# the room the music stands in
+ir = ns(1.6) * np.exp(-T(1.6) * 4.2); ir2 = ns(1.6) * np.exp(-T(1.6) * 4.2); ir, ir2 = (bp(x, 250, 4200) for x in (ir, ir2)); ir /= np.sqrt((ir ** 2).sum()); ir2 /= np.sqrt((ir2 ** 2).sum())
+from scipy.signal import fftconvolve; mono = (L + Rr) / 2; L += .22 * fftconvolve(mono, ir)[:len(L)]; Rr += .22 * fftconvolve(mono, ir2)[:len(Rr)]
 # ---- voice on top, slowed with the picture
 tmp = tempfile.mktemp(".wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-af", f"loudnorm=I=-14.6:TP=-1.5:LRA=8,aresample={SR}", "-ac", "1", "-c:a", "pcm_s16le", tmp], check=True)
 w = wave.open(tmp); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; os.remove(tmp); v = np.pad(v, (0, max(0, N - len(v))))[:N]
-g = 10 ** (4 / 20); h = 10 ** (9.5 / 20); e = np.convolve(np.abs(v), np.ones(4800) / 4800, 'same'); d = h * (1 - .34 * np.clip(e / .06, 0, 1)); out = np.stack([v + L * g + FXL * d, v + Rr * g + FXR * d], 1); out = np.tanh(out * 1.02) / np.tanh(1.02) * .94 if np.abs(out).max() > .94 else out
-out = out * .78   # -14 LUFS
+g = 10 ** (9.5 / 20); h = 10 ** (9.5 / 20); e = np.convolve(np.abs(v), np.ones(4800) / 4800, 'same'); d = h * (1 - .34 * np.clip(e / .06, 0, 1)); mu = g * (1 - .3 * np.clip(e / .06, 0, 1)); out = np.stack([v + L * mu + FXL * d, v + Rr * mu + FXR * d], 1); out = np.tanh(out * 1.02) / np.tanh(1.02) * .94 if np.abs(out).max() > .94 else out
+out = out * .735   # -14 LUFS
+if len(sys.argv) > 3: st = np.stack([L * mu, Rr * mu], 1) * .735; f = wave.open(sys.argv[3], 'wb'); f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(st, -1, 1) * 32767).astype('<i2').tobytes()); f.close()   # the tune alone, to check it
 f = wave.open(sys.argv[2], "wb"); f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(out, -1, 1) * 32767).astype("<i2").tobytes()); f.close()

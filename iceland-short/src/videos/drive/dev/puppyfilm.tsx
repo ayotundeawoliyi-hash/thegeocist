@@ -7,7 +7,7 @@ import { BH, BW, Card, Coat, bits, boot, cookie, hatTex, noteTex, openCrate, pho
 const ONLY = (getInputProps() as { only?: string }).only?.split(","), on = (n: string) => !ONLY || ONLY.includes(n);
 const NEED: Record<string, string[]> = { quay: ["salt", "stoker", "docker", "nell", "alfie"], harbor: ["captain", "salt", "stoker", "docker", "nell", "alfie", "tom", "ben", "ruthc", "may", "ivy"], street: ["salt", "ruthc", "tom", "ben", "may", "ivy"], hold: ["salt"], deck: ["captain", "salt", "stoker"], cabin: ["captain"], girl: ["ruth"], boy: ["alfien"] };
 needRoadPuppets([...new Set(Object.entries(NEED).flatMap(([k, v]) => (on(k) ? v : [])))]);
-/* the ship is loaded at dusk (preset.ts); England, later, is a clear afternoon */ const EVE = PRESETS.blueHour; let SKIN: string | undefined; RUN.rig = (t, s, k) => (s === "quay" ? EVE.rig : filmRig(t, s, k)); RUN.neutral = true; RUN.end = 63; RUN.flashes = []; RUN.capPx = 82; RUN.capY = 0.765; RUN.look = { expo: 0.84, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.92, calmR: 0.2, calmB: 0.2 };
+/* the ship is loaded at dusk (preset.ts); England, later, is a clear afternoon */ const EVE = PRESETS.blueHour, GOLD = PRESETS.goldenDay; let SKIN: string | undefined; RUN.rig = (t, s, k) => (s === "quay" ? EVE.rig : s === "harbor" ? GOLD.rig : filmRig(t, s, k)); RUN.neutral = true; RUN.end = 63; RUN.flashes = []; RUN.capPx = 82; RUN.capY = 0.765; RUN.look = { expo: 0.84, fill: 1, env: 1, sun: 1, toe: 0, mid: 0, knee: 0.92, calmR: 0.2, calmB: 0.2 };
 // light tests: props {lab: {frames: [film frames], rigs: [rig, ...]}} -> output frame i shows film frame i % n under rig floor(i / n)
 const LAB = (getInputProps() as { lab?: { frames: number[]; rigs: (import("../rig").Rig | null)[] } }).lab; if (LAB) { let now = 0; RUN.map = (f) => { now = Math.min(LAB.rigs.length - 1, Math.floor(f / LAB.frames.length)); return LAB.frames[f % LAB.frames.length]; }; RUN.rig = () => LAB.rigs[now]; }
 // captions: one or two short words at a time
@@ -69,7 +69,7 @@ const FILM: SetModule[] = [
 harbour("quay", EVE, [
   { ...shot("ship", 0, [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], 50, 50, { sunDir: EVE.rig.sun!, shadowR: 18, dof: EVE.lens.dof }), cam: evening } as ShotSpec,
   shot("sea", 4.45, [3.9, 1.7, 6.6], [2.75, 1.12, 5.75], [0.75, 1.25, 3.4], [1.02, 0.94, 3.95], 50, 46, { sunDir: EVE.rig.sun!, shadowR: 9 })]),
-harbour("harbor", undefined, [
+harbour("harbor", GOLD, [
   shot("run", 35.0, [-1.9, 1.55, 2.6], [-0.35, 1.2, 1.7], [-2.6, 1.15, -4], [-0.45, 0.95, -3], 53, 50, { ...sun, shadowR: 9 }),
   shot("gifts", 36.68, [0.7, 1.2, 1.5], [-0.1, 1.08, 0.95], [0.0, 0.93, -3], [-0.4, 0.88, -3], 49, 48, sun),
   { ...shot("alone", 38.22, [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], 48, 48, sun), cam: (_u: number, t: number) => { const k = sm(38.2, 39.45, t), q = sm(39.2, 41.3, t); return { pos: mix(mix([-0.9, 1.2, 1.0], [-3.45, 1.05, -0.1], k), [-3.7, 0.98, -0.85], q), look: mix(mix([-0.9, 0.85, -3], [-3.6, 0.8, -3.4], k), [-3.75, 0.76, -3.4], q), fov: 48 - 2 * q, roll: 0 }; } } as ShotSpec,

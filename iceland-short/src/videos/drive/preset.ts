@@ -8,6 +8,7 @@ export type EnvPreset = {
   water: { deep: string; sky: string; sun: string; sunK: number; waves: number; stretch: number; /** height of the chop, 0 = a mirror */ swell: number };
   /** warm against cool: the colour of every lamp, how strong it burns, what share of the windows is lit */ lamp: { c: string; k: number; windows: number };
   /** wet ground: 0 dry .. 1 puddles between the stones */ wet: number; /** colour the flat characters take from the air */ skin: string;
+  /** the sky painting (road/sky/…), and whether the moon hangs in it */ paint?: { file: "dusk" | "day"; az: number; gain: number; moon: boolean }; /** colour of the thin mist over the water */ mist?: string;
   grade: Record<string, unknown>; lens: { fov: [number, number]; dof: number };
 };
 const toRig = (b: V3): V3 => { const l = Math.hypot(...b); return b.map((x) => x / l) as V3; };
@@ -22,6 +23,16 @@ export const PRESETS: Record<string, EnvPreset> = {
     lamp: { c: "#ffa24a", k: 1, windows: 0.55 }, wet: 0.75, skin: "#dccdd6",
     grade: { sat: 0.04, con: 0, bright: 0, vig: 0.1, bloom: 0.34, bloomT: 0.8, ao: 0.9, aoColor: "#2a2848", clean: true, cine: true },
     lens: { fov: [50, 58], dof: 0.35 },
+  },
+  /** late afternoon, an hour before sunset: great lit banks of cloud, warm stones still wet from a shower, the first lamps already burning */
+  goldenDay: {
+    body: [0.55, 0.42, 0.67], paint: { file: "day", az: 0.1, gain: 0.94, moon: false }, mist: "#f2dcc8",
+    rig: { pen: 0.024, ao: 2.0, aoR: 0.85, aoC: "#241f38", gloss: 1, sun: [0.6, 0.42, 0.67], shR: 16, sunI: 6.2, sunC: "#ffc689", hemi: 0.5, sky: "#b4c4ea", ground: "#94806f", around: "quay", env: 0.74, fog: { c: "#d6d2dc", near: 14, len: 185 } },
+    mood: { sky: "#b4c4ea", ground: "#94806f", hemi: 0.8, key: "#ffc689", keyI: 3, fog: "#d6d2dc", fn: 45, ff: 300, env: 0.6 },
+    water: { deep: "#1f6a8c", sky: "#a6c6ea", sun: "#ffdcae", sunK: 1.5, waves: 0.24, stretch: 4.4, swell: 0.22 },
+    lamp: { c: "#ffb060", k: 0.08, windows: 0.4 }, wet: 0.42, skin: "#f6ece4",
+    grade: { sat: 0.07, con: 0.02, bright: 0, vig: 0.08, bloom: 0.26, bloomT: 0.86, ao: 0.9, aoColor: "#2a2848", clean: true, cine: true },
+    lens: { fov: [46, 53], dof: 0.35 },
   },
 };
 /** before a shot is shown to anybody. The first group is measured by puppy-short/qc.py, the second is looked at in full-size crops */
