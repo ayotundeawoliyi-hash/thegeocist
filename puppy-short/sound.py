@@ -57,34 +57,55 @@ bed(6.95, 9.1, air(2.3, 250, 1300), -45); bed(9.1, 10.1, sea(1.2), -33); bed(54.
 for a, b in GIRL + BOY: bed(a, b, air(b - a + .1, 80, 420), -46)
 for t, f, p in [(.35, 1500, .4), (2.2, 1700, .6), (5.2, 1400, .5), (6.2, 1650, .3), (9.3, 1500, -.4), (20.2, 1550, -.5), (24.0, 1700, .5), (35.3, 1500, .3), (38.9, 1450, .5), (43.2, 1600, -.4)]: put(t, gull(.42, f), -41, p)
 for t, f in [(10.4, 150), (13.0, 130), (15.9, 170), (27.4, 140), (29.6, 160), (32.2, 130), (34.6, 150)]: put(t, creak(.8, f), -40, .3)
+def go(t, a, b, r): Ld = b - a; u = min(Ld, max(0, t - a)); top = 1 / (Ld - r); return top * u * u / (2 * r) if u < r else (1 - top * (Ld - u) ** 2 / (2 * r) if u > Ld - r else top * (u - r / 2))
+def lap(d):             # small waves against stone
+    x = .35 * bp(ns(d), 180, 900)
+    for t in np.arange(R.random() * .3, d - .4, .42): g = bp(ns(.34), 260, 2100) * np.sin(np.pi * np.linspace(0, 1, int(SR * .34))) ** 2 * (.5 + R.random()); i = int(SR * (t + .05 * R.random())); x[i:i+len(g)] += g[:len(x) - i]
+    return x
+def low(d): t = T(d); return np.sin(2 * np.pi * np.cumsum(np.linspace(38, 52, len(t))) / SR) * np.sin(np.pi * t / d) ** 2 + .4 * bp(ns(d), 30, 90) * np.sin(np.pi * t / d) ** 2
+def chug(d): t = T(d); return bp(ns(d), 60, 420) * np.clip(np.sin(2 * np.pi * 3.1 * t), 0, 1) ** 2
+def flap(): return bp(ns(.16), 220, 1700) * np.sin(np.pi * np.linspace(0, 1, int(SR * .16))) ** .7
+def pawl(): return env(bp(ns(.06), 900, 5200), .0005, .006) + .5 * ring(1150, .05)[:int(SR * .06)]
+def walk(a, b, dist, t0, t1, ramp, step_len, x, db, p0, p1=None, off=0):   # a boot lands each half cycle of the walk that is seen
+    prev = None
+    for k in range(int(a * 240), int(b * 240)):
+        t = k / 240; c = int(np.floor((dist * go(t, t0, t1, ramp) / step_len + off) * 2))
+        if prev is not None and c != prev: put(t, x(), db, p0 + ((p1 if p1 is not None else p0) - p0) * (t - a) / (b - a))
+        prev = c
+STEP = .696
 k = 29.1
 while k < 35: put(k, click(1400 if int(k) % 2 else 1100, .007), -44, .3); k += 1.0
 # ---- the quay: ropes and the net; the barking box
-put(.1, horn(1.3), -31, .4); put(.5, creak(.9, 210), -36, -.1); put(1.7, creak(.8, 230), -37, -.1)
-for t in (.3, .75, 1.2, 1.65, 2.1): put(t, step(.7), -36, -.1)
-for t in (3.5, 3.76, 4.1): put(t, bark(500 + 40 * (t == 3.76)), -21); put(t + .17, knock(140), -23)
+for p in (-.7, .7): bed(0, 6.95, lap(7.0), -36, p)
+bed(0, 4.45, chug(4.5) * np.linspace(.4, 1, int(SR * 4.5)), -42, .55); put(.1, horn(1.3), -31, .4); put(1.0, low(1.8), -26)
+put(.25, thud(58, .16), -21, .05); put(.27, creak(.55, 120), -27, .05); put(.42, knock(210), -28, .1); put(.54, knock(260), -32, .1); put(1.15, creak(.7, 130), -33, .15); put(1.9, creak(.7, 150), -36, .15)
+for t in np.arange(.62, 2.45, .3): put(t, pawl(), -36 - 3 * t, .15)
+for t in (1.05, 1.32, 1.7, 1.93, 2.24): put(t, flap(), -40, .35)
+walk(0, 2.3, 1.68, -.6, 3.4, .32, STEP, lambda: step(1.2), -30, -.35); walk(2.3, 3.4, 2.5, 2.3, 3.4, .3, STEP * 1.02, lambda: step(1.2), -27, -.5, -.2)
+put(2.45, swish(.75, 300, 2200), -33, 0)      # the camera comes down to the box
+for t in (3.5, 3.76, 4.1): put(t, bark(500 + 40 * (t == 3.76)), -20); put(t + .17, knock(140), -22); put(t + .17, ring(1700, .05), -38, .1)
 put(3.2, knock(210), -30); put(3.34, knock(230), -30); put(3.6, step(.8), -31, -.3)
 # ---- the street in the snow; the ship leaves
-for t in (7.0, 7.27, 7.54): put(t, env(bp(ns(.2), 700, 4200), .03, .05), -33, -.1)
-put(7.72, thud(130, .05), -30, .2); put(8.46, knock(150), -26); put(8.5, cloth(.15), -36); put(9.15, horn(.95, 110), -30)
+walk(6.95, 7.75, .62, 6.5, 7.75, .22, STEP * .8, lambda: env(bp(ns(.2), 700, 4200), .03, .05), -33, -.1); walk(6.95, 8.7, 2.08, 6.4, 8.7, .22, STEP * .78, lambda: env(bp(ns(.2), 700, 4200), .03, .05), -38, .5, .2)
+put(7.72, thud(130, .05), -30, .2); put(8.44, knock(150), -25); put(8.64, cloth(.18), -36); put(9.15, horn(.95, 110), -30)
 # ---- the hold: his boots, a lantern, a noise
-for t in (10.2, 10.49, 10.78, 11.07, 11.33): put(t, step(1), -29)
+walk(10.1, 11.5, 2.35, 9.7, 11.5, .35, STEP, lambda: step(1), -28, -.3, .1); walk(12.35, 13.25, .42, 12.35, 13.25, .22, STEP, lambda: step(.7), -33, 0)
 for t in (10.35, 10.93, 11.55): put(t, ring(1900, .04), -42, .2)
 for t in (11.49, 11.6): put(t, knock(190), -22, .3)
 for t in (12.42, 12.6, 12.79, 13.0, 13.2): put(t, knock(200 + 30 * R.random()), -28, .2)
-put(12.5, step(.7), -33); put(12.95, step(.7), -33); put(13.68, creak(.55, 260), -29, .1); put(14.2, knock(120), -29, .1)
+put(13.28, ring(1500, .05), -38, -.2); put(13.68, creak(.55, 260), -29, .1); put(14.2, knock(120), -29, .1)
 put(14.53, bark(560, .1), -24, .1); put(14.56, crunch(.2), -33); put(15.1, whine(.3, 1000), -34, .1); put(15.75, paper(.3), -29)
 # ---- the girl writes
-put(16.4, pen(.55), -33); put(17.98, cloth(.3), -34); put(18.3, whine(.32, 950), -36, -.2)
+put(16.05, paper(.4), -33); put(16.4, pen(.55), -31); put(17.0, click(2100, .006), -40, .1); put(17.2, paper(.3), -34, -.1); put(17.98, cloth(.3), -34); put(18.3, whine(.32, 950), -36, -.2)
 # ---- deck: they bring him, the captain turns, they hide him
-for i in range(10): put(19.7 + i * .33, step(.8), -31, -.3 + i * .03)
+walk(19.68, 20.37, 2.95, 17.12, 20.37, .22, STEP, lambda: step(.9), -30, -.3, -.1); walk(19.68, 20.57, 2.75, 17.17, 20.57, .22, STEP, lambda: step(.8), -34, -.5, -.3, .3); put(20.62, paper(.12), -38, -.4)
 put(20.65, cloth(.3), -33, .2); put(21.62, swish(.16, 700, 4000), -31, .2); put(20.62, whine(.25, 1100), -35, -.1)
 put(22.65, step(.7), -31, -.3); put(22.95, step(.7), -31, -.3); put(23.36, cloth(.2), -32); put(23.88, knock(180), -24, 0)
 # ---- cookies, the boot, the bears
 for t in (24.72, 25.02, 25.28, 25.5, 25.7): put(t, crunch(.11), -24)
 put(24.6, ring(1500, .05), -38)
 for i in range(9): put(25.9 + i * .115, paw(), -29, -.2 + i * .05)
-for i in range(4): put(25.95 + i * .24, step(1), -29, -.4 + i * .1)
+for i in range(3): put(25.98 + i * .249, step(1), -29, -.4 + i * .1)
 put(27.4, fade(bp(ns(.7), 200, 1100), .3, .3), -37); put(28.2, fade(bp(ns(.6), 250, 1500), .25, .3), -38)
 # ---- the cabin: hat, map, he looks round and says nothing
 for t in (29.0, 29.35, 29.7): put(t, step(.9), -30, .1)
@@ -94,16 +115,17 @@ bed(35.0, 38.3, people(3.5), -30); bed(38.22, 41.2, people(3.1), -39)
 for i in range(9): put(35.05 + i * .17, step(.9), -33, -.4 + .1 * (i % 5))
 for t in (36.9, 37.0, 37.35, 37.6): put(t, paper(.2), -31, .2 * (-1) ** int(t * 5))
 put(35.1, horn(1.0, 92), -35, .5); put(40.0, paper(.18), -36)
-put(41.7, cloth(.2), -30); put(41.8, crunch(.2), -31); put(42.02, knock(130), -28)
-for i in range(5): put(42.45 + i * .33, step(1), -28, .3 - i * .08)
+put(41.45, creak(.3, 230), -32); put(41.78, crunch(.2), -29); put(41.95, knock(150), -30); put(42.1, knock(130), -30)
+walk(42.62, 44.0, 2.55, 42.35, 44.0, .35, STEP, lambda: step(1.1), -26, .3, 0)
 put(44.14, cloth(.4), -27); put(45.4, bark(560, .1), -21); put(45.44, cloth(.18), -32); put(45.95, whine(.3, 1050), -33); put(46.35, cloth(.25), -33)
 for i in range(6): put(47.4 + i * .12, paw(), -37)
 # ---- night
 put(49.3, creak(.6, 120), -37, -.4); put(50.05, thud(60, .15), -38, .4)
 for i in range(7): put(51.1 + i * .15, env(bp(ns(.1), 200, 1300), .01, .02), -35, -.4 + i * .06)
 put(52.55, cloth(.3), -34); put(53.2, fade(bp(ns(.8), 200, 900), .3, .4), -39)
-put(56.5, cloth(.25), -37); put(57.1, cloth(.25), -38); put(60.6, cloth(.3), -37); put(61.02, click(1800, .012), -25, .3)
-# ---- a small tune of our own on a music box and an old piano
+put(56.5, cloth(.25), -37); put(57.1, cloth(.25), -38); put(60.55, cloth(.3), -36); put(61.02, click(1800, .012), -25, .3)
+FXL, FXR = L.copy(), Rr.copy(); L[:] = 0; Rr[:] = 0
+# ---- a small tune of our own on a music box and an old piano (the same tune, untouched)
 def note(m, d=2.4, box=False): f = 440 * 2 ** ((m - 69) / 12); t = T(d); return (sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * s) for k, a, s in [(1, 1, 2.2), (3.01, .25, 6), (5.4, .12, 11)]) if box else sum(a * np.sin(2 * np.pi * f * k * 1.0004 ** (k * k) * t) * np.exp(-t * (1.1 + .5 * k)) for k, a in [(1, 1), (2, .42), (3, .2), (4, .09)])) * np.clip(t / .006, 0, 1) * np.clip((d - t) / .3, 0, 1)
 def tune(a, b, chords, mel, db, beat=.62):
     t, i = a, 0
@@ -128,6 +150,6 @@ tune(52.3, 63.0, [F, C, Dm, Bb, F, C, F], [81, 0, 84, 79, 0, 76, 77, 0, 81, 82, 
 # ---- voice on top, slowed with the picture
 tmp = tempfile.mktemp(".wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-af", f"loudnorm=I=-14.6:TP=-1.5:LRA=8,aresample={SR}", "-ac", "1", "-c:a", "pcm_s16le", tmp], check=True)
 w = wave.open(tmp); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; os.remove(tmp); v = np.pad(v, (0, max(0, N - len(v))))[:N]
-g = 10 ** (4 / 20); out = np.stack([v + L * g, v + Rr * g], 1); out = np.tanh(out * 1.02) / np.tanh(1.02) * .94 if np.abs(out).max() > .94 else out
+g = 10 ** (4 / 20); h = 10 ** (9.5 / 20); e = np.convolve(np.abs(v), np.ones(4800) / 4800, 'same'); d = h * (1 - .34 * np.clip(e / .06, 0, 1)); out = np.stack([v + L * g + FXL * d, v + Rr * g + FXR * d], 1); out = np.tanh(out * 1.02) / np.tanh(1.02) * .94 if np.abs(out).max() > .94 else out
 out = out * .78   # -14 LUFS
 f = wave.open(sys.argv[2], "wb"); f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(out, -1, 1) * 32767).astype("<i2").tobytes()); f.close()
