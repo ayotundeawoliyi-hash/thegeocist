@@ -35,7 +35,7 @@ HANDS = {
     "crane": right(RC.remote, 134, (80, -15, 125, 220)), "driver": right(RC.mug, 140, (90, -5, 125, 215)), "barber": right(RC.scissors, 152, (85, -10, 110, 230)), "neighbor": right(RC.cane, 190, (85, 95, 145, 412)),
     "cop2": lambda w: (dict(k="telephone", item=RC.telephone, g=(-143, 236, 0, -1), box=(-222, 85, 155, 215)), dict(k="handset", item=RC.handset, g=(142, 96, 4, 1), box=(66, -22, 150, 235)))}
 if CAST is not RC.CAST: HANDS = X.HANDS
-_ring, _lid = RC.ring, RC.lid; LOOK = [0]
+_ring, _lid = RC.ring, RC.lid; LOOK = [0]; RC.LOOK = LOOK
 RC.ring = lambda d, x, y=-14, px=7, py=-6, r=26, p=6.4: _ring(d, x, y, px if not LOOK[0] else LOOK[0] * 13, py if not LOOK[0] else py * .4, r, p)
 RC.lid = lambda d, x, y=-14, a=0, look=2, r=12.5: _lid(d, x, y, a, look if not LOOK[0] else LOOK[0] * 9, r)
 def wrap(d, q, f): dy = q["dy"]; d.add(f'<g transform="translate(0,{dy}) scale(.97)">'); f(); d.add('</g>')
@@ -56,6 +56,11 @@ def soft_lit(path, box):
     t = np.clip((x[None, :] - .24) / .5 * .62 + y[:, None] * .42, 0, 1)[..., None]; c = a[..., :3] / 255; l = (c @ np.array([.3, .59, .11]))[..., None]; k = np.clip((l - .1) / .12, 0, 1)   # k: leave the ink alone
     if CAST is RC.CAST: c = l + (c - l) * .97; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .74) * k; L = np.array([1.03, 1.03, 1.02]) * (1 - t) + np.array([.93, .93, .97]) * t; b = 6
     else: c = l + (c - l) * 1.1; c = c * (1 - k) + np.power(np.clip(c, 0, 1), .80) * k; t = t * t * (3 - 2 * t); L = np.array([1.07, 1.06, 1.03]) * (1 - t) + (np.array([.90, .92, .97]) if "skull" in path else np.array([.80, .80, .90])) * t; b = 0   # the ship cast: bright on the lit side, deep on the other, strong colours
+    if CAST is not RC.CAST and "_torso" in path:   # painted roundness, measured from the edge of the cloth inwards: a pool of light high on the left, deep colour round the rim and low on the right. It multiplies, so ink stays ink
+        from PIL import ImageFilter; ys, xs = np.where(a[..., 3] > 128); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max(); w = (x1 - x0) / 2; h = y1 - y0
+        pad = int(w * .4); M = Image.fromarray(np.pad((a[..., 3] > 128).astype("uint8") * 255, pad)); e = np.clip((1 - np.asarray(M.filter(ImageFilter.GaussianBlur(w * .2))).astype(float)[pad:-pad, pad:-pad] / 255) * 2, 0, 1)
+        X, Y = np.meshgrid((np.arange(W) - (x0 + x1) / 2) / w, (np.arange(H) - y0) / h); pool = np.exp(-(((X + .24) / .5) ** 2 + ((Y - .44) / .34) ** 2)); low = np.exp(-(((X - .85) / .75) ** 2 + ((Y - .9) / .42) ** 2))
+        L = L * (1 + .24 * pool[..., None]) * (1 - np.array([.62, .60, .46]) * (e ** 1.25)[..., None]) * (1 - np.array([.34, .32, .22]) * low[..., None])
     a[..., :3] = np.clip(c * L * 255 + b, 0, 255); im = Image.fromarray(a.astype("uint8")); im = im.resize((round(W * .66), round(H * .66)), Image.LANCZOS) if path.rsplit("_", 1)[-1][:-4].isdigit() else im; im.save(path)
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); jobs = []; meta = {}

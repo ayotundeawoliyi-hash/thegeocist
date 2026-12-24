@@ -1,23 +1,89 @@
 """Cast of the Santa Claus ship short (1914), on the ORIGINAL stolen-road puppets: slim straight coats, flat faces, gloves, laced boots.
   captain  white peaked cap, long navy coat, grey moustache      salt / stoker  two sailors      alfie  the boy at the back      ruth  the girl who sends her puppy
 Run: python3 puppy_cast.py OUTDIR [NAMES] -> one picture per person and mood, and people.png"""
-import os, sys, subprocess
+import math, os, sys, subprocess
 import road_cast as RC
 from road_cast import V, C, INK, mix, ink, clean_shape, GOLD, line, st, SILVER, side_hair, peaked
 _s = V.stache; V.stache = RC.V.stache = lambda d, kind, c: None if kind == "none" else _s(d, kind, c)
-WH, NAVY = "#F7F3E8", "#4670C8"
+WH, NAVY = "#F7F3E8", "#3E63B6"
 btn = lambda d, x, y, r=8: d.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{GOLD}" {ink(4)}/><circle cx="{x-2}" cy="{y-2}" r="2.4" fill="#FFF0B8"/>')
-# ---- faces: the same eyes and mouths as the stolen-road cast, but nobody is ever without a mouth or eyebrows
-_eyes, _mouth = RC.eyes, RC.mouth
-BROWS = {"neutral": ((-37, 2), (-37, -2)), "happy": ((-46, -8), (-46, 8)), "laugh": ((-42, -10), (-42, 10)), "smug": ((-34, 8), (-43, 6)), "wink": ((-46, -8), (-36, 8)), "shock": ((-49, -8), (-49, 8)), "scared": ((-46, -20), (-46, 20)), "panic": ((-46, 16), (-46, -16)), "thinking": ((-37, 6), (-48, 8)), "blink": ((-36, 2), (-36, -2))}
-def eyes(d, m, brow):
-    d.add('<g transform="translate(0,5) scale(.95)">'); dr = RC.drop
-    if m == "sad": RC.drop = lambda *k, **q: None   # the tear is a moving part of the puppet (rpuppet.ts), not painted on
-    _eyes(d, m, brow); RC.drop = dr
-    if m in BROWS: RC.brow_(d, brow, *BROWS[m])
+# ---- faces: big plain shapes that read from far away: half-moon pupils hanging from a flat lid, wide rings, thick brows that do half the acting, mouths that lean to one side
+K = "#19131c"; _ln = lambda d, p, w=8: d.add(f'<path d="{p}" fill="none" stroke="{K}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
+_look = lambda: getattr(RC, "LOOK", [0])[0]
+def moon(d, x, y=-14, a=0, look=2, w=15, h=24):
+    """a heavy lid with a big solid half-moon hanging from it; the lid runs out thin at the outer end"""
+    l = _look() * 10 if _look() else look; o = 1 if x > 0 else -1; d.add(f'<g transform="translate({x},{y}) rotate({a})"><path d="M {l-w},0 C {l-w-1},{h*1.32:.1f} {l+w+1},{h*1.32:.1f} {l+w},0 Z" fill="{K}"/><path d="M {-o*25},-4.6 Q 0,-6 {o*30},-1.8 Q {o*32},0 {o*30},1.8 Q 0,5.4 {-o*25},4.6 Q {-o*30},0 {-o*25},-4.6 Z" fill="{K}"/></g>')
+def ring(d, x, y=-14, px=0, py=0, r=30, p=8.4, cut=0, a=0):
+    """a wide open eye, the line heavier over the top; cut = how far the lid comes down over it (0..1)"""
+    px, py = (_look() * 15, py * .4) if _look() else (px, py); g = f'<circle cx="{px}" cy="{py}" r="{p}" fill="{K}"/>'
+    if not cut: d.add(f'<g transform="translate({x},{y})"><circle r="{r}" fill="#fff"/>{g}<path fill-rule="evenodd" d="M {-r-2.6},1 A {r+2.6},{r+4.4} 0 1 1 {r+2.6},1 A {r+2.6},{r+2.2} 0 1 1 {-r-2.6},1 Z M {-r+2.6},1 A {r-2.6},{r-3.6} 0 1 1 {r-2.6},1 A {r-2.6},{r-2.8} 0 1 1 {-r+2.6},1 Z" fill="{K}"/></g>'); return
+    t = -r + 2 * r * cut; c = (r * r - t * t) ** .5; big = 1 if t < 0 else 0
+    d.add(f'<g transform="translate({x},{y}) rotate({a})"><path d="M {-c:.1f},{t:.1f} A {r},{r} 0 {big} 0 {c:.1f},{t:.1f} Z" fill="#fff" stroke="{K}" stroke-width="5.6" stroke-linejoin="round"/>{g}<path d="M {-c-4:.1f},{t:.1f} L {c+4:.1f},{t:.1f}" stroke="{K}" stroke-width="9.4" stroke-linecap="round"/></g>')
+def arc(d, x, y=-10, h=30, w=23): d.add(f'<path d="M {x-w-3},{y+2} Q {x},{y-h-8} {x+w+3},{y+2} Q {x+w+2},{y+6} {x+w-3},{y+4} Q {x},{y-h+9} {x-w+3},{y+4} Q {x-w-2},{y+6} {x-w-3},{y+2} Z" fill="{K}"/>')
+def brows(d, c, l, r):
+    """(height, tilt, arch) of each brow: a straight thick bar, well clear of the eye"""
+    for x, (y, a, k) in ((-37, l), (37, r)): d.add(f'<path d="M -19,{k*.5:.1f} Q 0,{-k*1.3:.1f} 19,{k*.5:.1f}" transform="translate({x},{y}) rotate({a})" fill="none" stroke="{mix(c, K, .52)}" stroke-width="10" stroke-linecap="round"/>')
+def cheeks(d): d.add('<g fill="#F08E8E" opacity=".5"><ellipse cx="-66" cy="22" rx="15" ry="9.5"/><ellipse cx="66" cy="22" rx="15" ry="9.5"/></g>')
+BROWS = {"neutral": ((-45, 1, 0), (-45, -1, 0)), "happy": ((-60, -7, 4), (-60, 7, 4)), "laugh": ((-53, -10, 4), (-53, 10, 4)), "smug": ((-37, 6, 0), (-54, 6, 4)), "proud": ((-46, -5, 3), (-46, 5, 3)), "wink": ((-60, -7, 4), (-42, 9, 2)), "shock": ((-64, -9, 5), (-64, 9, 5)),
+  "scared": ((-59, -22, 2), (-59, 22, 2)), "panic": ((-48, 20, 0), (-48, -20, 0)), "sad": ((-47, -24, 0), (-47, 24, 0)), "confused": ((-36, 8, 0), (-63, 8, 6)), "suspicious": ((-35, 8, 0), (-35, -8, 0)), "thinking": ((-55, 7, 0), (-62, 8, 5)), "angry": ((-38, 22, 0), (-38, -22, 0)), "yell": ((-39, 25, 0), (-39, -25, 0)), "grit": ((-36, 27, 0), (-36, -27, 0)), "blink": ((-43, 1, 0), (-43, -1, 0))}
+def eyes(d, m, brow):   # the tear is a moving part of the puppet (rpuppet.ts), never painted on
+    L, R = -36, 36; d.add('<g transform="translate(0,7) scale(.95)">')
+    if m in ("happy", "laugh", "smug", "proud", "wink"): cheeks(d)
+    if m in ("happy", "wink"): ring(d, L, -14, 6, -4)
+    if m == "happy": ring(d, R, -14, 6, -4)
+    elif m == "wink": arc(d, R, -6, 24)
+    elif m == "neutral": moon(d, L); moon(d, R)
+    elif m == "laugh": arc(d, L, -4, 36); arc(d, R, -4, 36)
+    elif m == "smug": moon(d, L, -13, 4, 7, 14, 19); moon(d, R, -16, -4, 7, 14, 23)
+    elif m == "proud": _ln(d, "M -57,-16 Q -34,6 -11,-16"); _ln(d, "M 11,-16 Q 34,6 57,-16")
+    elif m == "shock": ring(d, L, -15, 0, 0, 31, 6); ring(d, R, -15, 0, 0, 31, 6)
+    elif m == "scared": ring(d, L, -12, 0, 11, 30, 5.4); ring(d, R, -12, 0, 11, 30, 5.4); RC.drop(d, 82, -36, k=1.35)
+    elif m == "panic": _ln(d, "M -58,-31 L -19,-13 L -58,5", 8.6); _ln(d, "M 58,-31 L 19,-13 L 58,5", 8.6); RC.drop(d, 82, -44, k=1.35); RC.drop(d, -84, -30, k=1.1)
+    elif m == "sad": ring(d, L, -10, 2, 8, 25, 9, .34, -13); ring(d, R, -10, 2, 8, 25, 9, .34, 13)
+    elif m == "confused": moon(d, L, -10, 4, 3); ring(d, R, -14, 2, 0, 31, 7.4)
+    elif m == "suspicious": moon(d, L, -10, 4, 11, 12, 15); moon(d, R, -10, -4, 11, 12, 15)
+    elif m == "thinking": ring(d, L, -12, 11, -14, 30, 8); ring(d, R, -12, 11, -14, 30, 8)
+    elif m == "angry": moon(d, L, -13, 15, 6, 15, 21); moon(d, R, -13, -15, -2, 15, 21)
+    elif m == "yell": ring(d, L, -9, 5, 5, 25, 7, .3, 20); ring(d, R, -9, -5, 5, 25, 7, .3, -20)
+    elif m == "grit": moon(d, L, -10, 20, 6, 13, 16); moon(d, R, -10, -20, -2, 13, 16)
+    elif m == "blink": _ln(d, "M -58,-11 Q -34,0 -10,-11"); _ln(d, "M 10,-11 Q 34,0 58,-11")
+    if m in BROWS: brows(d, brow, *BROWS[m])
     d.add('</g>')
-LINES = {"neutral": "M -19,62 Q 3,67 24,61", "blink": "M -19,62 Q 3,67 24,61", "happy": "M -25,54 Q 4,83 32,53", "wink": "M -25,54 Q 4,83 32,53", "smug": "M -14,63 Q 14,75 33,53 M 28,46 L 39,56", "proud": "M -21,57 Q 3,75 26,57", "sad": "M -21,71 Q 3,52 26,71", "confused": "M -23,62 Q -9,73 3,63 T 28,59", "suspicious": "M -17,67 Q 4,65 27,58", "thinking": "M -10,65 Q 8,56 27,63", "angry": "M -21,70 Q 3,54 26,70", "t0": "M -17,62 Q 4,67 23,61"}
-def mouth(d, m): RC.ln(d, LINES[m], 7.6) if m in LINES else _mouth(d, m)
+def grin(d, w, h, t=52, x=5, a=-7):
+    """an open mouth: flat on top, deep below, leaning to one side; teeth, dark, tongue"""
+    c = w / 2; p = f"M {-c},{1} Q 0,-3 {c},{-1} Q {c+3},{h*.5:.1f} {c*.52:.1f},{h*.88:.1f} Q 0,{h*1.12:.1f} {-c*.56:.1f},{h*.84:.1f} Q {-c-2},{h*.46:.1f} {-c},1 Z"; d.add(f'<g transform="translate({x},{t}) rotate({a})">'); cid = d.clip(f'<path d="{p}"/>')
+    d.add(f'<path d="{p}" fill="#3E1520"/><g clip-path="url(#{cid})"><path d="M {-c-4},-6 L {c+4},-6 L {c-3},{h*.25:.1f} Q 0,{h*.33:.1f} {-c+3},{h*.26:.1f} Z" fill="#FFFDF8"/><ellipse cx="2" cy="{h*1.02:.1f}" rx="{c*.62:.1f}" ry="{h*.36:.1f}" fill="#D9606C"/></g><path d="{p}" fill="none" stroke="{K}" stroke-width="7.4" stroke-linejoin="round"/></g>')
+def hole(d, rx, ry, y=66, x=5): d.add(f'<g transform="translate({x},{y}) rotate(-4)"><ellipse rx="{rx}" ry="{ry}" fill="#3E1520"/><ellipse cy="{ry*.62:.1f}" rx="{rx*.6:.1f}" ry="{ry*.3:.1f}" fill="#D9606C"/><ellipse rx="{rx}" ry="{ry}" fill="none" stroke="{K}" stroke-width="7.4"/></g>')
+def teeth(d, w, h, y=68, x=4, a=0, wob=0):
+    c, b = w / 2, h / 2; p = f"M {-c+9},{-b} Q 0,{-b-3+wob} {c-9},{-b} Q {c+3},{-b} {c},{1+wob} Q {c+1},{b} {c-10},{b} Q 0,{b+3-wob} {-c+10},{b} Q {-c-2},{b} {-c},{1-wob} Q {-c-2},{-b} {-c+9},{-b} Z"
+    d.add(f'<g transform="translate({x},{y}) rotate({a})"><path d="{p}" fill="#FFFDF8"/><path d="M {-c+2},{wob*.5} Q 0,{2-wob} {c-2},{wob*.5} ' + " ".join(f"M {-c+k*w/6:.1f},{-b+1} L {-c+k*w/6:.1f},{b-1}" for k in range(1, 6)) + f'" fill="none" stroke="{K}" stroke-width="3"/><path d="{p}" fill="none" stroke="{K}" stroke-width="7.4" stroke-linejoin="round"/></g>')
+LINES = {"neutral": "M -20,63 Q 4,66 26,60", "blink": "M -20,63 Q 4,66 26,60", "happy": "M -29,53 Q 4,90 36,51 M -34,56 L -25,49 M 32,47 L 41,54", "wink": "M -27,55 Q 6,90 36,50 M 31,46 L 41,54", "smug": "M -13,66 Q 18,79 38,50 M 31,43 L 45,54", "proud": "M -25,57 Q 3,81 31,56 M -30,60 L -21,53 M 27,52 L 36,59", "sad": "M -26,78 Q 3,47 31,76", "confused": "M -27,64 Q -13,52 0,65 T 31,60",
+  "suspicious": "M -18,70 Q 6,67 31,57", "thinking": "M -8,69 Q 12,54 31,64", "angry": "M -28,76 Q 3,50 32,74", "scared": "M -31,68 Q -23,55 -15,67 T 1,67 T 17,67 T 33,66", "t0": "M -18,62 Q 4,68 25,60"}
+def mouth(d, m):
+    if m in LINES: _ln(d, LINES[m], 8.4)
+    elif m == "laugh": grin(d, 72, 44, 49)
+    elif m == "shock": hole(d, 15, 21, 70)
+    elif m == "panic": teeth(d, 64, 27, 69, 4, 3, 5)
+    elif m == "grit": teeth(d, 66, 28, 68, 4, -3)
+    elif m == "yell": grin(d, 60, 50, 47, 5, 4)
+RC.hole = lambda d, rx, ry, y=66, x=4: hole(d, rx + 2, ry + 3, y); RC.grin = lambda d, w, h, t=52: grin(d, w * 1.2, h * 1.25, t - 1)   # the talking mouths
+MO = {"walrus": ("M 0,30 C -10,20 -30,22 -40,33 C -46,39 -52,38 -56,31 C -61,43 -52,53 -38,52 C -22,52 -8,49 0,42 C 8,49 22,52 38,52 C 52,53 61,43 56,31 C 52,38 46,39 40,33 C 30,22 10,20 0,30 Z", ("M -12,33 Q -26,36 -36,44", "M -10,40 Q -20,44 -28,47", "M 12,33 Q 26,36 36,44", "M 10,40 Q 20,44 28,47")),
+  "bushy": ("M 0,27 C -12,20 -32,23 -41,38 C -45,45 -46,51 -43,55 L -34,51 L -28,56 L -19,50 L -11,55 L -3,49 L 4,55 L 12,50 L 20,56 L 28,51 L 35,55 L 43,54 C 46,49 45,44 41,38 C 32,23 12,20 0,27 Z", ("M -10,30 L -17,43", "M -24,31 L -31,44", "M 10,30 L 17,43", "M 24,31 L 31,44", "M 0,33 L 0,42")),
+  "droop": ("M 0,28 C -12,21 -34,24 -43,42 C -47,52 -48,62 -45,71 C -38,68 -34,60 -30,51 C -20,51 -8,48 0,42 C 8,48 20,51 30,51 C 34,60 38,68 45,71 C 48,62 47,52 43,42 C 34,24 12,21 0,28 Z", ("M -12,32 Q -30,35 -39,55", "M 12,32 Q 30,35 39,55"))}
+def stache(d, kind, c):
+    if kind == "none": return
+    p, L = MO[kind]; cid = d.clip(f'<path d="{p}"/>'); d.add(f'<path d="{p}" fill="{c}"/><g clip-path="url(#{cid})"><path d="M -60,56 Q 0,44 60,56 L 60,80 L -60,80 Z" fill="{K}" opacity=".28"/><path d="M -50,30 Q -24,18 -4,31" fill="none" stroke="#fff" stroke-width="6" opacity=".3"/></g>' + "".join(f'<path d="{l}" fill="none" stroke="{mix(c, K, .5)}" stroke-width="3" stroke-linecap="round"/>' for l in L) + f'<path d="{p}" fill="none" stroke="{K}" stroke-width="6" stroke-linejoin="round"/>')
+V.stache = RC.V.stache = stache
+def egg(top, bot, wt, wb, b=0, rt=40, rb=66):
+    """the body: round shoulders, widest low down, a full round belly underneath - no skirt edge anywhere"""
+    L, R, n = [], [], 90
+    for k in range(n + 1):
+        u = .5 - .5 * math.cos(math.pi * k / n); hw = half(u, wt, wb); v = max(0, (u - .62) / .38); hw *= max(0, 1 - v ** 2.7) ** (1 / 2.2); y = top + u * (bot + 6 - top)
+        if y < top + rt: t = (top + rt - y) / rt; hw -= .7 * hw * (1 - math.sqrt(max(0, 1 - t * t)))
+        L.append(f"{-hw:.1f},{y:.1f}"); R.append(f"{hw:.1f},{y:.1f}")
+    return "M " + " L ".join(L + R[::-1]) + " Z"
+def half(u, wt, wb): e = min(1, u / .72); e = e * e * (3 - 2 * e) * .55 + math.sin(e * math.pi / 2) * .45; return (wt + (wb * 1.05 - wt) * e) / 2
+V.tube = egg
 RC.eyes, RC.mouth = eyes, mouth; V.face = RC.face
 # ---- hats and hair
 def anchor(d): d.add(f'<ellipse cx="0" cy="-111" rx="26" ry="23" fill="#2A4078" {ink(5.5)}/><g fill="none" stroke="{GOLD}" stroke-width="5" stroke-linecap="round"><circle cx="0" cy="-124" r="3.6" stroke-width="3.4"/><path d="M 0,-119 L 0,-97 M -7,-115 L 7,-115 M -12,-106 Q -10,-97 0,-96 Q 10,-97 12,-106"/></g>')
@@ -82,14 +148,14 @@ def hang(d, q):
 FRE, STU = ("F", "#D98A52"), ("S", "#A9A0A8"); NO = ("none", "#000000")
 PUP = {
     "captain": person(NAVY, bridge, (170, 246), 398, captain_cap, "suspicious", "#8F8794", ("walrus", "#D8D2DA"), "#3C3A48", NAVY, ("#F4F1EA", "#E8C24A"), None, 38, (0, 2, -3)),
-    "salt": person(NAVY, sailor, (142, 204), 390, dixie("#B9622C"), "shock", "#B9622C", NO, "#4A3A3A", NAVY, ("#F0B9A0", "#2F4F8E"), None, 33, (2, 2, 4), FRE),
-    "stoker": person(NAVY, sailor, (198, 288), 352, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 50, (-2, 3, -4), STU),
-    "alfie": person("#4F9A6C", woolly, (144, 192), 330, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
-    "ruth": person("#F2B8BC", nightgown, (134, 208), 326, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
-    "nightb": person("#F2B8BC", nightgown, (136, 196), 330, lambda d: None, "scared", "#6B4630", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 30, (0, 2, 4), FRE),   # the boy in bed (puppy_kids.py turns the red to blue)
+    "salt": person(NAVY, sailor, (148, 214), 394, dixie("#B9622C"), "shock", "#B9622C", NO, "#4A3A3A", NAVY, ("#F0B9A0", "#2F4F8E"), None, 33, (2, 2, 4), FRE),
+    "stoker": person(NAVY, sailor, (200, 288), 366, dixie("#3A2C26"), "smug", "#3A2C26", ("bushy", "#3A2C26"), "#4A3A3A", NAVY, ("#D79A78", "#2F4F8E"), None, 50, (-2, 3, -4), STU),
+    "alfie": person("#4F9A6C", woolly, (148, 206), 352, boy_cap, "sad", "#6B4630", NO, "#7A4A28", "#4F9A6C", ("#F0B9A0", "#3C7A58"), None, 30, (0, 2, 4), FRE),
+    "ruth": person("#F2B8BC", nightgown, (138, 214), 348, girl_hair, "neutral", "#A8742A", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 27, (0, 2, -4), FRE),
+    "nightb": person("#F2B8BC", nightgown, (140, 206), 340, lambda d: None, "scared", "#6B4630", NO, "#A8505A", "#F2B8BC", ("#F0B9A0", "#FFFAF2"), None, 30, (0, 2, 4), FRE),   # the boy in bed (puppy_kids.py turns the red to blue)
     # townspeople of Devonport
-    "nell": person("#A8485A", lambda d, t, b: None, (146, 246), 372, lambda d: None, "happy", "#7A4A2C", NO, "#4A3040", "#A8485A", ("#5A4668", "#F1E4CC"), None, 34, (1, 2, 3)),
-    "docker": person("#5A6880", lambda d, t, b: None, (186, 262), 370, boy_cap, "neutral", "#5A4638", ("bushy", "#5A4638"), "#5A4030", "#4A5568", ("#D79A78", "#F1E6D2"), None, 42, (-2, 3, -4), STU),
+    "nell": person("#A8485A", lambda d, t, b: None, (150, 242), 382, lambda d: None, "happy", "#7A4A2C", NO, "#4A3040", "#A8485A", ("#5A4668", "#F1E4CC"), None, 34, (1, 2, 3)),
+    "docker": person("#5A6880", lambda d, t, b: None, (186, 262), 378, boy_cap, "neutral", "#5A4638", ("droop", "#5A4638"), "#5A4030", "#4A5568", ("#D79A78", "#F1E6D2"), None, 42, (-2, 3, -4), STU),
 }
 # ---- back views (drawn in FRONT orientation, the puppet mirrors itself when it turns)
 from road_backs import nape, h_peak, folds, seam

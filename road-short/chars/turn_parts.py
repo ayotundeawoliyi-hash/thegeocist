@@ -127,7 +127,7 @@ def h_night(d, th):
     if front: tail()
 HEAD = {"nightb": h_night, "captain": h_captain, "salt": h_dixie("#B9622C"), "stoker": h_dixie("#3A2C26"), "alfie": h_boy, "ruth": h_girl, "nell": h_nell, "docker": h_docker}
 # ---------------------------------------------------------------- clothes: fit(th, w) gives the drawing V.draw wants
-def Rt(w, top, bot): return lambda y: (w[0] + (w[1] - w[0]) * max(0, min(1, (y - top) / (bot - top)))) / 2 * 1.02
+def Rt(w, top, bot): return lambda y: PC.half(max(0, min(1, (y - top) / (bot + 6 - top))), *w) * 1.03
 def f_coat(th, w):
     def f(d, top, bot):
         p = Pr(th, Rt(w, top, bot)); top += 14; lt, dk = mix(NAVY, "#ffffff", .12), mix(NAVY, INK, .3); F, B = p.front, lambda P: p.front(P, True)
@@ -211,6 +211,8 @@ def worn(fit, th, w):
             d.add(f'<g opacity="{op}">')
             for l, a, b, s in ((-64, .30, .06, 7), (-40, .16, .05, -4), (36, .22, .05, 5), (72, .34, .07, -8), (112, .2, .05, 6), (150, .28, .06, -6), (200, .24, .05, 6), (246, .32, .06, -7)): p.ln(d, [(l + dx, bot - h * b), (l + dx + s * .4, bot - h * (a + b) * .5), (l + dx + s, bot - h * a)], c, wd)
             d.add('</g>')
+        b = w[1] / 2   # a few pencil strokes in the dark (the roundness itself is painted in road_puppet.soft_lit)
+        d.add(f'<g opacity=".5" stroke="{INK}" stroke-width="3" stroke-linecap="round" fill="none">' + "".join(f'<path d="M {b*(.62+.07*i):.0f},{bot-h*(.2+.055*i):.0f} l {-9-i},{13+i}"/>' for i in range(5)) + "".join(f'<path d="M {-b*(.7-.06*i):.0f},{bot-h*(.17-.02*i):.0f} l 8,11"/>' for i in range(3)) + '</g>')
         d.add('<g opacity=".5">')
         for l, y in ((-66, .40), (-59, .43), (58, .62), (65, .65), (128, .45), (214, .4)): p.ln(d, [(l, top + h * y), (l + 9, top + h * (y - .085))], "#ffffff", 3.6)
         d.add('</g>')
@@ -218,6 +220,6 @@ def worn(fit, th, w):
 def frames(n, doc, add, TB, HB):
     q = PC.PUP[n]
     for th in range(0, 360, STEP):
-        k = f"{n}_t{th}"; V.P[k] = dict(q, fit=worn(FIT[n](th, q["w"]), th, q["w"])); add(f"torso_{th}", V.draw(k, torso=True), TB, (0, 0)); d = doc(f"{n}h{th}", HB); marks(d, n, th); d.add('<g transform="translate(0,0) scale(1.0)">'); HEAD[n](d, th); d.add('</g>'); add(f"hat_{th}", d, HB, (0, 75))
+        k = f"{n}_t{th}"; V.P[k] = dict(q, fit=worn(FIT[n](th, q["w"]), th, q["w"])); add(f"torso_{th}", V.draw(k, torso=True), TB, (0, 0)); d = doc(f"{n}h{th}", HB); marks(d, n, th); d.add(f'<g transform="translate(0,{0 if n in ("ruth", "nightb") else -9}) scale(1.0)">'); HEAD[n](d, th); d.add('</g>'); add(f"hat_{th}", d, HB, (0, 75))
         if n == "salt": d = doc(f"{n}r{th}", HB); marks(d, n, th); mop(d, th, "#B9622C"); add(f"hair_{th}", d, HB, (0, 75))   # his hat jumps off his head once: the hair that was under it
-    if n == "salt": d = doc(f"{n}cap", HB); h_dixie(None)(d, 0); add("cap", d, HB, (0, 75))
+    if n == "salt": d = doc(f"{n}cap", HB); d.add('<g transform="translate(0,-9)">'); h_dixie(None)(d, 0); d.add("</g>"); add("cap", d, HB, (0, 75))
