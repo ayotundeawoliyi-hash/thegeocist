@@ -1,0 +1,140 @@
+[
+ {
+  "role": "N",
+  "text": "A man got a free package every single day, and it drove him crazy.",
+  "s": 0.0,
+  "e": 3.603
+ },
+ {
+  "role": "N",
+  "text": "It starts with a phone case. For the wrong phone.",
+  "s": 3.954,
+  "e": 6.287
+ },
+ {
+  "role": "N",
+  "text": "Then a hairbrush. Then a bag of seeds with no label.",
+  "s": 6.414,
+  "e": 9.012
+ },
+ {
+  "role": "N",
+  "text": "Nobody in the house ordered a thing. So who's sending them?",
+  "s": 9.139,
+  "e": 11.875
+ },
+ {
+  "role": "N",
+  "text": "Dad calls the store.",
+  "s": 12.001,
+  "e": 13.068
+ },
+ {
+  "role": "K",
+  "text": "Sir, there's no order in your name.",
+  "s": 13.194,
+  "e": 14.694
+ },
+ {
+  "role": "N",
+  "text": "So he calls the police.",
+  "s": 14.82,
+  "e": 15.978
+ },
+ {
+  "role": "C",
+  "text": "Someone keeps sending you free stuff?",
+  "s": 16.104,
+  "e": 17.706
+ },
+ {
+  "role": "D",
+  "text": "Yes!",
+  "s": 17.832,
+  "e": 18.343
+ },
+ {
+  "role": "C",
+  "text": "And the crime is...?",
+  "s": 18.469,
+  "e": 19.431
+ },
+ {
+  "role": "N",
+  "text": "The boxes keep coming. Batteries. A flashlight. Forty rubber bands.",
+  "s": 19.828,
+  "e": 23.437
+ },
+ {
+  "role": "N",
+  "text": "By the end of the month, the car doesn't fit in the garage.",
+  "s": 23.564,
+  "e": 26.299
+ },
+ {
+  "role": "N",
+  "text": "The neighbors think he's opening a shop.",
+  "s": 26.425,
+  "e": 28.102
+ },
+ {
+  "role": "N",
+  "text": "So one night, Dad hides by the door with a flashlight.",
+  "s": 28.229,
+  "e": 30.912
+ },
+ {
+  "role": "N",
+  "text": "At six in the morning, the mailman walks up... drops a box... and waves.",
+  "s": 31.039,
+  "e": 34.85
+ },
+ {
+  "role": "N",
+  "text": "The return address? A warehouse across the country.",
+  "s": 34.977,
+  "e": 37.556
+ },
+ {
+  "role": "N",
+  "text": "You see, in that warehouse, a seller sits in a room full of boxes. And every label has Dad's address.",
+  "s": 37.907,
+  "e": 43.381
+ },
+ {
+  "role": "N",
+  "text": "He ships one more... opens his laptop... and types.",
+  "s": 43.508,
+  "e": 46.248
+ },
+ {
+  "role": "S",
+  "text": "Five stars. Perfect fit. My whole family loves it.",
+  "s": 46.374,
+  "e": 49.331
+ },
+ {
+  "role": "N",
+  "text": "Verified buyer.",
+  "s": 49.458,
+  "e": 50.458
+ },
+ {
+  "role": "N",
+  "text": "Because a box that really arrived makes a fake customer look real.",
+  "s": 50.809,
+  "e": 54.115
+ },
+ {
+  "role": "N",
+  "text": "So the boxes never stop.",
+  "s": 54.242,
+  "e": 55.647
+ },
+ {
+  "role": "N",
+  "text": "And online, Dad has now written four hundred five-star reviews... for things he never ordered.",
+  "s": 55.953,
+  "e": 61.0
+ }
+]

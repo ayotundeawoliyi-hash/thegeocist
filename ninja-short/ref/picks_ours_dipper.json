@@ -1,0 +1,7 @@
+{
+ "faces_close": {"dipper": ["s02_0.jpg", "s02_1.jpg", "s15_1.jpg", "s09_1.jpg", "s01_0.jpg"]},
+ "rich_interior": {"dipper": ["s04_0.jpg", "s04_1.jpg", "s10_0.jpg", "s10_1.jpg", "s14_0.jpg", "s14_1.jpg"]},
+ "night_outdoor": {"dipper": ["s16_0.jpg", "s16_1.jpg", "s17_0.jpg", "s17_1.jpg", "s18_0.jpg", "s18_1.jpg"]},
+ "trees": {"dipper": ["s00_0.jpg", "s00_1.jpg", "s13_0.jpg", "s13_1.jpg"]},
+ "crowd": {"dipper": ["s06_0.jpg", "s06_1.jpg", "s03_0.jpg", "s19_0.jpg"]}
+}

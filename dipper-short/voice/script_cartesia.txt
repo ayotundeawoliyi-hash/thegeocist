@@ -1,0 +1,37 @@
+THE DIPPER - voice script for Cartesia (about 220 words, aim for 58-60 s)
+The <break time="300ms"/> tags are short pauses. If your Cartesia voice reads them out loud, delete them.
+If the take runs past 60 s, raise the speed a little rather than cutting lines.
+
+----- paste from here -----
+
+He built a jet for the air force, and it couldn't fly in a straight line.
+
+"It's bouncing like a yo-yo!" the general yelled.
+
+The engineer just smirked. "Good."
+
+So why would anyone want a wobbly jet?
+
+The air force wanted a jet that could sneak past enemy radar. Two companies would each build one. Apex Skyworks, with three hundred engineers... and Lowe and Sons, with one guy in a hard hat.
+
+Apex's jet flew high, fast, and perfectly straight, with the general's name on the nose in gold.
+
+The general called it perfect. Then he slapped a sticker on the other one. "The Dipper." Its pilot never flew without a sick bag.
+
+Then came the war game. The golden jet got spotted miles away. Practice missile. Splat.
+
+The next day, two more. Splat. Splat. Apex called it bad luck. <break time="300ms"/>
+
+But here's the strange part. The dipper crossed the border twenty times, and the radar never blinked once.
+
+So the general flew the golden jet himself. Higher. Faster. And a paint missile turned his name bright pink. <break time="300ms"/>
+
+You see, radar sees in straight lines, like a flashlight. It can't see behind a hill. Fly high, and you're lit up for miles. Dip behind every hill, and you stay in the shadows. <break time="300ms"/>
+
+The next morning, the general ordered ten more jets that can't fly straight... and a lot more sick bags.
+
+----- to here -----
+
+Plain version (no tags):
+
+He built a jet for the air force, and it couldn't fly in a straight line. "It's bouncing like a yo-yo!" the general yelled. The engineer just smirked. "Good." So why would anyone want a wobbly jet? The air force wanted a jet that could sneak past enemy radar. Two companies would each build one. Apex Skyworks, with three hundred engineers... and Lowe and Sons, with one guy in a hard hat. Apex's jet flew high, fast, and perfectly straight, with the general's name on the nose in gold. The general called it perfect. Then he slapped a sticker on the other one. "The Dipper." Its pilot never flew without a sick bag. Then came the war game. The golden jet got spotted miles away. Practice missile. Splat. The next day, two more. Splat. Splat. Apex called it bad luck. But here's the strange part. The dipper crossed the border twenty times, and the radar never blinked once. So the general flew the golden jet himself. Higher. Faster. And a paint missile turned his name bright pink. You see, radar sees in straight lines, like a flashlight. It can't see behind a hill. Fly high, and you're lit up for miles. Dip behind every hill, and you stay in the shadows. The next morning, the general ordered ten more jets that can't fly straight... and a lot more sick bags.

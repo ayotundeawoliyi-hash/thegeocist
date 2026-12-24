@@ -1,0 +1,25 @@
+BOSON AI VOICE STUDIO (Higgs Audio) - ice oranges, script v2
+Make 1 narrator take + 5 short character takes. Fast, steady, upbeat storyteller pace (about 60 s for the narrator block).
+
+=== NARRATOR (one voice, one take) ===
+To save his oranges from freezing, this farmer covered them in ice. You see, it's the coldest night in years, and one hard freeze can wipe out the whole harvest. Next door, his neighbor lights fires between every row. But the farmer just turns on his sprinklers.
+By midnight, every orange on his side is glazed in ice, like a candy apple. So the neighbor calls his buddies over to watch. They bring snacks.
+At three in the morning, the pump chokes, and the farmer sprints out in his pajamas to keep the water running.
+At sunrise, he cracks the ice open... and the orange inside is perfectly fine. Next door, the neighbor's oranges are frozen solid.
+So, why does this keep happening? Well, it's called latent heat. When water freezes, it gives off heat. As long as new ice keeps forming, the orange stays at thirty-two degrees, and its sugary juice won't freeze until about twenty-eight. Ever clicked a reusable hand warmer? The liquid turns into crystals, and it gets hot. Same trick.
+Meanwhile, the buddies found a new snack. The neighbor's oranges.
+Next cold night, the neighbor's sprinklers come on first. And the fires? He uses them to warm his hands.
+
+=== NEIGHBOR (one voice, three takes) ===
+1  You're watering them? It's freezing!
+2  He's making orange popsicles! <|sfx:laughter|>
+3  Wait... what?
+
+=== FARMER (one take) ===
+4  Don't you dare.
+
+=== BUDDY (one take) ===
+5  <|emotion:amusement|> Popsicle?
+
+Where the character lines go: 1 after "turns on his sprinklers", 2 after "They bring snacks", 4 after "keep the water running",
+3 after "frozen solid", 5 after "The neighbor's oranges."

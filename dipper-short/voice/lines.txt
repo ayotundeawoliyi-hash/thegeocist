@@ -1,0 +1,19 @@
+N|He built a jet for the air force, and it couldn't fly in a straight line.
+G|It's bouncing like a yo-yo!
+N|the general yelled.
+E|Good.
+N|he said.
+N|So why would anyone want a jet that wobbles?
+P|0.2
+N|The air force needed a jet that could sneak past enemy radar. Two engineers would each build one, and the loser would never build another.
+N|The first engineer's jet flew high, fast and perfectly straight, with the general's name painted on the nose in gold.
+N|The general called it perfect, and the other one "the dipper," because its pilot never flew without a sick bag.
+N|Then came the war game. The golden jet was spotted miles away. Practice missile. Splat.
+N|The next day, two more. Splat. Splat.
+P|0.2
+N|But here's the strange part. The dipper had crossed the border twenty times, and the radar screen hadn't blinked once.
+N|So the general flew the golden jet himself. Higher. Faster. And a paint missile turned his golden name bright pink.
+P|0.2
+N|You see, radar sees in straight lines, like a flashlight. It can't see behind a hill. Fly high, and you're lit up for miles. But dip behind every hill, and you stay in the shadows.
+P|0.2
+N|The next morning, the general ordered ten more dippers, and a lot more sick bags.

@@ -1,0 +1,92 @@
+[
+ {
+  "role": "N",
+  "text": "He built a jet for the air force, and it couldn't fly in a straight line.",
+  "s": 0.0,
+  "e": 3.193
+ },
+ {
+  "role": "G",
+  "text": "It's bouncing like a yo-yo!",
+  "s": 3.324,
+  "e": 4.612
+ },
+ {
+  "role": "N",
+  "text": "the general yelled.",
+  "s": 4.742,
+  "e": 5.603
+ },
+ {
+  "role": "E",
+  "text": "Good.",
+  "s": 5.733,
+  "e": 6.173
+ },
+ {
+  "role": "N",
+  "text": "he said.",
+  "s": 6.303,
+  "e": 6.827
+ },
+ {
+  "role": "N",
+  "text": "So why would anyone want a jet that wobbles?",
+  "s": 6.957,
+  "e": 8.909
+ },
+ {
+  "role": "N",
+  "text": "The air force needed a jet that could sneak past enemy radar. Two engineers would each build one, and the loser would never build another.",
+  "s": 9.225,
+  "e": 15.848
+ },
+ {
+  "role": "N",
+  "text": "The first engineer's jet flew high, fast and perfectly straight, with the general's name painted on the nose in gold.",
+  "s": 15.979,
+  "e": 21.887
+ },
+ {
+  "role": "N",
+  "text": "The general called it perfect, and the other one \"the dipper,\" because its pilot never flew without a sick bag.",
+  "s": 22.017,
+  "e": 26.939
+ },
+ {
+  "role": "N",
+  "text": "Then came the war game. The golden jet was spotted miles away. Practice missile. Splat.",
+  "s": 27.069,
+  "e": 31.385
+ },
+ {
+  "role": "N",
+  "text": "The next day, two more. Splat. Splat.",
+  "s": 31.515,
+  "e": 33.189
+ },
+ {
+  "role": "N",
+  "text": "But here's the strange part. The dipper had crossed the border twenty times, and the radar screen hadn't blinked once.",
+  "s": 33.505,
+  "e": 38.862
+ },
+ {
+  "role": "N",
+  "text": "So the general flew the golden jet himself. Higher. Faster. And a paint missile turned his golden name bright pink.",
+  "s": 38.992,
+  "e": 44.886
+ },
+ {
+  "role": "N",
+  "text": "You see, radar sees in straight lines, like a flashlight. It can't see behind a hill. Fly high, and you're lit up for miles. But dip behind every hill, and you stay in the shadows.",
+  "s": 45.202,
+  "e": 53.878
+ },
+ {
+  "role": "N",
+  "text": "The next morning, the general ordered ten more dippers, and a lot more sick bags.",
+  "s": 54.194,
+  "e": 58.0
+ }
+]

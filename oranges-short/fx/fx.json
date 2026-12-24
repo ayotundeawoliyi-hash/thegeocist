@@ -1,0 +1,693 @@
+{
+ "kit": "oranges-short 2D effects (Rick's Clips techniques)",
+ "fps": 30,
+ "png_scale": 1.0,
+ "ink": "#241726",
+ "spaces": {
+  "body": {
+   "what": "pixels of the character PNGs (iceland-short/public/oranges/chars/*_body_*.png: base 800x1000 at scale 1.5 = 1200x1500)",
+   "head_center": [
+    600.0,
+    372.0
+   ],
+   "head_width": 400.0,
+   "hip_y": 905.0,
+   "sole_y": 1432.0,
+   "how": "scale the effect card exactly like the body card and put its anchor on the named body point; drawn for face_dir +1, mirror for -1"
+  },
+  "frame": {
+   "what": "pixels of a 1080x1920 frame at a medium framing",
+   "how": "scale with the shot"
+  }
+ },
+ "registers": "P096: soft volumes (breath, dust, smoke) have no outline; accents (drop, glint, crack, flame, marks) are flat with hard edges; halos are additive glows",
+ "density": "P094: effects in ~3 of 4 shots, 7-14 effect moments per minute, mostly small (P101); first and last shot carry effects, the last the most (P097)",
+ "effects": [
+  {
+   "name": "sweat_drop",
+   "frames": 34,
+   "fps": 30,
+   "duration_s": 1.133,
+   "png": "frames/sweat_drop/sweat_drop_%03d.png",
+   "svg": "frames/sweat_drop/sweat_drop_%03d.svg",
+   "size": [
+    640,
+    640
+   ],
+   "anchor": [
+    320.0,
+    320.0
+   ],
+   "space": "body",
+   "attach": "head_center",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P154 P090 P064",
+   "use": "nervous / startled beat: neighbour at 'Wait... what?', farmer at the choking pump",
+   "notes": "Fire within 3 frames of the eye change (ring / wide eyes). Sits on the facing-side temple, below any brim; mirror for face_dir -1. Hold a frame or cut early if the beat is shorter."
+  },
+  {
+   "name": "shake_lines",
+   "frames": 6,
+   "fps": 30,
+   "duration_s": 0.2,
+   "png": "frames/shake_lines/shake_lines_%03d.png",
+   "svg": "frames/shake_lines/shake_lines_%03d.svg",
+   "size": [
+    600,
+    480
+   ],
+   "anchor": [
+    300.0,
+    240.0
+   ],
+   "space": "body",
+   "attach": "head_center",
+   "loop": true,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P093",
+   "use": "strain / anger: the farmer cranking the choked pump, 'Don't you dare'",
+   "notes": "Loop for as long as the strain lasts; also jitter the WHOLE figure (body+head+face+this) by figure_jitter_px (px in a 1080-wide frame, per frame, looping) while the pose holds.",
+   "figure_jitter_px": [
+    [
+     2,
+     0
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     -1
+    ],
+    [
+     -2,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     -2,
+     -1
+    ]
+   ]
+  },
+  {
+   "name": "startle_pop",
+   "frames": 12,
+   "fps": 30,
+   "duration_s": 0.4,
+   "png": "frames/startle_pop/startle_pop_%03d.png",
+   "svg": "frames/startle_pop/startle_pop_%03d.svg",
+   "size": [
+    760,
+    520
+   ],
+   "anchor": [
+    380.0,
+    300.0
+   ],
+   "space": "body",
+   "attach": "head_center",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P090 P077",
+   "use": "the startle: neighbour sees the fine orange ('Wait... what?'), farmer hears the pump die",
+   "notes": "Same frame as the switch to ring eyes; add sweat_drop within +-3 frames; arms or hat up from the body kit. Not a loop."
+  },
+  {
+   "name": "breath_puff",
+   "frames": 36,
+   "fps": 30,
+   "duration_s": 1.2,
+   "png": "frames/breath_puff/breath_puff_%03d.png",
+   "svg": "frames/breath_puff/breath_puff_%03d.svg",
+   "size": [
+    560,
+    380
+   ],
+   "anchor": [
+    40.0,
+    260.0
+   ],
+   "space": "body",
+   "attach": "mouth (about head centre + (0, 0.2 head widths) in a body PNG: (600, 452))",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096 P099",
+   "use": "night exteriors: the farmer at the sprinklers, the neighbour at his fires, the buddies; one puff every 2-3 s per talking figure, more on 'It's freezing!'",
+   "notes": "Behind or in front of the head card, as you like (it is pale and soft). Mirror for face_dir -1. Start a puff on a breath or a spoken line."
+  },
+  {
+   "name": "leg_smear",
+   "frames": 6,
+   "fps": 30,
+   "duration_s": 0.2,
+   "png": "frames/leg_smear/leg_smear_%03d.png",
+   "svg": "frames/leg_smear/leg_smear_%03d.svg",
+   "size": [
+    800,
+    680
+   ],
+   "anchor": [
+    450.0,
+    65.0
+   ],
+   "space": "body",
+   "attach": "hips: body-PNG point (600, 905); the card's top-left sits on body-PNG (250, 840)",
+   "loop": true,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P086 P082",
+   "use": "the 3 a.m. sprint (farmpj): the first 6 frames of the burst, again on a hard change of direction; not for ordinary running",
+   "notes": "Under the body card (the body's own legs stay on top), same scale/position as the body card, cycle the walk frames every 1-2 frames meanwhile. 6 frames = one stride; loopable but P086 says use it as a spice (one burst).",
+   "body_offset": [
+    150,
+    840
+   ]
+  },
+  {
+   "name": "sprinkler_jet",
+   "frames": 12,
+   "fps": 30,
+   "duration_s": 0.4,
+   "png": "frames/sprinkler_jet/sprinkler_jet_%03d.png",
+   "svg": "frames/sprinkler_jet/sprinkler_jet_%03d.svg",
+   "size": [
+    760,
+    470
+   ],
+   "anchor": [
+    40.0,
+    330.0
+   ],
+   "space": "frame",
+   "attach": "the nozzle of the sprinkler head",
+   "loop": true,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096 P109 P156",
+   "use": "'the farmer just turns on his sprinklers'; the glazing at midnight; the neighbour's sprinklers in the last beat",
+   "notes": "Throws to the right; mirror to throw left. Run several copies with different loop phases and sizes for a row. No mist, no dots: a jet and at most five drops."
+  },
+  {
+   "name": "splash",
+   "frames": 12,
+   "fps": 30,
+   "duration_s": 0.4,
+   "png": "frames/splash/splash_%03d.png",
+   "svg": "frames/splash/splash_%03d.svg",
+   "size": [
+    300,
+    210
+   ],
+   "anchor": [
+    150.0,
+    170.0
+   ],
+   "space": "frame",
+   "attach": "the point where water hits a surface",
+   "loop": true,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096",
+   "use": "under the sprinkler throw on leaves / ground / the ice shell",
+   "notes": "Repeat with random offsets of a few frames between copies; scale 0.5-1.2."
+  },
+  {
+   "name": "drip",
+   "frames": 24,
+   "fps": 30,
+   "duration_s": 0.8,
+   "png": "frames/drip/drip_%03d.png",
+   "svg": "frames/drip/drip_%03d.svg",
+   "size": [
+    90,
+    260
+   ],
+   "anchor": [
+    45.0,
+    14.0
+   ],
+   "space": "frame",
+   "attach": "the lowest point of the wet object",
+   "loop": true,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096 P109",
+   "use": "the wet oranges before the glaze sets; the neighbour's sprinklers at the end",
+   "notes": "One drop at a time per object; offset copies on different oranges."
+  },
+  {
+   "name": "ice_glint",
+   "frames": 24,
+   "fps": 30,
+   "duration_s": 0.8,
+   "png": "frames/ice_glint/ice_glint_%03d.png",
+   "svg": "frames/ice_glint/ice_glint_%03d.svg",
+   "size": [
+    180,
+    180
+   ],
+   "anchor": [
+    90.0,
+    90.0
+   ],
+   "space": "frame",
+   "attach": "a bright point on the ice shell / glass / chrome",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over (or add)",
+   "patterns": "P104 P109",
+   "use": "every glazed orange at midnight (ONE glint per orange, never a cluster); the ice shell before the crack; truck chrome",
+   "notes": "One at a time per object, on the upper-lit side. Scale 0.6-1.3 for distance; do not rotate."
+  },
+  {
+   "name": "crack_ice",
+   "frames": 6,
+   "fps": 30,
+   "duration_s": 0.2,
+   "png": "frames/crack_ice/crack_ice_%03d.png",
+   "svg": "frames/crack_ice/crack_ice_%03d.svg",
+   "size": [
+    380,
+    380
+   ],
+   "anchor": [
+    190.0,
+    190.0
+   ],
+   "space": "frame",
+   "attach": "the contact point on the ice shell",
+   "loop": false,
+   "hold_last": true,
+   "blend": "over",
+   "patterns": "P105 P103 P082",
+   "use": "sunrise: 'he cracks the ice open' (with impact_star on frame 0 and ice_shards from frame 2)",
+   "notes": "Frames 0-5 grow, then HOLD frame 5 for as long as the shell is shown; scale 0.5-1.2; rotate freely (it is a web, rotation hides the repeat)."
+  },
+  {
+   "name": "crack_ink",
+   "frames": 6,
+   "fps": 30,
+   "duration_s": 0.2,
+   "png": "frames/crack_ink/crack_ink_%03d.png",
+   "svg": "frames/crack_ink/crack_ink_%03d.svg",
+   "size": [
+    380,
+    380
+   ],
+   "anchor": [
+    190.0,
+    190.0
+   ],
+   "space": "frame",
+   "attach": "the contact point",
+   "loop": false,
+   "hold_last": true,
+   "blend": "over",
+   "patterns": "P105",
+   "use": "frozen-solid neighbour orange split, a frozen puddle, the pump's cracked glass gauge",
+   "notes": "Frames 0-5 grow, then hold frame 5."
+  },
+  {
+   "name": "ice_shards",
+   "frames": 20,
+   "fps": 30,
+   "duration_s": 0.667,
+   "png": "frames/ice_shards/ice_shards_%03d.png",
+   "svg": "frames/ice_shards/ice_shards_%03d.svg",
+   "size": [
+    380,
+    330
+   ],
+   "anchor": [
+    190.0,
+    150.0
+   ],
+   "space": "frame",
+   "attach": "the contact point (same as crack_ice)",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P103 P095 (debris)",
+   "use": "'he cracks the ice open' - starts 2 frames after crack_ice/impact_star",
+   "notes": "Four shards only; mirror or rotate for variety. Pops off at frame 19."
+  },
+  {
+   "name": "impact_star",
+   "frames": 10,
+   "fps": 30,
+   "duration_s": 0.333,
+   "png": "frames/impact_star/impact_star_%03d.png",
+   "svg": "frames/impact_star/impact_star_%03d.svg",
+   "size": [
+    260,
+    260
+   ],
+   "anchor": [
+    130.0,
+    130.0
+   ],
+   "space": "frame",
+   "attach": "the contact point",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over (or add)",
+   "patterns": "P103 P104 R011 P159",
+   "use": "the knife/tool hits the ice shell at sunrise; the pump's last cough",
+   "notes": "Frame 0 = the contact frame. Matter (shards, dust) 1-3 frames later."
+  },
+  {
+   "name": "pump_puff",
+   "frames": 24,
+   "fps": 30,
+   "duration_s": 0.8,
+   "png": "frames/pump_puff/pump_puff_%03d.png",
+   "svg": "frames/pump_puff/pump_puff_%03d.svg",
+   "size": [
+    320,
+    400
+   ],
+   "anchor": [
+    90.0,
+    360.0
+   ],
+   "space": "frame",
+   "attach": "the open end of the pump's exhaust pipe",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096 P095 (engine exhaust, V07)",
+   "use": "one cough of the choking pump",
+   "notes": "Soft grey volume, no outline. See pump_sputter for the choking rhythm."
+  },
+  {
+   "name": "pump_sputter",
+   "frames": 58,
+   "fps": 30,
+   "duration_s": 1.933,
+   "png": "frames/pump_sputter/pump_sputter_%03d.png",
+   "svg": "frames/pump_sputter/pump_sputter_%03d.svg",
+   "size": [
+    320,
+    400
+   ],
+   "anchor": [
+    90.0,
+    360.0
+   ],
+   "space": "frame",
+   "attach": "the open end of the pump's exhaust pipe",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096 P099 (smoke 1.9 s)",
+   "use": "'At three in the morning, the pump chokes'",
+   "notes": "Pair with props.pump(choke, t) shaking; each cough start = a quiet engine-cough SFX candidate.",
+   "coughs": [
+    {
+     "frame": 0,
+     "size": 1.0
+    },
+    {
+     "frame": 7,
+     "size": 0.55
+    },
+    {
+     "frame": 22,
+     "size": 0.85
+    },
+    {
+     "frame": 34,
+     "size": 0.4
+    }
+   ]
+  },
+  {
+   "name": "dust_puff",
+   "frames": 41,
+   "fps": 30,
+   "duration_s": 1.367,
+   "png": "frames/dust_puff/dust_puff_%03d.png",
+   "svg": "frames/dust_puff/dust_puff_%03d.svg",
+   "size": [
+    560,
+    300
+   ],
+   "anchor": [
+    280.0,
+    260.0
+   ],
+   "space": "frame",
+   "attach": "the ground contact point",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P106 P096 P103",
+   "use": "the farmer's skid stop at the pump; a dropped crate; a stumble",
+   "notes": "Tan reads warm at night - tint toward the ground colour of the shot if it pops too much."
+  },
+  {
+   "name": "dust_kick",
+   "frames": 16,
+   "fps": 30,
+   "duration_s": 0.533,
+   "png": "frames/dust_kick/dust_kick_%03d.png",
+   "svg": "frames/dust_kick/dust_kick_%03d.svg",
+   "size": [
+    280,
+    170
+   ],
+   "anchor": [
+    220.0,
+    150.0
+   ],
+   "space": "frame",
+   "attach": "the foot at push-off",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P106",
+   "use": "footfalls of the 3 a.m. sprint (every other step is plenty)",
+   "notes": "Mirror for a left-going runner."
+  },
+  {
+   "name": "fire_flicker",
+   "frames": 24,
+   "fps": 30,
+   "duration_s": 0.8,
+   "png": "frames/fire_flicker/fire_flicker_%03d.png",
+   "svg": "frames/fire_flicker/fire_flicker_%03d.svg",
+   "size": [
+    280,
+    400
+   ],
+   "anchor": [
+    140.0,
+    350.0
+   ],
+   "space": "frame",
+   "attach": "the centre of the barrel mouth",
+   "loop": true,
+   "hold_last": false,
+   "blend": "over",
+   "patterns": "P096 P099 (flame 2.5 s) P138",
+   "use": "the neighbour's barrel fires (2D layer over / instead of the 3D flame in close shots); the last beat, warming his hands",
+   "notes": "Width at the base ~200 px = a barrel mouth seen at medium distance; scale with the barrel. Put halo_fire behind it. Offset the loop phase per barrel so they do not pulse together. The rounded bottom (20 px under the anchor) is meant to sit inside the barrel."
+  },
+  {
+   "name": "halo_fire",
+   "frames": 1,
+   "fps": 30,
+   "duration_s": 0.033,
+   "png": "frames/halo_fire/halo_fire_%03d.png",
+   "svg": "frames/halo_fire/halo_fire_%03d.svg",
+   "size": [
+    720,
+    720
+   ],
+   "anchor": [
+    360.0,
+    360.0
+   ],
+   "space": "frame",
+   "attach": "the middle of the flame body (about 110 px above the barrel mouth at fire_flicker scale)",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over: keeps a warm hue on night blue (add or screen turn warm light pink there)",
+   "patterns": "P138 P182",
+   "use": "behind every barrel fire; pulse its alpha 0.85-1.0 with the flame",
+   "notes": "Shots with fire are softer and hazier (P170): this glow does part of that.",
+   "profile": {
+    "core_r": 0.0,
+    "r50_beyond_core": 91.2,
+    "r10_beyond_core": 190.0,
+    "peak_alpha": 0.62,
+    "law": "alpha = peak * exp(-(d / 114.1) ** 1.636), d = px beyond the core"
+   }
+  },
+  {
+   "name": "halo_lamp",
+   "frames": 1,
+   "fps": 30,
+   "duration_s": 0.033,
+   "png": "frames/halo_lamp/halo_lamp_%03d.png",
+   "svg": "frames/halo_lamp/halo_lamp_%03d.svg",
+   "size": [
+    256,
+    256
+   ],
+   "anchor": [
+    128.0,
+    128.0
+   ],
+   "space": "frame",
+   "attach": "centre of a small practical light (porch lamp, pump-shed bulb, truck lamp)",
+   "loop": false,
+   "hold_last": false,
+   "blend": "over: keeps a warm hue on night blue (add or screen turn warm light pink there)",
+   "patterns": "P138 P182",
+   "use": "porch lamps, the pump-shed bulb, truck headlamps (P107: steady)",
+   "notes": "Size rule of P182: keep the reach (55 px beyond the core at 1080 px width) whatever the lamp's size; do not scale it with the lamp. Tint the colour per light.",
+   "profile": {
+    "core_r": 12.0,
+    "r50_beyond_core": 20.159999999999997,
+    "r10_beyond_core": 55.0,
+    "peak_alpha": 0.85,
+    "law": "alpha = peak * exp(-(d / 27.4) ** 1.196), d = px beyond the core"
+   }
+  },
+  {
+   "name": "lamp_on",
+   "frames": 2,
+   "fps": 30,
+   "duration_s": 0.067,
+   "png": "frames/lamp_on/lamp_on_%03d.png",
+   "svg": "frames/lamp_on/lamp_on_%03d.svg",
+   "size": [
+    256,
+    256
+   ],
+   "anchor": [
+    128.0,
+    128.0
+   ],
+   "space": "frame",
+   "attach": "centre of the light",
+   "loop": false,
+   "hold_last": true,
+   "blend": "over: keeps a warm hue on night blue (add or screen turn warm light pink there)",
+   "patterns": "P107 P138",
+   "use": "a light that matters switching on: the farmer flicks the pump-shed light at 3 a.m.",
+   "notes": "P107: a story light switches in one or two frames. 2 frames, then hold frame 1 (= halo_lamp).",
+   "profile": {
+    "core_r": 12.0,
+    "r50_beyond_core": 20.159999999999997,
+    "r10_beyond_core": 55.0,
+    "peak_alpha": 0.85,
+    "law": "alpha = peak * exp(-(d / 27.4) ** 1.196), d = px beyond the core"
+   }
+  },
+  {
+   "name": "halo_moon",
+   "frames": 1,
+   "fps": 30,
+   "duration_s": 0.033,
+   "png": "frames/halo_moon/halo_moon_%03d.png",
+   "svg": "frames/halo_moon/halo_moon_%03d.svg",
+   "size": [
+    800,
+    800
+   ],
+   "anchor": [
+    400.0,
+    400.0
+   ],
+   "space": "frame",
+   "attach": "the moon's centre (behind the moon disc)",
+   "loop": false,
+   "hold_last": false,
+   "blend": "add (or screen); over also works",
+   "patterns": "P138 P182",
+   "use": "every night shot with the moon in frame (cold light = blue, P109)",
+   "notes": "The core is filled with the halo colour at peak alpha: put the moon disc on top.",
+   "profile": {
+    "core_r": 60.0,
+    "r50_beyond_core": 21.599999999999994,
+    "r10_beyond_core": 110.0,
+    "peak_alpha": 0.7,
+    "law": "alpha = peak * exp(-(d / 35.5) ** 0.738), d = px beyond the core"
+   }
+  },
+  {
+   "name": "halo_soft",
+   "frames": 1,
+   "fps": 30,
+   "duration_s": 0.033,
+   "png": "frames/halo_soft/halo_soft_%03d.png",
+   "svg": "frames/halo_soft/halo_soft_%03d.svg",
+   "size": [
+    512,
+    512
+   ],
+   "anchor": [
+    256.0,
+    256.0
+   ],
+   "space": "frame",
+   "attach": "centre of any emitter",
+   "loop": false,
+   "hold_last": false,
+   "blend": "add (or screen); over also works",
+   "patterns": "P138 P182",
+   "use": "generic: windows, the hand warmer, a phone, a flashlight",
+   "notes": "White, normalised (alpha 1 at the centre): tint and scale it; keep the falloff shape.",
+   "profile": {
+    "core_r": 0.0,
+    "r50_beyond_core": 76.8,
+    "r10_beyond_core": 160.0,
+    "peak_alpha": 1.0,
+    "law": "alpha = peak * exp(-(d / 96.1) ** 1.636), d = px beyond the core"
+   }
+  },
+  {
+   "name": "warmer_glow",
+   "frames": 20,
+   "fps": 30,
+   "duration_s": 0.667,
+   "png": "frames/warmer_glow/warmer_glow_%03d.png",
+   "svg": "frames/warmer_glow/warmer_glow_%03d.svg",
+   "size": [
+    300,
+    300
+   ],
+   "anchor": [
+    150.0,
+    150.0
+   ],
+   "space": "frame",
+   "attach": "the centre of the hand warmer pouch",
+   "loop": false,
+   "hold_last": true,
+   "blend": "over: keeps a warm hue on night blue (add or screen turn warm light pink there)",
+   "patterns": "P107 P155 P138",
+   "use": "'Ever clicked a reusable hand warmer? ... it gets hot' (state change shown as light)",
+   "notes": "20 frames from the click, then hold the last frame.",
+   "profile": {
+    "core_r": 0.0,
+    "r50_beyond_core": 57.599999999999994,
+    "r10_beyond_core": 120.0,
+    "peak_alpha": 0.8,
+    "law": "alpha = peak * exp(-(d / 72.1) ** 1.636), d = px beyond the core"
+   }
+  }
+ ]
+}
