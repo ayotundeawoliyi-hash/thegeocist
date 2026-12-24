@@ -3,7 +3,7 @@ import * as THREE from "three"; import { RUN } from "../core";
 // @ts-ignore plain JS drawing
 import { drawPup } from "../../../../../road-short/turn-poc/pup.js";
 export type PupPose = { pose?: "sit" | "walk" | "sleep"; mood?: string; /** which way he faces, degrees: 0 us, 90 right, 180 away (sit); in walk: < 0 = to the left */ dir?: number; hdir?: number; /** walk cycles done */ step?: number; wag?: number; look?: number; tilt?: number; ears?: number; lid?: number; hop?: number };
-const W = 720, H = 640, K = 2.3, U = 0.003, soft = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!, r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, "rgba(12,8,20,.9)"); r.addColorStop(0.55, "rgba(12,8,20,.55)"); r.addColorStop(1, "rgba(12,8,20,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+const W = 900, H = 640, K = 2.3, U = 0.003, soft = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!, r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, "rgba(12,8,20,.9)"); r.addColorStop(0.55, "rgba(12,8,20,.55)"); r.addColorStop(1, "rgba(12,8,20,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 export class Pup extends THREE.Group {
   pose: PupPose = {}; private c = document.createElement("canvas"); private tx: THREE.CanvasTexture; private card: THREE.Mesh; private twin: THREE.Mesh; private pool: THREE.Mesh;
   constructor(private s = 1) { super(); this.userData.noInk = true; this.c.width = W; this.c.height = H; this.tx = new THREE.CanvasTexture(this.c); this.tx.colorSpace = THREE.SRGBColorSpace; this.tx.anisotropy = 8;
