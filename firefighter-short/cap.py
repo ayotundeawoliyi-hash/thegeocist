@@ -22,7 +22,7 @@ def groups():
     return L
 CUTS=[2.98,8.84,10.2,12.4,13.88,15.64,16.55,17.72,18.52,19.5,20.8,22.25,23.8,24.6,25.75,28.13,29.97,30.97,31.8,33.9,35.35,37.1,38.3,40.9,42.0,43.8,45.4,47.0,48.0,49.65,51.3,52.66,53.64,56.05,57.35,58.6,61.2,62.45,63.8]
 L=groups()
-Y=[(0,.70),(24.55,.735),(25.70,.70),(28.10,.795),(29.95,.70)]          # (from second, height): lower where a face or the mug is in the way
+Y=[(0,.70),(17.72,.725),(18.52,.70),(24.55,.735),(25.70,.70),(28.10,.795),(29.95,.70),(42.0,.79),(43.8,.70),(61.2,.80),(62.45,.70)]          # (from second, height): lower where a face or the mug is in the way
 def ypos(t): return [y for a,y in Y if a<=t+1e-6][-1]
 _c={}
 def tile(text,w):
@@ -38,7 +38,7 @@ def draw(im,t):
     if not g: return im
     g=g[-1]; h,w=im.shape[:2]; col,al=tile(g['text'],w); u=(t-(g['t0']-.03))/.10; k=1. if u>=1 else .86+.14*(1-(1-u)**3)+.035*np.sin(np.pi*min(1,max(0,u))); o=min(1.,.35+u*1.6)
     if k!=1: col=cv2.resize(col,None,fx=k,fy=k,interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC); al=cv2.resize(al,(col.shape[1],col.shape[0]),interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC)
-    H,B=al.shape; x=int(round(w/2-B/2)); y=int(round(ypos(g['t0'])*h-H/2)); A=(np.clip(al,0,1)*o)[...,None]; r=im[y:y+H,x:x+B].astype(np.float32); im[y:y+H,x:x+B]=np.clip(r*(1-A)+col*A,0,255).astype(np.uint8); return im
+    H,B=al.shape; x=int(round(w/2-B/2)); y=int(round(ypos(max([g['t0']]+[c for c in CUTS if c<=t+1e-3]))*h-H/2)); A=(np.clip(al,0,1)*o)[...,None]; r=im[y:y+H,x:x+B].astype(np.float32); im[y:y+H,x:x+B]=np.clip(r*(1-A)+col*A,0,255).astype(np.uint8); return im
 def srt():
     T=lambda t: '%02d:%02d:%02d,%03d'%(t//3600,t//60%60,t%60,round(t%1*1000)%1000); S=[]; cur=[]
     for g in L:

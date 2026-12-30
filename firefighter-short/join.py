@@ -10,12 +10,14 @@ def frame(f):
     """finished picture without captions, 1080x1920 bgr"""
     t=f/30
     if plate.A<t<plate.D:
+        c=F+'fin/plate/%05d.png'%f                       # the smoke is slow to make: keep it
+        if os.path.exists(c): return cv2.imread(c)
         o=rd('day',f) if f<186 else None; i=rd('hall',f) if f>=186 else None; fl=lambda q: None if q is None else q[...,::-1].astype(np.float32)/255
         if o is None and i is None: return None
-        im=plate.plate(fl(o),fl(i),t); im=grain(np.clip(im,0,1),.008,f); return (np.clip(im[...,::-1],0,1)*255+.5).astype(np.uint8)
+        im=plate.plate(fl(o),fl(i),t); im=grain(np.clip(im,0,1),.008,f); im=(np.clip(im[...,::-1],0,1)*255+.5).astype(np.uint8); os.makedirs(F+'fin/plate',exist_ok=True); cv2.imwrite(c+'.tmp.png',im); os.replace(c+'.tmp.png',c); return im
     return rd(where(f),f)
 def enc(path,w,h,crf,a0,dur):
-    C=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(w,h),'-r','30','-i','-','-ss','%.6f'%a0,'-t','%.6f'%dur,'-i',F+'snd/out/mix.wav','-map','0:v','-map','1:a','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p','-c:v','libx264','-preset','medium','-crf',str(crf),'-profile:v','high','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','320k','-ar','48000','-movflags','+faststart','-t','%.6f'%dur,path]
+    C=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(w,h),'-r','30','-i','-','-ss','%.6f'%a0,'-t','%.6f'%dur,'-i',F+'snd/out/mix.wav','-map','0:v','-map','1:a','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p','-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate','46M' if w>1080 else '40M','-bufsize','92M' if w>1080 else '80M','-profile:v','high','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','320k','-ar','48000','-movflags','+faststart','-t','%.6f'%dur,path]
     return subprocess.Popen(C,stdin=subprocess.PIPE)
 if __name__=='__main__':
     out=sys.argv[1]; mode=sys.argv[2] if len(sys.argv)>2 else 'both'; n=[a for a in sys.argv[3:] if a.isdigit()]; f0,f1=(int(n[0]),int(n[1])) if len(n)>1 else (0,N); nc='nocap' in sys.argv; os.makedirs(out,exist_ok=True); P={}

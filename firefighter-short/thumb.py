@@ -2,7 +2,9 @@
 import sys,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 im=cv2.imread(sys.argv[2])[...,::-1]; im=Image.fromarray(im).resize((1080,1920),Image.LANCZOS); a=np.asarray(im).astype(np.float32)/255
-y=np.linspace(0,1,1920)[:,None,None]; d=np.clip((y-.54)/.22,0,1)*np.clip((1.0-y)/.10,.75,1); a=a**.94*(1-.52*d*d*(3-2*d)); im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).convert('RGBA')
+y=np.linspace(0,1,1920)[:,None,None]; d=np.clip((y-.54)/.22,0,1)*np.clip((1.0-y)/.10,.75,1); a=a**.94*(1-.52*d*d*(3-2*d)); 
+X,Y=np.meshgrid(np.arange(1080),np.arange(1920)); r=np.hypot((X-572)/285,(Y-700)/300)[...,None]; w=np.clip((1.06-r)/.34,0,1); w=w*w*(3-2*w); l=a.max(-1,keepdims=True); a=a*(1+w*(.62*(1-l)**.8))          # the face behind the glass gets more light
+im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).convert('RGBA')
 F=lambda s: ImageFont.truetype('fonts/montserrat-latin-800-normal.ttf' if len(sys.argv)<4 else sys.argv[3],s)
 def line(txt,cy,maxw,col,st=.085):
     s=40; 
