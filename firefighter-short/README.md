@@ -13,13 +13,14 @@ A 66 second vertical Short (1080x1920, 30 fps, loops). Realistic 3D made in Blen
 | File | What it does |
 |---|---|
 | `lib/core.py`, `kit.py`, `scene.py`, `sets.py`, `stage.py` | render settings, shape tools, people in the street, shared sets |
-| `lib/rb.py`, `cast.py`, `wear.py`, `hair.py`, `shoes.py`, `boot.py`, `helm.py` | the people: skin, sewn clothes, hair strands, old boots, smoke helmet |
+| `lib/rb.py`, `cast.py`, `wear.py`, `hair.py`, `hairlong.py`, `shoes.py`, `boot.py`, `helm.py` | the people: skin, sewn clothes, hair strands, old boots, smoke helmet |
 | `lib/pose.py`, `act.py`, `moves.py` | bones, inverse kinematics, faces, walking, stomping, kneeling, grabbing |
 | `lib/props.py`, `pump.py`, `street.py`, `ware.py`, `hall.py` | bellows, hose, slate, fire engine, street, warehouse, burning hall |
 | `lib/fxp.py`, `fxsim.py`, `puffs.py` | fire, smoke and sparks |
 | `shots_day.py`, `shots_party.py`, `shots_hall.py`, `shots_night.py` | every shot: acting and camera, timed to the voice |
 | `film.py`, `renderall.sh`, `live.py` | render frames, look at single moments |
-| `finish.py`, `plate.py`, `cap.py`, `join.py` | steady and grade the frames, smoke transition, captions, final file |
+| `finish.py`, `plate.py`, `cap.py`, `join.py`, `thumb.py` | steady and grade the frames, smoke transition, captions, final file, thumbnail |
+| `capsheet.py`, `fsheet.py`, `flick2.py` | contact sheets of raw and finished frames with captions, search for flicker |
 | `sound/sfx_timeline.md`, `sound/src/*.py` | sound effects timeline, effects, music, mix |
 
 The scripts expect the working folder at `/work/bl/fire` with the free models, textures, sounds and the recorded voice next to it. Those files are not in this repository.

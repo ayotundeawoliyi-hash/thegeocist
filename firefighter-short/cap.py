@@ -13,9 +13,16 @@ def groups():
     assert i==len(W),(i,len(W)); norm=lambda x: ''.join(c for c in x.lower() if c.isalnum())
     for g in L: assert norm(g['raw'])==norm(g['text']) or '1878' in g['text'],g
     for k,g in enumerate(L): nx=L[k+1]['t0'] if k+1<len(L) else 1982/30; g['t1']=min(nx,g['e']+.30) if nx-g['e']>.12 else nx
+    for k,g in enumerate(L):                     # a caption changes together with the picture when the two are less than a blink apart
+        for c in CUTS:
+            c=np.ceil(c*30-1e-4)/30              # first picture of the new shot
+            if 0<g['t1']-c<=.16:
+                g['t1']=c
+                if k+1<len(L) and 0<L[k+1]['t0']-c<=.12: L[k+1]['t0']=c
     return L
+CUTS=[2.98,8.84,10.2,12.4,13.88,15.64,16.55,17.72,18.52,19.5,20.8,22.25,23.8,24.6,25.75,28.13,29.97,30.97,31.8,33.9,35.35,37.1,38.3,40.9,42.0,43.8,45.4,47.0,48.0,49.65,51.3,52.66,53.64,56.05,57.35,58.6,61.2,62.45,63.8]
 L=groups()
-Y=[(0,.70)]      # (from second, height of the caption 0-1), the last one that fits is used; filled in after looking at every shot
+Y=[(0,.70),(24.55,.735),(25.70,.70),(28.10,.795),(29.95,.70)]          # (from second, height): lower where a face or the mug is in the way
 def ypos(t): return [y for a,y in Y if a<=t+1e-6][-1]
 _c={}
 def tile(text,w):

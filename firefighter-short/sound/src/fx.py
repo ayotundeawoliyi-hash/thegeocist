@@ -108,9 +108,9 @@ for t in(41.35,43.05,44.5): cue(t,'something falls inside',far(debris(.4,20,[(0,
 for i,t in enumerate((43.95,44.75,45.55,46.35)): cue(t,'the kid breathes fast',breathe_('pant' if i%2==0 else 'pant2',sp=1.35),-31+.6*i,0,.08,'start')
 # ═ G · no air ═
 for i,t in enumerate((48.12,48.70,49.22)): cue(t,'his heart',heart(),-24.5+.7*i,0,.02,'start')
-cue(48.32,'his hand slaps on the glass',helm(add((thump(170,95,.10,.03),0,1),(leather(0,.12,1.2),.0,.6),(modal(.10,[(1320,1,.018),(2160,.5,.010)],R),.0,.35)),2600),-23.5,0,.04)
+cue(49.02,'his hand grabs the leather helmet',helm(add((thump(150,85,.11,.03),0,1),(leather(0,.22,1.4),.0,1.0),(leather(3,.18,1.2),.10,.5)),2600),-24,0,.04)
 cue(48.30,'smoke hisses into the helmet',env(peq(noise(1.36,700,6000,.6),1900,5,1.2),[(0,0),(.35,.8),(1.0,1),(1.33,.9),(1.36,0)]),-32,0,.03,'start')
-for t,a,d,lv in((48.62,.67,.38,-25.5),(49.06,1.50,.42,-24)): cue(t,'he coughs',helm(E('3-125418-A-24',a,d,1.06,fin=.002,fout=.08),2400),lv,0,.03,'start')
+for t,a,d,lv in((48.60,.67,.27,-25.5),(48.88,1.50,.31,-24.5),(49.20,.69,.36,-24)): cue(t,'he coughs',helm(E('3-125418-A-24',a,d,1.06,fin=.002,fout=.08),2400),lv,0,.03,'start')
 cue(48.0,'the hose hangs dead: a last trickle of air',env(peq(noise(.5,300,3000,1.),700,8,1.2),[(0,.7),(.5,0)]),-32,0,.03,'start')
 # ═ H · he comes out ═
 cue(49.63,'smoke bursts out of the door',add((whoosh(1.1,R,peak=.10,f_lo=140,f_hi=1100,width=1.1,tail=.42,air=.05),0,1.),(rumble(.9,[(0,1),(.9,0)],160),0,.7)),-22.5,0,.3,'start')

@@ -49,7 +49,7 @@ Levels: L = close and loud, M = normal, S = small, B = background air. Place = w
 | 43.80–47.00 | S20 he decides | stomps get heavier, wood groans, the kid breathes fast | M→L | close |
 | 47.20 | S21 | THE LAST STOMP. Bellows sink with one long sigh of air (47.3–47.9) | L | middle |
 | 47.25–48.00 | S21 | silence: the fire is only a breath far away | – | – |
-| 48.00–49.65 | S22 in the helmet | no more air; a heartbeat 48.15, 48.75, 49.3; hand slaps on the glass 48.32; smoke hisses in; he coughs 48.75, 49.15 | M | very close, inside |
+| 48.00–49.65 | S22 in the helmet | no more air; a heartbeat 48.15, 48.75, 49.3; smoke hisses in 48.30; he coughs 48.60, 48.88, 49.20; his hand grabs the leather helmet 49.02 | M | very close, inside |
 | 49.46–49.80 | S23 door | smoke bursts out; fire roar opens up | M | middle |
 | 49.7–51.3 | S23 | he runs: heavy boots on stone, hose rips free and whips after him | M | far to near |
 | 51.35 | S24a | he tears the helmet off: leather, buckle; helmet hits the stones 51.75, rolls | M | right |

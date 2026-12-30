@@ -20,6 +20,7 @@ def build_set():
     G.bunt=[Bunting((-6.8,4.7,3.9),(3.9,-6.0,4.6),sag=.9,seed=1),Bunting((2.2,4.7,4.0),(9.5,-6.0,4.4),sag=1.0,seed=2),Bunting((-1.0,4.75,3.95),(12.5,4.75,3.9),sag=.55,seed=3)]
     P=G.P=People()
     for k,x,y in (('baker',.55,1.75),('lady',.80,.95),('mayor',1.02,2.05),('docker',2.42,1.55),('smith',2.75,.85),('clerk',2.05,2.25),('maid',.10,2.35),('girl',.25,1.15),('granny',3.30,1.75),('widow',1.50,2.75)): P.add(k,x,y,*M0)
+    from hairlong import LongHair; d=P.A['maid']; G.LH=LongHair(d['a'].ch); d['obs'].append(G.LH.ob)          # her hair: real strands
     G.hats={k:FlyHat(P.A[k]['a'].ch,'fly_'+k) for k in P.A if P.A[k]['a'].ch.get('hat') and k!='mayor' and k!='lady'}; G.more=[FlyHat(P.A[k]['a'].ch,'more_%d'%i) for i,k in enumerate(('clerk','widow','baker','smith','clerk','baker','widow'))]; [setattr(h,'src',[]) for h in G.more]; G.pet=Petals(); C=G.cam=Cam(sc); bounce()
 def bounce():
     l=bpy.data.lights.new('bounce','AREA'); l.size=1.1; l.energy=0; l.color=(1,.90,.76); G.bl=link(bpy.data.objects.new('bounce',l)); G.bl.visible_glossy=False
@@ -80,7 +81,7 @@ def S10(t):
     def hk(d,t): a=d['a']; q=P2(a,.36,-.10,1.42+.05*math.sin(t*6)); hold_mug(a,G.mug2,'R',q,(0,0,1),A2(a,.1,-1,0)); reach(a,'L',P2(a,.30,.24,1.10),A2(a,.7,-.2,.6),A2(a,0,-1,0),curl=(14,18,12))
     a_['hook']=hk; G.P.set(t,on); a_['hook']=None; up=KF(t,(24.55,.55),(24.80,1.0),(25.25,1.0),(25.55,.0)); E=mix(SMILE,{'JawOpen':.12,'MouthPucker':.45,'EyeBlink*':.75,'CheekSquint*':.2},up) if t<25.3 else mix({'EyeBlink*':.7,'MouthPucker':.3},LAUGH,ease(25.3,25.6,t))
     def md(F):
-        F.rig.add('Head',rot(Y,-13*up)); F.rig.fk(); m=mouth(F); hd=bd(F,'Head',[1,0,0]); hu=bd(F,'Head',[0,0,1]); tl=KF(t,(24.55,28),(24.85,52),(25.2,66),(25.5,4)); f=hd-hu*(hd@hu); ax=np.cross(f,[0,0,1.]); z=np.array([0,0,1.])*math.cos(math.radians(tl))-np.array([hd[0],hd[1],0])/np.linalg.norm(hd[:2])*math.sin(math.radians(tl)); fr=np.array([hd[0],hd[1],0])/np.linalg.norm(hd[:2]); rim=m+hd*.004; base=rim+fr*G.mug.R*1.02*math.cos(math.radians(tl))-z*G.mug.H+np.array([0,0,1.])*G.mug.R*math.sin(math.radians(tl))*0; low=P2(F,.30,-.12,1.30); p=base*up+low*(1-up); hold_mug(F,G.mug,'R',p,z,A2(F,.25,-1,0))
+        F.rig.add('Head',rot(Y,-13*up)); F.rig.fk(); m=mouth(F); hd=bd(F,'Head',[1,0,0]); hu=bd(F,'Head',[0,0,1]); tl=KF(t,(24.55,28),(24.85,52),(25.2,66),(25.5,4)); f=hd-hu*(hd@hu); ax=np.cross(f,[0,0,1.]); z=np.array([0,0,1.])*math.cos(math.radians(tl))-np.array([hd[0],hd[1],0])/np.linalg.norm(hd[:2])*math.sin(math.radians(tl)); fr=np.array([hd[0],hd[1],0])/np.linalg.norm(hd[:2]); rim=m+hd*.004; base=rim+fr*G.mug.R*1.02*math.cos(math.radians(tl))-z*G.mug.H+np.array([0,0,1.])*G.mug.R*math.sin(math.radians(tl))*0; low=P2(F,.30,-.12,1.30); p=base*up+low*(1-up); hold_mug(F,G.mug,'R',p,z,A2(F,.25,-1,0)); G.mug.liquid(KF(t,(24.55,.82),(24.85,.60),(25.2,.36)))          # the beer goes down
     Fstand(t,x,y,-6,E,look=(x-.2,y-1.6,1.66),head=.6,mid=md); C.set((x-.42,y-1.18,1.58),(x+.03,y,1.58),46,3.6,focus=(x,y-.1,1.6),t=t)
 def dragpose(x,y,yaw,dist,t,E,look=None,head=.7,walk=True,tail=None,lean_=17,seed=3,blendk=1.0):
     K=G.K; K.at(x,y,yaw,gz(x,y))
@@ -123,4 +124,5 @@ def S13b(t):
     extras(t,coil_=True,kid_=True,F_=False,tail=False); bgparty(t,('docker','clerk')); kx,ky=.98,-.06; yw=-62.; k=ease(31.0,31.35,t); K=dragpose(kx,ky,yw,0,t,SAD,look=(kx-.36,ky-.22,.02),head=.92,walk=False,lean_=7); f=K.R@np.array([1.,0,0]); l=K.R@np.array([0,1.,0])
     q=np.array([kx,ky,.35])+f*1.0-l*.35; G.bl.location=q; G.bl.rotation_euler=(Vector(q)-Vector((kx,ky,1.15))).to_track_quat('Z','Y').to_euler(); G.bl.data.energy=16
     C.set(np.array([kx,ky,0])+f*(.80-.05*(t-31))+l*.10+[0,0,.10],np.array([kx,ky,0])+f*.02+[0,0,.60],21,7,focus=np.array([kx,ky,.1])+f*.15,t=t)
+def POST(t): G.LH.update() if G.P.A['maid']['on'] else None
 SHOTS=[('S07a',19.50,20.80,S07a),('S07b',20.80,22.25,S07b),('S08',22.25,23.80,S08),('S09',23.80,24.60,S09),('S10',24.60,25.75,S10),('S11',25.75,28.13,S11),('S12',28.13,29.97,S12),('S13a',29.97,30.97,S13a),('S13b',30.97,31.80,S13b)]
