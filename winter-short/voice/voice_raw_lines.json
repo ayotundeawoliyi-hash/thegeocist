@@ -1,0 +1,68 @@
+[
+ {
+  "role": "N",
+  "text": "On the first freezing morning of the year, every car in this town said it had a flat tire. All of them. At once.",
+  "s": 0.0,
+  "e": 7.033
+ },
+ {
+  "role": "N",
+  "text": "You see, warning lights came on in every driveway, and the only mechanic in town opened his garage to a line around the block.",
+  "s": 7.173,
+  "e": 15.583
+ },
+ {
+  "role": "N",
+  "text": "Air fill. Twenty dollars a tire. By lunch, he'd bought a boat.",
+  "s": 15.723,
+  "e": 19.415
+ },
+ {
+  "role": "N",
+  "text": "Next frosty morning? Same thing. Every car. Every light.",
+  "s": 19.555,
+  "e": 23.144
+ },
+ {
+  "role": "N",
+  "text": "The sheriff was sure someone was slashing tires at night. So he hid by the parking lot with a flashlight, and caught nobody.",
+  "s": 23.284,
+  "e": 30.776
+ },
+ {
+  "role": "N",
+  "text": "By sunrise, his own tire light was on.",
+  "s": 30.915,
+  "e": 33.674
+ },
+ {
+  "role": "N",
+  "text": "So he checked his tires at midnight, and again at dawn. No hole. No nail. Just less air.",
+  "s": 33.814,
+  "e": 39.798
+ },
+ {
+  "role": "N",
+  "text": "So, why does this keep happening? Well, it's called Gay-Lussac's law.",
+  "s": 39.938,
+  "e": 43.888
+ },
+ {
+  "role": "N",
+  "text": "Cold air shrinks. For every ten degrees Fahrenheit colder, a tire loses about one PSI, and the car thinks it's going flat.",
+  "s": 44.028,
+  "e": 53.375
+ },
+ {
+  "role": "N",
+  "text": "When spring came, every tire in town fixed itself.",
+  "s": 53.515,
+  "e": 56.837
+ },
+ {
+  "role": "N",
+  "text": "And the mechanic? He named his boat, Winter.",
+  "s": 56.977,
+  "e": 59.65
+ }
+]

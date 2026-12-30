@@ -1,0 +1,9 @@
+// character sheet: the whole cast of the Christmas ship film, large, on plain ground
+import React from "react"; import * as THREE from "three"; import { Composition, registerRoot } from "remotion";
+import { makeShort } from "../Short"; import { RUN, SetModule } from "../core"; import { RoadPuppet, needRoadPuppets } from "../sets/rpuppet"; import { Pup } from "../sets/pupcard";
+const C: [string, string, number, number, number, number][] = [["captain", "smug", -1.5, 6.45, 1.36, 20], ["salt", "happy", 0, 6.45, 1.3, 0], ["stoker", "confused", 1.5, 6.45, 1.3, -25], ["docker", "suspicious", -1.5, 3.75, 1.3, 25], ["nell", "laugh", 0, 3.75, 1.3, 0], ["nightb", "happy", 1.5, 3.75, 1.16, -20], ["alfie", "sad", -1.5, 1.2, 1.2, 20], ["ruth", "happy", 0, 1.2, 1.2, 0]]; needRoadPuppets(C.map((c) => c[0])); RUN.end = 1; RUN.flashes = []; RUN.caps = [];
+const SETS: SetModule[] = [{ name: "t", ink: 0.0001, grade: { sat: 0, con: 0, bright: 0, vig: 0, bloom: 0, bloomT: 1, ao: 0, aoColor: "#000000", film: true }, shots: [{ key: "t", a: 0, tod: "day", fog: [200, 900], shadowR: 8, sunDir: [-0.4, 0.7, 0.6], cam: () => ({ pos: [0, 5, 10.5], look: [0, 5, 0], fov: 44 }) }] as never, build: (root) => {
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: "#cfe2ee" })); f.position.set(0, 5, -3); root.add(f);
+  const P = C.map(([n, face, x, y, s, dir]) => { const p = new RoadPuppet(n, s); p.position.set(x, y, 0); p.pose = { face, look: 0, dir, blink: false }; root.add(p); return p; }); const D = new Pup(1.9); D.position.set(1.45, 1.2, 0); D.pose = { pose: "sit", dir: -20, mood: "happy", lid: 0 }; root.add(D);
+  return { root, update: (c) => { P.forEach((p) => p.update(0.5, c.cam)); D.update(0.5, c.cam); } }; } }];
+registerRoot(() => <Composition id="Dev" component={makeShort(SETS)} durationInFrames={30} fps={30} width={1080} height={1920} />);

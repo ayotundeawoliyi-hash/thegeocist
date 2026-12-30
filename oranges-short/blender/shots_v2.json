@@ -1,0 +1,9127 @@
+{
+ "meta": {
+  "title": "ice oranges, script v2",
+  "fps": 30,
+  "size": [
+   1080,
+   1920
+  ],
+  "est_end": 59.76,
+  "timing_model": "Estimated word timing for script v2 at Rick's pace, until the real recording arrives.\nModel (P001, P003, P017): 3.7 words per second over the whole read (his 222 wpm, gaps included); 0.20 s between sentences,\n0.25 s around a quoted character line (his longest gaps sit next to quoted lines), 0.30 s at an ellipsis, 0.08 s at a\ncomma; no gap reaches 0.5 s. Word lengths are shared out by syllables. Hyphenated numbers count as two spoken words.",
+  "timing": {
+   "words": 220,
+   "speech": 59.46,
+   "gaps": 7.94,
+   "end": 59.76,
+   "sec_per_syl": 0.117
+  },
+  "anchors": "start/end/t0/t1 = {line, word (index in that line's words, '^' = line start, '$' = line end), off s}; 'START' = frame 0, 'END' = the file's end (last word end + 0.30 s). est.* = times at 3.7 w/s. words[].s/e are offsets from the line start, so re-timing = new word onsets in, same anchors.",
+  "camera": "framings are story.py fr(at, size, az, el, fov, y, x); cam_pos/cam_look resolved; phases chain, and after the last phase the camera keeps creeping in (story.PF rate 0.0025/frame) unless it is the last shot",
+  "transitions": "dissolve frames at 30 fps (his median 6 frames on a 24 fps grid = 0.25 s = 7.5 frames at 30); mix midpoint at the beat start; the sentence starts ~0.2 s before the mix midpoint (P140)",
+  "music": "Fluffing a Duck, Kevin MacLeod (incompetech.com), CC BY 4.0: continuous bed from frame 0 to the end, no drop before the reveal (P017, P127); credit with every delivery",
+  "sfx_rules": "quiet; never voices; no sound on joins, whips or camera moves (P157, P158); sound mainly on fire and mechanical events (P160)",
+  "captions": "small, one word at a time, fixed position under the action (P016, P115)"
+ },
+ "marks": {
+  "FA_HERO": [
+   -3.85,
+   -5.75
+  ],
+  "NE_HERO": [
+   3.85,
+   -5.75
+  ],
+  "FA_VALVE": [
+   -2.92,
+   -7.6499999999999995
+  ],
+  "NE_BARREL0": [
+   3.95,
+   -6.75
+  ],
+  "FENCE_FA": [
+   -0.72,
+   -7.1
+  ],
+  "FENCE_NE": [
+   0.72,
+   -7.1
+  ],
+  "SEAT0": [
+   7.0,
+   -9.5
+  ],
+  "SEAT1": [
+   8.4,
+   -9.9
+  ],
+  "SEAT2": [
+   9.8,
+   -9.6
+  ],
+  "PUMP_STAND": [
+   -12.2,
+   -9.85
+  ],
+  "NE_WAVE": [
+   5.4,
+   -8.4
+  ],
+  "FA_PRESENT": [
+   -4.35,
+   -6.55
+  ],
+  "NE_POINT": [
+   5.6,
+   -8.75
+  ],
+  "SPRINT_A": [
+   -19.0,
+   -11.3
+  ],
+  "NE_SNACK": [
+   6.2,
+   -8.85
+  ],
+  "FA_FENCE2": [
+   -0.9,
+   -5.2
+  ],
+  "NE_ROW": [
+   4.8,
+   -7.6
+  ]
+ },
+ "stats": {
+  "shots": 18,
+  "per_min": 18.1,
+  "median": 3.18,
+  "mean": 3.32,
+  "le1": 1,
+  "le2": 5,
+  "long5": 4,
+  "long_share": 0.39,
+  "longest": 6.54,
+  "first_boundary": 3.437,
+  "joins": {
+   "cut": 1,
+   "dissolve": 14,
+   "match": 1,
+   "object": 1
+  }
+ },
+ "shots": [
+  {
+   "id": "S01",
+   "t0": 0.0,
+   "beats": [
+    "B01"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "first frame",
+    "note": "no fade, no title; picture, voice, caption, music and move all start on frame 0"
+   },
+   "t1": 3.437,
+   "dur": 3.44
+  },
+  {
+   "id": "S02",
+   "t0": 3.437,
+   "beats": [
+    "B02",
+    "B03"
+   ],
+   "rig": "dusk",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 9.976,
+   "dur": 6.54
+  },
+  {
+   "id": "S03",
+   "t0": 9.976,
+   "beats": [
+    "B04"
+   ],
+   "rig": "dusk",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 11.963,
+   "dur": 1.99
+  },
+  {
+   "id": "S04",
+   "t0": 11.963,
+   "beats": [
+    "B05"
+   ],
+   "rig": "dusk",
+   "tin": {
+    "type": "cut",
+    "note": "hard cut on the fast pull-out, same scene (P055); sentence starts ~0.09 s before the cut (P140)"
+   },
+   "t1": 13.814,
+   "dur": 1.85
+  },
+  {
+   "id": "S05",
+   "t0": 13.814,
+   "beats": [
+    "B06"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "dissolve",
+    "frames": 8
+   },
+   "t1": 17.852,
+   "dur": 4.04
+  },
+  {
+   "id": "S06",
+   "t0": 17.852,
+   "beats": [
+    "B07"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "object",
+    "frames": 8,
+    "via": "out of the glazed orange macro"
+   },
+   "t1": 20.867,
+   "dur": 3.02
+  },
+  {
+   "id": "S07",
+   "t0": 20.867,
+   "beats": [
+    "B08"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "dissolve",
+    "frames": 6
+   },
+   "t1": 22.338,
+   "dur": 1.47
+  },
+  {
+   "id": "S08",
+   "t0": 22.338,
+   "beats": [
+    "B09a",
+    "B09b",
+    "B09c",
+    "B10"
+   ],
+   "rig": "late",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 28.326,
+   "dur": 5.99
+  },
+  {
+   "id": "S09",
+   "t0": 28.326,
+   "beats": [
+    "B11"
+   ],
+   "rig": "sunrise",
+   "tin": {
+    "type": "dissolve",
+    "frames": 8
+   },
+   "t1": 32.239,
+   "dur": 3.91
+  },
+  {
+   "id": "S10",
+   "t0": 32.239,
+   "beats": [
+    "B12",
+    "B13"
+   ],
+   "rig": "sunrise",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 35.583,
+   "dur": 3.34
+  },
+  {
+   "id": "S11",
+   "t0": 35.583,
+   "beats": [
+    "B14",
+    "B15a"
+   ],
+   "rig": "explain",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 40.624,
+   "dur": 5.04
+  },
+  {
+   "id": "S12",
+   "t0": 40.624,
+   "beats": [
+    "B15b",
+    "B15c"
+   ],
+   "rig": "explain",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 46.547,
+   "dur": 5.92
+  },
+  {
+   "id": "S13",
+   "t0": 46.547,
+   "beats": [
+    "B16a"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 48.461,
+   "dur": 1.91
+  },
+  {
+   "id": "S14",
+   "t0": 48.461,
+   "beats": [
+    "B16b"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "dissolve",
+    "frames": 6
+   },
+   "t1": 50.783,
+   "dur": 2.32
+  },
+  {
+   "id": "S15",
+   "t0": 50.783,
+   "beats": [
+    "B16c"
+   ],
+   "rig": "explain",
+   "tin": {
+    "type": "match",
+    "frames": 9,
+    "via": "warmer disc -> glazed orange at the same screen spot and size (P056)"
+   },
+   "t1": 51.358,
+   "dur": 0.57
+  },
+  {
+   "id": "S16",
+   "t0": 51.358,
+   "beats": [
+    "B17a",
+    "B17b",
+    "B18"
+   ],
+   "rig": "sunrise",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 55.142,
+   "dur": 3.78
+  },
+  {
+   "id": "S17",
+   "t0": 55.142,
+   "beats": [
+    "B19"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 57.347,
+   "dur": 2.2
+  },
+  {
+   "id": "S18",
+   "t0": 57.347,
+   "beats": [
+    "B20"
+   ],
+   "rig": "night",
+   "tin": {
+    "type": "dissolve",
+    "frames": 7
+   },
+   "t1": 59.76,
+   "dur": 2.41
+  }
+ ],
+ "lines": {
+  "1": {
+   "speaker": "NARRATOR",
+   "tag": "curious",
+   "text": "To save his oranges from freezing, this farmer covered them in ice.",
+   "est_start": 0.0,
+   "est_end": 3.037,
+   "words": [
+    {
+     "w": "To",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "save",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "his",
+     "s": 0.376,
+     "e": 0.563
+    },
+    {
+     "w": "oranges",
+     "s": 0.563,
+     "e": 0.986
+    },
+    {
+     "w": "from",
+     "s": 0.986,
+     "e": 1.174
+    },
+    {
+     "w": "freezing",
+     "s": 1.174,
+     "e": 1.479
+    },
+    {
+     "w": "this",
+     "s": 1.559,
+     "e": 1.746
+    },
+    {
+     "w": "farmer",
+     "s": 1.746,
+     "e": 2.052
+    },
+    {
+     "w": "covered",
+     "s": 2.052,
+     "e": 2.474
+    },
+    {
+     "w": "them",
+     "s": 2.474,
+     "e": 2.662
+    },
+    {
+     "w": "in",
+     "s": 2.662,
+     "e": 2.85
+    },
+    {
+     "w": "ice",
+     "s": 2.85,
+     "e": 3.037
+    }
+   ],
+   "beats": [
+    {
+     "id": "B01",
+     "line": 1,
+     "words": "To save his oranges from freezing, this farmer covered them in ice.",
+     "shot": "S01",
+     "start": "START",
+     "end": {
+      "line": 2,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "night",
+     "loc": "farmer's front (hero) tree, lane edge",
+     "view": "medium (new cam)",
+     "tin": {
+      "type": "first frame",
+      "note": "no fade, no title; picture, voice, caption, music and move all start on frame 0"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.1,
+        "az": -6,
+        "el": 7,
+        "fov": 46,
+        "y": 0.4,
+        "x": 0.46,
+        "what": "",
+        "cam_pos": [
+         -4.498,
+         -11.913,
+         2.231
+        ],
+        "cam_look": [
+         -3.738,
+         -5.827,
+         0.944
+        ],
+        "dist": 6.243,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.12,
+        "az": -12,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.44,
+        "what": "",
+        "cam_pos": [
+         -4.982,
+         -11.076,
+         1.946
+        ],
+        "cam_look": [
+         -3.712,
+         -5.819,
+         1.03
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "t0": "START",
+       "t1": {
+        "line": 1,
+        "word": 7,
+        "text": "farmer",
+        "off": 0.0
+       },
+       "ease": "ease_out",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "push-in + small arc L from frame 0",
+       "est": {
+        "t0": 0.0,
+        "t1": 1.746,
+        "zoom_rate_pct_s": 8.1,
+        "motion": "+8 %/s over 1.75 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.12,
+        "az": -12,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.44,
+        "what": "",
+        "cam_pos": [
+         -4.982,
+         -11.076,
+         1.946
+        ],
+        "cam_look": [
+         -3.712,
+         -5.819,
+         1.03
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.42,
+         -5.37,
+         1.51
+        ],
+        "size": -3.4,
+        "az": -20,
+        "el": 4,
+        "fov": 42,
+        "y": 0.42,
+        "x": 0.5,
+        "what": "MS",
+        "cam_pos": [
+         -4.58,
+         -8.557,
+         1.747
+        ],
+        "cam_look": [
+         -3.425,
+         -5.384,
+         1.302
+        ],
+        "dist": 3.4,
+        "scale": "MS"
+       },
+       "t0": {
+        "line": 1,
+        "word": 8,
+        "text": "covered",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 2,
+        "word": "^",
+        "off": 0.25
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        -1.5
+       ],
+       "move": "compound push + arc so his glazed orange slides in right beside his head on 'covered them in ice'",
+       "est": {
+        "t0": 2.052,
+        "t1": 3.487,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 2.6 m in 1.44 s, net ratio 1.61"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmer",
+       "mark": "FA_HERO",
+       "pos": [
+        -3.85,
+        -5.75
+       ],
+       "pose": [
+        [
+         null,
+         "hips"
+        ]
+       ],
+       "face": [
+        [
+         "START",
+         "smile"
+        ],
+        [
+         {
+          "line": 1,
+          "word": 11,
+          "text": "ice",
+          "off": 0.0
+         },
+         "smug"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "standing proud by his glazed tree; sprinklers running behind him"
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "valve": 1.0,
+      "fires": 1.0
+     },
+     "fx": [
+      {
+       "name": "spray_arcs",
+       "at": "START",
+       "note": "his sprinklers running over the rows (props)"
+      },
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 1,
+        "word": 11,
+        "text": "ice",
+        "off": 0.0
+       },
+       "note": "on the iced hero orange"
+      },
+      {
+       "name": "drip_icicle",
+       "at": "START",
+       "note": "one or two icicles on the glaze catching light (no droplet clusters)"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "sprinkler_hiss",
+       "at": "START",
+       "level": "very quiet bed",
+       "note": ""
+      },
+      {
+       "cue": "ice_tinkle",
+       "at": {
+        "line": 1,
+        "word": 11,
+        "text": "ice",
+        "off": 0.0
+       },
+       "level": "very quiet",
+       "note": ""
+      }
+     ],
+     "notes": "first cut at 3.44 s (his 0.83-4.79 s). Frame 0 = the farmer, centred, lit, already moving.",
+     "est": {
+      "start": 0.0,
+      "end": 3.437,
+      "start_rel": {
+       "line": 1,
+       "off_from_line_start": 0.0
+      },
+      "end_rel": {
+       "line": 2,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> MS; [START .. L1 'farmer'] push-in + small arc L from frame 0 (+8 %/s over 1.75 s); [L1 'covered' .. L2 start+0.25] compound push + arc so his glazed orange slides in right beside his head on 'covered them in ice' (travel 2.6 m in 1.44 s, net ratio 1.61, roll +0->-2 deg)"
+    }
+   ]
+  },
+  "2": {
+   "speaker": "NARRATOR",
+   "tag": null,
+   "text": "You see, it's the coldest night in years, and one hard freeze can wipe out the whole harvest.",
+   "est_start": 3.237,
+   "est_end": 7.129,
+   "words": [
+    {
+     "w": "You",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "see",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "it's",
+     "s": 0.456,
+     "e": 0.644
+    },
+    {
+     "w": "the",
+     "s": 0.644,
+     "e": 0.831
+    },
+    {
+     "w": "coldest",
+     "s": 0.831,
+     "e": 1.137
+    },
+    {
+     "w": "night",
+     "s": 1.137,
+     "e": 1.324
+    },
+    {
+     "w": "in",
+     "s": 1.324,
+     "e": 1.512
+    },
+    {
+     "w": "years",
+     "s": 1.512,
+     "e": 1.7
+    },
+    {
+     "w": "and",
+     "s": 1.78,
+     "e": 1.968
+    },
+    {
+     "w": "one",
+     "s": 1.968,
+     "e": 2.155
+    },
+    {
+     "w": "hard",
+     "s": 2.155,
+     "e": 2.343
+    },
+    {
+     "w": "freeze",
+     "s": 2.343,
+     "e": 2.531
+    },
+    {
+     "w": "can",
+     "s": 2.531,
+     "e": 2.719
+    },
+    {
+     "w": "wipe",
+     "s": 2.719,
+     "e": 2.907
+    },
+    {
+     "w": "out",
+     "s": 2.907,
+     "e": 3.094
+    },
+    {
+     "w": "the",
+     "s": 3.094,
+     "e": 3.282
+    },
+    {
+     "w": "whole",
+     "s": 3.282,
+     "e": 3.587
+    },
+    {
+     "w": "harvest",
+     "s": 3.587,
+     "e": 3.892
+    }
+   ],
+   "beats": [
+    {
+     "id": "B02",
+     "line": 2,
+     "words": "You see, it's the coldest night in years, and one hard freeze can wipe out the whole harvest.",
+     "shot": "S02",
+     "start": {
+      "line": 2,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 3,
+      "word": "^",
+      "off": 0.12
+     },
+     "rig": "dusk",
+     "loc": "above the farmer's grove -> farmer at his front tree",
+     "view": "wide_dusk/crane (new high cam)",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -9,
+         8,
+         0.6
+        ],
+        "size": -26,
+        "az": 12,
+        "el": 40,
+        "fov": 50,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "ews",
+        "cam_pos": [
+         -4.859,
+         -11.482,
+         17.312
+        ],
+        "cam_look": [
+         -9.0,
+         8.0,
+         0.6
+        ],
+        "dist": 26,
+        "scale": "EWS (high)"
+       },
+       "b": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.1,
+        "az": 10,
+        "el": 12,
+        "fov": 46,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         -2.79,
+         -11.764,
+         2.768
+        ],
+        "cam_look": [
+         -3.831,
+         -5.859,
+         0.952
+        ],
+        "dist": 6.243,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 2,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 2,
+        "word": 9,
+        "text": "one",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        2.5,
+        0
+       ],
+       "move": "crane down + push from extreme wide high (P048) to the farmer, slight roll out",
+       "est": {
+        "t0": 3.237,
+        "t1": 5.205,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 14.7 m in 1.97 s, net ratio 4.16"
+       }
+      },
+      {
+       "a": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.1,
+        "az": 10,
+        "el": 12,
+        "fov": 46,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         -2.79,
+         -11.764,
+         2.768
+        ],
+        "cam_look": [
+         -3.831,
+         -5.859,
+         0.952
+        ],
+        "dist": 6.243,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.125,
+        "az": 8,
+        "el": 9,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         -3.129,
+         -10.882,
+         2.291
+        ],
+        "cam_look": [
+         -3.841,
+         -5.816,
+         1.051
+        ],
+        "dist": 5.247,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 2,
+        "word": 9,
+        "text": "one",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 2,
+        "word": 17,
+        "text": "harvest",
+        "off": 0.3
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "slow creep in as he looks up at the sky and shrugs",
+       "est": {
+        "t0": 5.205,
+        "t1": 7.124,
+        "zoom_rate_pct_s": 9.9,
+        "motion": "+10 %/s over 1.92 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmer",
+       "mark": "FA_HERO",
+       "pos": [
+        -3.85,
+        -5.75
+       ],
+       "pose": [
+        [
+         {
+          "line": 2,
+          "word": "^",
+          "off": 0.0
+         },
+         "cross"
+        ],
+        [
+         {
+          "line": 2,
+          "word": 17,
+          "text": "harvest",
+          "off": 0.0
+         },
+         "shrug"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 2,
+          "word": "^",
+          "off": 0.0
+         },
+         "look_up"
+        ],
+        [
+         {
+          "line": 2,
+          "word": 11,
+          "text": "freeze",
+          "off": 0.0
+         },
+         "worried"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "looks up at the cold sky; arms crossed; shrugs on 'harvest'"
+      }
+     ],
+     "set": {
+      "ice": 0.0,
+      "frost": 0.0
+     },
+     "fx": [
+      {
+       "name": "breath_puff",
+       "at": {
+        "line": 2,
+        "word": 4,
+        "text": "coldest",
+        "off": 0.0
+       },
+       "note": "one soft white puff from his mouth on 'coldest' (cold)"
+      },
+      {
+       "name": "frost_creep",
+       "at": {
+        "line": 2,
+        "word": 11,
+        "text": "freeze",
+        "off": 0.0
+       },
+       "note": "feathery frost creeping along the nearest leaf edges at frame bottom (never dotted)"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "wind_soft",
+       "at": {
+        "line": 2,
+        "word": "^",
+        "off": 0.0
+       },
+       "level": "very quiet",
+       "note": ""
+      }
+     ],
+     "notes": "extreme-wide start from above: one of his two or so per video (P045, P048).",
+     "est": {
+      "start": 3.437,
+      "end": 7.449,
+      "start_rel": {
+       "line": 2,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 3,
+       "off_from_line_start": 0.12
+      }
+     },
+     "cam_summary": "EWS (high) -> FS; [L2 start .. L2 'one'] crane down + push from extreme wide high (P048) to the farmer, slight roll out (travel 14.7 m in 1.97 s, net ratio 4.16, roll +2->+0 deg); [L2 'one' .. L2 'harvest'+0.30] slow creep in as he looks up at the sky and shrugs (+10 %/s over 1.92 s)"
+    }
+   ]
+  },
+  "3": {
+   "speaker": "NARRATOR",
+   "tag": null,
+   "text": "Next door, his neighbor lights fires between every row.",
+   "est_start": 7.329,
+   "est_end": 9.686,
+   "words": [
+    {
+     "w": "Next",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "door",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "his",
+     "s": 0.456,
+     "e": 0.644
+    },
+    {
+     "w": "neighbor",
+     "s": 0.644,
+     "e": 0.949
+    },
+    {
+     "w": "lights",
+     "s": 0.949,
+     "e": 1.137
+    },
+    {
+     "w": "fires",
+     "s": 1.137,
+     "e": 1.442
+    },
+    {
+     "w": "between",
+     "s": 1.442,
+     "e": 1.747
+    },
+    {
+     "w": "every",
+     "s": 1.747,
+     "e": 2.169
+    },
+    {
+     "w": "row",
+     "s": 2.169,
+     "e": 2.357
+    }
+   ],
+   "beats": [
+    {
+     "id": "B03",
+     "line": 3,
+     "words": "Next door, his neighbor lights fires between every row.",
+     "shot": "S02",
+     "start": {
+      "line": 3,
+      "word": "^",
+      "off": 0.12
+     },
+     "end": {
+      "line": 4,
+      "word": "^",
+      "off": 0.09
+     },
+     "rig": "dusk",
+     "loc": "across the fence -> neighbour at barrel 0 -> the row of fires",
+     "view": "new: fence truck + fires line",
+     "tin": {
+      "type": "in-shot",
+      "move": "fast lateral truck R across the fence on 'Next door' (whip-like reframing, P052)"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.125,
+        "az": 8,
+        "el": 9,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         -3.129,
+         -10.882,
+         2.291
+        ],
+        "cam_look": [
+         -3.841,
+         -5.816,
+         1.051
+        ],
+        "dist": 5.247,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_BARREL0",
+        "at": [
+         3.95,
+         -6.75,
+         1.47
+        ],
+        "size": 0.12,
+        "az": -20,
+        "el": 6,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.55,
+        "what": "",
+        "cam_pos": [
+         2.091,
+         -11.858,
+         2.041
+        ],
+        "cam_look": [
+         3.817,
+         -6.751,
+         1.031
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 3,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 3,
+        "word": 3,
+        "text": "neighbor",
+        "off": 0.1
+       },
+       "ease": "glide",
+       "roll": [
+        0,
+        1.5
+       ],
+       "move": "fast truck R 8 m over the fence (0.9 s), lands on the neighbour with his torch",
+       "est": {
+        "t0": 7.329,
+        "t1": 8.073,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 5.3 m in 0.74 s, net ratio 0.96"
+       }
+      },
+      {
+       "a": {
+        "mark": "NE_BARREL0",
+        "at": [
+         3.95,
+         -6.75,
+         1.47
+        ],
+        "size": 0.12,
+        "az": -20,
+        "el": 6,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.55,
+        "what": "",
+        "cam_pos": [
+         2.091,
+         -11.858,
+         2.041
+        ],
+        "cam_look": [
+         3.817,
+         -6.751,
+         1.031
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         9,
+         -4.5,
+         0.8
+        ],
+        "size": -12,
+        "az": -68,
+        "el": 12,
+        "fov": 48,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "wide",
+        "cam_pos": [
+         -1.883,
+         -8.897,
+         3.295
+        ],
+        "cam_look": [
+         9.0,
+         -4.5,
+         0.8
+        ],
+        "dist": 12,
+        "scale": "LS"
+       },
+       "t0": {
+        "line": 3,
+        "word": 5,
+        "text": "fires",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 4,
+        "word": "^",
+        "off": 0.1
+       },
+       "ease": "smooth",
+       "roll": [
+        1.5,
+        0
+       ],
+       "move": "reveal pull-out + crane up + arc R to look east along the barrels as they light between the rows (P163)",
+       "est": {
+        "t0": 8.466,
+        "t1": 9.986,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 5.1 m in 1.52 s, net ratio 0.46"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_BARREL0",
+       "pos": [
+        3.95,
+        -6.75
+       ],
+       "pose": [
+        [
+         null,
+         "torch"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 3,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 3,
+          "word": 4,
+          "text": "lights",
+          "off": 0.2
+         },
+         "smirk"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "torch to barrel 0 on 'lights'"
+      }
+     ],
+     "set": {
+      "fires": "0 -> 1 in sequence: barrel0 at 'lights'+0.15, then one every 0.2 s from 'between'"
+     },
+     "fx": [
+      {
+       "name": "fire_whoosh",
+       "at": {
+        "line": 3,
+        "word": 4,
+        "text": "lights",
+        "off": 0.12
+       },
+       "note": "barrel 0 catches: flare then steady flame"
+      },
+      {
+       "name": "fire_glow",
+       "at": {
+        "line": 3,
+        "word": 6,
+        "text": "between",
+        "off": 0.0
+       },
+       "note": "each barrel switches on in turn"
+      },
+      {
+       "name": "spark_streaks",
+       "at": {
+        "line": 3,
+        "word": 5,
+        "text": "fires",
+        "off": 0.0
+       },
+       "note": "a few short rising streaks (streaks, never dots)"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "fire_whoosh",
+       "at": {
+        "line": 3,
+        "word": 4,
+        "text": "lights",
+        "off": 0.12
+       },
+       "level": "quiet",
+       "note": ""
+      },
+      {
+       "cue": "fire_crackle",
+       "at": {
+        "line": 3,
+        "word": 6,
+        "text": "between",
+        "off": 0.0
+       },
+       "level": "quiet bed while fires are in frame",
+       "note": ""
+      }
+     ],
+     "notes": "long take S02 = 6.6 s, his long takes carry about half the running time.",
+     "est": {
+      "start": 7.449,
+      "end": 9.976,
+      "start_rel": {
+       "line": 3,
+       "off_from_line_start": 0.12
+      },
+      "end_rel": {
+       "line": 4,
+       "off_from_line_start": 0.09
+      }
+     },
+     "cam_summary": "FS -> LS; [L3 start .. L3 'neighbor'+0.10] fast truck R 8 m over the fence (0.9 s), lands on the neighbour with his torch (travel 5.3 m in 0.74 s, net ratio 0.96, roll +0->+2 deg); [L3 'fires' .. L4 start+0.10] reveal pull-out + crane up + arc R to look east along the barrels as they light between the rows (P163) (travel 5.1 m in 1.52 s, net ratio 0.46, roll +2->+0 deg)"
+    }
+   ]
+  },
+  "4": {
+   "speaker": "NARRATOR",
+   "tag": "amused",
+   "text": "But the farmer just turns on his sprinklers.",
+   "est_start": 9.886,
+   "est_end": 11.623,
+   "words": [
+    {
+     "w": "But",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "the",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "farmer",
+     "s": 0.376,
+     "e": 0.681
+    },
+    {
+     "w": "just",
+     "s": 0.681,
+     "e": 0.868
+    },
+    {
+     "w": "turns",
+     "s": 0.868,
+     "e": 1.056
+    },
+    {
+     "w": "on",
+     "s": 1.056,
+     "e": 1.244
+    },
+    {
+     "w": "his",
+     "s": 1.244,
+     "e": 1.432
+    },
+    {
+     "w": "sprinklers",
+     "s": 1.432,
+     "e": 1.737
+    }
+   ],
+   "beats": [
+    {
+     "id": "B04",
+     "line": 4,
+     "words": "But the farmer just turns on his sprinklers.",
+     "shot": "S03",
+     "start": {
+      "line": 4,
+      "word": "^",
+      "off": 0.09
+     },
+     "end": {
+      "line": 5,
+      "word": "^",
+      "off": 0.09
+     },
+     "rig": "dusk",
+     "loc": "farmer at his valve, lane edge",
+     "view": "new: valve medium",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "FA_VALVE",
+        "at": [
+         -2.92,
+         -7.65,
+         1.47
+        ],
+        "size": 0.14,
+        "az": 24,
+        "el": 5,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.44,
+        "what": "",
+        "cam_pos": [
+         -0.922,
+         -12.138,
+         1.9
+        ],
+        "cam_look": [
+         -2.79,
+         -7.628,
+         1.093
+        ],
+        "dist": 4.931,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "FA_VALVE",
+        "at": [
+         -2.92,
+         -7.65,
+         1.47
+        ],
+        "size": 0.17,
+        "az": 22,
+        "el": 5,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.46,
+        "what": "",
+        "cam_pos": [
+         -1.405,
+         -11.401,
+         1.824
+        ],
+        "cam_look": [
+         -2.845,
+         -7.649,
+         1.159
+        ],
+        "dist": 4.061,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 4,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 4,
+        "word": 7,
+        "text": "sprinklers",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "push-in + drift R (keeps the rightward travel of S02, P060)",
+       "est": {
+        "t0": 9.886,
+        "t1": 11.318,
+        "zoom_rate_pct_s": 15.0,
+        "motion": "+15 %/s over 1.43 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "FA_VALVE",
+        "at": [
+         -2.92,
+         -7.65,
+         1.47
+        ],
+        "size": 0.17,
+        "az": 22,
+        "el": 5,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.46,
+        "what": "",
+        "cam_pos": [
+         -1.405,
+         -11.401,
+         1.824
+        ],
+        "cam_look": [
+         -2.845,
+         -7.649,
+         1.159
+        ],
+        "dist": 4.061,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -4.5,
+         -5.0,
+         1.5
+        ],
+        "size": -8.5,
+        "az": 20,
+        "el": 9,
+        "fov": 48,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "wide",
+        "cam_pos": [
+         -1.629,
+         -12.889,
+         2.83
+        ],
+        "cam_look": [
+         -4.48,
+         -5.056,
+         1.126
+        ],
+        "dist": 8.5,
+        "scale": "LS"
+       },
+       "t0": {
+        "line": 4,
+        "word": 7,
+        "text": "sprinklers",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 4,
+        "word": "$",
+        "off": 0.3
+       },
+       "ease": "ease_out",
+       "roll": [
+        0,
+        -2
+       ],
+       "move": "fast pull-out (P051) as the sprinklers burst on over his rows",
+       "est": {
+        "t0": 11.318,
+        "t1": 11.923,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 1.8 m in 0.61 s, net ratio 0.48"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmer",
+       "mark": "FA_VALVE",
+       "pos": [
+        -2.92,
+        -7.6499999999999995
+       ],
+       "pose": [
+        [
+         null,
+         "valve"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 4,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 4,
+          "word": 3,
+          "text": "just",
+          "off": 0.0
+         },
+         "smug"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "turns the red hand wheel; casual ('just')"
+      }
+     ],
+     "set": {
+      "valve": "0 -> 1 from 'turns' to 'sprinklers'",
+      "farmer_on": "0 -> 1 at 'sprinklers'",
+      "fires": 1.0
+     },
+     "fx": [
+      {
+       "name": "spray_arcs",
+       "at": {
+        "line": 4,
+        "word": 7,
+        "text": "sprinklers",
+        "off": 0.0
+       },
+       "note": "burst on"
+      },
+      {
+       "name": "mist_drift",
+       "at": {
+        "line": 4,
+        "word": 7,
+        "text": "sprinklers",
+        "off": 0.3
+       },
+       "note": "fine spray mist sheet"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "valve_squeak",
+       "at": {
+        "line": 4,
+        "word": 4,
+        "text": "turns",
+        "off": 0.0
+       },
+       "level": "quiet",
+       "note": ""
+      },
+      {
+       "cue": "sprinkler_hiss",
+       "at": {
+        "line": 4,
+        "word": 7,
+        "text": "sprinklers",
+        "off": 0.0
+       },
+       "level": "quiet, rises with the spray",
+       "note": ""
+      }
+     ],
+     "notes": "ends on fast motion: the hard cut into L5 sits on it (P055).",
+     "est": {
+      "start": 9.976,
+      "end": 11.963,
+      "start_rel": {
+       "line": 4,
+       "off_from_line_start": 0.09
+      },
+      "end_rel": {
+       "line": 5,
+       "off_from_line_start": 0.09
+      }
+     },
+     "cam_summary": "FS -> LS; [L4 start .. L4 'sprinklers'] push-in + drift R (keeps the rightward travel of S02, P060) (+15 %/s over 1.43 s); [L4 'sprinklers' .. L4 end+0.30] fast pull-out (P051) as the sprinklers burst on over his rows (travel 1.8 m in 0.61 s, net ratio 0.48, roll +0->-2 deg)"
+    }
+   ]
+  },
+  "5": {
+   "speaker": "NEIGHBOR",
+   "tag": "disbelief",
+   "text": "You're watering them? It's freezing!",
+   "est_start": 11.873,
+   "est_end": 13.364,
+   "words": [
+    {
+     "w": "You're",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "watering",
+     "s": 0.188,
+     "e": 0.61
+    },
+    {
+     "w": "them",
+     "s": 0.61,
+     "e": 0.798
+    },
+    {
+     "w": "It's",
+     "s": 0.998,
+     "e": 1.186
+    },
+    {
+     "w": "freezing",
+     "s": 1.186,
+     "e": 1.491
+    }
+   ],
+   "beats": [
+    {
+     "id": "B05",
+     "line": 5,
+     "words": "You're watering them? It's freezing!",
+     "shot": "S04",
+     "speaker": "NEIGHBOR",
+     "start": {
+      "line": 5,
+      "word": "^",
+      "off": 0.09
+     },
+     "end": {
+      "line": 6,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "dusk",
+     "loc": "the fence: neighbour foreground right, farmer behind left",
+     "view": "new: fence two-shot",
+     "tin": {
+      "type": "cut",
+      "note": "hard cut on the fast pull-out, same scene (P055); sentence starts ~0.09 s before the cut (P140)"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "FENCE_NE",
+        "at": [
+         0.72,
+         -7.1,
+         1.47
+        ],
+        "size": 0.15,
+        "az": 45,
+        "el": 3,
+        "fov": 40,
+        "y": 0.42,
+        "x": 0.7,
+        "what": "",
+        "cam_pos": [
+         4.148,
+         -10.528,
+         1.724
+        ],
+        "cam_look": [
+         0.449,
+         -7.392,
+         1.188
+        ],
+        "dist": 4.854,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "FENCE_NE",
+        "at": [
+         0.72,
+         -7.1,
+         1.47
+        ],
+        "size": 0.17,
+        "az": 43,
+        "el": 3,
+        "fov": 40,
+        "y": 0.42,
+        "x": 0.68,
+        "what": "",
+        "cam_pos": [
+         3.637,
+         -10.228,
+         1.694
+        ],
+        "cam_look": [
+         0.498,
+         -7.325,
+         1.221
+        ],
+        "dist": 4.283,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 5,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 5,
+        "word": 3,
+        "text": "It's",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "creep in",
+       "est": {
+        "t0": 11.873,
+        "t1": 12.871,
+        "zoom_rate_pct_s": 13.4,
+        "motion": "+13 %/s over 1.00 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "FENCE_NE",
+        "at": [
+         0.72,
+         -7.1,
+         1.47
+        ],
+        "size": 0.17,
+        "az": 43,
+        "el": 3,
+        "fov": 40,
+        "y": 0.42,
+        "x": 0.68,
+        "what": "",
+        "cam_pos": [
+         3.637,
+         -10.228,
+         1.694
+        ],
+        "cam_look": [
+         0.498,
+         -7.325,
+         1.221
+        ],
+        "dist": 4.283,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "FENCE_NE",
+        "at": [
+         0.72,
+         -7.1,
+         1.47
+        ],
+        "size": 0.23,
+        "az": 40,
+        "el": 2,
+        "fov": 40,
+        "y": 0.41,
+        "x": 0.62,
+        "what": "",
+        "cam_pos": [
+         2.754,
+         -9.523,
+         1.58
+        ],
+        "cam_look": [
+         0.605,
+         -7.206,
+         1.263
+        ],
+        "dist": 3.166,
+        "scale": "MFS"
+       },
+       "t0": {
+        "line": 5,
+        "word": 3,
+        "text": "It's",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 5,
+        "word": 4,
+        "text": "freezing",
+        "off": 0.45
+       },
+       "ease": "ease_out",
+       "roll": [
+        0,
+        2
+       ],
+       "move": "quick push on 'It's freezing!', small roll",
+       "est": {
+        "t0": 12.871,
+        "t1": 13.509,
+        "zoom_rate_pct_s": 55.3,
+        "motion": "+55 %/s over 0.64 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "FENCE_NE",
+       "pos": [
+        0.72,
+        -7.1
+       ],
+       "pose": [
+        [
+         {
+          "line": 5,
+          "word": "^",
+          "off": 0.0
+         },
+         "hips"
+        ],
+        [
+         {
+          "line": 5,
+          "word": 1,
+          "text": "watering",
+          "off": 0.0
+         },
+         "shrug"
+        ],
+        [
+         {
+          "line": 5,
+          "word": 4,
+          "text": "freezing",
+          "off": -0.1
+         },
+         "both_up"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 5,
+          "word": "^",
+          "off": 0.0
+         },
+         "talk:one_brow"
+        ],
+        [
+         {
+          "line": 5,
+          "word": 3,
+          "text": "It's",
+          "off": -0.16
+         },
+         "talk:wow"
+        ],
+        [
+         {
+          "line": 5,
+          "word": "$",
+          "off": 0.05
+         },
+         "unimpressed"
+        ]
+       ],
+       "talk": true,
+       "seat": false,
+       "mirror": false,
+       "notes": "MOUTH ON: talks only inside his words; one expression per clause"
+      },
+      {
+       "cid": "farmer",
+       "mark": "FENCE_FA",
+       "pos": [
+        -0.72,
+        -7.1
+       ],
+       "pose": [
+        [
+         null,
+         "hips"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 5,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 5,
+          "word": 4,
+          "text": "freezing",
+          "off": 0.0
+         },
+         "smug"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "listener: unbothered, sprinklers spraying behind him"
+      }
+     ],
+     "set": {
+      "farmer_on": 1.0,
+      "valve": 1.0,
+      "fires": 1.0
+     },
+     "fx": [
+      {
+       "name": "breath_puff",
+       "at": {
+        "line": 5,
+        "word": 4,
+        "text": "freezing",
+        "off": 0.0
+       },
+       "note": "cold puff from the neighbour on 'freezing'"
+      },
+      {
+       "name": "mist_drift",
+       "at": {
+        "line": 5,
+        "word": "^",
+        "off": 0.0
+       },
+       "note": "spray mist behind the farmer"
+      }
+     ],
+     "sfx": [],
+     "notes": "no SFX on the cut (P157); the character line is the user's own recording.",
+     "est": {
+      "start": 11.963,
+      "end": 13.814,
+      "start_rel": {
+       "line": 5,
+       "off_from_line_start": 0.09
+      },
+      "end_rel": {
+       "line": 6,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> MFS; [L5 start .. L5 'It's'] creep in (+13 %/s over 1.00 s); [L5 'It's' .. L5 'freezing'+0.45] quick push on 'It's freezing!', small roll (+55 %/s over 0.64 s, roll +0->+2 deg)"
+    }
+   ]
+  },
+  "6": {
+   "speaker": "NARRATOR",
+   "tag": "excited",
+   "text": "By midnight, every orange on his side is glazed in ice, like a candy apple.",
+   "est_start": 13.614,
+   "est_end": 17.412,
+   "words": [
+    {
+     "w": "By",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "midnight",
+     "s": 0.188,
+     "e": 0.493
+    },
+    {
+     "w": "every",
+     "s": 0.573,
+     "e": 0.995
+    },
+    {
+     "w": "orange",
+     "s": 0.995,
+     "e": 1.3
+    },
+    {
+     "w": "on",
+     "s": 1.3,
+     "e": 1.488
+    },
+    {
+     "w": "his",
+     "s": 1.488,
+     "e": 1.676
+    },
+    {
+     "w": "side",
+     "s": 1.676,
+     "e": 1.864
+    },
+    {
+     "w": "is",
+     "s": 1.864,
+     "e": 2.051
+    },
+    {
+     "w": "glazed",
+     "s": 2.051,
+     "e": 2.357
+    },
+    {
+     "w": "in",
+     "s": 2.357,
+     "e": 2.544
+    },
+    {
+     "w": "ice",
+     "s": 2.544,
+     "e": 2.732
+    },
+    {
+     "w": "like",
+     "s": 2.812,
+     "e": 3.0
+    },
+    {
+     "w": "a",
+     "s": 3.0,
+     "e": 3.188
+    },
+    {
+     "w": "candy",
+     "s": 3.188,
+     "e": 3.493
+    },
+    {
+     "w": "apple",
+     "s": 3.493,
+     "e": 3.798
+    }
+   ],
+   "beats": [
+    {
+     "id": "B06",
+     "line": 6,
+     "words": "By midnight, every orange on his side is glazed in ice, like a candy apple.",
+     "shot": "S05",
+     "start": {
+      "line": 6,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 7,
+      "word": "^",
+      "off": 0.24
+     },
+     "rig": "night",
+     "loc": "along the fence (glazed left, fires right) -> the hero orange",
+     "view": "fence -> orange_ice",
+     "tin": {
+      "type": "dissolve",
+      "frames": 8
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         0,
+         -5.5,
+         1.6
+        ],
+        "size": -9,
+        "az": 0,
+        "el": 14,
+        "fov": 46,
+        "y": 0.44,
+        "x": 0.5,
+        "what": "wide",
+        "cam_pos": [
+         0.0,
+         -14.233,
+         3.777
+        ],
+        "cam_look": [
+         0.0,
+         -5.611,
+         1.155
+        ],
+        "dist": 9,
+        "scale": "LS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.6,
+         -5.2,
+         1.55
+        ],
+        "size": -3.2,
+        "az": 10,
+        "el": 6,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "MS",
+        "cam_pos": [
+         -3.047,
+         -8.334,
+         1.884
+        ],
+        "cam_look": [
+         -3.598,
+         -5.213,
+         1.421
+        ],
+        "dist": 3.2,
+        "scale": "MS"
+       },
+       "t0": {
+        "line": 6,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 6,
+        "word": 8,
+        "text": "glazed",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        -2
+       ],
+       "move": "push-in + drift L + crane down: from both sides of the fence into his front tree",
+       "est": {
+        "t0": 13.614,
+        "t1": 15.665,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 6.9 m in 2.05 s, net ratio 2.81"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.6,
+         -5.2,
+         1.55
+        ],
+        "size": -3.2,
+        "az": 10,
+        "el": 6,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "MS",
+        "cam_pos": [
+         -3.047,
+         -8.334,
+         1.884
+        ],
+        "cam_look": [
+         -3.598,
+         -5.213,
+         1.421
+        ],
+        "dist": 3.2,
+        "scale": "MS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -0.9,
+        "az": 20,
+        "el": 2,
+        "fov": 40,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -2.692,
+         -5.845,
+         1.581
+        ],
+        "cam_look": [
+         -3.0,
+         -5.001,
+         1.524
+        ],
+        "dist": 0.9,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 6,
+        "word": 8,
+        "text": "glazed",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 6,
+        "word": "$",
+        "off": 0.35
+       },
+       "ease": "smooth",
+       "roll": [
+        -2,
+        0
+       ],
+       "move": "push into the glazed orange (macro) and keep pushing into it through the dissolve (P040)",
+       "est": {
+        "t0": 15.665,
+        "t1": 17.762,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 2.5 m in 2.10 s, net ratio 3.56"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "ice": "0.15 -> 1.0 from 'midnight' to 'ice'",
+      "farmer_on": 1.0,
+      "valve": 1.0,
+      "fires": 1.0
+     },
+     "fx": [
+      {
+       "name": "glint_sweep",
+       "at": {
+        "line": 6,
+        "word": 2,
+        "text": "every",
+        "off": 0.0
+       },
+       "note": "a light sweep runs over the glazed rows on 'every orange'"
+      },
+      {
+       "name": "ice_glaze",
+       "at": {
+        "line": 6,
+        "word": 8,
+        "text": "glazed",
+        "off": 0.0
+       },
+       "note": "set ramp: the glaze thickens on the hero orange"
+      },
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 6,
+        "word": 13,
+        "text": "candy",
+        "off": 0.0
+       },
+       "note": "on 'candy apple'"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "ice_tinkle",
+       "at": {
+        "line": 6,
+        "word": 8,
+        "text": "glazed",
+        "off": 0.0
+       },
+       "level": "very quiet",
+       "note": ""
+      }
+     ],
+     "notes": "exit = object-motivated: the push into the round orange ends in the dissolve.",
+     "est": {
+      "start": 13.814,
+      "end": 17.852,
+      "start_rel": {
+       "line": 6,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 7,
+       "off_from_line_start": 0.24
+      }
+     },
+     "cam_summary": "LS -> ECU/insert; [L6 start .. L6 'glazed'] push-in + drift L + crane down: from both sides of the fence into his front tree (travel 6.9 m in 2.05 s, net ratio 2.81, roll +0->-2 deg); [L6 'glazed' .. L6 end+0.35] push into the glazed orange (macro) and keep pushing into it through the dissolve (P040) (travel 2.5 m in 2.10 s, net ratio 3.56, roll -2->+0 deg)"
+    }
+   ]
+  },
+  "7": {
+   "speaker": "NARRATOR",
+   "tag": null,
+   "text": "So the neighbor calls his buddies over to watch. They bring snacks.",
+   "est_start": 17.612,
+   "est_end": 20.417,
+   "words": [
+    {
+     "w": "So",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "the",
+     "s": 0.188,
+     "e": 0.375
+    },
+    {
+     "w": "neighbor",
+     "s": 0.375,
+     "e": 0.681
+    },
+    {
+     "w": "calls",
+     "s": 0.681,
+     "e": 0.868
+    },
+    {
+     "w": "his",
+     "s": 0.868,
+     "e": 1.056
+    },
+    {
+     "w": "buddies",
+     "s": 1.056,
+     "e": 1.361
+    },
+    {
+     "w": "over",
+     "s": 1.361,
+     "e": 1.666
+    },
+    {
+     "w": "to",
+     "s": 1.666,
+     "e": 1.854
+    },
+    {
+     "w": "watch",
+     "s": 1.854,
+     "e": 2.042
+    },
+    {
+     "w": "They",
+     "s": 2.242,
+     "e": 2.43
+    },
+    {
+     "w": "bring",
+     "s": 2.43,
+     "e": 2.617
+    },
+    {
+     "w": "snacks",
+     "s": 2.617,
+     "e": 2.805
+    }
+   ],
+   "beats": [
+    {
+     "id": "B07",
+     "line": 7,
+     "words": "So the neighbor calls his buddies over to watch. They bring snacks.",
+     "shot": "S06",
+     "start": {
+      "line": 7,
+      "word": "^",
+      "off": 0.24
+     },
+     "end": {
+      "line": 8,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "night",
+     "loc": "lane on the neighbour's side: neighbour, truck, camp chairs",
+     "view": "lane_low (new cam)",
+     "tin": {
+      "type": "object",
+      "frames": 8,
+      "via": "out of the glazed orange macro"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "NE_WAVE",
+        "at": [
+         5.4,
+         -8.4,
+         1.47
+        ],
+        "size": 0.13,
+        "az": -30,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         2.887,
+         -12.753,
+         1.91
+        ],
+        "cam_look": [
+         5.541,
+         -8.523,
+         1.064
+        ],
+        "dist": 5.045,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_WAVE",
+        "at": [
+         5.4,
+         -8.4,
+         1.47
+        ],
+        "size": 0.15,
+        "az": -30,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         3.222,
+         -12.172,
+         1.851
+        ],
+        "cam_look": [
+         5.522,
+         -8.506,
+         1.118
+        ],
+        "dist": 4.373,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 7,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 7,
+        "word": 5,
+        "text": "buddies",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "creep in",
+       "est": {
+        "t0": 17.612,
+        "t1": 18.668,
+        "zoom_rate_pct_s": 14.6,
+        "motion": "+15 %/s over 1.06 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "NE_WAVE",
+        "at": [
+         5.4,
+         -8.4,
+         1.47
+        ],
+        "size": 0.15,
+        "az": -30,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         3.222,
+         -12.172,
+         1.851
+        ],
+        "cam_look": [
+         5.522,
+         -8.506,
+         1.118
+        ],
+        "dist": 4.373,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         10.2,
+         -10.0,
+         1.0
+        ],
+        "size": -7.5,
+        "az": -20,
+        "el": 7,
+        "fov": 46,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.654,
+         -16.995,
+         1.914
+        ],
+        "cam_look": [
+         10.189,
+         -10.029,
+         0.747
+        ],
+        "dist": 7.5,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 7,
+        "word": 5,
+        "text": "buddies",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 7,
+        "word": 5,
+        "text": "buddies",
+        "off": 0.3
+       },
+       "ease": "glide",
+       "roll": [
+        0,
+        3
+       ],
+       "move": "whip R (9 frames) to the truck as the buddies jump out",
+       "est": {
+        "t0": 18.668,
+        "t1": 18.968,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 6.6 m in 0.30 s, net ratio 0.58"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         10.2,
+         -10.0,
+         1.0
+        ],
+        "size": -7.5,
+        "az": -20,
+        "el": 7,
+        "fov": 46,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.654,
+         -16.995,
+         1.914
+        ],
+        "cam_look": [
+         10.189,
+         -10.029,
+         0.747
+        ],
+        "dist": 7.5,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         8.4,
+         -9.7,
+         0.95
+        ],
+        "size": -5.6,
+        "az": -16,
+        "el": 9,
+        "fov": 44,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         6.875,
+         -15.017,
+         1.826
+        ],
+        "cam_look": [
+         8.392,
+         -9.727,
+         0.771
+        ],
+        "dist": 5.6,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 7,
+        "word": 6,
+        "text": "over",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 7,
+        "word": "$",
+        "off": 0.3
+       },
+       "ease": "smooth",
+       "roll": [
+        3,
+        0
+       ],
+       "move": "push-in + drift L as they walk to the chairs and sit with their snacks",
+       "est": {
+        "t0": 18.973,
+        "t1": 20.717,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 2.1 m in 1.74 s, net ratio 1.34"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_WAVE",
+       "pos": [
+        5.4,
+        -8.4
+       ],
+       "pose": [
+        [
+         {
+          "line": 7,
+          "word": "^",
+          "off": 0.0
+         },
+         "hips"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 3,
+          "text": "calls",
+          "off": 0.0
+         },
+         "wave"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 7,
+          "word": "^",
+          "off": 0.0
+         },
+         "big_laugh"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 3,
+          "text": "calls",
+          "off": 0.1
+         },
+         "laugh"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": true,
+       "notes": "waves screen-right toward the truck (mirror the card so he faces right)"
+      },
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         {
+          "line": 7,
+          "word": 5,
+          "text": "buddies",
+          "off": 0.0
+         },
+         "walk"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 9,
+          "text": "They",
+          "off": 0.0
+         },
+         "seat_chips"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 7,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 11,
+          "text": "snacks",
+          "off": 0.0
+         },
+         "giggle"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "walks truck -> chair 0"
+      },
+      {
+       "cid": "fr2",
+       "mark": "SEAT1",
+       "pos": [
+        8.4,
+        -9.9
+       ],
+       "pose": [
+        [
+         {
+          "line": 7,
+          "word": 5,
+          "text": "buddies",
+          "off": 0.0
+         },
+         "walk"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 9,
+          "text": "They",
+          "off": 0.12
+         },
+         "seat_chips"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 7,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 11,
+          "text": "snacks",
+          "off": 0.0
+         },
+         "laugh"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "walks -> chair 1"
+      },
+      {
+       "cid": "fr3",
+       "mark": "SEAT2",
+       "pos": [
+        9.8,
+        -9.6
+       ],
+       "pose": [
+        [
+         {
+          "line": 7,
+          "word": 5,
+          "text": "buddies",
+          "off": 0.0
+         },
+         "walk"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 9,
+          "text": "They",
+          "off": 0.24
+         },
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 7,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 7,
+          "word": 11,
+          "text": "snacks",
+          "off": 0.0
+         },
+         "giggle"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "walks -> chair 2"
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "fires": 1.0,
+      "truck": 1.0
+     },
+     "fx": [
+      {
+       "name": "headlight_glow",
+       "at": {
+        "line": 7,
+        "word": "^",
+        "off": 0.0
+       },
+       "note": "truck lamps (props truck_lights)"
+      },
+      {
+       "name": "dust_puff",
+       "at": {
+        "line": 7,
+        "word": 9,
+        "text": "They",
+        "off": 0.0
+       },
+       "note": "small puffs at the chair legs as they sit"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "truck_door",
+       "at": {
+        "line": 7,
+        "word": 5,
+        "text": "buddies",
+        "off": 0.1
+       },
+       "level": "quiet",
+       "note": ""
+      },
+      {
+       "cue": "chips_crinkle",
+       "at": {
+        "line": 7,
+        "word": 11,
+        "text": "snacks",
+        "off": 0.0
+       },
+       "level": "quiet",
+       "note": ""
+      }
+     ],
+     "notes": "3 figures arrive: all of them move (P091). Walk 1.2 s, then hold-poses with a small sway.",
+     "est": {
+      "start": 17.852,
+      "end": 20.867,
+      "start_rel": {
+       "line": 7,
+       "off_from_line_start": 0.24
+      },
+      "end_rel": {
+       "line": 8,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> FS; [L7 start .. L7 'buddies'] creep in (+15 %/s over 1.06 s); [L7 'buddies' .. L7 'buddies'+0.30] whip R (9 frames) to the truck as the buddies jump out (travel 6.6 m in 0.30 s, net ratio 0.58, roll +0->+3 deg); [L7 'over' .. L7 end+0.30] push-in + drift L as they walk to the chairs and sit with their snacks (travel 2.1 m in 1.74 s, net ratio 1.34, roll +3->+0 deg)"
+    }
+   ]
+  },
+  "8": {
+   "speaker": "NEIGHBOR",
+   "tag": "laughing",
+   "text": "He's making orange popsicles!",
+   "est_start": 20.667,
+   "est_end": 21.888,
+   "words": [
+    {
+     "w": "He's",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "making",
+     "s": 0.188,
+     "e": 0.493
+    },
+    {
+     "w": "orange",
+     "s": 0.493,
+     "e": 0.798
+    },
+    {
+     "w": "popsicles",
+     "s": 0.798,
+     "e": 1.221
+    }
+   ],
+   "beats": [
+    {
+     "id": "B08",
+     "line": 8,
+     "words": "He's making orange popsicles!",
+     "shot": "S07",
+     "speaker": "NEIGHBOR",
+     "start": {
+      "line": 8,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 9,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "night",
+     "loc": "the camp chairs from the fence side: neighbour front left, buddies behind him right, his fires beyond",
+     "view": "new: popsicle group",
+     "tin": {
+      "type": "dissolve",
+      "frames": 6
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "NE_POINT",
+        "at": [
+         5.6,
+         -8.75,
+         1.47
+        ],
+        "size": 0.12,
+        "az": -75,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.32,
+        "what": "",
+        "cam_pos": [
+         0.341,
+         -10.159,
+         1.946
+        ],
+        "cam_look": [
+         5.679,
+         -9.192,
+         1.03
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_POINT",
+        "at": [
+         5.6,
+         -8.75,
+         1.47
+        ],
+        "size": 0.14,
+        "az": -73,
+        "el": 4,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.34,
+        "what": "",
+        "cam_pos": [
+         1.131,
+         -10.116,
+         1.797
+        ],
+        "cam_look": [
+         5.674,
+         -9.084,
+         1.092
+        ],
+        "dist": 4.685,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 8,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 8,
+        "word": "$",
+        "off": 0.35
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        1
+       ],
+       "move": "push-in + drift: the neighbour points off screen-left (the farmer's side), the buddies laugh behind him",
+       "est": {
+        "t0": 20.667,
+        "t1": 22.238,
+        "zoom_rate_pct_s": 10.6,
+        "motion": "+11 %/s over 1.57 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_POINT",
+       "pos": [
+        5.6,
+        -8.75
+       ],
+       "pose": [
+        [
+         null,
+         "point"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 8,
+          "word": "^",
+          "off": 0.0
+         },
+         "talk:eyes_shut"
+        ],
+        [
+         {
+          "line": 8,
+          "word": "$",
+          "off": 0.05
+         },
+         "big_laugh"
+        ]
+       ],
+       "talk": true,
+       "seat": false,
+       "mirror": false,
+       "notes": "MOUTH ON (laughing talk: eyes shut); points off screen-left, toward the farmer's glazed grove"
+      },
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_chips"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 8,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 8,
+          "word": 3,
+          "text": "popsicles",
+          "off": 0.0
+         },
+         "big_laugh"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "listener reacts on 'popsicles'"
+      },
+      {
+       "cid": "fr2",
+       "mark": "SEAT1",
+       "pos": [
+        8.4,
+        -9.9
+       ],
+       "pose": [
+        [
+         null,
+         "seat_chips"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 8,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 8,
+          "word": 3,
+          "text": "popsicles",
+          "off": 0.1
+         },
+         "laugh"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      },
+      {
+       "cid": "fr3",
+       "mark": "SEAT2",
+       "pos": [
+        9.8,
+        -9.6
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 8,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 8,
+          "word": 3,
+          "text": "popsicles",
+          "off": 0.2
+         },
+         "giggle"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "fires": 1.0,
+      "truck": 1.0
+     },
+     "fx": [
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 8,
+        "word": 3,
+        "text": "popsicles",
+        "off": 0.0
+       },
+       "note": "none needed; optional glint on a buddy's crisps bag"
+      }
+     ],
+     "sfx": [],
+     "notes": "no laughter SFX (no fake voices); the laughs are faces only. The buddies' laugh faces land after the joke word.",
+     "est": {
+      "start": 20.867,
+      "end": 22.338,
+      "start_rel": {
+       "line": 8,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 9,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> FS; [L8 start .. L8 end+0.35] push-in + drift: the neighbour points off screen-left (the farmer's side), the buddies laugh behind him (+11 %/s over 1.57 s, roll +0->+1 deg)"
+    }
+   ]
+  },
+  "9": {
+   "speaker": "NARRATOR",
+   "tag": "urgent",
+   "text": "At three in the morning, the pump chokes, and the farmer sprints out in his pajamas to keep the water running.",
+   "est_start": 22.138,
+   "est_end": 27.062,
+   "words": [
+    {
+     "w": "At",
+     "s": 0.0,
+     "e": 0.187
+    },
+    {
+     "w": "three",
+     "s": 0.187,
+     "e": 0.375
+    },
+    {
+     "w": "in",
+     "s": 0.375,
+     "e": 0.563
+    },
+    {
+     "w": "the",
+     "s": 0.563,
+     "e": 0.751
+    },
+    {
+     "w": "morning",
+     "s": 0.751,
+     "e": 1.056
+    },
+    {
+     "w": "the",
+     "s": 1.136,
+     "e": 1.324
+    },
+    {
+     "w": "pump",
+     "s": 1.324,
+     "e": 1.511
+    },
+    {
+     "w": "chokes",
+     "s": 1.511,
+     "e": 1.817
+    },
+    {
+     "w": "and",
+     "s": 1.897,
+     "e": 2.084
+    },
+    {
+     "w": "the",
+     "s": 2.084,
+     "e": 2.272
+    },
+    {
+     "w": "farmer",
+     "s": 2.272,
+     "e": 2.577
+    },
+    {
+     "w": "sprints",
+     "s": 2.577,
+     "e": 2.765
+    },
+    {
+     "w": "out",
+     "s": 2.765,
+     "e": 2.953
+    },
+    {
+     "w": "in",
+     "s": 2.953,
+     "e": 3.141
+    },
+    {
+     "w": "his",
+     "s": 3.141,
+     "e": 3.328
+    },
+    {
+     "w": "pajamas",
+     "s": 3.328,
+     "e": 3.751
+    },
+    {
+     "w": "to",
+     "s": 3.751,
+     "e": 3.939
+    },
+    {
+     "w": "keep",
+     "s": 3.939,
+     "e": 4.126
+    },
+    {
+     "w": "the",
+     "s": 4.126,
+     "e": 4.314
+    },
+    {
+     "w": "water",
+     "s": 4.314,
+     "e": 4.619
+    },
+    {
+     "w": "running",
+     "s": 4.619,
+     "e": 4.924
+    }
+   ],
+   "beats": [
+    {
+     "id": "B09a",
+     "line": 9,
+     "words": "At three in the morning,",
+     "shot": "S08",
+     "start": {
+      "line": 9,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 9,
+      "word": 6,
+      "text": "pump",
+      "off": 0.05
+     },
+     "rig": "late",
+     "loc": "the camp chairs: buddies asleep, fires burned low",
+     "view": "new: chairs asleep",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         8.4,
+         -9.7,
+         0.95
+        ],
+        "size": -6.4,
+        "az": -16,
+        "el": 10,
+        "fov": 44,
+        "y": 0.48,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         6.663,
+         -15.759,
+         2.061
+        ],
+        "cam_look": [
+         8.395,
+         -9.717,
+         0.848
+        ],
+        "dist": 6.4,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         8.4,
+         -9.7,
+         0.95
+        ],
+        "size": -5.9,
+        "az": -16,
+        "el": 10,
+        "fov": 44,
+        "y": 0.48,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         6.798,
+         -15.285,
+         1.975
+        ],
+        "cam_look": [
+         8.395,
+         -9.716,
+         0.856
+        ],
+        "dist": 5.9,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 9,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 9,
+        "word": 6,
+        "text": "pump",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "slow creep on the sleeping buddies",
+       "est": {
+        "t0": 22.138,
+        "t1": 23.462,
+        "zoom_rate_pct_s": 6.4,
+        "motion": "+6 %/s over 1.32 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "eyes_shut"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "asleep, chin down; breathing bob only"
+      },
+      {
+       "cid": "fr2",
+       "mark": "SEAT1",
+       "pos": [
+        8.4,
+        -9.9
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "blissful"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      },
+      {
+       "cid": "fr3",
+       "mark": "SEAT2",
+       "pos": [
+        9.8,
+        -9.6
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "eyes_shut"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "fires": 0.45
+     },
+     "fx": [
+      {
+       "name": "ember_glow",
+       "at": {
+        "line": 9,
+        "word": "^",
+        "off": 0.0
+       },
+       "note": "fires burned low: dim orange glow, no flames over the rim"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "fire_crackle",
+       "at": {
+        "line": 9,
+        "word": "^",
+        "off": 0.0
+       },
+       "level": "very quiet, low",
+       "note": ""
+      }
+     ],
+     "notes": "'At three in the morning' = time marker on a picture of the night gone by (P014).",
+     "est": {
+      "start": 22.338,
+      "end": 23.512,
+      "start_rel": {
+       "line": 9,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 9,
+       "off_from_line_start": 1.374
+      }
+     },
+     "cam_summary": "FS -> FS; [L9 start .. L9 'pump'] slow creep on the sleeping buddies (+6 %/s over 1.32 s)"
+    },
+    {
+     "id": "B09b",
+     "line": 9,
+     "words": "the pump chokes,",
+     "shot": "S08",
+     "start": {
+      "line": 9,
+      "word": 6,
+      "text": "pump",
+      "off": 0.05
+     },
+     "end": {
+      "line": 9,
+      "word": 8,
+      "text": "and",
+      "off": 0.0
+     },
+     "rig": "late",
+     "loc": "the farmer's pump shed",
+     "view": "new: pump (props pump view)",
+     "tin": {
+      "type": "in-shot",
+      "move": "whip L 0.3 s (9 frames) from the chairs to the pump shed"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         8.4,
+         -9.7,
+         0.95
+        ],
+        "size": -5.9,
+        "az": -16,
+        "el": 10,
+        "fov": 44,
+        "y": 0.48,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         6.798,
+         -15.285,
+         1.975
+        ],
+        "cam_look": [
+         8.395,
+         -9.716,
+         0.856
+        ],
+        "dist": 5.9,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -12.0,
+         -10.5,
+         0.95
+        ],
+        "size": -5.5,
+        "az": 6,
+        "el": 7,
+        "fov": 46,
+        "y": 0.48,
+        "x": 0.62,
+        "what": "",
+        "cam_pos": [
+         -11.429,
+         -15.929,
+         1.62
+        ],
+        "cam_look": [
+         -12.312,
+         -10.544,
+         0.857
+        ],
+        "dist": 5.5,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 9,
+        "word": 6,
+        "text": "pump",
+        "off": -0.1
+       },
+       "t1": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.1
+       },
+       "ease": "glide",
+       "roll": [
+        0,
+        -4
+       ],
+       "move": "whip L 19 m with roll -4 -> 0 as it lands",
+       "est": {
+        "t0": 23.362,
+        "t1": 23.749,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 18.2 m in 0.39 s, net ratio 1.07"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -12.0,
+         -10.5,
+         0.95
+        ],
+        "size": -5.5,
+        "az": 6,
+        "el": 7,
+        "fov": 46,
+        "y": 0.48,
+        "x": 0.62,
+        "what": "",
+        "cam_pos": [
+         -11.429,
+         -15.929,
+         1.62
+        ],
+        "cam_look": [
+         -12.312,
+         -10.544,
+         0.857
+        ],
+        "dist": 5.5,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -12.2,
+         -10.5,
+         0.95
+        ],
+        "size": -5.0,
+        "az": 6,
+        "el": 7,
+        "fov": 46,
+        "y": 0.48,
+        "x": 0.62,
+        "what": "",
+        "cam_pos": [
+         -11.681,
+         -15.436,
+         1.559
+        ],
+        "cam_look": [
+         -12.484,
+         -10.54,
+         0.866
+        ],
+        "dist": 5.0,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.1
+       },
+       "t1": {
+        "line": 9,
+        "word": 8,
+        "text": "and",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        -4,
+        0
+       ],
+       "move": "settles on the coughing pump, space left of it for the runner",
+       "est": {
+        "t0": 23.749,
+        "t1": 24.035,
+        "zoom_rate_pct_s": 35.0,
+        "motion": "+35 %/s over 0.29 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "eyes_shut"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "only at the whip start"
+      },
+      {
+       "cid": "fr2",
+       "mark": "SEAT1",
+       "pos": [
+        8.4,
+        -9.9
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "blissful"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      },
+      {
+       "cid": "fr3",
+       "mark": "SEAT2",
+       "pos": [
+        9.8,
+        -9.6
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "eyes_shut"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "choke": "0 -> 1 at 'chokes'",
+      "farmer_on": "1 -> 0.25 with the choke",
+      "fires": 0.45
+     },
+     "fx": [
+      {
+       "name": "pump_puff",
+       "at": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.0
+       },
+       "note": "two dark soft smoke puffs from the exhaust (props pump)"
+      },
+      {
+       "name": "spray_droop",
+       "at": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.1
+       },
+       "note": "his spray arcs sag"
+      },
+      {
+       "name": "bulb_flicker",
+       "at": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.0
+       },
+       "note": "the shed bulb flickers (props pump)"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "pump_cough",
+       "at": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.0
+       },
+       "level": "quiet, mechanical",
+       "note": ""
+      },
+      {
+       "cue": "pump_sputter",
+       "at": {
+        "line": 9,
+        "word": 7,
+        "text": "chokes",
+        "off": 0.3
+       },
+       "level": "quiet",
+       "note": ""
+      }
+     ],
+     "notes": "no sound on the whip itself (P158).",
+     "est": {
+      "start": 23.512,
+      "end": 24.035,
+      "start_rel": {
+       "line": 9,
+       "off_from_line_start": 1.374
+      },
+      "end_rel": {
+       "line": 9,
+       "off_from_line_start": 1.897
+      }
+     },
+     "cam_summary": "FS -> FS; [L9 'pump'-0.10 .. L9 'chokes'+0.10] whip L 19 m with roll -4 -> 0 as it lands (travel 18.2 m in 0.39 s, net ratio 1.07, roll +0->-4 deg); [L9 'chokes'+0.10 .. L9 'and'] settles on the coughing pump, space left of it for the runner (+35 %/s over 0.29 s, roll -4->+0 deg)"
+    },
+    {
+     "id": "B09c",
+     "line": 9,
+     "words": "and the farmer sprints out in his pajamas to keep the water running.",
+     "shot": "S08",
+     "start": {
+      "line": 9,
+      "word": 8,
+      "text": "and",
+      "off": 0.0
+     },
+     "end": {
+      "line": 10,
+      "word": "^",
+      "off": 0.0
+     },
+     "rig": "late",
+     "loc": "the lane in front of the pump shed (runner from the farmhouse side)",
+     "view": "new: side-on lane truck",
+     "tin": {
+      "type": "in-shot",
+      "move": "travel R with the runner (side-on views travel sideways with the action, P059)"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -12.2,
+         -10.5,
+         0.95
+        ],
+        "size": -5.0,
+        "az": 6,
+        "el": 7,
+        "fov": 46,
+        "y": 0.48,
+        "x": 0.62,
+        "what": "",
+        "cam_pos": [
+         -11.681,
+         -15.436,
+         1.559
+        ],
+        "cam_look": [
+         -12.484,
+         -10.54,
+         0.866
+        ],
+        "dist": 5.0,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -15.8,
+         -10.6,
+         1.2
+        ],
+        "size": -6.0,
+        "az": 4,
+        "el": 6,
+        "fov": 46,
+        "y": 0.45,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -15.384,
+         -16.553,
+         1.827
+        ],
+        "cam_look": [
+         -15.569,
+         -10.611,
+         0.947
+        ],
+        "dist": 6.0,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 9,
+        "word": 8,
+        "text": "and",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 9,
+        "word": 10,
+        "text": "farmer",
+        "off": 0.1
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "drift L to meet him as he bursts in from screen-left",
+       "est": {
+        "t0": 24.035,
+        "t1": 24.51,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 3.9 m in 0.48 s, net ratio 0.83"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -15.8,
+         -10.6,
+         1.2
+        ],
+        "size": -6.0,
+        "az": 4,
+        "el": 6,
+        "fov": 46,
+        "y": 0.45,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -15.384,
+         -16.553,
+         1.827
+        ],
+        "cam_look": [
+         -15.569,
+         -10.611,
+         0.947
+        ],
+        "dist": 6.0,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "PUMP_STAND",
+        "at": [
+         -12.2,
+         -9.85,
+         1.47
+        ],
+        "size": 0.12,
+        "az": 12,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -11.068,
+         -15.176,
+         1.946
+        ],
+        "cam_look": [
+         -11.998,
+         -9.846,
+         1.03
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 9,
+        "word": 10,
+        "text": "farmer",
+        "off": 0.1
+       },
+       "t1": {
+        "line": 9,
+        "word": "$",
+        "off": 0.1
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        1.5
+       ],
+       "move": "truck R with him (side-on), push-in as he arrives at the pump",
+       "est": {
+        "t0": 24.51,
+        "t1": 27.162,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 4.5 m in 2.65 s, net ratio 1.10"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmpj",
+       "mark": "SPRINT_A -> PUMP_STAND",
+       "pos": "SPRINT_A -> PUMP_STAND",
+       "pose": [
+        [
+         {
+          "line": 9,
+          "word": 10,
+          "text": "farmer",
+          "off": 0.0
+         },
+         "run"
+        ],
+        [
+         {
+          "line": 9,
+          "word": 19,
+          "text": "water",
+          "off": 0.0
+         },
+         "rest"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 9,
+          "word": 10,
+          "text": "farmer",
+          "off": 0.0
+         },
+         "alarmed"
+        ],
+        [
+         {
+          "line": 9,
+          "word": 17,
+          "text": "keep",
+          "off": 0.0
+         },
+         "determined"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "sprints 6.8 m left->right in ~1.9 s; enters frame on 'farmer', arrives on 'water'; in pyjamas (farmpj)"
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "choke": 1.0,
+      "farmer_on": 0.25,
+      "fires": 0.45
+     },
+     "fx": [
+      {
+       "name": "dust_kick",
+       "at": {
+        "line": 9,
+        "word": 11,
+        "text": "sprints",
+        "off": 0.0
+       },
+       "note": "small dust puffs at his heels"
+      },
+      {
+       "name": "sweat_drop",
+       "at": {
+        "line": 9,
+        "word": 11,
+        "text": "sprints",
+        "off": 0.0
+       },
+       "note": "one blue drop, held 1.2 s"
+      },
+      {
+       "name": "pump_puff",
+       "at": {
+        "line": 9,
+        "word": 15,
+        "text": "pajamas",
+        "off": 0.0
+       },
+       "note": "one more puff"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "footsteps_run_dirt",
+       "at": {
+        "line": 9,
+        "word": 10,
+        "text": "farmer",
+        "off": 0.0
+       },
+       "level": "quiet",
+       "note": ""
+      },
+      {
+       "cue": "pump_sputter",
+       "at": {
+        "line": 9,
+        "word": 14,
+        "text": "his",
+        "off": 0.0
+       },
+       "level": "quiet",
+       "note": ""
+      }
+     ],
+     "notes": "S08 = 5.8 s long take through three framings plus the crash-in of B10.",
+     "est": {
+      "start": 24.035,
+      "end": 27.312,
+      "start_rel": {
+       "line": 9,
+       "off_from_line_start": 1.897
+      },
+      "end_rel": {
+       "line": 10,
+       "off_from_line_start": 0.0
+      }
+     },
+     "cam_summary": "FS -> FS; [L9 'and' .. L9 'farmer'+0.10] drift L to meet him as he bursts in from screen-left (travel 3.9 m in 0.48 s, net ratio 0.83); [L9 'farmer'+0.10 .. L9 end+0.10] truck R with him (side-on), push-in as he arrives at the pump (travel 4.5 m in 2.65 s, net ratio 1.10, roll +0->+2 deg)"
+    }
+   ]
+  },
+  "10": {
+   "speaker": "FARMER",
+   "tag": "annoyed",
+   "text": "Don't you dare.",
+   "est_start": 27.312,
+   "est_end": 27.876,
+   "words": [
+    {
+     "w": "Don't",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "you",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "dare",
+     "s": 0.376,
+     "e": 0.564
+    }
+   ],
+   "beats": [
+    {
+     "id": "B10",
+     "line": 10,
+     "words": "Don't you dare.",
+     "shot": "S08",
+     "speaker": "FARMER",
+     "start": {
+      "line": 10,
+      "word": "^",
+      "off": 0.0
+     },
+     "end": {
+      "line": 11,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "late",
+     "loc": "the pump shed",
+     "view": "new: pump medium-close",
+     "tin": {
+      "type": "in-shot",
+      "move": "crash-in on 'Don't' (0.45 s, ratio 1.75)"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "PUMP_STAND",
+        "at": [
+         -12.2,
+         -9.85,
+         1.47
+        ],
+        "size": 0.12,
+        "az": 12,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -11.068,
+         -15.176,
+         1.946
+        ],
+        "cam_look": [
+         -11.998,
+         -9.846,
+         1.03
+        ],
+        "dist": 5.466,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "PUMP_STAND",
+        "at": [
+         -12.2,
+         -9.85,
+         1.47
+        ],
+        "size": 0.21,
+        "az": 22,
+        "el": 3,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.4,
+        "what": "",
+        "cam_pos": [
+         -10.97,
+         -12.894,
+         1.642
+        ],
+        "cam_look": [
+         -12.063,
+         -9.809,
+         1.218
+        ],
+        "dist": 3.287,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 10,
+        "word": "^",
+        "off": -0.05
+       },
+       "t1": {
+        "line": 10,
+        "word": "^",
+        "off": 0.4
+       },
+       "ease": "ease_out",
+       "roll": [
+        1.5,
+        4
+       ],
+       "move": "crash-in with roll to 4 deg (special device, P053)",
+       "est": {
+        "t0": 27.262,
+        "t1": 27.712,
+        "zoom_rate_pct_s": 147.3,
+        "motion": "+147 %/s over 0.45 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "PUMP_STAND",
+        "at": [
+         -12.2,
+         -9.85,
+         1.47
+        ],
+        "size": 0.21,
+        "az": 22,
+        "el": 3,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.4,
+        "what": "",
+        "cam_pos": [
+         -10.97,
+         -12.894,
+         1.642
+        ],
+        "cam_look": [
+         -12.063,
+         -9.809,
+         1.218
+        ],
+        "dist": 3.287,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "PUMP_STAND",
+        "at": [
+         -12.2,
+         -9.85,
+         1.47
+        ],
+        "size": 0.225,
+        "az": 22,
+        "el": 3,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.4,
+        "what": "",
+        "cam_pos": [
+         -11.052,
+         -12.691,
+         1.631
+        ],
+        "cam_look": [
+         -12.073,
+         -9.812,
+         1.235
+        ],
+        "dist": 3.068,
+        "scale": "MFS"
+       },
+       "t0": {
+        "line": 10,
+        "word": "^",
+        "off": 0.4
+       },
+       "t1": {
+        "line": 11,
+        "word": "^",
+        "off": 0.25
+       },
+       "ease": "smooth",
+       "roll": [
+        4,
+        3
+       ],
+       "move": "creep",
+       "est": {
+        "t0": 27.712,
+        "t1": 28.376,
+        "zoom_rate_pct_s": 10.8,
+        "motion": "+11 %/s over 0.66 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmpj",
+       "mark": "PUMP_STAND",
+       "pos": [
+        -12.2,
+        -9.85
+       ],
+       "pose": [
+        [
+         null,
+         "point"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 10,
+          "word": "^",
+          "off": 0.0
+         },
+         "talk:stern"
+        ],
+        [
+         {
+          "line": 10,
+          "word": "$",
+          "off": 0.08
+         },
+         "stern"
+        ],
+        [
+         {
+          "line": 10,
+          "word": "$",
+          "off": 0.4
+         },
+         "smug"
+        ]
+       ],
+       "talk": true,
+       "seat": false,
+       "mirror": false,
+       "notes": "MOUTH ON: points at the pump, stares it down; when it catches -> smug"
+      }
+     ],
+     "set": {
+      "choke": "1 -> 0.6 on 'dare' (last cough) -> 0 at line end + 0.2 (catches)",
+      "farmer_on": "0.25 -> 1 as it catches",
+      "fires": 0.45
+     },
+     "fx": [
+      {
+       "name": "pump_puff",
+       "at": {
+        "line": 10,
+        "word": 2,
+        "text": "dare",
+        "off": 0.0
+       },
+       "note": "a last cough puff"
+      },
+      {
+       "name": "spray_recover",
+       "at": {
+        "line": 10,
+        "word": "$",
+        "off": 0.2
+       },
+       "note": "his arcs spring back up"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "pump_cough",
+       "at": {
+        "line": 10,
+        "word": 2,
+        "text": "dare",
+        "off": 0.1
+       },
+       "level": "quiet",
+       "note": ""
+      },
+      {
+       "cue": "pump_catch",
+       "at": {
+        "line": 10,
+        "word": "$",
+        "off": 0.15
+       },
+       "level": "quiet, steady run after",
+       "note": ""
+      }
+     ],
+     "notes": "the pump obeys: comic beat in the 0.25 s gap; no voice in the SFX.",
+     "est": {
+      "start": 27.312,
+      "end": 28.326,
+      "start_rel": {
+       "line": 10,
+       "off_from_line_start": 0.0
+      },
+      "end_rel": {
+       "line": 11,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> MFS; [L10 start-0.05 .. L10 start+0.40] crash-in with roll to 4 deg (special device, P053) (+147 %/s over 0.45 s, roll +2->+4 deg); [L10 start+0.40 .. L11 start+0.25] creep (+11 %/s over 0.66 s, roll +4->+3 deg)"
+    }
+   ]
+  },
+  "11": {
+   "speaker": "NARRATOR",
+   "tag": null,
+   "text": "At sunrise, he cracks the ice open... and the orange inside is perfectly fine.",
+   "est_start": 28.126,
+   "est_end": 31.839,
+   "words": [
+    {
+     "w": "At",
+     "s": 0.0,
+     "e": 0.187
+    },
+    {
+     "w": "sunrise",
+     "s": 0.187,
+     "e": 0.493
+    },
+    {
+     "w": "he",
+     "s": 0.573,
+     "e": 0.76
+    },
+    {
+     "w": "cracks",
+     "s": 0.76,
+     "e": 0.948
+    },
+    {
+     "w": "the",
+     "s": 0.948,
+     "e": 1.136
+    },
+    {
+     "w": "ice",
+     "s": 1.136,
+     "e": 1.324
+    },
+    {
+     "w": "open",
+     "s": 1.324,
+     "e": 1.629
+    },
+    {
+     "w": "and",
+     "s": 1.929,
+     "e": 2.117
+    },
+    {
+     "w": "the",
+     "s": 2.117,
+     "e": 2.304
+    },
+    {
+     "w": "orange",
+     "s": 2.304,
+     "e": 2.609
+    },
+    {
+     "w": "inside",
+     "s": 2.609,
+     "e": 2.915
+    },
+    {
+     "w": "is",
+     "s": 2.915,
+     "e": 3.102
+    },
+    {
+     "w": "perfectly",
+     "s": 3.102,
+     "e": 3.525
+    },
+    {
+     "w": "fine",
+     "s": 3.525,
+     "e": 3.713
+    }
+   ],
+   "beats": [
+    {
+     "id": "B11",
+     "line": 11,
+     "words": "At sunrise, he cracks the ice open... and the orange inside is perfectly fine.",
+     "shot": "S09",
+     "start": {
+      "line": 11,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 12,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "sunrise",
+     "loc": "farmer at his glazed front tree",
+     "view": "crack",
+     "tin": {
+      "type": "dissolve",
+      "frames": 8
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.13,
+        "az": 16,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -2.465,
+         -10.581,
+         1.91
+        ],
+        "cam_look": [
+         -3.664,
+         -5.734,
+         1.064
+        ],
+        "dist": 5.045,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.15,
+        "az": 16,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -2.649,
+         -9.937,
+         1.851
+        ],
+        "cam_look": [
+         -3.689,
+         -5.736,
+         1.118
+        ],
+        "dist": 4.373,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 11,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 11,
+        "word": 3,
+        "text": "cracks",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "creep in",
+       "est": {
+        "t0": 28.126,
+        "t1": 28.886,
+        "zoom_rate_pct_s": 20.2,
+        "motion": "+20 %/s over 0.76 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.15,
+        "az": 16,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -2.649,
+         -9.937,
+         1.851
+        ],
+        "cam_look": [
+         -3.689,
+         -5.736,
+         1.118
+        ],
+        "dist": 4.373,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -1.2,
+        "az": 14,
+        "el": 2,
+        "fov": 40,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -2.71,
+         -6.164,
+         1.592
+        ],
+        "cam_look": [
+         -3.0,
+         -5.001,
+         1.515
+        ],
+        "dist": 1.2,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 11,
+        "word": 5,
+        "text": "ice",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 11,
+        "word": 9,
+        "text": "orange",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        -1.5
+       ],
+       "move": "push into the cracking shell as it splits open",
+       "est": {
+        "t0": 29.262,
+        "t1": 30.43,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 3.8 m in 1.17 s, net ratio 3.64"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -1.2,
+        "az": 14,
+        "el": 2,
+        "fov": 40,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -2.71,
+         -6.164,
+         1.592
+        ],
+        "cam_look": [
+         -3.0,
+         -5.001,
+         1.515
+        ],
+        "dist": 1.2,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": "FA_HERO",
+        "at": [
+         -3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.17,
+        "az": -14,
+        "el": 4,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.4,
+        "what": "",
+        "cam_pos": [
+         -4.83,
+         -9.681,
+         1.753
+        ],
+        "cam_look": [
+         -3.685,
+         -5.814,
+         1.159
+        ],
+        "dist": 4.061,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 11,
+        "word": 12,
+        "text": "perfectly",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 11,
+        "word": "$",
+        "off": 0.35
+       },
+       "ease": "ease_out",
+       "roll": [
+        -1.5,
+        0
+       ],
+       "move": "fast reveal pull-out + arc L back to the farmer, the bright orange beside his head",
+       "est": {
+        "t0": 31.228,
+        "t1": 32.189,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 4.1 m in 0.96 s, net ratio 0.30"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmer",
+       "mark": "FA_HERO",
+       "pos": [
+        -3.85,
+        -5.75
+       ],
+       "pose": [
+        [
+         {
+          "line": 11,
+          "word": "^",
+          "off": 0.0
+         },
+         "rest"
+        ],
+        [
+         {
+          "line": 11,
+          "word": 3,
+          "text": "cracks",
+          "off": -0.12
+         },
+         "crack"
+        ],
+        [
+         {
+          "line": 11,
+          "word": 9,
+          "text": "orange",
+          "off": 0.0
+         },
+         "rest"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 11,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 11,
+          "word": 9,
+          "text": "orange",
+          "off": 0.0
+         },
+         "oh"
+        ],
+        [
+         {
+          "line": 11,
+          "word": 13,
+          "text": "fine",
+          "off": 0.0
+         },
+         "content"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "hold, then snap: raised hands -> contact in 2 frames on 'cracks' (P082)"
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "crack": "0 -> 1 from 'cracks' to 'open'+0.4",
+      "frost": 0.0
+     },
+     "fx": [
+      {
+       "name": "ice_shards",
+       "at": {
+        "line": 11,
+        "word": 3,
+        "text": "cracks",
+        "off": 0.0
+       },
+       "note": "angular shards on the contact frame (debris, never round)"
+      },
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 11,
+        "word": 13,
+        "text": "fine",
+        "off": 0.0
+       },
+       "note": "on the bright, unharmed orange"
+      },
+      {
+       "name": "steam_wisp",
+       "at": {
+        "line": 11,
+        "word": 9,
+        "text": "orange",
+        "off": 0.0
+       },
+       "note": "a faint warm wisp from the opened shell (optional)"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "ice_crack",
+       "at": {
+        "line": 11,
+        "word": 3,
+        "text": "cracks",
+        "off": 0.0
+       },
+       "level": "quiet, sharp",
+       "note": ""
+      },
+      {
+       "cue": "ice_clink",
+       "at": {
+        "line": 11,
+        "word": 6,
+        "text": "open",
+        "off": 0.0
+       },
+       "level": "very quiet",
+       "note": ""
+      }
+     ],
+     "notes": "the '...' is a 0.3 s gap, no dramatic pause (P017).",
+     "est": {
+      "start": 28.326,
+      "end": 32.239,
+      "start_rel": {
+       "line": 11,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 12,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> FS; [L11 start .. L11 'cracks'] creep in (+20 %/s over 0.76 s); [L11 'ice' .. L11 'orange'] push into the cracking shell as it splits open (travel 3.8 m in 1.17 s, net ratio 3.64, roll +0->-2 deg); [L11 'perfectly' .. L11 end+0.35] fast reveal pull-out + arc L back to the farmer, the bright orange beside his head (travel 4.1 m in 0.96 s, net ratio 0.30, roll -2->+0 deg)"
+    }
+   ]
+  },
+  "12": {
+   "speaker": "NARRATOR",
+   "tag": "deadpan",
+   "text": "Next door, the neighbor's oranges are frozen solid.",
+   "est_start": 32.039,
+   "est_end": 34.208,
+   "words": [
+    {
+     "w": "Next",
+     "s": 0.0,
+     "e": 0.187
+    },
+    {
+     "w": "door",
+     "s": 0.187,
+     "e": 0.375
+    },
+    {
+     "w": "the",
+     "s": 0.455,
+     "e": 0.643
+    },
+    {
+     "w": "neighbor's",
+     "s": 0.643,
+     "e": 0.948
+    },
+    {
+     "w": "oranges",
+     "s": 0.948,
+     "e": 1.371
+    },
+    {
+     "w": "are",
+     "s": 1.371,
+     "e": 1.558
+    },
+    {
+     "w": "frozen",
+     "s": 1.558,
+     "e": 1.863
+    },
+    {
+     "w": "solid",
+     "s": 1.863,
+     "e": 2.169
+    }
+   ],
+   "beats": [
+    {
+     "id": "B12",
+     "line": 12,
+     "words": "Next door, the neighbor's oranges are frozen solid.",
+     "shot": "S10",
+     "start": {
+      "line": 12,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 13,
+      "word": "^",
+      "off": 0.0
+     },
+     "rig": "sunrise",
+     "loc": "across the fence: the neighbour's frosted front tree and orange",
+     "view": "neigh_orange",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -0.6,
+         -5.4,
+         1.5
+        ],
+        "size": -3.0,
+        "az": 0,
+        "el": 4,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "MS",
+        "cam_pos": [
+         -0.6,
+         -8.393,
+         1.709
+        ],
+        "cam_look": [
+         -0.6,
+         -5.408,
+         1.379
+        ],
+        "dist": 3.0,
+        "scale": "MS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -1.5,
+        "az": -14,
+        "el": 3,
+        "fov": 42,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "insert",
+        "cam_pos": [
+         2.638,
+         -6.453,
+         1.629
+        ],
+        "cam_look": [
+         2.999,
+         -5.003,
+         1.492
+        ],
+        "dist": 1.5,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 12,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 12,
+        "word": 6,
+        "text": "frozen",
+        "off": 0.0
+       },
+       "ease": "glide",
+       "roll": [
+        0,
+        1.5
+       ],
+       "move": "truck R over the fence (same direction as B03's 'Next door') + push to the frosted orange",
+       "est": {
+        "t0": 32.039,
+        "t1": 33.597,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 3.8 m in 1.56 s, net ratio 2.00"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -1.5,
+        "az": -14,
+        "el": 3,
+        "fov": 42,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "insert",
+        "cam_pos": [
+         2.638,
+         -6.453,
+         1.629
+        ],
+        "cam_look": [
+         2.999,
+         -5.003,
+         1.492
+        ],
+        "dist": 1.5,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -1.35,
+        "az": -14,
+        "el": 3,
+        "fov": 42,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "insert",
+        "cam_pos": [
+         2.674,
+         -6.308,
+         1.621
+        ],
+        "cam_look": [
+         2.999,
+         -5.003,
+         1.498
+        ],
+        "dist": 1.35,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 12,
+        "word": 6,
+        "text": "frozen",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 12,
+        "word": 7,
+        "text": "solid",
+        "off": 0.15
+       },
+       "ease": "smooth",
+       "roll": [
+        1.5,
+        0
+       ],
+       "move": "creep",
+       "est": {
+        "t0": 33.597,
+        "t1": 34.052,
+        "zoom_rate_pct_s": 24.4,
+        "motion": "+24 %/s over 0.45 s"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "ice": 1.0,
+      "crack": 1.0,
+      "frost": 1.0
+     },
+     "fx": [
+      {
+       "name": "frost_shimmer",
+       "at": {
+        "line": 12,
+        "word": 6,
+        "text": "frozen",
+        "off": 0.0
+       },
+       "note": "a cold white sheen on the frozen skin (smooth, never speckled)"
+      },
+      {
+       "name": "orange_drop",
+       "at": {
+        "line": 12,
+        "word": 7,
+        "text": "solid",
+        "off": 0.0
+       },
+       "note": "optional: the frozen orange snaps off and drops out of frame on 'solid'"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "frozen_clonk",
+       "at": {
+        "line": 12,
+        "word": 7,
+        "text": "solid",
+        "off": 0.25
+       },
+       "level": "quiet: the frozen orange hits the ground off-screen",
+       "note": ""
+      }
+     ],
+     "notes": "",
+     "est": {
+      "start": 32.239,
+      "end": 34.458,
+      "start_rel": {
+       "line": 12,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 13,
+       "off_from_line_start": 0.0
+      }
+     },
+     "cam_summary": "MS -> ECU/insert; [L12 start .. L12 'frozen'] truck R over the fence (same direction as B03's 'Next door') + push to the frosted orange (travel 3.8 m in 1.56 s, net ratio 2.00, roll +0->+2 deg); [L12 'frozen' .. L12 'solid'+0.15] creep (+24 %/s over 0.45 s, roll +2->+0 deg)"
+    }
+   ]
+  },
+  "13": {
+   "speaker": "NEIGHBOR",
+   "tag": "stunned",
+   "text": "Wait... what?",
+   "est_start": 34.458,
+   "est_end": 35.133,
+   "words": [
+    {
+     "w": "Wait",
+     "s": 0.0,
+     "e": 0.187
+    },
+    {
+     "w": "what",
+     "s": 0.487,
+     "e": 0.675
+    }
+   ],
+   "beats": [
+    {
+     "id": "B13",
+     "line": 13,
+     "words": "Wait... what?",
+     "shot": "S10",
+     "speaker": "NEIGHBOR",
+     "start": {
+      "line": 13,
+      "word": "^",
+      "off": 0.0
+     },
+     "end": {
+      "line": 14,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "sunrise",
+     "loc": "the neighbour beside his frosted front tree",
+     "view": "neigh (new cam)",
+     "tin": {
+      "type": "in-shot",
+      "move": "the reveal pull-out that began on 'solid' lands on the neighbour; crash-in on 'what?'"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -1.35,
+        "az": -14,
+        "el": 3,
+        "fov": 42,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "insert",
+        "cam_pos": [
+         2.674,
+         -6.308,
+         1.621
+        ],
+        "cam_look": [
+         2.999,
+         -5.003,
+         1.498
+        ],
+        "dist": 1.35,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": "NE_HERO",
+        "at": [
+         3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.17,
+        "az": -22,
+        "el": 4,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.58,
+        "what": "",
+        "cam_pos": [
+         2.332,
+         -9.506,
+         1.753
+        ],
+        "cam_look": [
+         3.712,
+         -5.718,
+         1.159
+        ],
+        "dist": 4.061,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 12,
+        "word": 7,
+        "text": "solid",
+        "off": 0.15
+       },
+       "t1": {
+        "line": 13,
+        "word": "^",
+        "off": 0.25
+       },
+       "ease": "ease_out",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "fast pull-out (P051) to the neighbour staring at his tree",
+       "est": {
+        "t0": 34.052,
+        "t1": 34.708,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 3.2 m in 0.66 s, net ratio 0.33"
+       }
+      },
+      {
+       "a": {
+        "mark": "NE_HERO",
+        "at": [
+         3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.17,
+        "az": -22,
+        "el": 4,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.58,
+        "what": "",
+        "cam_pos": [
+         2.332,
+         -9.506,
+         1.753
+        ],
+        "cam_look": [
+         3.712,
+         -5.718,
+         1.159
+        ],
+        "dist": 4.061,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_HERO",
+        "at": [
+         3.85,
+         -5.75,
+         1.47
+        ],
+        "size": 0.25,
+        "az": -25,
+        "el": 3,
+        "fov": 40,
+        "y": 0.4,
+        "x": 0.55,
+        "what": "",
+        "cam_pos": [
+         2.621,
+         -8.386,
+         1.622
+        ],
+        "cam_look": [
+         3.791,
+         -5.735,
+         1.258
+        ],
+        "dist": 2.912,
+        "scale": "MFS"
+       },
+       "t0": {
+        "line": 13,
+        "word": 1,
+        "text": "what",
+        "off": -0.05
+       },
+       "t1": {
+        "line": 13,
+        "word": 1,
+        "text": "what",
+        "off": 0.4
+       },
+       "ease": "ease_out",
+       "roll": [
+        0,
+        -6
+       ],
+       "move": "crash-in on 'what?' with roll -6 deg (special device, P053)",
+       "est": {
+        "t0": 34.895,
+        "t1": 35.345,
+        "zoom_rate_pct_s": 87.7,
+        "motion": "+88 %/s over 0.45 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_HERO",
+       "pos": [
+        3.85,
+        -5.75
+       ],
+       "pose": [
+        [
+         {
+          "line": 13,
+          "word": "^",
+          "off": 0.0
+         },
+         "rest"
+        ],
+        [
+         {
+          "line": 13,
+          "word": 1,
+          "text": "what",
+          "off": 0.35
+         },
+         "both_up"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 13,
+          "word": "^",
+          "off": 0.0
+         },
+         "talk:worried"
+        ],
+        [
+         {
+          "line": 13,
+          "word": 1,
+          "text": "what",
+          "off": -0.02
+         },
+         "talk:wow"
+        ],
+        [
+         {
+          "line": 13,
+          "word": "$",
+          "off": 0.05
+         },
+         "stunned"
+        ]
+       ],
+       "talk": true,
+       "seat": false,
+       "mirror": false,
+       "notes": "MOUTH ON. Startle bundle on 'what?': ring eyes + sweat drop same frame, arms up 11 frames later (P090)"
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "crack": 1.0,
+      "frost": 1.0
+     },
+     "fx": [
+      {
+       "name": "sweat_drop",
+       "at": {
+        "line": 13,
+        "word": 1,
+        "text": "what",
+        "off": 0.0
+       },
+       "note": "held 37 frames"
+      },
+      {
+       "name": "startle",
+       "at": {
+        "line": 13,
+        "word": 1,
+        "text": "what",
+        "off": 0.0
+       },
+       "note": "ring eyes; no jitter (his startled heads hardly move)"
+      }
+     ],
+     "sfx": [],
+     "notes": "S10 = 3.3 s: detail -> reveal -> crash-in.",
+     "est": {
+      "start": 34.458,
+      "end": 35.583,
+      "start_rel": {
+       "line": 13,
+       "off_from_line_start": 0.0
+      },
+      "end_rel": {
+       "line": 14,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "ECU/insert -> MFS; [L12 'solid'+0.15 .. L13 start+0.25] fast pull-out (P051) to the neighbour staring at his tree (travel 3.2 m in 0.66 s, net ratio 0.33); [L13 'what'-0.05 .. L13 'what'+0.40] crash-in on 'what?' with roll -6 deg (special device, P053) (+88 %/s over 0.45 s, roll +0->-6 deg)"
+    }
+   ]
+  },
+  "14": {
+   "speaker": "NARRATOR",
+   "tag": "curious",
+   "text": "So, why does this keep happening? Well, it's called latent heat.",
+   "est_start": 35.383,
+   "est_end": 38.278,
+   "words": [
+    {
+     "w": "So",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "why",
+     "s": 0.268,
+     "e": 0.456
+    },
+    {
+     "w": "does",
+     "s": 0.456,
+     "e": 0.643
+    },
+    {
+     "w": "this",
+     "s": 0.643,
+     "e": 0.831
+    },
+    {
+     "w": "keep",
+     "s": 0.831,
+     "e": 1.019
+    },
+    {
+     "w": "happening",
+     "s": 1.019,
+     "e": 1.441
+    },
+    {
+     "w": "Well",
+     "s": 1.641,
+     "e": 1.829
+    },
+    {
+     "w": "it's",
+     "s": 1.909,
+     "e": 2.097
+    },
+    {
+     "w": "called",
+     "s": 2.097,
+     "e": 2.402
+    },
+    {
+     "w": "latent",
+     "s": 2.402,
+     "e": 2.707
+    },
+    {
+     "w": "heat",
+     "s": 2.707,
+     "e": 2.895
+    }
+   ],
+   "beats": [
+    {
+     "id": "B14",
+     "line": 14,
+     "words": "So, why does this keep happening? Well, it's called latent heat.",
+     "shot": "S11",
+     "start": {
+      "line": 14,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 15,
+      "word": "^",
+      "off": 0.0
+     },
+     "rig": "explain",
+     "loc": "high above both groves (glazed left, frosted right) -> the hero tree",
+     "view": "crane / wide_explain",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         0,
+         6,
+         0.0
+        ],
+        "size": -30,
+        "az": 0,
+        "el": 42,
+        "fov": 50,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "ews",
+        "cam_pos": [
+         0.0,
+         -16.294,
+         20.074
+        ],
+        "cam_look": [
+         0.0,
+         6.0,
+         0.0
+        ],
+        "dist": 30,
+        "scale": "EWS (high)"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         0,
+         5,
+         0.0
+        ],
+        "size": -25,
+        "az": 0,
+        "el": 38,
+        "fov": 50,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "ews",
+        "cam_pos": [
+         0.0,
+         -14.7,
+         15.392
+        ],
+        "cam_look": [
+         0.0,
+         5.0,
+         0.0
+        ],
+        "dist": 25,
+        "scale": "EWS (high)"
+       },
+       "t0": {
+        "line": 14,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 14,
+        "word": 6,
+        "text": "Well",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "slow push over both groves from high (P048): the two halves side by side",
+       "est": {
+        "t0": 35.383,
+        "t1": 37.024,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 4.9 m in 1.64 s, net ratio 1.20"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         0,
+         5,
+         0.0
+        ],
+        "size": -25,
+        "az": 0,
+        "el": 38,
+        "fov": 50,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "ews",
+        "cam_pos": [
+         0.0,
+         -14.7,
+         15.392
+        ],
+        "cam_look": [
+         0.0,
+         5.0,
+         0.0
+        ],
+        "dist": 25,
+        "scale": "EWS (high)"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.3,
+         -5.1,
+         1.52
+        ],
+        "size": -2.2,
+        "az": 14,
+        "el": 8,
+        "fov": 44,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "MS",
+        "cam_pos": [
+         -2.773,
+         -7.214,
+         1.826
+        ],
+        "cam_look": [
+         -3.298,
+         -5.11,
+         1.45
+        ],
+        "dist": 2.2,
+        "scale": "MS"
+       },
+       "t0": {
+        "line": 14,
+        "word": 6,
+        "text": "Well",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 14,
+        "word": "$",
+        "off": 0.3
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        -2
+       ],
+       "move": "crane down + drift L into his front tree on 'Well, it's called latent heat'",
+       "est": {
+        "t0": 37.024,
+        "t1": 38.578,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 15.7 m in 1.55 s, net ratio 11.36"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "ice": 1.0,
+      "frost": 1.0,
+      "farmer_on": 1.0
+     },
+     "fx": [
+      {
+       "name": "glint_sweep",
+       "at": {
+        "line": 14,
+        "word": 1,
+        "text": "why",
+        "off": 0.0
+       },
+       "note": "over the glazed half"
+      },
+      {
+       "name": "frost_shimmer",
+       "at": {
+        "line": 14,
+        "word": 1,
+        "text": "why",
+        "off": 0.0
+       },
+       "note": "over the frosted half"
+      }
+     ],
+     "sfx": [],
+     "notes": "no people, no text, no diagrams: the split orchard carries the question.",
+     "est": {
+      "start": 35.583,
+      "end": 38.478,
+      "start_rel": {
+       "line": 14,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 15,
+       "off_from_line_start": 0.0
+      }
+     },
+     "cam_summary": "EWS (high) -> MS; [L14 start .. L14 'Well'] slow push over both groves from high (P048): the two halves side by side (travel 4.9 m in 1.64 s, net ratio 1.20); [L14 'Well' .. L14 end+0.30] crane down + drift L into his front tree on 'Well, it's called latent heat' (travel 15.7 m in 1.55 s, net ratio 11.36, roll +0->-2 deg)"
+    }
+   ]
+  },
+  "15": {
+   "speaker": "NARRATOR",
+   "tag": "serious",
+   "text": "When water freezes, it gives off heat. As long as new ice keeps forming, the orange stays at thirty-two degrees, and its sugary juice won't freeze until about twenty-eight.",
+   "est_start": 38.478,
+   "est_end": 46.147,
+   "words": [
+    {
+     "w": "When",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "water",
+     "s": 0.188,
+     "e": 0.493
+    },
+    {
+     "w": "freezes",
+     "s": 0.493,
+     "e": 0.798
+    },
+    {
+     "w": "it",
+     "s": 0.878,
+     "e": 1.066
+    },
+    {
+     "w": "gives",
+     "s": 1.066,
+     "e": 1.371
+    },
+    {
+     "w": "off",
+     "s": 1.371,
+     "e": 1.559
+    },
+    {
+     "w": "heat",
+     "s": 1.559,
+     "e": 1.746
+    },
+    {
+     "w": "As",
+     "s": 1.946,
+     "e": 2.134
+    },
+    {
+     "w": "long",
+     "s": 2.134,
+     "e": 2.322
+    },
+    {
+     "w": "as",
+     "s": 2.322,
+     "e": 2.51
+    },
+    {
+     "w": "new",
+     "s": 2.51,
+     "e": 2.698
+    },
+    {
+     "w": "ice",
+     "s": 2.698,
+     "e": 2.885
+    },
+    {
+     "w": "keeps",
+     "s": 2.885,
+     "e": 3.073
+    },
+    {
+     "w": "forming",
+     "s": 3.073,
+     "e": 3.378
+    },
+    {
+     "w": "the",
+     "s": 3.458,
+     "e": 3.646
+    },
+    {
+     "w": "orange",
+     "s": 3.646,
+     "e": 3.951
+    },
+    {
+     "w": "stays",
+     "s": 3.951,
+     "e": 4.139
+    },
+    {
+     "w": "at",
+     "s": 4.139,
+     "e": 4.327
+    },
+    {
+     "w": "thirty",
+     "s": 4.327,
+     "e": 4.632
+    },
+    {
+     "w": "two",
+     "s": 4.632,
+     "e": 4.82
+    },
+    {
+     "w": "degrees",
+     "s": 4.82,
+     "e": 5.125
+    },
+    {
+     "w": "and",
+     "s": 5.205,
+     "e": 5.392
+    },
+    {
+     "w": "its",
+     "s": 5.392,
+     "e": 5.58
+    },
+    {
+     "w": "sugary",
+     "s": 5.58,
+     "e": 6.003
+    },
+    {
+     "w": "juice",
+     "s": 6.003,
+     "e": 6.19
+    },
+    {
+     "w": "won't",
+     "s": 6.19,
+     "e": 6.378
+    },
+    {
+     "w": "freeze",
+     "s": 6.378,
+     "e": 6.566
+    },
+    {
+     "w": "until",
+     "s": 6.566,
+     "e": 6.871
+    },
+    {
+     "w": "about",
+     "s": 6.871,
+     "e": 7.176
+    },
+    {
+     "w": "twenty",
+     "s": 7.176,
+     "e": 7.481
+    },
+    {
+     "w": "eight",
+     "s": 7.481,
+     "e": 7.669
+    }
+   ],
+   "beats": [
+    {
+     "id": "B15a",
+     "line": 15,
+     "words": "When water freezes, it gives off heat.",
+     "shot": "S11",
+     "start": {
+      "line": 15,
+      "word": "^",
+      "off": 0.0
+     },
+     "end": {
+      "line": 15,
+      "word": 7,
+      "text": "As",
+      "off": 0.2
+     },
+     "rig": "explain",
+     "loc": "macro: the hero orange under the spray, ice forming",
+     "view": "orange_ice (macro)",
+     "tin": {
+      "type": "in-shot",
+      "move": "travel on into the macro"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.3,
+         -5.1,
+         1.52
+        ],
+        "size": -2.2,
+        "az": 14,
+        "el": 8,
+        "fov": 44,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "MS",
+        "cam_pos": [
+         -2.773,
+         -7.214,
+         1.826
+        ],
+        "cam_look": [
+         -3.298,
+         -5.11,
+         1.45
+        ],
+        "dist": 2.2,
+        "scale": "MS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -0.75,
+        "az": 26,
+        "el": 6,
+        "fov": 38,
+        "y": 0.47,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -2.673,
+         -5.67,
+         1.628
+        ],
+        "cam_look": [
+         -2.999,
+         -5.001,
+         1.535
+        ],
+        "dist": 0.75,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 15,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 15,
+        "word": 4,
+        "text": "gives",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        -2,
+        0
+       ],
+       "move": "push into the macro",
+       "est": {
+        "t0": 38.478,
+        "t1": 39.544,
+        "zoom_rate_pct_s": 181.4,
+        "motion": "+181 %/s over 1.07 s"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -0.75,
+        "az": 26,
+        "el": 6,
+        "fov": 38,
+        "y": 0.47,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -2.673,
+         -5.67,
+         1.628
+        ],
+        "cam_look": [
+         -2.999,
+         -5.001,
+         1.535
+        ],
+        "dist": 0.75,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -0.62,
+        "az": 28,
+        "el": 6,
+        "fov": 38,
+        "y": 0.47,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -2.711,
+         -5.544,
+         1.615
+        ],
+        "cam_look": [
+         -2.999,
+         -5.001,
+         1.537
+        ],
+        "dist": 0.62,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 15,
+        "word": 4,
+        "text": "gives",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 15,
+        "word": 7,
+        "text": "As",
+        "off": 0.2
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        1
+       ],
+       "move": "creep + small arc R",
+       "est": {
+        "t0": 39.544,
+        "t1": 40.624,
+        "zoom_rate_pct_s": 19.4,
+        "motion": "+19 %/s over 1.08 s"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "ice": "0.6 -> 1 (new glaze forming)",
+      "farmer_on": 1.0,
+      "glow": "0 -> 1 on 'gives off heat'"
+     },
+     "fx": [
+      {
+       "name": "heat_glow",
+       "at": {
+        "line": 15,
+        "word": 4,
+        "text": "gives",
+        "off": 0.0
+       },
+       "note": "warm orange pulse out of the freezing film"
+      },
+      {
+       "name": "heat_waves",
+       "at": {
+        "line": 15,
+        "word": 6,
+        "text": "heat",
+        "off": 0.0
+       },
+       "note": "three soft wavy warm lines rising (small)"
+      }
+     ],
+     "sfx": [],
+     "notes": "S11 = 5.0 s long take: EWS high -> MS tree -> macro.",
+     "est": {
+      "start": 38.478,
+      "end": 40.624,
+      "start_rel": {
+       "line": 15,
+       "off_from_line_start": 0.0
+      },
+      "end_rel": {
+       "line": 15,
+       "off_from_line_start": 2.146
+      }
+     },
+     "cam_summary": "MS -> ECU/insert; [L15 start .. L15 'gives'] push into the macro (+181 %/s over 1.07 s, roll -2->+0 deg); [L15 'gives' .. L15 'As'+0.20] creep + small arc R (+19 %/s over 1.08 s, roll +0->+1 deg)"
+    },
+    {
+     "id": "B15b",
+     "line": 15,
+     "words": "As long as new ice keeps forming, the orange stays at thirty-two degrees,",
+     "shot": "S12",
+     "start": {
+      "line": 15,
+      "word": 7,
+      "text": "As",
+      "off": 0.2
+     },
+     "end": {
+      "line": 15,
+      "word": 21,
+      "text": "and",
+      "off": 0.0
+     },
+     "rig": "explain",
+     "loc": "the two thermometers by the hero orange (air on its stake, fruit probe)",
+     "view": "new: thermos",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.45,
+         -5.75,
+         1.2
+        ],
+        "size": -2.9,
+        "az": 10,
+        "el": 4,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.5,
+        "what": "insert",
+        "cam_pos": [
+         -2.948,
+         -8.599,
+         1.402
+        ],
+        "cam_look": [
+         -3.449,
+         -5.758,
+         1.083
+        ],
+        "dist": 2.9,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.4,
+         -5.6,
+         1.3
+        ],
+        "size": -2.4,
+        "az": 12,
+        "el": 4,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.52,
+        "what": "insert",
+        "cam_pos": [
+         -2.902,
+         -7.942,
+         1.467
+        ],
+        "cam_look": [
+         -3.42,
+         -5.611,
+         1.203
+        ],
+        "dist": 2.4,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 15,
+        "word": 7,
+        "text": "As",
+        "off": 0.2
+       },
+       "t1": {
+        "line": 15,
+        "word": 20,
+        "text": "degrees",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        1
+       ],
+       "move": "push-in + drift R from the air thermometer to the orange's",
+       "est": {
+        "t0": 40.624,
+        "t1": 43.298,
+        "zoom_rate_pct_s": 7.8,
+        "motion": "+8 %/s over 2.67 s"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "glow": 0.25,
+      "thermos": "air -2 -> -6 C falling; fruit 0 C held"
+     },
+     "fx": [
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 15,
+        "word": 18,
+        "text": "thirty",
+        "off": 0.0
+       },
+       "note": "on the fruit thermometer's level as it sits on the blue band ('thirty-two')"
+      }
+     ],
+     "sfx": [],
+     "notes": "thermometers need the text removed and two colour bands (see needs).",
+     "est": {
+      "start": 40.624,
+      "end": 43.683,
+      "start_rel": {
+       "line": 15,
+       "off_from_line_start": 2.146
+      },
+      "end_rel": {
+       "line": 15,
+       "off_from_line_start": 5.205
+      }
+     },
+     "cam_summary": "ECU/insert -> ECU/insert; [L15 'As'+0.20 .. L15 'degrees'] push-in + drift R from the air thermometer to the orange's (+8 %/s over 2.67 s, roll +0->+1 deg)"
+    },
+    {
+     "id": "B15c",
+     "line": 15,
+     "words": "and its sugary juice won't freeze until about twenty-eight.",
+     "shot": "S12",
+     "start": {
+      "line": 15,
+      "word": 21,
+      "text": "and",
+      "off": 0.0
+     },
+     "end": {
+      "line": 16,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "explain",
+     "loc": "thermometer -> the farmer presenting beside his tree",
+     "view": "new: present",
+     "tin": {
+      "type": "in-shot",
+      "move": "tilt down to the orange band, then pull-out R to the farmer"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.4,
+         -5.6,
+         1.3
+        ],
+        "size": -2.4,
+        "az": 12,
+        "el": 4,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.52,
+        "what": "insert",
+        "cam_pos": [
+         -2.902,
+         -7.942,
+         1.467
+        ],
+        "cam_look": [
+         -3.42,
+         -5.611,
+         1.203
+        ],
+        "dist": 2.4,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.4,
+         -5.6,
+         1.2
+        ],
+        "size": -2.2,
+        "az": 12,
+        "el": 2,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.52,
+        "what": "insert",
+        "cam_pos": [
+         -2.943,
+         -7.751,
+         1.277
+        ],
+        "cam_look": [
+         -3.419,
+         -5.607,
+         1.111
+        ],
+        "dist": 2.2,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 15,
+        "word": 21,
+        "text": "and",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 15,
+        "word": 26,
+        "text": "freeze",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        1,
+        0
+       ],
+       "move": "small tilt down to the lower (juice) band",
+       "est": {
+        "t0": 43.683,
+        "t1": 44.856,
+        "zoom_rate_pct_s": 7.8,
+        "motion": "+8 %/s over 1.17 s"
+       }
+      },
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.4,
+         -5.6,
+         1.2
+        ],
+        "size": -2.2,
+        "az": 12,
+        "el": 2,
+        "fov": 44,
+        "y": 0.45,
+        "x": 0.52,
+        "what": "insert",
+        "cam_pos": [
+         -2.943,
+         -7.751,
+         1.277
+        ],
+        "cam_look": [
+         -3.419,
+         -5.607,
+         1.111
+        ],
+        "dist": 2.2,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": "FA_PRESENT",
+        "at": [
+         -4.35,
+         -6.55,
+         1.47
+        ],
+        "size": 0.13,
+        "az": 14,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         -3.134,
+         -11.427,
+         1.91
+        ],
+        "cam_look": [
+         -4.163,
+         -6.54,
+         1.064
+        ],
+        "dist": 5.045,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 15,
+        "word": 27,
+        "text": "until",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 15,
+        "word": "$",
+        "off": 0.3
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "pull-out + drift L to the farmer presenting the thermometers",
+       "est": {
+        "t0": 45.044,
+        "t1": 46.447,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 3.7 m in 1.40 s, net ratio 0.44"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "farmer",
+       "mark": "FA_PRESENT",
+       "pos": [
+        -4.35,
+        -6.55
+       ],
+       "pose": [
+        [
+         null,
+         "present"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 15,
+          "word": 21,
+          "text": "and",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 15,
+          "word": 29,
+          "text": "twenty",
+          "off": 0.0
+         },
+         "smirk"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "enters frame during the pull-out; presents"
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "glow": 0.25,
+      "thermos": "air -6 C; fruit 0 C"
+     },
+     "fx": [
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 15,
+        "word": 29,
+        "text": "twenty",
+        "off": 0.0
+       },
+       "note": "on the orange band as it is named ('twenty-eight')"
+      }
+     ],
+     "sfx": [],
+     "notes": "",
+     "est": {
+      "start": 43.683,
+      "end": 46.547,
+      "start_rel": {
+       "line": 15,
+       "off_from_line_start": 5.205
+      },
+      "end_rel": {
+       "line": 16,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "ECU/insert -> FS; [L15 'and' .. L15 'freeze'] small tilt down to the lower (juice) band (+8 %/s over 1.17 s, roll +1->+0 deg); [L15 'until' .. L15 end+0.30] pull-out + drift L to the farmer presenting the thermometers (travel 3.7 m in 1.40 s, net ratio 0.44)"
+    }
+   ]
+  },
+  "16": {
+   "speaker": "NARRATOR",
+   "tag": "curious",
+   "text": "Ever clicked a reusable hand warmer? The liquid turns into crystals, and it gets hot. Same trick.",
+   "est_start": 46.347,
+   "est_end": 50.958,
+   "words": [
+    {
+     "w": "Ever",
+     "s": 0.0,
+     "e": 0.305
+    },
+    {
+     "w": "clicked",
+     "s": 0.305,
+     "e": 0.61
+    },
+    {
+     "w": "a",
+     "s": 0.61,
+     "e": 0.798
+    },
+    {
+     "w": "reusable",
+     "s": 0.798,
+     "e": 1.221
+    },
+    {
+     "w": "hand",
+     "s": 1.221,
+     "e": 1.408
+    },
+    {
+     "w": "warmer",
+     "s": 1.408,
+     "e": 1.714
+    },
+    {
+     "w": "The",
+     "s": 1.914,
+     "e": 2.101
+    },
+    {
+     "w": "liquid",
+     "s": 2.101,
+     "e": 2.406
+    },
+    {
+     "w": "turns",
+     "s": 2.406,
+     "e": 2.594
+    },
+    {
+     "w": "into",
+     "s": 2.594,
+     "e": 2.899
+    },
+    {
+     "w": "crystals",
+     "s": 2.899,
+     "e": 3.204
+    },
+    {
+     "w": "and",
+     "s": 3.284,
+     "e": 3.472
+    },
+    {
+     "w": "it",
+     "s": 3.472,
+     "e": 3.66
+    },
+    {
+     "w": "gets",
+     "s": 3.66,
+     "e": 3.848
+    },
+    {
+     "w": "hot",
+     "s": 3.848,
+     "e": 4.036
+    },
+    {
+     "w": "Same",
+     "s": 4.236,
+     "e": 4.423
+    },
+    {
+     "w": "trick",
+     "s": 4.423,
+     "e": 4.611
+    }
+   ],
+   "beats": [
+    {
+     "id": "B16a",
+     "line": 16,
+     "words": "Ever clicked a reusable hand warmer?",
+     "shot": "S13",
+     "start": {
+      "line": 16,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 16,
+      "word": 6,
+      "text": "The",
+      "off": 0.2
+     },
+     "rig": "night",
+     "loc": "the camp chairs at night, by the fires",
+     "view": "new: chairs medium",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "SEAT1:seat",
+        "at": [
+         8.4,
+         -9.9,
+         1.04
+        ],
+        "size": 0.14,
+        "az": -22,
+        "el": 6,
+        "fov": 42,
+        "y": 0.42,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         6.563,
+         -14.447,
+         1.555
+        ],
+        "cam_look": [
+         8.388,
+         -9.929,
+         0.739
+        ],
+        "dist": 4.931,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "SEAT1:seat",
+        "at": [
+         8.4,
+         -9.9,
+         1.04
+        ],
+        "size": 0.18,
+        "az": -22,
+        "el": 5,
+        "fov": 42,
+        "y": 0.42,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         6.969,
+         -13.442,
+         1.374
+        ],
+        "cam_look": [
+         8.392,
+         -9.919,
+         0.805
+        ],
+        "dist": 3.835,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 16,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 16,
+        "word": "$",
+        "off": -2.4
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "push-in on fr2 clicking the warmer",
+       "est": {
+        "t0": 46.347,
+        "t1": 48.558,
+        "zoom_rate_pct_s": 12.9,
+        "motion": "+13 %/s over 2.21 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "fr2",
+       "mark": "SEAT1",
+       "pos": [
+        8.4,
+        -9.9
+       ],
+       "pose": [
+        [
+         null,
+         "seat_warmer"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 16,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 16,
+          "word": 1,
+          "text": "clicked",
+          "off": 0.0
+         },
+         "oh"
+        ],
+        [
+         {
+          "line": 16,
+          "word": 5,
+          "text": "warmer",
+          "off": 0.0
+         },
+         "smile"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "clicks the metal disc on 'clicked'"
+      },
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "neutral"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "glances over (one_brow on 'warmer' optional)"
+      },
+      {
+       "cid": "fr3",
+       "mark": "SEAT2",
+       "pos": [
+        9.8,
+        -9.6
+       ],
+       "pose": [
+        [
+         null,
+         "seat_rest"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 16,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 16,
+          "word": 1,
+          "text": "clicked",
+          "off": 0.15
+         },
+         "suspicious"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "fires": 0.8
+     },
+     "fx": [
+      {
+       "name": "click_flash",
+       "at": {
+        "line": 16,
+        "word": 1,
+        "text": "clicked",
+        "off": 0.0
+       },
+       "note": "tiny white star glint at the disc"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "warmer_click",
+       "at": {
+        "line": 16,
+        "word": 1,
+        "text": "clicked",
+        "off": 0.0
+       },
+       "level": "quiet metal click",
+       "note": ""
+      }
+     ],
+     "notes": "",
+     "est": {
+      "start": 46.547,
+      "end": 48.461,
+      "start_rel": {
+       "line": 16,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 16,
+       "off_from_line_start": 2.114
+      }
+     },
+     "cam_summary": "FS -> FS; [L16 start .. L16 end-2.40] push-in on fr2 clicking the warmer (+13 %/s over 2.21 s)"
+    },
+    {
+     "id": "B16b",
+     "line": 16,
+     "words": "The liquid turns into crystals, and it gets hot.",
+     "shot": "S14",
+     "start": {
+      "line": 16,
+      "word": 6,
+      "text": "The",
+      "off": 0.2
+     },
+     "end": {
+      "line": 16,
+      "word": 15,
+      "text": "Same",
+      "off": 0.2
+     },
+     "rig": "night",
+     "loc": "macro: the warmer on the cooler lid",
+     "view": "warmer (props)",
+     "tin": {
+      "type": "dissolve",
+      "frames": 6
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         8.85,
+         -10.5,
+         0.56
+        ],
+        "size": -0.55,
+        "az": -20,
+        "el": 22,
+        "fov": 40,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         8.676,
+         -10.979,
+         0.766
+        ],
+        "cam_look": [
+         8.85,
+         -10.5,
+         0.56
+        ],
+        "dist": 0.55,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         8.85,
+         -10.5,
+         0.56
+        ],
+        "size": -0.42,
+        "az": -24,
+        "el": 24,
+        "fov": 40,
+        "y": 0.5,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         8.694,
+         -10.851,
+         0.731
+        ],
+        "cam_look": [
+         8.85,
+         -10.5,
+         0.56
+        ],
+        "dist": 0.42,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 16,
+        "word": 6,
+        "text": "The",
+        "off": 0.2
+       },
+       "t1": {
+        "line": 16,
+        "word": 15,
+        "text": "Same",
+        "off": 0.2
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        2
+       ],
+       "move": "push-in + small arc on the crystallising warmer",
+       "est": {
+        "t0": 48.461,
+        "t1": 50.783,
+        "zoom_rate_pct_s": 13.3,
+        "motion": "+13 %/s over 2.32 s"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "warmer": "0 -> 1 from 'liquid' to 'crystals'+0.5",
+      "fires": 0.8
+     },
+     "fx": [
+      {
+       "name": "crystal_spread",
+       "at": {
+        "line": 16,
+        "word": 7,
+        "text": "liquid",
+        "off": 0.0
+       },
+       "note": "white crystal front spreading from the disc: feathery, never dotted or bubbly"
+      },
+      {
+       "name": "warmer_glow",
+       "at": {
+        "line": 16,
+        "word": 13,
+        "text": "gets",
+        "off": 0.0
+       },
+       "note": "warm glow on 'gets hot'"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "crystal_fizz",
+       "at": {
+        "line": 16,
+        "word": 8,
+        "text": "turns",
+        "off": 0.0
+       },
+       "level": "very quiet",
+       "note": ""
+      }
+     ],
+     "notes": "the warmer's round body ends centred at screen (0.5, 0.47) for the shape match.",
+     "est": {
+      "start": 48.461,
+      "end": 50.783,
+      "start_rel": {
+       "line": 16,
+       "off_from_line_start": 2.114
+      },
+      "end_rel": {
+       "line": 16,
+       "off_from_line_start": 4.436
+      }
+     },
+     "cam_summary": "ECU/insert -> ECU/insert; [L16 'The'+0.20 .. L16 'Same'+0.20] push-in + small arc on the crystallising warmer (+13 %/s over 2.32 s, roll +0->+2 deg)"
+    },
+    {
+     "id": "B16c",
+     "line": 16,
+     "words": "Same trick.",
+     "shot": "S15",
+     "start": {
+      "line": 16,
+      "word": 15,
+      "text": "Same",
+      "off": 0.2
+     },
+     "end": {
+      "line": 17,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "explain",
+     "loc": "macro: the glazed hero orange, glowing",
+     "view": "orange_ice (macro)",
+     "tin": {
+      "type": "match",
+      "frames": 9,
+      "via": "warmer disc -> glazed orange at the same screen spot and size (P056)"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -0.72,
+        "az": -10,
+        "el": 3,
+        "fov": 40,
+        "y": 0.47,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -3.125,
+         -5.708,
+         1.588
+        ],
+        "cam_look": [
+         -3.0,
+         -5.001,
+         1.534
+        ],
+        "dist": 0.72,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         -3.0,
+         -5.0,
+         1.55
+        ],
+        "size": -0.64,
+        "az": -10,
+        "el": 3,
+        "fov": 40,
+        "y": 0.47,
+        "x": 0.5,
+        "what": "macro",
+        "cam_pos": [
+         -3.111,
+         -5.629,
+         1.583
+        ],
+        "cam_look": [
+         -3.0,
+         -5.001,
+         1.536
+        ],
+        "dist": 0.64,
+        "scale": "ECU/insert"
+       },
+       "t0": {
+        "line": 16,
+        "word": 15,
+        "text": "Same",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 17,
+        "word": "^",
+        "off": 0.3
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "push-in creep",
+       "est": {
+        "t0": 50.583,
+        "t1": 51.458,
+        "zoom_rate_pct_s": 14.3,
+        "motion": "+14 %/s over 0.88 s"
+       }
+      }
+     ],
+     "cast": [],
+     "set": {
+      "ice": 1.0,
+      "farmer_on": 1.0,
+      "glow": "0.55 + pulse"
+     },
+     "fx": [
+      {
+       "name": "heat_glow",
+       "at": {
+        "line": 16,
+        "word": 15,
+        "text": "Same",
+        "off": 0.0
+       },
+       "note": "the same warm glow as the warmer"
+      }
+     ],
+     "sfx": [],
+     "notes": "0.6 s shot (his shortest are 0.2-1 s).",
+     "est": {
+      "start": 50.783,
+      "end": 51.358,
+      "start_rel": {
+       "line": 16,
+       "off_from_line_start": 4.436
+      },
+      "end_rel": {
+       "line": 17,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "ECU/insert -> ECU/insert; [L16 'Same' .. L17 start+0.30] push-in creep (+14 %/s over 0.88 s)"
+    }
+   ]
+  },
+  "17": {
+   "speaker": "NARRATOR",
+   "tag": "deadpan",
+   "text": "Meanwhile, the buddies found a new snack. The neighbor's oranges.",
+   "est_start": 51.158,
+   "est_end": 54.02,
+   "words": [
+    {
+     "w": "Meanwhile",
+     "s": 0.0,
+     "e": 0.423
+    },
+    {
+     "w": "the",
+     "s": 0.503,
+     "e": 0.69
+    },
+    {
+     "w": "buddies",
+     "s": 0.69,
+     "e": 0.995
+    },
+    {
+     "w": "found",
+     "s": 0.995,
+     "e": 1.183
+    },
+    {
+     "w": "a",
+     "s": 1.183,
+     "e": 1.371
+    },
+    {
+     "w": "new",
+     "s": 1.371,
+     "e": 1.559
+    },
+    {
+     "w": "snack",
+     "s": 1.559,
+     "e": 1.747
+    },
+    {
+     "w": "The",
+     "s": 1.947,
+     "e": 2.134
+    },
+    {
+     "w": "neighbor's",
+     "s": 2.134,
+     "e": 2.439
+    },
+    {
+     "w": "oranges",
+     "s": 2.439,
+     "e": 2.862
+    }
+   ],
+   "beats": [
+    {
+     "id": "B17a",
+     "line": 17,
+     "words": "Meanwhile, the buddies found a new snack.",
+     "shot": "S16",
+     "start": {
+      "line": 17,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 17,
+      "word": 7,
+      "text": "The",
+      "off": 0.1
+     },
+     "rig": "sunrise",
+     "loc": "the camp chairs in the morning; the neighbour's frosted trees behind",
+     "view": "new: chairs morning",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "SEAT1:seat",
+        "at": [
+         8.4,
+         -9.9,
+         1.04
+        ],
+        "size": 0.25,
+        "az": -14,
+        "el": 4,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.734,
+         -12.573,
+         1.233
+        ],
+        "cam_look": [
+         8.396,
+         -9.914,
+         0.829
+        ],
+        "dist": 2.761,
+        "scale": "MFS"
+       },
+       "b": {
+        "mark": "SEAT1:seat",
+        "at": [
+         8.4,
+         -9.9,
+         1.04
+        ],
+        "size": 0.27,
+        "az": -15,
+        "el": 4,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.74,
+         -12.364,
+         1.218
+        ],
+        "cam_look": [
+         8.396,
+         -9.913,
+         0.844
+        ],
+        "dist": 2.557,
+        "scale": "MFS"
+       },
+       "t0": {
+        "line": 17,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 17,
+        "word": 3,
+        "text": "found",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "MS on fr2 crunching a frozen orange (creep)",
+       "est": {
+        "t0": 51.158,
+        "t1": 52.153,
+        "zoom_rate_pct_s": 8.0,
+        "motion": "+8 %/s over 0.99 s"
+       }
+      },
+      {
+       "a": {
+        "mark": "SEAT1:seat",
+        "at": [
+         8.4,
+         -9.9,
+         1.04
+        ],
+        "size": 0.27,
+        "az": -15,
+        "el": 4,
+        "fov": 42,
+        "y": 0.4,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.74,
+         -12.364,
+         1.218
+        ],
+        "cam_look": [
+         8.396,
+         -9.913,
+         0.844
+        ],
+        "dist": 2.557,
+        "scale": "MFS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         8.1,
+         -9.6,
+         0.95
+        ],
+        "size": -5.6,
+        "az": -10,
+        "el": 7,
+        "fov": 44,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.135,
+         -15.074,
+         1.632
+        ],
+        "cam_look": [
+         8.096,
+         -9.622,
+         0.77
+        ],
+        "dist": 5.6,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 17,
+        "word": 3,
+        "text": "found",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 17,
+        "word": 6,
+        "text": "snack",
+        "off": 0.3
+       },
+       "ease": "ease_out",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "reveal pull-out (0.7 s, P163): all three, each holding one frozen orange",
+       "est": {
+        "t0": 52.153,
+        "t1": 53.017,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 2.8 m in 0.86 s, net ratio 0.46"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "fr2",
+       "mark": "SEAT1",
+       "pos": [
+        8.4,
+        -9.9
+       ],
+       "pose": [
+        [
+         null,
+         "seat_eat"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 17,
+          "word": "^",
+          "off": 0.0
+         },
+         "content"
+        ],
+        [
+         {
+          "line": 17,
+          "word": 6,
+          "text": "snack",
+          "off": 0.0
+         },
+         "smile"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "bites ONE frozen orange (hand-held, about one head tall, P176)"
+      },
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_eat"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "smile"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      },
+      {
+       "cid": "fr3",
+       "mark": "SEAT2",
+       "pos": [
+        9.8,
+        -9.6
+       ],
+       "pose": [
+        [
+         null,
+         "seat_eat"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 17,
+          "word": "^",
+          "off": 0.0
+         },
+         "smile"
+        ],
+        [
+         {
+          "line": 17,
+          "word": 5,
+          "text": "new",
+          "off": 0.0
+         },
+         "blissful"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": ""
+      }
+     ],
+     "set": {
+      "ice": 1.0,
+      "frost": 1.0,
+      "fires": 0.0
+     },
+     "fx": [
+      {
+       "name": "crunch_shards",
+       "at": {
+        "line": 17,
+        "word": 1,
+        "text": "the",
+        "off": 0.0
+       },
+       "note": "a few angular ice flakes off the bite"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "crunch",
+       "at": {
+        "line": 17,
+        "word": 1,
+        "text": "the",
+        "off": 0.0
+       },
+       "level": "quiet",
+       "note": ""
+      },
+      {
+       "cue": "crunch",
+       "at": {
+        "line": 17,
+        "word": 5,
+        "text": "new",
+        "off": 0.0
+       },
+       "level": "very quiet",
+       "note": ""
+      }
+     ],
+     "notes": "oranges single, one per hand, never a pile or bowl.",
+     "est": {
+      "start": 51.358,
+      "end": 53.205,
+      "start_rel": {
+       "line": 17,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 17,
+       "off_from_line_start": 2.047
+      }
+     },
+     "cam_summary": "MFS -> FS; [L17 start .. L17 'found'] MS on fr2 crunching a frozen orange (creep) (+8 %/s over 0.99 s); [L17 'found' .. L17 'snack'+0.30] reveal pull-out (0.7 s, P163): all three, each holding one frozen orange (travel 2.8 m in 0.86 s, net ratio 0.46)"
+    },
+    {
+     "id": "B17b",
+     "line": 17,
+     "words": "The neighbor's oranges.",
+     "shot": "S16",
+     "start": {
+      "line": 17,
+      "word": 7,
+      "text": "The",
+      "off": 0.1
+     },
+     "end": {
+      "line": 18,
+      "word": "^",
+      "off": 0.0
+     },
+     "rig": "sunrise",
+     "loc": "the neighbour standing by fr1's chair, his frosted tree behind",
+     "view": "new",
+     "tin": {
+      "type": "in-shot",
+      "move": "whip L (8 frames) to the neighbour"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         8.1,
+         -9.6,
+         0.95
+        ],
+        "size": -5.6,
+        "az": -10,
+        "el": 7,
+        "fov": 44,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         7.135,
+         -15.074,
+         1.632
+        ],
+        "cam_look": [
+         8.096,
+         -9.622,
+         0.77
+        ],
+        "dist": 5.6,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_SNACK",
+        "at": [
+         6.2,
+         -8.85,
+         1.47
+        ],
+        "size": 0.13,
+        "az": -8,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.4,
+        "what": "",
+        "cam_pos": [
+         5.5,
+         -13.827,
+         1.91
+        ],
+        "cam_look": [
+         6.422,
+         -8.917,
+         1.064
+        ],
+        "dist": 5.045,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 17,
+        "word": 7,
+        "text": "The",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 17,
+        "word": 7,
+        "text": "The",
+        "off": 0.28
+       },
+       "ease": "glide",
+       "roll": [
+        0,
+        -3
+       ],
+       "move": "whip L, roll -3 -> 0",
+       "est": {
+        "t0": 53.105,
+        "t1": 53.385,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 2.1 m in 0.28 s, net ratio 1.11"
+       }
+      },
+      {
+       "a": {
+        "mark": "NE_SNACK",
+        "at": [
+         6.2,
+         -8.85,
+         1.47
+        ],
+        "size": 0.13,
+        "az": -8,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.4,
+        "what": "",
+        "cam_pos": [
+         5.5,
+         -13.827,
+         1.91
+        ],
+        "cam_look": [
+         6.422,
+         -8.917,
+         1.064
+        ],
+        "dist": 5.045,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_SNACK",
+        "at": [
+         6.2,
+         -8.85,
+         1.47
+        ],
+        "size": 0.14,
+        "az": -8,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         5.55,
+         -13.472,
+         1.878
+        ],
+        "cam_look": [
+         6.364,
+         -8.906,
+         1.093
+        ],
+        "dist": 4.685,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 17,
+        "word": 7,
+        "text": "The",
+        "off": 0.28
+       },
+       "t1": {
+        "line": 18,
+        "word": "^",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        -3,
+        0
+       ],
+       "move": "settle + creep",
+       "est": {
+        "t0": 53.385,
+        "t1": 54.27,
+        "zoom_rate_pct_s": 8.7,
+        "motion": "+9 %/s over 0.89 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_SNACK",
+       "pos": [
+        6.2,
+        -8.85
+       ],
+       "pose": [
+        [
+         null,
+         "cross"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 17,
+          "word": 7,
+          "text": "The",
+          "off": 0.0
+         },
+         "unimpressed"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "deadpan; his frosted tree behind him"
+      },
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_eat"
+        ]
+       ],
+       "face": [
+        [
+         null,
+         "smile"
+        ]
+       ],
+       "talk": false,
+       "seat": true,
+       "mirror": false,
+       "notes": "at the frame's right edge"
+      }
+     ],
+     "set": {
+      "frost": 1.0,
+      "ice": 1.0
+     },
+     "fx": [
+      {
+       "name": "frost_shimmer",
+       "at": {
+        "line": 17,
+        "word": 8,
+        "text": "neighbor's",
+        "off": 0.0
+       },
+       "note": "on his tree behind him"
+      }
+     ],
+     "sfx": [],
+     "notes": "",
+     "est": {
+      "start": 53.205,
+      "end": 54.27,
+      "start_rel": {
+       "line": 17,
+       "off_from_line_start": 2.047
+      },
+      "end_rel": {
+       "line": 18,
+       "off_from_line_start": 0.0
+      }
+     },
+     "cam_summary": "FS -> FS; [L17 'The' .. L17 'The'+0.28] whip L, roll -3 -> 0 (travel 2.1 m in 0.28 s, net ratio 1.11, roll +0->-3 deg); [L17 'The'+0.28 .. L18 start] settle + creep (+9 %/s over 0.89 s, roll -3->+0 deg)"
+    }
+   ]
+  },
+  "18": {
+   "speaker": "BUDDY",
+   "tag": "amused",
+   "text": "Popsicle?",
+   "est_start": 54.27,
+   "est_end": 54.692,
+   "words": [
+    {
+     "w": "Popsicle",
+     "s": 0.0,
+     "e": 0.422
+    }
+   ],
+   "beats": [
+    {
+     "id": "B18",
+     "line": 18,
+     "words": "Popsicle?",
+     "shot": "S16",
+     "speaker": "BUDDY (fr1)",
+     "start": {
+      "line": 18,
+      "word": "^",
+      "off": 0.0
+     },
+     "end": {
+      "line": 19,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "sunrise",
+     "loc": "the neighbour + fr1 two-shot",
+     "view": "new",
+     "tin": {
+      "type": "in-shot",
+      "move": "drift R to the two-shot"
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": "NE_SNACK",
+        "at": [
+         6.2,
+         -8.85,
+         1.47
+        ],
+        "size": 0.14,
+        "az": -8,
+        "el": 5,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.42,
+        "what": "",
+        "cam_pos": [
+         5.55,
+         -13.472,
+         1.878
+        ],
+        "cam_look": [
+         6.364,
+         -8.906,
+         1.093
+        ],
+        "dist": 4.685,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": null,
+        "at": [
+         6.6,
+         -9.15,
+         1.2
+        ],
+        "size": -3.9,
+        "az": -14,
+        "el": 4,
+        "fov": 44,
+        "y": 0.42,
+        "x": 0.5,
+        "what": "",
+        "cam_pos": [
+         5.659,
+         -12.925,
+         1.472
+        ],
+        "cam_look": [
+         6.596,
+         -9.167,
+         0.949
+        ],
+        "dist": 3.9,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 18,
+        "word": "^",
+        "off": -0.1
+       },
+       "t1": {
+        "line": 19,
+        "word": "^",
+        "off": 0.3
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "drift R + creep in: the offer and the stare in one frame",
+       "est": {
+        "t0": 54.17,
+        "t1": 55.242,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 0.7 m in 1.07 s, net ratio 1.20"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "fr1",
+       "mark": "SEAT0",
+       "pos": [
+        7.0,
+        -9.5
+       ],
+       "pose": [
+        [
+         null,
+         "seat_offer"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 18,
+          "word": "^",
+          "off": 0.0
+         },
+         "talk:smug"
+        ],
+        [
+         {
+          "line": 18,
+          "word": "$",
+          "off": 0.05
+         },
+         "smug"
+        ]
+       ],
+       "talk": true,
+       "seat": true,
+       "mirror": false,
+       "notes": "MOUTH ON: holds ONE frozen orange up toward the neighbour"
+      },
+      {
+       "cid": "neigh",
+       "mark": "NE_SNACK",
+       "pos": [
+        6.2,
+        -8.85
+       ],
+       "pose": [
+        [
+         null,
+         "cross"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 18,
+          "word": "^",
+          "off": 0.0
+         },
+         "unimpressed"
+        ],
+        [
+         {
+          "line": 18,
+          "word": "$",
+          "off": 0.1
+         },
+         "slit"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "listener: deadpan -> narrow eyes"
+      }
+     ],
+     "set": {
+      "frost": 1.0,
+      "ice": 1.0
+     },
+     "fx": [],
+     "sfx": [],
+     "notes": "callback to his own 'popsicles' line (B08).",
+     "est": {
+      "start": 54.27,
+      "end": 55.142,
+      "start_rel": {
+       "line": 18,
+       "off_from_line_start": 0.0
+      },
+      "end_rel": {
+       "line": 19,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "FS -> FS; [L18 start-0.10 .. L19 start+0.30] drift R + creep in: the offer and the stare in one frame (travel 0.7 m in 1.07 s, net ratio 1.20)"
+    }
+   ]
+  },
+  "19": {
+   "speaker": "NARRATOR",
+   "tag": null,
+   "text": "Next cold night, the neighbor's sprinklers come on first.",
+   "est_start": 54.942,
+   "est_end": 56.947,
+   "words": [
+    {
+     "w": "Next",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "cold",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "night",
+     "s": 0.376,
+     "e": 0.564
+    },
+    {
+     "w": "the",
+     "s": 0.644,
+     "e": 0.831
+    },
+    {
+     "w": "neighbor's",
+     "s": 0.831,
+     "e": 1.137
+    },
+    {
+     "w": "sprinklers",
+     "s": 1.137,
+     "e": 1.442
+    },
+    {
+     "w": "come",
+     "s": 1.442,
+     "e": 1.63
+    },
+    {
+     "w": "on",
+     "s": 1.63,
+     "e": 1.817
+    },
+    {
+     "w": "first",
+     "s": 1.817,
+     "e": 2.005
+    }
+   ],
+   "beats": [
+    {
+     "id": "B19",
+     "line": 19,
+     "words": "Next cold night, the neighbor's sprinklers come on first.",
+     "shot": "S17",
+     "start": {
+      "line": 19,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": {
+      "line": 20,
+      "word": "^",
+      "off": 0.2
+     },
+     "rig": "night",
+     "loc": "the fence line: the neighbour's grove spraying, the farmer looking over",
+     "view": "fence",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         4.0,
+         -5.5,
+         1.6
+        ],
+        "size": -10,
+        "az": 50,
+        "el": 10,
+        "fov": 48,
+        "y": 0.46,
+        "x": 0.5,
+        "what": "wide",
+        "cam_pos": [
+         11.544,
+         -11.83,
+         3.336
+        ],
+        "cam_look": [
+         4.047,
+         -5.54,
+         1.249
+        ],
+        "dist": 10,
+        "scale": "LS"
+       },
+       "b": {
+        "mark": "NE_ROW",
+        "at": [
+         4.8,
+         -7.6,
+         1.47
+        ],
+        "size": 0.11,
+        "az": 55,
+        "el": 5,
+        "fov": 46,
+        "y": 0.42,
+        "x": 0.62,
+        "what": "",
+        "cam_pos": [
+         9.431,
+         -10.843,
+         1.965
+        ],
+        "cam_look": [
+         4.641,
+         -7.886,
+         1.086
+        ],
+        "dist": 5.675,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 19,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 19,
+        "word": "$",
+        "off": 0.4
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        1
+       ],
+       "move": "push-in + drift (deep staging, P049): his spray bursts on, he stands proud in front; the farmer small across the fence behind",
+       "est": {
+        "t0": 54.942,
+        "t1": 57.347,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 2.7 m in 2.41 s, net ratio 1.76"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_ROW",
+       "pos": [
+        4.8,
+        -7.6
+       ],
+       "pose": [
+        [
+         {
+          "line": 19,
+          "word": "^",
+          "off": 0.0
+         },
+         "rest"
+        ],
+        [
+         {
+          "line": 19,
+          "word": 5,
+          "text": "sprinklers",
+          "off": -0.1
+         },
+         "hips"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 19,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 19,
+          "word": 5,
+          "text": "sprinklers",
+          "off": 0.0
+         },
+         "smug"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "proud, hands on hips"
+      },
+      {
+       "cid": "farmer",
+       "mark": "FA_FENCE2",
+       "pos": [
+        -0.9,
+        -5.2
+       ],
+       "pose": [
+        [
+         null,
+         "cross"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 19,
+          "word": "^",
+          "off": 0.0
+         },
+         "neutral"
+        ],
+        [
+         {
+          "line": 19,
+          "word": 5,
+          "text": "sprinklers",
+          "off": 0.0
+         },
+         "oh"
+        ],
+        [
+         {
+          "line": 19,
+          "word": 8,
+          "text": "first",
+          "off": 0.0
+         },
+         "smile"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "looks over the fence, approves"
+      }
+     ],
+     "set": {
+      "neigh_on": "0 -> 1 at 'sprinklers'",
+      "farmer_on": 0.0,
+      "ice": 0.0,
+      "frost": 0.0
+     },
+     "fx": [
+      {
+       "name": "spray_arcs",
+       "at": {
+        "line": 19,
+        "word": 5,
+        "text": "sprinklers",
+        "off": 0.0
+       },
+       "note": "the neighbour's arcs burst on"
+      },
+      {
+       "name": "mist_drift",
+       "at": {
+        "line": 19,
+        "word": 6,
+        "text": "come",
+        "off": 0.0
+       },
+       "note": ""
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "sprinkler_hiss",
+       "at": {
+        "line": 19,
+        "word": 5,
+        "text": "sprinklers",
+        "off": 0.0
+       },
+       "level": "quiet",
+       "note": ""
+      }
+     ],
+     "notes": "",
+     "est": {
+      "start": 55.142,
+      "end": 57.347,
+      "start_rel": {
+       "line": 19,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": 20,
+       "off_from_line_start": 0.2
+      }
+     },
+     "cam_summary": "LS -> FS; [L19 start .. L19 end+0.40] push-in + drift (deep staging, P049): his spray bursts on, he stands proud in front; the farmer small across the fence behind (travel 2.7 m in 2.41 s, net ratio 1.76, roll +0->+1 deg)"
+    }
+   ]
+  },
+  "20": {
+   "speaker": "NARRATOR",
+   "tag": "amused",
+   "text": "And the fires? He uses them to warm his hands.",
+   "est_start": 57.147,
+   "est_end": 59.459,
+   "words": [
+    {
+     "w": "And",
+     "s": 0.0,
+     "e": 0.188
+    },
+    {
+     "w": "the",
+     "s": 0.188,
+     "e": 0.376
+    },
+    {
+     "w": "fires",
+     "s": 0.376,
+     "e": 0.681
+    },
+    {
+     "w": "He",
+     "s": 0.881,
+     "e": 1.068
+    },
+    {
+     "w": "uses",
+     "s": 1.068,
+     "e": 1.374
+    },
+    {
+     "w": "them",
+     "s": 1.374,
+     "e": 1.561
+    },
+    {
+     "w": "to",
+     "s": 1.561,
+     "e": 1.749
+    },
+    {
+     "w": "warm",
+     "s": 1.749,
+     "e": 1.937
+    },
+    {
+     "w": "his",
+     "s": 1.937,
+     "e": 2.125
+    },
+    {
+     "w": "hands",
+     "s": 2.125,
+     "e": 2.312
+    }
+   ],
+   "beats": [
+    {
+     "id": "B20",
+     "line": 20,
+     "words": "And the fires? He uses them to warm his hands.",
+     "shot": "S18",
+     "start": {
+      "line": 20,
+      "word": "^",
+      "off": 0.2
+     },
+     "end": "END",
+     "rig": "night",
+     "loc": "the neighbour at barrel 0, his own trees glazing behind him",
+     "view": "new: barrel warm",
+     "tin": {
+      "type": "dissolve",
+      "frames": 7
+     },
+     "cam": [
+      {
+       "a": {
+        "mark": null,
+        "at": [
+         3.0,
+         -6.2,
+         1.05
+        ],
+        "size": -2.1,
+        "az": -12,
+        "el": 12,
+        "fov": 44,
+        "y": 0.52,
+        "x": 0.5,
+        "what": "insert",
+        "cam_pos": [
+         2.573,
+         -8.209,
+         1.487
+        ],
+        "cam_look": [
+         3.001,
+         -6.193,
+         1.083
+        ],
+        "dist": 2.1,
+        "scale": "ECU/insert"
+       },
+       "b": {
+        "mark": "NE_BARREL0",
+        "at": [
+         3.95,
+         -6.75,
+         1.47
+        ],
+        "size": 0.14,
+        "az": -12,
+        "el": 6,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.55,
+        "what": "",
+        "cam_pos": [
+         2.981,
+         -11.308,
+         1.96
+        ],
+        "cam_look": [
+         3.838,
+         -6.767,
+         1.094
+        ],
+        "dist": 4.685,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 20,
+        "word": "^",
+        "off": 0.0
+       },
+       "t1": {
+        "line": 20,
+        "word": 4,
+        "text": "uses",
+        "off": 0.0
+       },
+       "ease": "smooth",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "start on the flames ('And the fires?'), pull back + tilt up to him (reveal, P163)",
+       "est": {
+        "t0": 57.147,
+        "t1": 58.215,
+        "zoom_rate_pct_s": null,
+        "motion": "travel 3.2 m in 1.07 s, net ratio 0.45"
+       }
+      },
+      {
+       "a": {
+        "mark": "NE_BARREL0",
+        "at": [
+         3.95,
+         -6.75,
+         1.47
+        ],
+        "size": 0.14,
+        "az": -12,
+        "el": 6,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.55,
+        "what": "",
+        "cam_pos": [
+         2.981,
+         -11.308,
+         1.96
+        ],
+        "cam_look": [
+         3.838,
+         -6.767,
+         1.094
+        ],
+        "dist": 4.685,
+        "scale": "FS"
+       },
+       "b": {
+        "mark": "NE_BARREL0",
+        "at": [
+         3.95,
+         -6.75,
+         1.47
+        ],
+        "size": 0.15,
+        "az": -12,
+        "el": 6,
+        "fov": 44,
+        "y": 0.4,
+        "x": 0.55,
+        "what": "",
+        "cam_pos": [
+         3.046,
+         -11.004,
+         1.927
+        ],
+        "cam_look": [
+         3.845,
+         -6.765,
+         1.119
+        ],
+        "dist": 4.373,
+        "scale": "FS"
+       },
+       "t0": {
+        "line": 20,
+        "word": 4,
+        "text": "uses",
+        "off": 0.0
+       },
+       "t1": "END",
+       "ease": "ease_out",
+       "roll": [
+        0,
+        0
+       ],
+       "move": "slow push that eases to a stop: settled last picture (P027, P142)",
+       "est": {
+        "t0": 58.215,
+        "t1": 59.76,
+        "zoom_rate_pct_s": 4.6,
+        "motion": "+5 %/s over 1.54 s"
+       }
+      }
+     ],
+     "cast": [
+      {
+       "cid": "neigh",
+       "mark": "NE_BARREL0",
+       "pos": [
+        3.95,
+        -6.75
+       ],
+       "pose": [
+        [
+         null,
+         "warm"
+        ]
+       ],
+       "face": [
+        [
+         {
+          "line": 20,
+          "word": "^",
+          "off": 0.0
+         },
+         "content"
+        ],
+        [
+         {
+          "line": 20,
+          "word": 9,
+          "text": "hands",
+          "off": -0.1
+         },
+         "blissful"
+        ]
+       ],
+       "talk": false,
+       "seat": false,
+       "mirror": false,
+       "notes": "warms his hands over barrel 0"
+      }
+     ],
+     "set": {
+      "neigh_on": 1.0,
+      "ice": "neighbour side 0.6 (his glaze forming)",
+      "fires": [
+       1.0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "fx": [
+      {
+       "name": "fire_glow",
+       "at": {
+        "line": 20,
+        "word": "^",
+        "off": 0.0
+       },
+       "note": "warm flicker on him"
+      },
+      {
+       "name": "spark_streaks",
+       "at": {
+        "line": 20,
+        "word": 2,
+        "text": "fires",
+        "off": 0.0
+       },
+       "note": "a few rising streaks"
+      },
+      {
+       "name": "star_glint",
+       "at": {
+        "line": 20,
+        "word": 9,
+        "text": "hands",
+        "off": 0.0
+       },
+       "note": "on his own glazed tree behind him: an effect in the last shot (P142)"
+      }
+     ],
+     "sfx": [
+      {
+       "cue": "fire_crackle",
+       "at": {
+        "line": 20,
+        "word": "^",
+        "off": 0.0
+       },
+       "level": "quiet; runs to the end with the music, no sting",
+       "note": ""
+      }
+     ],
+     "notes": "last caption word on the last frame, voice ends 0.3 s before the file, no fade, no end card.",
+     "est": {
+      "start": 57.347,
+      "end": 59.76,
+      "start_rel": {
+       "line": 20,
+       "off_from_line_start": 0.2
+      },
+      "end_rel": {
+       "line": "END",
+       "off_from_line_start": 0.0
+      }
+     },
+     "cam_summary": "ECU/insert -> FS; [L20 start .. L20 'uses'] start on the flames ('And the fires?'), pull back + tilt up to him (reveal, P163) (travel 3.2 m in 1.07 s, net ratio 0.45); [L20 'uses' .. END] slow push that eases to a stop: settled last picture (P027, P142) (+5 %/s over 1.54 s)"
+    }
+   ]
+  }
+ },
+ "needs_from_others": {
+  "poses (char builders)": [
+   "farmpj run1..run4: a sprint cycle (walk1-4 exist; 'sprints out' needs a run, P083 stick legs scissoring, torso leaning forward)",
+   "fr1 seat_offer: seated, one arm out holding ONE frosted orange up and to the left (about one head tall, P176)",
+   "fr1, fr2, fr3 seat_eat: seated, ONE frosted orange held at the mouth (bitten notch, smooth frost, no texture dots)",
+   "neigh: no new pose (point, wave, torch, warm, cross, hips, both_up, rest all exist); wave is drawn facing left -> B07 mirrors the card"
+  ],
+  "faces (char builders)": [
+   "farmpj talk_stern_0/1/2 (or talk_angry_*) + blink_stern: 'Don't you dare.' (farmpj has no talk sprites at all)",
+   "fr1 talk_smug_0/1/2 (or talk_smile_*): 'Popsicle?' (no buddy has talk sprites)",
+   "neigh talk_eyes_shut_* exists and is used as the laughing talk for 'He's making orange popsicles!'; a talk_big_laugh_* (open laugh mouth cycling) would read better",
+   "story code: a 'run' walk helper (faster cycle, 3 frames per drawing) in story_v2"
+  ],
+  "props (props builder)": [
+   "thermometers: REMOVE all text (AIR / ORANGE labels, numbers, deg C: user rule no text in sets) and add two colour bands instead: blue band at water freezing (0 C = 32 F), orange band lower at juice freezing (-2.2 C = 28 F); fruit level sits on the blue band, air level falls below both",
+   "pump: a 'cough' pulse (one puff + shake) callable at a given time, and a 'catch' (choke 1 -> 0 with a kick) for B10; today choke is a level only",
+   "neighbour's front orange: optional detachable NEIGH_ORANGE that can drop (B12 'frozen solid' clonk)",
+   "hand-held frozen oranges live on the sprites (seat_eat / seat_offer), not as 3D props"
+  ],
+  "set / views (grove + terrain builders)": [
+   "lane and farmer's rows must hold up from x = -20 to -10 (B09c side-on sprint toward the pump shed, camera at y ~ -16.5 looking +Y)",
+   "the farmer's side seen from the neighbour's chairs looking west across the fence (B08 camera at az +56 from NE_POINT): the glazed rows must read behind the group",
+   "high views (B02 over the farmer's grove at dusk, B14 over both groves, el 38-42 deg, 25-30 m): tree tops, row ends and the horizon must hold up from above",
+   "B19/B20 next cold night: the NEIGHBOUR's rows glazing (an ice level per side: today set_ice is one value for the farmer's side)",
+   "morning (sunrise rig) at the camp chairs (B17-B18) and the neighbour's frosted rows behind them; chairs, cooler and crisps bag stay, fires out"
+  ],
+  "new camera positions (story_v2)": [
+   "every framing in shots_v2.json (cam_pos / cam_look are resolved); the ones with no old equivalent: B02 high dusk crane, B03 fence truck, B05 fence two-shot from az +28, B08 popsicle group from az +56, B09a-c 3 a.m. long take (chairs -> pump whip -> side-on lane truck), B10 crash-in, B13 neighbour crash-in with roll -6, B15b/c thermometers -> present, B17-B18 morning chairs, B19 fence wide with the neighbour's spray, B20 barrel-to-face reveal"
+  ],
+  "effects (effects builder), by name": [
+   "breath_puff, frost_creep (feathery, never dotted), fire_whoosh, spark_streaks (short streaks, never dots), ember_glow, glint_sweep, star_glint, ice_glaze, mist_drift, spray_droop/spray_recover, pump_puff, bulb_flicker, dust_kick, dust_puff, sweat_drop, startle, ice_shards (angular), steam_wisp, frost_shimmer (smooth), heat_glow, heat_waves, click_flash, crystal_spread (feathery front), warmer_glow, crunch_shards (angular), headlight_glow"
+  ]
+ }
+}

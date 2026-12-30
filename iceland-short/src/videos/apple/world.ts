@@ -1,0 +1,65 @@
+// One three.js world holding every set; each shot shows one set, poses its characters and places the camera.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { buildTown, buildMap, Town, MapSet } from "./sets";
+import { buildStage, buildEU, buildPaper, buildCourt, Stage, EU, Paper, Court } from "./sets2";
+import { CAST, WORKER } from "./cast";
+import { Cast2D } from "./cards";
+import { SHOTS, CAMS, POSES, FPS, TOTAL, Shot } from "./story";
+import { waveFlag, inkAll } from "./lib";
+
+export type SetKey = "town" | "map" | "stage" | "eu" | "paper" | "court" | "hall";
+export class World {
+  root = new THREE.Group();
+  sun = new THREE.DirectionalLight("#fff6e6", 2.4);
+  hemi = new THREE.HemisphereLight("#cfe6ff", "#6f9a55", 1.1);
+  sets: Record<SetKey, THREE.Group>;
+  town: Town; map: MapSet; stage: Stage; eu: EU; paper: Paper; court: Court;
+  cast = new Cast2D(this.root);
+  private env?: THREE.Texture; dofScale = 2.4;
+  constructor() {
+    this.town = buildTown(this.root); this.map = buildMap(this.root); this.stage = buildStage(this.root); this.eu = buildEU(this.root); this.paper = buildPaper(this.root); this.court = buildCourt(this.root);
+    this.sets = { town: this.town.g, map: this.map.g, stage: this.stage.g, eu: this.eu.g, paper: this.paper.g, court: this.court.g, hall: this.stage.hall };
+    for (const k in this.sets) inkAll(this.sets[k as SetKey], k === "map" ? 0.0022 : 0.0034);
+    this.root.add(this.sun, this.sun.target, this.hemi);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
+  }
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
+    if (!this.env) { const pm = new THREE.PMREMGenerator(renderer); this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
+    scene.environment = this.env; (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.55;
+    { const S0 = SHOTS[id - 1]; (scene as unknown as { environmentIntensity: number }).environmentIntensity = S0.env ?? 0.55; this.sun.color.set(S0.sunC ?? "#fff6e6"); this.hemi.color.set(S0.skyC ?? "#cfe6ff"); this.hemi.groundColor.set(S0.gndC ?? "#6f9a55"); this.dofScale = S0.dof ?? 2.4; }
+    const S: Shot = SHOTS[id - 1], t = f / FPS;
+    for (const k in this.sets) this.sets[k as SetKey].visible = k === S.set;
+    // camera
+    const c = CAMS[id](f);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0); cam.fov = c.fov; cam.near = c.near ?? 0.1; cam.far = 3000; cam.updateProjectionMatrix();
+    // light: sun from the shot's direction, shadow box around the look point
+    const L = V3(c.look), az = (S.sunAz ?? 35) * Math.PI / 180, el = (S.sunEl ?? 50) * Math.PI / 180, R = S.shadowR ?? 30;
+    this.sun.position.set(L.x + Math.sin(az) * Math.cos(el) * 80, L.y + Math.sin(el) * 80, L.z + Math.cos(az) * Math.cos(el) * 80); this.sun.target.position.copy(L);
+    const sc = this.sun.shadow.camera; sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 1; sc.far = 220; sc.updateProjectionMatrix();
+    this.sun.intensity = S.sun ?? 2.4; this.hemi.intensity = S.hemi ?? 1.1;
+    scene.background = null; scene.fog = null;
+    // characters
+    const P = POSES[id]?.(t, f) ?? [];
+    for (const p of P) this.cast.add({ who: CAST[p.who], key: p.who, x: p.at[0], y: p.at[1], z: p.at[2], s: (p.s ?? 1) * 0.78, P: p.pose, t: p.t ?? t });
+    // set animation
+    for (const fl of this.town.flags) waveFlag(fl, t);
+    for (const b of this.town.blades) b.rotation.z = t * 1.4;
+    this.anim(id, t, f);
+    cam.updateMatrixWorld(); this.cast.flush(cam);
+    return L;
+  }
+  private anim(id: number, t: number, f: number) {
+    void f;
+    const T = this.town;
+    T.board.visible = [1, 12, 13, 19, 20].includes(id); if (T.board.visible) T.drawBoard(id, t, id === 20 ? t - TOTAL / FPS : t);
+    if ([1, 3, 12, 13, 19, 20].includes(id)) { const tl = id === 20 ? t - TOTAL / FPS : t; T.crowd.slice(0, 7).forEach((c, i) => { const dir = i % 2 ? 1 : -1, x = ((((tl * 1.1 + i * 6.3) % 44) + 44) % 44 - 22) * dir; this.cast.add({ who: WORKER(i), key: "w" + i, x, y: 0.12, z: -4.2 - (i % 3) * 1.8, s: 0.92, P: { walk: 1, expr: i % 3 ? "smile" : "neutral" }, t: tl + i, dir: [dir, 0] }); }); }
+    if (id === 15) T.crowd.forEach((c, i) => this.cast.add({ who: WORKER(i), key: "w" + i, x: c.x, y: 0, z: c.z, s: 0.98, P: { arms: "up", k: Math.round((0.5 + 0.5 * Math.abs(Math.sin(t * 3 + i))) * 4) / 4, expr: i % 3 ? "laugh" : "grin", bounce: 0.06 }, t }));
+    const g0 = id === 20 ? Math.min(1, Math.max(0, (t - SHOTS[19].a) / 2.6)) : 0;
+    for (const G of T.grow) { const k = id === 20 ? smooth(Math.min(1, Math.max(0, (g0 - G.k * 0.5) / 0.5))) : 0; G.o.visible = k > 0.001; G.o.scale.setScalar(Math.max(0.001, k)); }
+    const M = this.map; M.pin.position.y = 1.6 + Math.abs(Math.sin(t * 3)) * 0.6; M.pin.rotation.y = t * 0.8;
+    this.stage.update(id, t); this.eu.update(id, t); this.paper.update(id, t); this.court.update(id, t);
+  }
+}
+const V3 = (a: [number, number, number]) => new THREE.Vector3(...a);
+export const smooth = (x: number) => x * x * (3 - 2 * x);

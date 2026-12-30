@@ -1,0 +1,22 @@
+N|In nineteen thirteen, parents found a cheap way to send their kids to Grandma's.
+P|0.35
+N|They mailed them.
+N|You see, the Post Office had just started delivering packages. Anything up to eleven pounds.
+N|So a dad in Ohio puts his baby boy on the scale... just under eleven.
+N|Fifteen cents in stamps, and the mailman carries the baby a mile down the road to Grandma.
+N|Word spreads. In Idaho, a little girl named May wants to visit her grandma, seventy miles away.
+N|A train ticket costs too much. But the limit is now fifty pounds... and May weighs forty-eight and a half.
+N|So her parents stick fifty-three cents of stamps on her coat, and she rides in the mail car.
+N|The Postmaster General hears about it... and loses it.
+N|Then a six-year-old gets mailed from Florida to Virginia.
+P|0.3
+N|Seven hundred twenty-one miles.
+N|So, why does this keep happening? Well, it's called parcel post.
+N|The rules were written for boxes: weight and size. Nobody imagined parents would put a child on the scale.
+N|And the mail clerks were often neighbors, or family. May's was her mom's cousin.
+N|So it was basically babysitting... with stamps.
+N|Finally, the Post Office bans mailing people.
+P|0.4
+N|But a box of live baby chicks?
+P|0.3
+N|You can still mail that.

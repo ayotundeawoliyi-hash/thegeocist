@@ -1,0 +1,92 @@
+[
+ {
+  "role": "N",
+  "text": "To save his oranges from freezing, this farmer covered them in ice.",
+  "s": 0.0,
+  "e": 4.02
+ },
+ {
+  "role": "N",
+  "text": "You see, it's the coldest night in years, and the whole harvest could freeze.",
+  "s": 4.16,
+  "e": 8.505
+ },
+ {
+  "role": "N",
+  "text": "His neighbor lights fires between his trees.",
+  "s": 8.645,
+  "e": 11.049
+ },
+ {
+  "role": "N",
+  "text": "But the farmer switches on his sprinklers.",
+  "s": 11.189,
+  "e": 13.215
+ },
+ {
+  "role": "B",
+  "text": "You're watering them? It's freezing!",
+  "s": 13.355,
+  "e": 15.167
+ },
+ {
+  "role": "N",
+  "text": "By midnight, every orange is glazed in ice, like a candy apple.",
+  "s": 15.307,
+  "e": 19.298
+ },
+ {
+  "role": "N",
+  "text": "The neighbor laughs, and calls his friends over to watch. They bring snacks.",
+  "s": 19.438,
+  "e": 23.332
+ },
+ {
+  "role": "N",
+  "text": "At three in the morning, the pump chokes, and he runs out in his pajamas to keep it going.",
+  "s": 23.472,
+  "e": 28.644
+ },
+ {
+  "role": "N",
+  "text": "At sunrise, he cracks the ice. The orange is perfectly fine.",
+  "s": 28.784,
+  "e": 32.667
+ },
+ {
+  "role": "N",
+  "text": "Next door, the neighbor's oranges are frozen solid.",
+  "s": 32.807,
+  "e": 35.744
+ },
+ {
+  "role": "N",
+  "text": "So, why does this keep happening? Well, it's called latent heat.",
+  "s": 35.884,
+  "e": 39.176
+ },
+ {
+  "role": "N",
+  "text": "When water freezes, it gives off heat. While new ice keeps forming, the orange stays at zero degrees, too warm for its juice to freeze.",
+  "s": 39.316,
+  "e": 47.8
+ },
+ {
+  "role": "N",
+  "text": "Ever clicked a reusable hand warmer? The liquid turns to crystals and gets hot. Same trick.",
+  "s": 47.94,
+  "e": 53.931
+ },
+ {
+  "role": "N",
+  "text": "Next cold night, the neighbor's sprinklers are on first.",
+  "s": 54.071,
+  "e": 57.201
+ },
+ {
+  "role": "N",
+  "text": "And the fires? He uses them to warm his hands.",
+  "s": 57.341,
+  "e": 60.225
+ }
+]

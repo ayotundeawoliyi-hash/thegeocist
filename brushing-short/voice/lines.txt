@@ -1,0 +1,28 @@
+N|A man got a free package every single day, and it drove him crazy.
+P|0.25
+N|It starts with a phone case. For the wrong phone.
+N|Then a hairbrush. Then a bag of seeds with no label.
+N|Nobody in the house ordered a thing. So who's sending them?
+N|Dad calls the store.
+K|Sir, there's no order in your name.
+N|So he calls the police.
+C|Someone keeps sending you free stuff?
+D|Yes!
+C|And the crime is...?
+P|0.3
+N|The boxes keep coming. Batteries. A flashlight. Forty rubber bands.
+N|By the end of the month, the car doesn't fit in the garage.
+N|The neighbors think he's opening a shop.
+N|So one night, Dad hides by the door with a flashlight.
+N|At six in the morning, the mailman walks up... drops a box... and waves.
+N|The return address? A warehouse across the country.
+P|0.25
+N|You see, in that warehouse, a seller sits in a room full of boxes. And every label has Dad's address.
+N|He ships one more... opens his laptop... and types.
+S|Five stars. Perfect fit. My whole family loves it.
+N|Verified buyer.
+P|0.25
+N|Because a box that really arrived makes a fake customer look real.
+N|So the boxes never stop.
+P|0.2
+N|And online, Dad has now written four hundred five-star reviews... for things he never ordered.

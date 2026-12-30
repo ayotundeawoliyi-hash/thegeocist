@@ -1,0 +1,20 @@
+N|He had to build the most beautiful jet in the world… and he gave it tiny round windows.
+B|Passengers want a view!
+N|the boss yelled.
+E|They want to land,
+N|he said.
+N|The airline needed two new jets, so two engineers got one each. Whoever's jet failed first would be fired.
+N|His rival gave his jet giant square windows. Then he made it gorgeous. Gold seats, a piano in the back, and the boss's name across the tail.
+N|The boss called it the Skypalace. The other one, he called the submarine.
+N|And for a month, he was right. Everyone wanted the view.
+N|Then, a Skypalace landed with the oxygen masks hanging down… and a crack across the wall. No storm. No bird.
+N|The next week, three more.
+N|But here's the strange part. The submarine didn't have a single scratch.
+N|So the boss flew the Skypalace himself.
+N|Halfway up, he pressed his face to the glass. Tick… tick… crack.
+N|His piano slid down the aisle… and his golden name went spinning off into the clouds.
+P|0.2
+N|You see, every time a plane climbs, the air inside pushes out on the walls.
+N|A round edge spreads that push around. A square corner catches all of it in one tiny spot.
+N|The next morning, every window in the airline was round.
+N|Except one. The boss kept a square window… in his office. On the ground.

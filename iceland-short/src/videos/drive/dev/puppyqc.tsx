@@ -1,0 +1,9 @@
+// inspection sheets with the real rig: frames 0-1 = everybody x every mood, frames 2-3 = everybody turning, every 22.5 degrees
+import React from "react"; import * as THREE from "three"; import { Composition, registerRoot } from "remotion";
+import { makeShort } from "../Short"; import { RUN, SetModule } from "../core"; import { RoadPuppet, needRoadPuppets } from "../sets/rpuppet";
+const N = ["captain", "salt", "stoker", "docker", "nell", "alfie", "ruth"], M = "neutral happy laugh smug proud wink shock scared panic sad confused suspicious thinking angry grit yell".split(" "); needRoadPuppets(N); RUN.end = 1; RUN.flashes = []; RUN.caps = [];
+const SETS: SetModule[] = [{ name: "t", ink: 0.0001, grade: { sat: 0, con: 0, bright: 0, vig: 0, bloom: 0, bloomT: 1, ao: 0, aoColor: "#000000", film: true }, shots: [{ key: "t", a: 0, tod: "day", fog: [200, 900], shadowR: 8, sunDir: [-0.4, 0.7, 0.6], cam: () => ({ pos: [0, 5, 10.5], look: [0, 5, 0], fov: 44 }) }] as never, build: (root) => {
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: "#cfe2ee" })); f.position.set(0, 5, -3); root.add(f);
+  const P = N.flatMap((n, j) => Array.from({ length: 8 }, (_, i) => { const p = new RoadPuppet(n, 0.62 * (j > 4 ? 0.84 : 1)); p.position.set(-2.06 + i * 0.59, 7.9 - j * 1.17, 0); root.add(p); return { p, i, j }; }));
+  return { root, update: (c) => { const k = Math.min(3, Math.round(c.t * 30)); P.forEach(({ p, i, j }) => { p.pose = k < 2 ? { face: M[i + k * 8], look: 0, dir: 0, blink: false } : { face: ["neutral", "happy", "smug", "neutral", "happy", "sad", "happy"][j], look: 0, dir: (i + (k - 2) * 8) * 22.5, blink: false }; p.update(0.5, c.cam); }); } }; } }];
+registerRoot(() => <Composition id="Dev" component={makeShort(SETS)} durationInFrames={30} fps={30} width={1080} height={1920} />);

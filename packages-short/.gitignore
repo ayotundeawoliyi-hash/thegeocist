@@ -1,0 +1,7 @@
+# generated (rebuild with chars/make_packages.py)
+chars/sprites/
+chars/sprites.json
+chars/*.log
+__pycache__/
+*.wav
+*.mp4
